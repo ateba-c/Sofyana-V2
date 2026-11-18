@@ -1,5 +1,6 @@
 import random
 from .base import _shuffle_mc, _tagged_shuffle_mc, _unique
+from . import column
 
 # ── level ranges ─────────────────────────────────────────────────────────────
 
@@ -33,36 +34,42 @@ def add_gen(level='medium'):
     a = random.randint(lo, hi)
     b = random.randint(lo, hi)
     result = a + b
-    choices = _tagged_shuffle_mc(str(result), [
-        (str(result - 1), 'off_by_one', 'Very close! Check your carrying.', 'Très proche ! Vérifie ta retenue.'),
-        (str(result + 1), 'off_by_one', 'Very close! Check your carrying.', 'Très proche ! Vérifie ta retenue.'),
-        (str(result - 10), 'place_value', 'Watch out for place values when carrying tens.', 'Attention aux valeurs de position lors du report des dizaines.'),
-        (str(result + 10), 'place_value', 'Watch out for place values when carrying tens.', 'Attention aux valeurs de position lors du report des dizaines.'),
+    carry = column.has_carry(a, b)
+    cands = []
+    if carry:
+        cands += [
+            (str(column.add_no_carry(a, b)), 'forgot_carry',
+             'You wrote every column but forgot to carry the 1 to the next column.',
+             'Tu as écrit chaque colonne, mais tu as oublié de reporter la retenue dans la colonne suivante.'),
+            (str(result + 10), 'extra_carry', 'You added a carry that was not there. Check each column again.',
+             'Tu as ajouté une retenue en trop. Revérifie chaque colonne.'),
+        ]
+    cands += [
         (str(a - b if a >= b else b - a), 'wrong_operation', 'You subtracted instead of adding!', "Tu as soustrait au lieu d'additionner !"),
-        (str(a % 10 + b % 10), 'digit_error', "You added just the units digits — don't forget the rest!", "Tu n'as additionné que les unités — n'oublie pas le reste !"),
-        (str(result + 100), 'place_value', "Check your place values — you're off by 100.", 'Vérifie tes valeurs de position — tu t\'es trompé(e) de 100.'),
-    ])
+        (str(result - 1), 'off_by_one', 'Very close! You are 1 away. Add the ones column again.',
+         'Très proche ! Tu es à 1 près. Refais la colonne des unités.'),
+        (str(result + 1), 'off_by_one', 'Very close! You are 1 away. Add the ones column again.',
+         'Très proche ! Tu es à 1 près. Refais la colonne des unités.'),
+        (str(a % 10 + b % 10), 'digit_error', "You added just the ones digits — don't forget the other columns!",
+         "Tu n'as additionné que les unités — n'oublie pas les autres colonnes !"),
+        (str(result + 100), 'place_value', 'Check how you lined up the columns — you are off by 100.',
+         'Vérifie l’alignement des colonnes — tu t’es trompé(e) de 100.'),
+    ]
+    choices = _tagged_shuffle_mc(str(result), cands)
+    steps_fr, steps_en = column.add_steps(a, b)
     return {
         'q_type':        'multiple_choice',
         'prompt_en':     f'What is {a} + {b}?',
         'prompt_fr':     f'Combien font {a} + {b} ?',
-        'hint_en':       f'Add {a} and {b} together.',
-        'hint_fr':       f'Additionnez {a} et {b}.',
+        'hint_en':       'Line up the digits, then add column by column starting with the ones.',
+        'hint_fr':       'Aligne les chiffres, puis additionne colonne par colonne en commençant par les unités.',
         'shape_data':    _expr_shape(a, b, '+', level),
         'choices':       choices,
         'correct_answers': [str(result)],
         'time_limit':    30,
         'points':        1,
-        'explanation_en': (
-            f'Step 1: Write the numbers one above the other, lining up place values.\n'
-            f'Step 2: Add each column from right to left, carrying when needed.\n'
-            f'Answer: {a} + {b} = {result}'
-        ),
-        'explanation_fr': (
-            f'Étape 1 : Écris les nombres l\'un au-dessus de l\'autre en alignant les rangs.\n'
-            f'Étape 2 : Additionne chaque colonne de droite à gauche, en retenant si nécessaire.\n'
-            f'Réponse : {a} + {b} = {result}'
-        ),
+        'explanation_en': '\n'.join(steps_en + [f'Answer: {a} + {b} = {result}']),
+        'explanation_fr': '\n'.join(steps_fr + [f'Réponse : {a} + {b} = {result}']),
     }
 
 
@@ -72,35 +79,42 @@ def subtract_gen(level='medium'):
     result = random.randint(1, hi - lo)
     b      = random.randint(lo, hi - result)
     a      = result + b
-    choices = _tagged_shuffle_mc(str(result), [
-        (str(result + 1), 'off_by_one', 'Very close! Check your borrowing.', 'Très proche ! Vérifie ton emprunt.'),
-        (str(result + 10), 'place_value', 'Watch out for place values when borrowing tens.', 'Attention aux valeurs de position lors de l\'emprunt des dizaines.'),
-        (str(result + 100), 'place_value', "Check your place values — you're off by 100.", 'Vérifie tes valeurs de position — tu t\'es trompé(e) de 100.'),
+    borrow = column.has_borrow(a, b)
+    cands = []
+    if borrow:
+        cands += [
+            (str(column.sub_smaller_from_larger(a, b)), 'smaller_from_larger',
+             'In a column you took the small digit from the big one, even when it was on top. '
+             'When the top digit is smaller, exchange 1 from the next column first.',
+             'Dans une colonne, tu as enlevé le petit chiffre du grand, même s’il était en haut. '
+             'Quand le chiffre du haut est plus petit, échange d’abord 1 de la colonne suivante.'),
+            (str(result + 10), 'forgot_borrow', 'You exchanged a ten but did not take it away from the tens column.',
+             'Tu as échangé une dizaine, mais tu ne l’as pas enlevée de la colonne des dizaines.'),
+        ]
+    cands += [
         (str(a + b), 'wrong_operation', 'You added instead of subtracting!', 'Tu as additionné au lieu de soustraire !'),
+        (str(result + 1), 'off_by_one', 'Very close! You are 1 away. Do the ones column again.',
+         'Très proche ! Tu es à 1 près. Refais la colonne des unités.'),
         (str(b), 'wrong_operation', 'You used the subtracted number instead of the result!', 'Tu as utilisé le nombre soustrait au lieu du résultat !'),
         (str(a), 'wrong_operation', 'You used the starting number instead of computing the difference!', 'Tu as utilisé le nombre de départ au lieu de calculer la différence !'),
-    ])
+        (str(result + 100), 'place_value', 'Check how you lined up the columns — you are off by 100.',
+         'Vérifie l’alignement des colonnes — tu t’es trompé(e) de 100.'),
+    ]
+    choices = _tagged_shuffle_mc(str(result), cands)
+    steps_fr, steps_en = column.sub_steps(a, b)
     return {
         'q_type':        'multiple_choice',
         'prompt_en':     f'What is {a} − {b}?',
         'prompt_fr':     f'Combien font {a} − {b} ?',
-        'hint_en':       f'Subtract {b} from {a}.',
-        'hint_fr':       f'Soustrayez {b} de {a}.',
+        'hint_en':       'Line up the digits and start with the ones. If the top digit is smaller, exchange 1 from the next column.',
+        'hint_fr':       'Aligne les chiffres et commence par les unités. Si le chiffre du haut est plus petit, échange 1 de la colonne suivante.',
         'shape_data':    _expr_shape(a, b, '−', level),
         'choices':       choices,
         'correct_answers': [str(result)],
         'time_limit':    30,
         'points':        1,
-        'explanation_en': (
-            f'Step 1: Write {a} − {b}, aligning place values.\n'
-            f'Step 2: Subtract each column from right to left, borrowing when needed.\n'
-            f'Answer: {a} − {b} = {result}'
-        ),
-        'explanation_fr': (
-            f'Étape 1 : Écris {a} − {b} en alignant les rangs.\n'
-            f'Étape 2 : Soustrait chaque colonne de droite à gauche, en empruntant si nécessaire.\n'
-            f'Réponse : {a} − {b} = {result}'
-        ),
+        'explanation_en': '\n'.join(steps_en + [f'Answer: {a} − {b} = {result}']),
+        'explanation_fr': '\n'.join(steps_fr + [f'Réponse : {a} − {b} = {result}']),
     }
 
 
@@ -130,7 +144,7 @@ def multiply_gen(level='medium'):
         'prompt_en':     f'What is {a} × {b}?',
         'prompt_fr':     f'Combien font {a} × {b} ?',
         'hint_en':       f'Multiply {a} by {b}.',
-        'hint_fr':       f'Multipliez {a} par {b}.',
+        'hint_fr':       f'Multiplie {a} par {b}.',
         'shape_data':    _expr_shape(a, b, '×', level),
         'choices':       choices,
         'correct_answers': [str(result)],
@@ -228,7 +242,7 @@ def decimal_add_gen(level='medium'):
         'prompt_en':     f'What is {a_s} + {b_s}?',
         'prompt_fr':     f'Combien font {a_s} + {b_s} ?',
         'hint_en':       'Line up the decimal points when adding.',
-        'hint_fr':       "Alignez les virgules d\u00e9cimales lors de l\u2019addition.",
+        'hint_fr':       "Aligne les virgules d\u00e9cimales lors de l\u2019addition.",
         'shape_data':    [{'type': 'expression', 'op1': a_s, 'operator': '+',
                            'op2': b_s, 'result': '?', 'format': 'horizontal'}],
         'choices':       choices,
@@ -271,7 +285,7 @@ def decimal_subtract_gen(level='medium'):
         'prompt_en':     f'What is {a_s} − {b_s}?',
         'prompt_fr':     f'Combien font {a_s} − {b_s} ?',
         'hint_en':       'Line up the decimal points when subtracting.',
-        'hint_fr':       'Alignez les virgules décimales lors de la soustraction.',
+        'hint_fr':       'Aligne les virgules décimales lors de la soustraction.',
         'shape_data':    [{'type': 'expression', 'op1': a_s, 'operator': '−',
                            'op2': b_s, 'result': '?', 'format': 'horizontal'}],
         'choices':       choices,
@@ -285,7 +299,7 @@ def decimal_subtract_gen(level='medium'):
         ),
         'explanation_fr': (
             f'Étape 1 : Aligne les virgules : {a_s} − {b_s}.\n'
-            f'Étape 2 : Soustrait de droite à gauche, en empruntant si nécessaire.\n'
+            f'Étape 2 : Soustrais de droite à gauche, en empruntant si nécessaire.\n'
             f'Réponse : {a_s} − {b_s} = {r_s}'
         ),
     }
@@ -321,7 +335,7 @@ def decimal_multiply_gen(level='medium'):
         'prompt_en':     f'What is {a_s} × {b_s}?',
         'prompt_fr':     f'Combien font {a_s} × {b_s} ?',
         'hint_en':       'Multiply as integers, then count total decimal places.',
-        'hint_fr':       'Multipliez comme des entiers, puis comptez les décimales.',
+        'hint_fr':       'Multiplie comme des entiers, puis compte les décimales.',
         'shape_data':    [{'type': 'expression', 'op1': a_s, 'operator': '×',
                            'op2': b_s, 'result': '?', 'format': 'horizontal'}],
         'choices':       choices,
@@ -371,7 +385,7 @@ def decimal_divide_gen(level='medium'):
         'prompt_en':     f'What is {a_s} ÷ {b_s}?',
         'prompt_fr':     f'Combien font {a_s} ÷ {b_s} ?',
         'hint_en':       'Divide as integers, then adjust the decimal point.',
-        'hint_fr':       'Divisez comme des entiers, puis ajustez la virgule décimale.',
+        'hint_fr':       'Divise comme des entiers, puis ajuste la virgule décimale.',
         'shape_data':    [{'type': 'expression', 'op1': a_s, 'operator': '÷',
                            'op2': b_s, 'result': '?', 'format': 'horizontal'}],
         'choices':       choices,

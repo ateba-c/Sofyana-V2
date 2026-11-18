@@ -96,9 +96,9 @@ def fraction_add_gen(level='medium'):
     return {
         'q_type':         'multiple_choice',
         'prompt_en':      f'Calculate: {a_s} + {b_s}',
-        'prompt_fr':      f'Calculez : {a_s} + {b_s}',
+        'prompt_fr':      f'Calcule : {a_s} + {b_s}',
         'hint_en':        'Find a common denominator first, then add the numerators.',
-        'hint_fr':        'Trouvez un dénominateur commun, puis additionnez les numérateurs.',
+        'hint_fr':        'Trouve un dénominateur commun, puis additionne les numérateurs.',
         'shape_data':     _frac_shape(n1, d1, '+', n2, d2),
         'choices':        choices,
         'correct_answers': [rs],
@@ -176,9 +176,9 @@ def fraction_subtract_gen(level='medium'):
     return {
         'q_type':         'multiple_choice',
         'prompt_en':      f'Calculate: {a_s} − {b_s}',
-        'prompt_fr':      f'Calculez : {a_s} − {b_s}',
+        'prompt_fr':      f'Calcule : {a_s} − {b_s}',
         'hint_en':        'Find a common denominator, then subtract the numerators.',
-        'hint_fr':        'Trouvez un dénominateur commun, puis soustrayez les numérateurs.',
+        'hint_fr':        'Trouve un dénominateur commun, puis soustrais les numérateurs.',
         'shape_data':     _frac_shape(n1, d1, '−', n2, d2),
         'choices':        choices,
         'correct_answers': [rs],
@@ -193,7 +193,7 @@ def fraction_subtract_gen(level='medium'):
         'explanation_fr': (
             f'Étape 1 : Trouve un dénominateur commun pour {d1} et {d2}.\n'
             f'Étape 2 : Convertis les deux fractions au même dénominateur.\n'
-            f'Étape 3 : Soustrait les numérateurs, garde le dénominateur, puis simplifie.\n'
+            f'Étape 3 : Soustrais les numérateurs, garde le dénominateur, puis simplifie.\n'
             f'Réponse : {a_s} − {b_s} = {rs}'
         ),
     }
@@ -250,9 +250,9 @@ def fraction_multiply_gen(level='medium'):
     return {
         'q_type':         'multiple_choice',
         'prompt_en':      f'Calculate: {a_s} × {b_s}',
-        'prompt_fr':      f'Calculez : {a_s} × {b_s}',
+        'prompt_fr':      f'Calcule : {a_s} × {b_s}',
         'hint_en':        'Multiply numerators together and denominators together.',
-        'hint_fr':        'Multipliez les numérateurs entre eux et les dénominateurs entre eux.',
+        'hint_fr':        'Multiplie les numérateurs entre eux et les dénominateurs entre eux.',
         'shape_data':     _frac_shape(n1, d1, '×', n2, d2),
         'choices':        choices,
         'correct_answers': [rs],
@@ -320,9 +320,9 @@ def fraction_divide_gen(level='medium'):
     return {
         'q_type':         'multiple_choice',
         'prompt_en':      f'Calculate: {a_s} ÷ {b_s}',
-        'prompt_fr':      f'Calculez : {a_s} ÷ {b_s}',
+        'prompt_fr':      f'Calcule : {a_s} ÷ {b_s}',
         'hint_en':        'Multiply by the reciprocal: flip the second fraction, then multiply.',
-        'hint_fr':        "Multipliez par l'inverse : retournez la deuxième fraction, puis multipliez.",
+        'hint_fr':        "Multiplie par l'inverse : retourne la deuxième fraction, puis multiplie.",
         'shape_data':     _frac_shape(n1, d1, '÷', n2, d2),
         'choices':        choices,
         'correct_answers': [rs],

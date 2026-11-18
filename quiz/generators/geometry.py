@@ -67,7 +67,7 @@ def geometry_area_gen(level='medium'):
         ]
         choices = _tagged_shuffle_mc(result_s, tagged_candidates)
         prompt_en = f'Find the area of a rectangle with width {w} and height {h}.'
-        prompt_fr = f"Trouvez l\u2019aire d\u2019un rectangle de largeur {w} et de hauteur {h}."
+        prompt_fr = f"Trouve l\u2019aire d\u2019un rectangle de largeur {w} et de hauteur {h}."
         hint_en = 'Area of a rectangle = width \u00d7 height'
         hint_fr = "Aire d\u2019un rectangle = largeur \u00d7 hauteur"
         expl_en = (f'Step 1: Use the formula: Area = width \u00d7 height.\n'
@@ -128,7 +128,7 @@ def geometry_area_gen(level='medium'):
         ]
         choices = _tagged_shuffle_mc(result_s, tagged_candidates)
         prompt_en = f'Find the area of a square with side length {s}.'
-        prompt_fr = f"Trouvez l\u2019aire d\u2019un carr\u00e9 de c\u00f4t\u00e9 {s}."
+        prompt_fr = f"Trouve l\u2019aire d\u2019un carr\u00e9 de c\u00f4t\u00e9 {s}."
         hint_en = 'Area of a square = side\u00b2'
         hint_fr = "Aire d\u2019un carr\u00e9 = c\u00f4t\u00e9\u00b2"
         expl_en = (f'Step 1: Use the formula: Area = side\u00b2.\n'
@@ -192,7 +192,7 @@ def geometry_area_gen(level='medium'):
         ]
         choices = _tagged_shuffle_mc(result_s, tagged_candidates)
         prompt_en = f'Find the area of a right triangle with legs {a} and {b}.'
-        prompt_fr = f"Trouvez l\u2019aire d\u2019un triangle rectangle de c\u00f4t\u00e9s {a} et {b}."
+        prompt_fr = f"Trouve l\u2019aire d\u2019un triangle rectangle de c\u00f4t\u00e9s {a} et {b}."
         hint_en = 'Area of a triangle = \u00bd \u00d7 base \u00d7 height'
         hint_fr = "Aire d\u2019un triangle = \u00bd \u00d7 base \u00d7 hauteur"
         expl_en = (f'Step 1: Use the formula: Area = \u00bd \u00d7 base \u00d7 height.\n'
@@ -244,7 +244,7 @@ def geometry_area_gen(level='medium'):
         ]
         choices = _tagged_shuffle_mc(result_s, tagged_candidates)
         prompt_en = f'Find the area of a circle with radius {r}. Express in terms of \u03c0.'
-        prompt_fr = f"Trouvez l\u2019aire d\u2019un cercle de rayon {r}. Exprimez en termes de \u03c0."
+        prompt_fr = f"Trouve l\u2019aire d\u2019un cercle de rayon {r}. Exprimez en termes de \u03c0."
         hint_en = 'Area of a circle = \u03c0r\u00b2'
         hint_fr = "Aire d\u2019un cercle = \u03c0r\u00b2"
         expl_en = (f'Step 1: Use the formula: Area = \u03c0 \u00d7 r\u00b2.\n'
@@ -327,7 +327,7 @@ def geometry_perimeter_gen(level='medium'):
         ]
         choices = _tagged_shuffle_mc(result_s, tagged_candidates)
         prompt_en = f'Find the perimeter of a rectangle with width {w} and height {h}.'
-        prompt_fr = f"Trouvez le p\u00e9rim\u00e8tre d\u2019un rectangle de largeur {w} et de hauteur {h}."
+        prompt_fr = f"Trouve le p\u00e9rim\u00e8tre d\u2019un rectangle de largeur {w} et de hauteur {h}."
         hint_en = 'Perimeter of a rectangle = 2 \u00d7 (width + height)'
         hint_fr = "P\u00e9rim\u00e8tre d\u2019un rectangle = 2 \u00d7 (largeur + hauteur)"
         expl_en = (f'Step 1: Use the formula: Perimeter = 2 \u00d7 (width + height).\n'
@@ -390,7 +390,7 @@ def geometry_perimeter_gen(level='medium'):
         ]
         choices = _tagged_shuffle_mc(result_s, tagged_candidates)
         prompt_en = f'Find the perimeter of a square with side length {s}.'
-        prompt_fr = f"Trouvez le p\u00e9rim\u00e8tre d\u2019un carr\u00e9 de c\u00f4t\u00e9 {s}."
+        prompt_fr = f"Trouve le p\u00e9rim\u00e8tre d\u2019un carr\u00e9 de c\u00f4t\u00e9 {s}."
         hint_en = 'Perimeter of a square = 4 \u00d7 side'
         hint_fr = "P\u00e9rim\u00e8tre d\u2019un carr\u00e9 = 4 \u00d7 c\u00f4t\u00e9"
         expl_en = (f'Step 1: Use the formula: Perimeter = 4 \u00d7 side.\n'
@@ -451,7 +451,7 @@ def geometry_perimeter_gen(level='medium'):
         ]
         choices = _tagged_shuffle_mc(result_s, tagged_candidates)
         prompt_en = f'Find the perimeter of an equilateral triangle with side length {s}.'
-        prompt_fr = f"Trouvez le p\u00e9rim\u00e8tre d\u2019un triangle \u00e9quilat\u00e9ral de c\u00f4t\u00e9 {s}."
+        prompt_fr = f"Trouve le p\u00e9rim\u00e8tre d\u2019un triangle \u00e9quilat\u00e9ral de c\u00f4t\u00e9 {s}."
         hint_en = 'An equilateral triangle has 3 equal sides. Perimeter = 3 \u00d7 side'
         hint_fr = "Un triangle \u00e9quilat\u00e9ral a 3 c\u00f4t\u00e9s \u00e9gaux. P\u00e9rim\u00e8tre = 3 \u00d7 c\u00f4t\u00e9"
         expl_en = (f'Step 1: An equilateral triangle has 3 equal sides of length {s}.\n'
@@ -507,7 +507,7 @@ def geometry_perimeter_gen(level='medium'):
         ]
         choices = _tagged_shuffle_mc(result_s, tagged_candidates)
         prompt_en = f'Find the circumference of a circle with radius {r}. Express in terms of \u03c0.'
-        prompt_fr = f"Trouvez la circonf\u00e9rence d\u2019un cercle de rayon {r}. Exprimez en termes de \u03c0."
+        prompt_fr = f"Trouve la circonf\u00e9rence d\u2019un cercle de rayon {r}. Exprimez en termes de \u03c0."
         hint_en = 'Circumference = 2\u03c0r'
         hint_fr = 'Circonf\u00e9rence = 2\u03c0r'
         expl_en = (f'Step 1: Use the formula: Circumference = 2\u03c0r.\n'

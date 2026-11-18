@@ -15,6 +15,7 @@ from .models import QuizSet, Question, StudentSession, Student, ProblemInteracti
 from .generators import GENERATORS, LEVEL_NAMES, generator_for
 from .taxonomy import topic_groups, topic_meta, skill_map, answer_type_for, available_grades
 from .answers import check_answer, infer_answer_type, input_spec
+from .diagnose import diagnose, prompt_numbers
 from .labels import resolve_lang, localize_problem
 from . import facts, widgets
 
@@ -688,8 +689,25 @@ def practice_check(request, topic):
             error_type = chosen.get('error_type', '')
             fb_key = f'feedback_{lang}' if lang == 'fr' else 'feedback_en'
             misconception_feedback = chosen.get(fb_key) or chosen.get('feedback_en', '')
+            if not misconception_feedback:
+                # Generator left this distractor untagged: diagnose it from the numbers.
+                right = next((c for c in q_data['choices'] if c.get('correct')), None)
+                d = right and diagnose(chosen.get('label', ''), right.get('label', ''),
+                                       prompt_numbers(q_data.get(f'prompt_{lang}') or q_data.get('prompt_en', '')))
+                if d:
+                    misconception_feedback = d[f'feedback_{lang}'] if lang == 'fr' else d['feedback_en']
+                    if error_type in ('', 'distractor'):
+                        error_type = d['error_type']
         except (IndexError, KeyError, TypeError):
             pass
+
+    elif q_type == 'text_input' and not correct and answer:
+        keys = q_data.get('correct_answers') or []
+        d = keys and diagnose(answer, keys[0],
+                              prompt_numbers(q_data.get(f'prompt_{lang}') or q_data.get('prompt_en', '')))
+        if d:
+            error_type = d['error_type']
+            misconception_feedback = d[f'feedback_{lang}'] if lang == 'fr' else d['feedback_en']
 
     elif q_type in ('ordering', 'sorting'):
         try:

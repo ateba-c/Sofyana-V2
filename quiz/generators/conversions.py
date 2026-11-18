@@ -88,11 +88,11 @@ def _build_conversion(table, level, easy_indices, hard_indices):
     return {
         'q_type':         'text_input',
         'prompt_en':      f'Convert {v_str} {from_u} to {to_u}. Give the answer in {to_u}.',
-        'prompt_fr':      f'Convertissez {v_str} {from_u} en {to_u}. Donnez la réponse en {to_u}.',
+        'prompt_fr':      f'Convertis {v_str} {from_u} en {to_u}. Donnez la réponse en {to_u}.',
         'hint_en':        f'Multiply by {factor:g} to convert from {from_u} to {to_u}.'
                           if factor >= 1 else
                           f'Divide by {1/factor:g} to convert from {from_u} to {to_u}.',
-        'hint_fr':        f'Multipliez par {factor:g} pour convertir de {from_u} en {to_u}.'
+        'hint_fr':        f'Multiplie par {factor:g} pour convertir de {from_u} en {to_u}.'
                           if factor >= 1 else
                           f'Divisez par {1/factor:g} pour convertir de {from_u} en {to_u}.',
         'shape_data':     [],
@@ -229,7 +229,7 @@ def _conversion_match(table_name, level):
         prompt_en = 'Match each measurement to its equivalent.'
         prompt_fr = 'Associez chaque mesure à son équivalent.'
         hint_en   = 'Use the conversion factors: 1 km = 1000 m, 1 m = 100 cm, 1 cm = 10 mm.'
-        hint_fr   = 'Utilisez les facteurs : 1 km = 1000 m, 1 m = 100 cm, 1 cm = 10 mm.'
+        hint_fr   = 'Utilise les facteurs : 1 km = 1000 m, 1 m = 100 cm, 1 cm = 10 mm.'
 
     elif table_name == 'mass':
         if level == 'easy':
@@ -255,7 +255,7 @@ def _conversion_match(table_name, level):
         prompt_en = 'Match each mass to its equivalent.'
         prompt_fr = 'Associez chaque masse à son équivalent.'
         hint_en   = 'Use the conversion factors: 1 kg = 1000 g, 1 g = 1000 mg.'
-        hint_fr   = 'Utilisez les facteurs : 1 kg = 1000 g, 1 g = 1000 mg.'
+        hint_fr   = 'Utilise les facteurs : 1 kg = 1000 g, 1 g = 1000 mg.'
 
     else:  # volume
         if level == 'easy':
@@ -281,7 +281,7 @@ def _conversion_match(table_name, level):
         prompt_en = 'Match each volume to its equivalent.'
         prompt_fr = 'Associez chaque volume à son équivalent.'
         hint_en   = 'Use the conversion factors: 1 kL = 1000 L, 1 L = 1000 mL.'
-        hint_fr   = 'Utilisez les facteurs : 1 kL = 1000 L, 1 L = 1000 mL.'
+        hint_fr   = 'Utilise les facteurs : 1 kL = 1000 L, 1 L = 1000 mL.'
 
     explanation_en = 'Correct pairs:\n' + '\n'.join(
         f'{p["left"]} = {p["right"]}' for p in pairs

@@ -8,12 +8,10 @@
      data-total="{{ total }}"
      data-correct-count="{{ correct_count }}"
      data-stars-earned="{{ stars_earned }}"
-     {% if not suggested_action %}
      hx-get="{% url 'quiz:practice_next' topic %}?lang={{ lang }}&level={{ level }}"
-     hx-trigger="load delay:1500ms"
+     hx-trigger="next-question"
      hx-target="#practice-area"
-     hx-swap="outerHTML"
-     {% endif %}>
+     hx-swap="outerHTML">
 
   {% if resolution_just_unlocked %}
   <div class="rounded-2xl border-2 border-amber bg-amber-light px-4 py-3 flex flex-wrap items-center justify-between gap-3 animate-pop">
@@ -73,8 +71,13 @@
     <div class="px-4 py-3 rounded-xl border font-mono text-sm font-bold
                 {% if correct %}border-lime/50 bg-lime-light text-lime-dark
                 {% else %}border-pink/40 bg-pink-light text-pink-dark{% endif %}">
-      {% if lang == 'fr' %}Votre réponse :{% else %}Your answer:{% endif %} {{ answer }}
+      {% if lang == 'fr' %}Ta réponse :{% else %}Your answer:{% endif %} {{ answer }} {{ correct|yesno:"✓,✗" }}
     </div>
+    {% if not correct and question.correct_answers %}
+    <div class="mt-1.5 px-4 py-3 rounded-xl border border-lime/50 bg-lime-light text-lime-dark font-mono text-sm font-bold">
+      {% if lang == 'fr' %}Bonne réponse :{% else %}Right answer:{% endif %} {{ question.correct_answers.0 }} ✓
+    </div>
+    {% endif %}
 
     {% elif question.q_type == 'ordering' or question.q_type == 'sorting' %}
     <div class="space-y-2">
@@ -156,11 +159,17 @@
   </div>
 
   <!-- ── Layer 2: Worked solution (wrong answers only) ──────────────────── -->
-  {% if not correct and explanation %}
-  <div class="rounded-xl border border-brand-light bg-soft p-4">
-    <p class="text-xs font-extrabold text-brand uppercase tracking-wide mb-3">
-      {% if lang == 'fr' %}Explication étape par étape{% else %}Step-by-step explanation{% endif %}
-    </p>
+  {% if explanation %}
+  {# Wrong: the worked solution is open.  Right: one tap away ("why is it right?"), and opening it pauses auto-advance. #}
+  <details class="rounded-xl border border-brand-light bg-soft p-4 group" {% if not correct %}open{% endif %}
+           id="pq-explanation">
+    <summary class="cursor-pointer list-none text-xs font-extrabold text-brand uppercase tracking-wide {% if not correct %}mb-3{% endif %} group-open:mb-3">
+      {% if correct %}
+        💡 {% if lang == 'fr' %}Pourquoi c'est juste ?{% else %}Why is it right?{% endif %}
+      {% else %}
+        {% if lang == 'fr' %}Explication étape par étape{% else %}Step-by-step explanation{% endif %}
+      {% endif %}
+    </summary>
     <ol class="space-y-1.5 list-none">
       {% for step in explanation|split_lines %}
       <li class="flex items-start gap-2 text-sm text-ink">
@@ -169,7 +178,7 @@
       </li>
       {% endfor %}
     </ol>
-  </div>
+  </details>
   {% endif %}
 
   <!-- ── Fact fluency: facts still to review (they come back more often) ── -->
@@ -278,14 +287,58 @@
   </script>
   {% endif %}
 
-  <!-- Auto-advance notice (only when no routing suggestion shown) -->
+  <!-- Next question.  A wrong answer never auto-advances: the child reads the
+       explanation at their own pace.  A right answer moves on after 2.5 s unless
+       the child opens "why is it right?". -->
   {% if not suggested_action %}
-  <p class="text-xs text-brand/60 text-center font-bold">
-    {% if lang == 'fr' %}Prochaine question dans 1,5 s…{% else %}Next question in 1.5 s…{% endif %}
-  </p>
+  <div class="flex flex-col items-center gap-1 pt-1">
+    <button type="button" id="pq-next"
+            onclick="htmx.trigger('#practice-area', 'next-question')"
+            class="rounded-xl bg-brand px-6 py-3 text-sm font-black text-white shadow-warm hover:bg-brand-dark transition">
+      {% if lang == 'fr' %}Question suivante →{% else %}Next question →{% endif %}
+    </button>
+    {% if correct %}
+    <p id="pq-auto-note" class="text-xs text-brand/60 font-bold">
+      {% if lang == 'fr' %}Suite automatique dans quelques secondes…{% else %}Moving on in a few seconds…{% endif %}
+    </p>
+    {% endif %}
+  </div>
   {% endif %}
 
 </div>
+
+{% if not suggested_action %}
+<script>
+  (function () {
+    var area = document.getElementById('practice-area');
+    var timer = null;
+    {% if correct %}
+    timer = setTimeout(function () { htmx.trigger(area, 'next-question'); }, 2500);
+    var ex = document.getElementById('pq-explanation');
+    if (ex) ex.addEventListener('toggle', function () {
+      if (ex.open && timer) {
+        clearTimeout(timer); timer = null;
+        var note = document.getElementById('pq-auto-note'); if (note) note.remove();
+      }
+    });
+    {% endif %}
+    // Enter = next question (after a short delay so the Enter that submitted the answer doesn't skip it).
+    var armed = false; setTimeout(function () { armed = true; }, 600);
+    function onKey(e) {
+      if (!document.body.contains(area)) { document.removeEventListener('keydown', onKey); return; }
+      if (armed && e.key === 'Enter' && !e.target.closest('summary')) {
+        e.preventDefault(); if (timer) clearTimeout(timer);
+        document.removeEventListener('keydown', onKey);
+        htmx.trigger(area, 'next-question');
+      }
+    }
+    document.addEventListener('keydown', onKey);
+    {% if not correct %}
+    var btn = document.getElementById('pq-next'); if (btn) btn.focus({ preventScroll: true });
+    {% endif %}
+  })();
+</script>
+{% endif %}
 
 <script>
   // Scroll result into view on mobile so explanation is always readable without scrolling
