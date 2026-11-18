@@ -184,18 +184,41 @@ _BENCH = [('égale à 0', 'equal to 0'), ('entre 0 et ½', 'between 0 and ½'), 
           ('entre ½ et 1', 'between ½ and 1'), ('égale à 1', 'equal to 1'), ('plus grande que 1', 'greater than 1')]
 
 
-def g4_fraction_benchmark_gen(level='medium'):
-    if level == 'easy':
-        d = random.choice([2, 4, 6, 8, 10])
-        n = random.randint(1, d)
-    elif level == 'medium':
-        d = random.randint(3, 12)
-        n = random.randint(1, d)
+# Feedback for a wrong category: what WOULD have to be true for it.
+_BENCH_FB = [('Only a numerator of 0 makes a fraction equal to 0.', 'Seul un numérateur égal à 0 donne une fraction égale à 0.'),
+             ('For that, twice the numerator would have to be smaller than the denominator.', 'Pour cela, le double du numérateur devrait être plus petit que le dénominateur.'),
+             ('For that, twice the numerator would have to equal the denominator.', 'Pour cela, le double du numérateur devrait être égal au dénominateur.'),
+             ('For that, the numerator would have to be smaller than the denominator, and its double larger.', 'Pour cela, le numérateur devrait être plus petit que le dénominateur, et son double plus grand.'),
+             ('For that, the numerator would have to equal the denominator.', 'Pour cela, le numérateur devrait être égal au dénominateur.'),
+             ('For that, the numerator would have to be larger than the denominator.', 'Pour cela, le numérateur devrait être plus grand que le dénominateur.')]
+
+
+def _bench_fraction(level):
+    """(n, d) drawn by CATEGORY so « between » cases are as frequent as « equal » ones,
+    and never the benchmark ½ itself."""
+    cats = ['lt_half', 'lt_half', 'half', 'gt_half', 'gt_half', 'one']
+    if level != 'hard':
+        cats += ['zero'] if random.random() < 0.15 else []
     else:
-        d = random.randint(3, 12)
-        n = random.randint(1, 2 * d)
-    if level != 'hard' and random.random() < 0.1:
-        n = 0
+        cats += ['gt_one', 'gt_one']
+    cat = random.choice(cats)
+    d = random.choice([4, 6, 8, 10, 12]) if level == 'easy' else random.randint(3, 12)
+    if cat == 'half':
+        d = d + d % 2 if d + d % 2 > 2 else 4          # an even denominator, never 1/2 itself
+        return d // 2, d
+    if cat == 'zero':
+        return 0, d
+    if cat == 'one':
+        return d, d
+    if cat == 'lt_half':
+        return random.randint(1, (d - 1) // 2), d
+    if cat == 'gt_half':
+        return random.randint(d // 2 + 1, d - 1), d
+    return random.randint(d + 1, 2 * d), d
+
+
+def g4_fraction_benchmark_gen(level='medium'):
+    n, d = _bench_fraction(level)
     f = Fraction(n, d)
     idx = 0 if n == 0 else 1 if f < Fraction(1, 2) else 2 if f == Fraction(1, 2) else 3 if f < 1 else 4 if f == 1 else 5
     shape = ill.fraction_bars([(n, d)]) if level == 'easy' and n <= d else None
@@ -213,8 +236,10 @@ def g4_fraction_benchmark_gen(level='medium'):
                     f'Compare with 1: {n} {cmp(n, d)} {d}, so {frac(n, d)} {cmp(n, d)} 1.']
     steps_fr.append(f'{frac(n, d)} est {_BENCH[idx][0]}.')
     steps_en.append(f'{frac(n, d)} is {_BENCH[idx][1]}.')
+    wrong = [(b, 'benchmark', _BENCH_FB[i][0], _BENCH_FB[i][1]) for i, b in enumerate(_BENCH) if i != idx]
+    random.shuffle(wrong)
     return mc((f'La fraction **{frac(n, d)}** est…', f'The fraction **{frac(n, d)}** is…'),
-              _BENCH[idx], random.sample([b for i, b in enumerate(_BENCH) if i != idx], len(_BENCH) - 1),
+              _BENCH[idx], wrong,
               ('Compare le double du numérateur au dénominateur (pour ½), puis le numérateur au dénominateur (pour 1).',
                'Compare twice the numerator with the denominator (for ½), then the numerator with the denominator (for 1).'),
               (steps_fr, steps_en), shape=shape)
@@ -294,15 +319,21 @@ def g5_fraction_meanings_gen(level='medium'):
         return mc((f'{who} partage **{n}** {item[0]} également entre **{d}** amis. Quelle part reçoit chaque ami ?',
                    f'{who} shares **{n}** {item[1]} equally among **{d}** friends. How much does each friend get?'),
                   lab(n, d), _distinct_values(lab(n, d), distr),
-                  ('Partager n objets entre d personnes donne n/d à chacun.', 'Sharing n things among d people gives n/d each.'),
-                  ([f'{n} ÷ {d} = {frac(n, d)}'], [f'{n} ÷ {d} = {frac(n, d)}']),
+                  (f'Partage d’abord une seule {item[2]} entre les {d} amis : quelle part de cette {item[2]} chacun reçoit-il ? Combien y a-t-il de {item[0]} ?',
+                   f'First share just one {item[3]} among the {d} friends: what part of it does each one get? How many {item[1]} are there?'),
+                  ([f'Une {item[2]} partagée entre {d} amis : chacun en reçoit {frac(1, d)}.',
+                    f'Avec {n} {item[0]} : {n} × {frac(1, d)} = {frac(n, d)} (c’est aussi {n} ÷ {d}).',
+                    f'Chaque ami reçoit {frac(n, d)} de {item[2]}.'],
+                   [f'One {item[3]} shared among {d} friends: each gets {frac(1, d)}.',
+                    f'With {n} {item[1]}: {n} × {frac(1, d)} = {frac(n, d)} (that is also {n} ÷ {d}).',
+                    f'Each friend gets {frac(n, d)} of a {item[3]}.']),
                   pad=pad)
     if variant == 'division':
         d = random.randint(2, 9)
         n = random.randint(1, 12)
         if n == d:
             n += 1
-        return mc((f'Quelle division donne la fraction **{frac(n, d)}** ?', f'Which division gives the fraction **{frac(n, d)}**?'),
+        return mc((f'Quelle opération correspond à la fraction **{frac(n, d)}** ?', f'Which operation matches the fraction **{frac(n, d)}**?'),
                   f'{n} ÷ {d}',
                   [(f'{d} ÷ {n}', 'swapped', 'The numerator is divided by the denominator.', 'On divise le numérateur par le dénominateur.'),
                    (f'{n} × {d}', 'wrong_operation', 'A fraction bar means "divided by".', 'La barre de fraction veut dire « divisé par ».'),
@@ -313,10 +344,17 @@ def g5_fraction_meanings_gen(level='medium'):
     a, b = random.randint(1, 5), random.randint(1, 6)
     if a == b:
         b += 1
-    kinds = random.choice([(('garçons', 'boys'), ('filles', 'girls'), ('élèves', 'students')),
-                           (('billes rouges', 'red marbles'), ('billes bleues', 'blue marbles'), ('billes', 'marbles'))])
-    return mc((f'Dans un groupe, il y a **{a}** {kinds[0][0]} pour **{b}** {kinds[1][0]}. Quelle fraction des {kinds[2][0]} sont des {kinds[0][0]} ?',
-               f'In a group there are **{a}** {kinds[0][1]} for every **{b}** {kinds[1][1]}. What fraction of the {kinds[2][1]} are {kinds[0][1]}?'),
+    # (plural fr, plural en, singular fr, singular en) — « 1 bille bleue », « 2 billes bleues »
+    kinds, q = random.choice([((('garçons', 'boys', 'garçon', 'boy'), ('filles', 'girls', 'fille', 'girl'), ('élèves', 'students')),
+                               ('Quelle fraction des élèves sont des garçons ?', 'What fraction of the students are boys?')),
+                              ((('billes rouges', 'red marbles', 'bille rouge', 'red marble'), ('billes bleues', 'blue marbles', 'bille bleue', 'blue marble'), ('billes', 'marbles')),
+                               ('Quelle fraction des billes est rouge ?', 'What fraction of the marbles are red?'))])
+
+    def cnt(k, w):
+        return (f'**{k}** {w[0] if k > 1 else w[2]}', f'**{k}** {w[1] if k > 1 else w[3]}')
+    ca, cb = cnt(a, kinds[0]), cnt(b, kinds[1])
+    return mc((f'Dans un groupe, il y a {ca[0]} pour {cb[0]}. {q[0]}',
+               f'In a group there {"are" if a > 1 else "is"} {ca[1]} for every {cb[1]}. {q[1]}'),
               frac(a, a + b),
               [(frac(a, b), 'part_part', 'Divide by the WHOLE group, not by the other part.', 'Divise par le groupe ENTIER, pas par l’autre partie.'),
                (frac(b, a + b), 'other_part', f'The question is about the {kinds[0][1]}.', f'La question porte sur les {kinds[0][0]}.'),

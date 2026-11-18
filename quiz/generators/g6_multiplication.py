@@ -72,8 +72,8 @@ def g6_multiply_gen(level='easy'):
 
 def g6_partial_products_gen(level='easy'):
     a, b = _factors('medium' if level == 'easy' else level)
-    while b % 10 == 0:                     # needs two partial products
-        b += random.randint(1, 9)
+    if b % 10 in (0, 1):                   # two partial products; × 1 would just copy the number
+        b = b - b % 10 + random.randint(2, 9)
     pu, pt = _steps(a, b)
     which = random.choice(['units', 'tens', 'sum']) if level != 'easy' else random.choice(['units', 'tens'])
     if which == 'units':
@@ -96,13 +96,24 @@ def g6_partial_products_gen(level='easy'):
         'sum': ("Le produit final est la somme des deux produits partiels.",
                 'The final product is the sum of the two partial products.'),
     }[which]
+    A, u, t = sc.fmt_n(a), b % 10, b // 10
+    if which == 'units':
+        expl_fr = [f'Le chiffre des unités de {b} est {u}.', f'Produit partiel des unités : {A} × {u} = {sc.fmt_n(pu)}']
+        expl_en = [f'The ones digit of {b} is {u}.', f'Ones partial product: {A} × {u} = {sc.fmt_n(pu)}']
+    elif which == 'tens':
+        expl_fr = [f'Le chiffre des dizaines de {b} est {t} : il vaut {t * 10}.', f'{A} × {t} = {sc.fmt_n(a * t)}, décalé d’un rang (un 0 à droite).',
+                   f'Produit partiel des dizaines : {A} × {t * 10} = {sc.fmt_n(pt)}']
+        expl_en = [f'The tens digit of {b} is {t}: it is worth {t * 10}.', f'{A} × {t} = {sc.fmt_n(a * t)}, shifted one place (a 0 on the right).',
+                   f'Tens partial product: {A} × {t * 10} = {sc.fmt_n(pt)}']
+    else:
+        expl_fr, expl_en = _expl(a, b, 'fr').split('\n'), _expl(a, b, 'en').split('\n')
     return {
         'q_type': 'text_input', 'answer_type': 'integer',
         'prompt_fr': q_fr, 'prompt_en': q_en,
         'hint_fr': hint[0],
         'hint_en': hint[1],
         'show_illustration': False, 'shape_data': [], 'choices': [], 'pairs': [],
-        'explanation_en': _expl(a, b, 'en'), 'explanation_fr': _expl(a, b, 'fr'),
+        'explanation_en': '\n'.join(expl_en), 'explanation_fr': '\n'.join(expl_fr),
         'correct_answers': [str(ans)],
     }
 
@@ -156,6 +167,37 @@ def g6_estimate_product_gen(level='easy'):
     }
 
 
+def _compatible(n):
+    """A friendly rounding for a mental estimate: 2 significant digits when the number
+    starts with 1 or 2 (1 472 → 1 500, 238 → 240), else its leading digit (835 → 800)."""
+    if n < 10:
+        return n
+    lead = int(str(n)[0])
+    p = 10 ** (len(str(n)) - (2 if lead <= 2 else 1))
+    return (n + p // 2) // p * p
+
+
+def _compatible_count(c):
+    """Counts of periods: small ones and 25 are kept (× 12, × 25 are easy), others go to the ten."""
+    return c if c < 15 or c == 25 else (c + 5) // 10 * 10
+
+
+# Same-story facts that are NOT needed (hard level): {n} is filled with a number.
+_RATE_EXTRAS = {
+    'A queen bee': [('La ruche abrite {n} abeilles.', 'The hive is home to {n} bees.', 20_000, 60_000)],
+    'A factory': [("L'usine emploie {n} personnes.", 'The factory employs {n} people.', 40, 300)],
+    'A bakery': [('La boulangerie a {n} employés.', 'The bakery has {n} employees.', 3, 12),
+                 ('La boulangerie ouvre à {n} h.', 'The bakery opens at {n} a.m.', 5, 7)],
+    'A human heart': [('Le cœur pèse environ {n} g.', 'The heart weighs about {n} g.', 250, 350)],
+    'A hummingbird': [('Le colibri pèse environ {n} g.', 'The hummingbird weighs about {n} g.', 3, 6)],
+    'A train': [('Le train a {n} wagons.', 'The train has {n} cars.', 6, 14)],
+    'A print shop': [("L'imprimerie a {n} employés.", 'The print shop has {n} employees.', 5, 30)],
+    'A farm': [('La ferme compte {n} pommiers.', 'The farm has {n} apple trees.', 300, 900)],
+    'A cinema': [('Le cinéma a {n} salles.', 'The cinema has {n} screens.', 4, 12)],
+    'A bee': [('La ruche est à {n} m des fleurs.', 'The hive is {n} m from the flowers.', 200, 900)],
+}
+
+
 def g6_rate_problem_gen(level='easy'):
     subj_fr, subj_en, v_fr, v_en, th_fr, th_en, pkey, lo, hi = random.choice(sc.RATES)
     rate = random.randint(lo, hi)
@@ -166,7 +208,7 @@ def g6_rate_problem_gen(level='easy'):
     story_fr = f"{subj_fr} {v_fr} **{sc.fmt_n(rate)} {th_fr}** {unit_fr}."
     story_en = f"{subj_en} {v_en} **{sc.fmt_n(rate)} {th_en}** {unit_en}."
     ask_estimate = level == 'easy' or (level == 'medium' and random.random() < 0.3)
-    ra, rc = _round_lead(rate), _round_lead(count)
+    ra, rc = _compatible(rate), _compatible_count(count)
     # "combien de œufs" → "combien d'œufs"
     de_th = ("d’" if th_fr[:1].lower() in 'aeiouyhéèêàâîôûœ' else 'de ') + th_fr
     unit_pl_fr = {'day': 'jours', 'minute': 'minutes', 'second': 'secondes', 'hour': 'heures', 'trip': 'sorties'}[pkey]
@@ -178,13 +220,15 @@ def g6_rate_problem_gen(level='easy'):
     conv_en = f'{per_en} = {count} {unit_pl_en}' if converts else ''
     if ask_estimate:
         est = ra * rc
-        pc = 10 ** (len(str(count)) - 1)
+        # Choices at other orders of magnitude: any sensible rounding of the factors
+        # lands on the key, never on a neighbouring choice.
         tagged = [(sc.fmt_n(est * 10), 'magnitude_x10', 'Count the zeros again.', 'Recompte les zéros.'),
                   (sc.fmt_n(max(1, est // 10)), 'magnitude_div10', 'Count the zeros again.', 'Recompte les zéros.'),
-                  (sc.fmt_n(ra + rc), 'added_instead', 'It is a product, not a sum.', "C'est un produit, pas une somme."),
-                  (sc.fmt_n(ra * (count // pc * pc)), 'truncated', f'{count} rounds to {rc}.', f'{count} s’arrondit à {rc}.'),
                   (sc.fmt_n(est * 100), 'magnitude_x100', 'Count the zeros again.', 'Recompte les zéros.'),
-                  (sc.fmt_n(ra), 'forgot_duration', f'Multiply by the number of {unit_pl_en}.', f'Multiplie par le nombre de {unit_pl_fr}.')]
+                  (sc.fmt_n(ra + rc), 'added_instead', 'It is a product, not a sum.', "C'est un produit, pas une somme."),
+                  (sc.fmt_n(ra), 'forgot_duration', f'Multiply by the number of {unit_pl_en}.', f'Multiplie par le nombre de {unit_pl_fr}.'),
+                  (sc.fmt_n(max(1, est // 100)), 'magnitude_div100', 'Count the zeros again.', 'Recompte les zéros.')]
+        tagged = [t for t in tagged if not (est / 3 < int(''.join(ch for ch in t[0] if ch.isdigit())) < est * 3)]
         # The keyed estimate must be the closest choice to the exact answer.
         tagged = _closest_only(est, exact, [t for t in tagged if t[0] != sc.fmt_n(est)])
         lead_fr = f"{conv_fr}. " if converts else ''
@@ -193,18 +237,26 @@ def g6_rate_problem_gen(level='easy'):
             'q_type': 'multiple_choice',
             'prompt_fr': f"{story_fr} Environ combien {de_th} en **{per_fr}** ? Choisis la meilleure estimation.",
             'prompt_en': f"{story_en} About how many {th_en} in **{per_en}**? Choose the best estimate.",
-            'hint_fr': f"{lead_fr}Arrondis : {sc.fmt_n(rate)} ≈ {sc.fmt_n(ra)} et {count} ≈ {rc}.",
-            'hint_en': f"{lead_en}Round: {sc.fmt_n(rate)} ≈ {sc.fmt_n(ra)} and {count} ≈ {rc}.",
+            'hint_fr': f"{lead_fr}Remplace {sc.fmt_n(rate)} par un nombre proche facile à multiplier, puis multiplie par le nombre de {unit_pl_fr}.",
+            'hint_en': f"{lead_en}Replace {sc.fmt_n(rate)} by a nearby number that is easy to multiply, then multiply by the number of {unit_pl_en}.",
             'show_illustration': False, 'shape_data': [],
             'choices': _tagged_shuffle_mc(sc.fmt_n(est), tagged), 'pairs': [],
-            'explanation_en': f'{lead_en}Estimate: {sc.fmt_n(ra)} × {rc} = {sc.fmt_n(est)} (exact: {sc.fmt_n(exact)}).',
-            'explanation_fr': f'{lead_fr}Estimation : {sc.fmt_n(ra)} × {rc} = {sc.fmt_n(est)} (exact : {sc.fmt_n(exact)}).',
+            'explanation_en': '\n'.join(([conv_en] if converts else []) + [
+                f'{sc.fmt_n(rate)} ≈ {sc.fmt_n(ra)}' + (f' and {count} ≈ {rc}' if rc != count else ''),
+                f'{sc.fmt_n(ra)} × {rc} = {sc.fmt_n(est)}',
+                f'Check (exact: {sc.fmt_n(exact)}): the estimate is close.',
+                f'The best estimate is {sc.fmt_n(est)}.']),
+            'explanation_fr': '\n'.join(([conv_fr] if converts else []) + [
+                f'{sc.fmt_n(rate)} ≈ {sc.fmt_n(ra)}' + (f' et {count} ≈ {rc}' if rc != count else ''),
+                f'{sc.fmt_n(ra)} × {rc} = {sc.fmt_n(est)}',
+                f'Vérification (exact : {sc.fmt_n(exact)}) : l’estimation est proche.',
+                f'La meilleure estimation est {sc.fmt_n(est)}.']),
             'correct_answers': [sc.fmt_n(est)],
         }
     extra_fr = extra_en = ''
     if level == 'hard':
         # Deliberate unneeded fact: the hard level trains picking the useful data.
-        d_fr, d_en, dlo, dhi = random.choice(sc.DISTRACTOR_FACTS)
+        d_fr, d_en, dlo, dhi = random.choice(_RATE_EXTRAS[subj_en])
         dn = random.randint(dlo, dhi)
         extra_fr = ' ' + d_fr.format(n=sc.fmt_n(dn))
         extra_en = ' ' + d_en.format(n=sc.fmt_n(dn))
@@ -222,8 +274,8 @@ def g6_rate_problem_gen(level='easy'):
         'q_type': 'text_input', 'answer_type': 'integer',
         'prompt_fr': f"{story_fr}{extra_fr} Combien {de_th} en **{per_fr}** exactement ?",
         'prompt_en': f"{story_en}{extra_en} Exactly how many {th_en} in **{per_en}**?",
-        'hint_fr': f"{first_fr} ({sc.fmt_n(ra)} × {rc} ≈ {sc.fmt_n(ra * rc)}), puis calcule {sc.fmt_n(rate)} × {count}.",
-        'hint_en': f"{first_en} ({sc.fmt_n(ra)} × {rc} ≈ {sc.fmt_n(ra * rc)}), then compute {sc.fmt_n(rate)} × {count}.",
+        'hint_fr': f"{first_fr} le résultat, puis calcule {sc.fmt_n(rate)} × {count}." + (" Une des données ne sert pas." if level == 'hard' else ''),
+        'hint_en': f"{first_en} the result, then compute {sc.fmt_n(rate)} × {count}." + (" One of the facts is not needed." if level == 'hard' else ''),
         'show_illustration': False, 'shape_data': [], 'choices': [], 'pairs': [],
         'explanation_en': expl_en,
         'explanation_fr': expl_fr,

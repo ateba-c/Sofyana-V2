@@ -15,7 +15,8 @@ which the audit lists under reading and locating integers (QC-056→061, QC-136)
 import random
 
 from ..illustrations import Canvas, BLUE, RED, PURPLE, INK, SOFT
-from .kit import mc, typed, ordering
+from .kit import mc, typed, ordering, _base
+from .base import _choice
 
 MINUS = '−'
 
@@ -31,6 +32,11 @@ def ans(n, unit=''):
     if unit:
         out += [f'{s(n)} {unit}', f'{n} {unit}']
     return list(dict.fromkeys(out))
+
+
+def N_(n):
+    """Digit grouping for 5+ digits only would leave « 2500 » next to « 10 000 »: group from 4 digits on."""
+    return f'{n:,}'.replace(',', ' ')
 
 
 def word_fr(n):
@@ -122,10 +128,12 @@ def g6_integer_thermometer_gen(level='easy'):
     """Read thermometers below zero; rises / drops that cross zero (QC-056, 058, 059)."""
     if level in ('easy', 'medium'):
         if level == 'easy':
-            t = random.choice([v for v in range(-20, 21, 5) if v < 0 or random.random() < 0.3])
+            # strictly inside the −20…20 scale: at an end the liquid is empty or full
+            # and « −20 °C or colder? » cannot be read
+            t = random.choice([v for v in range(-15, 16, 5) if v < 0 or random.random() < 0.3])
             shape = thermometer(t, -20, 20, 5)
         else:
-            t = random.choice([v for v in range(-20, 21, 2) if v < 0 or random.random() < 0.3])
+            t = random.choice([v for v in range(-18, 19, 2) if v < 0 or random.random() < 0.3])
             shape = thermometer(t, -20, 20, 10, minor=2)
         return typed(('Quelle température indique ce thermomètre ?', 'What temperature does this thermometer show?'),
                      ans(t, '°C'), 'signed',
@@ -137,7 +145,7 @@ def g6_integer_thermometer_gen(level='easy'):
     city = random.choice(CITIES)
     kind = random.choice(['rise', 'drop', 'gap'])
     if kind == 'rise':
-        a = random.randint(-15, -1)
+        a = random.choice(range(-14, 0, 2))          # on a 2-degree tick of the pictured thermometer
         d = random.randint(2, 20)
         b = a + d
         return typed((f'À {city}, il fait {s(a)} °C le matin. La température monte de {d} degrés. Quelle température fait-il ensuite ?',
@@ -227,8 +235,14 @@ def g6_integer_compare_gen(level='easy'):
     if ctx == 'temp':
         p = (f'Quel symbole complète la phrase ? {s(a)} °C ___ {s(b)} °C', f'Which symbol completes the sentence? {s(a)} °C ___ {s(b)} °C')
     elif ctx == 'sea':
-        p = (f'Un plongeur est à {s(a)} m, un autre à {s(b)} m (0 m = niveau de la mer). Quel symbole va entre les deux altitudes ? {s(a)} ___ {s(b)}',
-             f'One diver is at {s(a)} m, another at {s(b)} m (0 m = sea level). Which symbol goes between the two altitudes? {s(a)} ___ {s(b)}')
+        # a diver is under water (below 0); above the sea it is a gull
+        def who(v, first):
+            fr = ('un plongeur' if v < 0 else 'une mouette') if first else ('un autre plongeur' if v < 0 and a < 0 else 'un plongeur' if v < 0 else 'une mouette')
+            en = ('a diver' if v < 0 else 'a gull') if first else ('another diver' if v < 0 and a < 0 else 'a diver' if v < 0 else 'a gull')
+            return fr, en
+        wa, wb = who(a, True), who(b, False)
+        p = (f'{wa[0].capitalize()} est à {s(a)} m et {wb[0]} à {s(b)} m (0 m = niveau de la mer). Quel symbole va entre les deux altitudes ? {s(a)} ___ {s(b)}',
+             f'{wa[1].capitalize()} is at {s(a)} m and {wb[1]} at {s(b)} m (0 m = sea level). Which symbol goes between the two altitudes? {s(a)} ___ {s(b)}')
     else:
         p = (f'Quel symbole va entre ces deux nombres ? {s(a)} ___ {s(b)}', f'Which symbol goes between these two numbers? {s(a)} ___ {s(b)}')
     big, small = max(a, b), min(a, b)
@@ -237,12 +251,19 @@ def g6_integer_compare_gen(level='easy'):
     why_en = (f'{s(small)} is further left on the number line than {s(big)}' +
               ('; between two negative numbers, the one further from 0 is the smaller.' if big < 0 else '.'))
     other = '>' if sym == '<' else '<'
-    return mc(p, sym, [(other, 'reversed', 'Bigger digits do not mean a bigger negative number.', 'Un plus grand chiffre ne veut pas dire un plus grand nombre négatif.'),
-                       ('=', 'equal', '', '')],
-              ('Imagine les deux nombres sur une droite numérique : le plus à droite est le plus grand.',
-               'Picture both numbers on a number line: the one further right is bigger.'),
-              ([why_fr, f'{s(a)} {sym} {s(b)}'], [why_en, f'{s(a)} {sym} {s(b)}']),
-              pad=lambda: random.choice(['≤', '≥']), answer_type='symbol')
+    # Exactly three choices, <, = and > in that fixed order: offering ≥ or ≤ as well
+    # would make two choices true (−3 < 0 and −3 ≤ 0).
+    rev_fb = (('Bigger digits do not mean a bigger negative number.', 'Un plus grand chiffre ne veut pas dire un plus grand nombre négatif.')
+              if min(a, b) < 0 and max(a, b) < 0 else
+              ('A negative number is always smaller than 0 and than a positive number.', 'Un nombre négatif est toujours plus petit que 0 et qu’un nombre positif.'))
+    by_sym = {sym: _choice(sym, True),
+              other: _choice(other, False, 'reversed', *rev_fb),
+              '=': _choice('=', False, 'equal', f'{s(a)} and {s(b)} are not the same number.', f'{s(a)} et {s(b)} ne sont pas le même nombre.')}
+    return _base('multiple_choice', p,
+                 ('Imagine les deux nombres sur une droite numérique : le plus à droite est le plus grand.',
+                  'Picture both numbers on a number line: the one further right is bigger.'),
+                 ([why_fr, f'{s(a)} {sym} {s(b)}'], [why_en, f'{s(a)} {sym} {s(b)}']),
+                 [sym], choices=[by_sym[c] for c in ('<', '=', '>')], answer_type='symbol')
 
 
 def g6_integer_order_gen(level='easy'):
@@ -279,14 +300,18 @@ def g6_integer_order_gen(level='easy'):
 
 
 _SITUATIONS = [
-    # (fr, en, value)
-    ('un plongeur à {n} m sous le niveau de la mer', 'a diver {n} m below sea level', -1),
-    ('un avion à {n} m au-dessus du niveau de la mer', 'a plane {n} m above sea level', 1),
-    ('le {n}e sous-sol d’un stationnement', 'level {n} of an underground car park', -1),
-    ('le {n}e étage d’un immeuble', 'floor {n} of a building', 1),
-    ('{n} degrés sous zéro', '{n} degrees below zero', -1),
-    ('{n} degrés au-dessus de zéro', '{n} degrees above zero', 1),
+    # (fr, en, sign, realistic values for n)
+    ('un plongeur à {n} m sous le niveau de la mer', 'a diver {n} m below sea level', -1, range(5, 41)),
+    ('un avion à {n} m au-dessus du niveau de la mer', 'a plane {n} m above sea level', 1, range(1_000, 10_001, 500)),
+    ('le {n}e sous-sol d’un stationnement', 'level {n} of an underground car park', -1, range(2, 6)),
+    ('le {n}e étage d’un immeuble', 'floor {n} of a building', 1, range(2, 30)),
+    ('{n} degrés sous zéro', '{n} degrees below zero', -1, range(2, 41)),
+    ('{n} degrés au-dessus de zéro', '{n} degrees above zero', 1, range(2, 36)),
 ]
+
+
+def _sit_k(sit):
+    return random.choice(sit[3])
 
 
 def g6_integer_read_gen(level='easy'):
@@ -294,10 +319,13 @@ def g6_integer_read_gen(level='easy'):
     kind = random.choice(['read', 'sign'] if level == 'easy' else ['situation', 'read', 'opposite'] if level == 'medium' else ['situation', 'opposite', 'which_negative'])
     if kind == 'read':
         n = -random.randint(2, 99)
-        d = [(word_fr(-n), word_en(-n)), (f'{abs(n)} moins', f'{abs(n)} minus'), (word_fr(n - 1), word_en(n - 1))]
+        d = [((word_fr(-n), word_en(-n)), 'sign_dropped', 'The “−” sign counts: the number is less than 0.', 'Le signe « − » compte : le nombre est plus petit que 0.'),
+             ((f'{abs(n)} moins', f'{abs(n)} minus'), 'word_order', 'The sign is read first, before the number.', 'Le signe se lit en premier, avant le nombre.'),
+             ((word_fr(n - 1), word_en(n - 1)), 'misread', 'Read the digits again.', 'Relis les chiffres.')]
         return mc((f'Comment lit-on le nombre {s(n)} ?', f'How do you read the number {s(n)}?'),
                   (word_fr(n), word_en(n)), d,
-                  ('Le signe « − » devant un nombre se lit « moins ».', 'The “−” sign in front of a number is read “negative”.'),
+                  ('Le signe « − » montre un nombre plus petit que 0. Quel mot dit-on pour une température sous zéro ?',
+                   'The “−” sign shows a number less than 0. Which word means “less than zero”?'),
                   (f'{s(n)} se lit « {word_fr(n)} ».', f'{s(n)} is read “{word_en(n)}”.'),
                   pad=lambda: (lambda m: (word_fr(m), word_en(m)))(n + random.choice([-10, 1, 10, 2])))
     if kind == 'sign':
@@ -305,11 +333,12 @@ def g6_integer_read_gen(level='easy'):
         pos = n > 0
         return mc((f'Le nombre {s(n)} est-il positif ou négatif ?', f'Is the number {s(n)} positive or negative?'),
                   ('Positif', 'Positive') if pos else ('Négatif', 'Negative'),
-                  [('Négatif', 'Negative') if pos else ('Positif', 'Positive'), ('Ni l’un ni l’autre', 'Neither')],
+                  [(('Négatif', 'Negative') if pos else ('Positif', 'Positive'), 'sign', 'Look for a “−” sign in front of the number.', 'Cherche un signe « − » devant le nombre.'),
+                   (('Ni l’un ni l’autre', 'Neither'), 'zero', 'Only 0 is neither positive nor negative.', 'Seul 0 n’est ni positif ni négatif.')],
                   ('Un nombre négatif s’écrit avec le signe « − » ; il est plus petit que 0.', 'A negative number is written with a “−” sign; it is less than 0.'),
                   (f'{s(n)} est {"plus grand" if pos else "plus petit"} que 0 : il est {"positif" if pos else "négatif"}.',
                    f'{s(n)} is {"greater" if pos else "less"} than 0, so it is {"positive" if pos else "negative"}.'),
-                  pad=lambda: random.choice([('Égal à zéro', 'Equal to zero'), ('Un nombre décimal', 'A decimal number')]))
+                  pad=lambda: random.choice([('Égal à zéro', 'Equal to zero'), ('Positif et négatif à la fois', 'Both positive and negative')]))
     if kind == 'opposite':
         n = random.choice([v for v in range(-50, 51) if v])
         return typed((f'Quel est l’opposé de {s(n)} ? (le nombre à la même distance de 0, de l’autre côté)',
@@ -324,21 +353,23 @@ def g6_integer_read_gen(level='easy'):
         if sum(x[2] < 0 for x in sits) > 1:
             neg = [x for x in sits if x[2] < 0][0]
             sits = [neg] + [x for x in _SITUATIONS if x[2] > 0][:3]
-        k = random.randint(2, 9)
-        lab = lambda x: (x[0].format(n=k), x[1].format(n=k))
+        ks = {x[0]: _sit_k(x) for x in sits}
+        lab = lambda x: (x[0].format(n=N_(ks[x[0]])), x[1].format(n=N_(ks[x[0]])))
         correct = next(x for x in sits if x[2] < 0)
+        k = ks[correct[0]]
         return mc(('Laquelle de ces situations se représente par un nombre négatif ?', 'Which of these situations is shown with a negative number?'),
-                  lab(correct), [lab(x) for x in sits if x is not correct],
+                  lab(correct), [(lab(x), 'above', 'This one is above the reference (zero, the ground or the sea): positive.',
+                                  'Celle-ci est au-dessus de la référence (zéro, le sol ou la mer) : nombre positif.') for x in sits if x is not correct],
                   ('Sous zéro, sous le sol ou sous le niveau de la mer : nombre négatif.', 'Below zero, below ground or below sea level: negative number.'),
                   (f'« {lab(correct)[0]} » se note {s(-k)}.', f'“{lab(correct)[1]}” is written {s(-k)}.'),
                   pad=lambda: (f'{random.randint(2, 20)} élèves dans une classe', f'{random.randint(2, 20)} students in a class'))
     sit = random.choice(_SITUATIONS)
-    k = random.randint(2, 9) if 'étage' in sit[0] or 'sous-sol' in sit[0] else random.choice(range(5, 205, 5))
+    k = _sit_k(sit)
     v = sit[2] * k
-    return typed((f'Écris un nombre entier pour représenter : {sit[0].format(n=k)}.', f'Write an integer for: {sit[1].format(n=k)}.'),
+    return typed((f'Écris un nombre entier pour représenter : {sit[0].format(n=N_(k))}.', f'Write an integer for: {sit[1].format(n=N_(k))}.'),
                  ans(v) + ([f'+{v}'] if v > 0 else []), 'signed',
                  ('Au-dessus de 0 (ou du sol, ou de la mer) : positif. En dessous : négatif.', 'Above 0 (or ground, or sea level): positive. Below: negative.'),
-                 (f'{"En dessous" if v < 0 else "Au-dessus"} de la référence, donc {s(v)}.', f'{"Below" if v < 0 else "Above"} the reference, so {s(v)}.'))
+                 (f'{"En dessous" if v < 0 else "Au-dessus"} de la référence, donc {MINUS if v < 0 else ""}{N_(abs(v))}.', f'{"Below" if v < 0 else "Above"} the reference, so {MINUS if v < 0 else ""}{N_(abs(v))}.'))
 
 
 def _pt(size, quad=None):

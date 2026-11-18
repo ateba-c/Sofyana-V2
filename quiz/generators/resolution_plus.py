@@ -708,14 +708,16 @@ def powers_story(grade):
             f"On day 1, {who} sends a message to **{b}** friends. The next day, each of them sends it to **{b}** new friends, and so on. How many people get the message on day **{days}**?",
             val, [' → '.join(str(b ** i) for i in range(1, days + 1)), f'{b}{_SUP[days]} = ' + ' × '.join([str(b)] * days) + f' = {val}', f'{val} personnes'],
             [' → '.join(str(b ** i) for i in range(1, days + 1)), f'{b}{_SUP[days]} = ' + ' × '.join([str(b)] * days) + f' = {val}', f'{val} people'],
-            f'Chaque jour, on multiplie par {b} : c’est une puissance de {b}.', f'Each day you multiply by {b}: it is a power of {b}.')
+            f'Chaque jour, on multiplie par {b} : c’est une puissance de {b}.', f'Each day you multiply by {b}: it is a power of {b}.',
+            answers=[str(val), f'{val} personnes', f'{val} people'])
     if variant == 'cube':
         s = random.randint(2, 6)
         return _problem(
             f"{who} construit un grand cube avec des petits cubes. Chaque arête du grand cube compte **{s}** petits cubes. Combien de petits cubes lui faut-il ?",
             f"{who} builds a big cube from small cubes. Each edge of the big cube is **{s}** small cubes long. How many small cubes are needed?",
             s ** 3, [f'{s}³ = {s} × {s} × {s}', f'{s * s} × {s} = {s ** 3}', f'{s ** 3} petits cubes'], [f'{s}³ = {s} × {s} × {s}', f'{s * s} × {s} = {s ** 3}', f'{s ** 3} small cubes'],
-            'Longueur × largeur × hauteur, toutes égales : c’est le cube du nombre.', 'Length × width × height, all equal: it is the number cubed.')
+            'Longueur × largeur × hauteur, toutes égales : c’est le cube du nombre.', 'Length × width × height, all equal: it is the number cubed.',
+            answers=[str(s ** 3), f'{s ** 3} petits cubes', f'{s ** 3} cubes'])
     s = random.randint(4, 15)
     border = random.randint(1, min(3, (s - 2) // 2))
     return _problem(
@@ -723,7 +725,8 @@ def powers_story(grade):
         f"A square vegetable garden has **{s} m** sides. A **{border} m** strip is kept all around for walking. What is the area of the planted part in the middle?",
         (s - 2 * border) ** 2, [f'Côté du centre : {s} − 2 × {border} = {s - 2 * border} m', f'{s - 2 * border}² = {(s - 2 * border) ** 2}', f'{(s - 2 * border) ** 2} m²'],
         [f'Side of the middle: {s} − 2 × {border} = {s - 2 * border} m', f'{s - 2 * border}² = {(s - 2 * border) ** 2}', f'{(s - 2 * border) ** 2} m²'],
-        'La bande enlève de la longueur des deux côtés.', 'The strip takes length off both sides.')
+        'La bande enlève de la longueur des deux côtés.', 'The strip takes length off both sides.',
+        answers=[str((s - 2 * border) ** 2), f'{(s - 2 * border) ** 2} m²', f'{(s - 2 * border) ** 2} m2'])
 
 
 # ─────────────────────────────────────────────────────────────────────────────
@@ -866,14 +869,14 @@ def signed_story(grade):
             'signed', _signed(end))
     if variant == 'diver':
         depth = random.randint(8, 30)
-        up = random.randint(2, depth + 6)
+        up = random.randint(2, depth - 1)          # stays under water (a diver does not fly above the sea)
         end = -depth + up
         return _problem(
             f"Un plongeur est à **{_sg(-depth)} m** (0 m = niveau de la mer). Il remonte de **{up} m**. À quelle altitude est-il maintenant ?",
             f"A diver is at **{_sg(-depth)} m** (0 m = sea level). He rises **{up} m**. What is his altitude now?",
-            _sg(end), [f'{_sg(-depth)} + {up} = {_sg(end)}', f'{_sg(end)} m' + (' (il est sorti de l’eau)' if end > 0 else '')],
-            [f'{_sg(-depth)} + {up} = {_sg(end)}', f'{_sg(end)} m' + (' (he is out of the water)' if end > 0 else '')],
-            'Remonter rapproche de 0 (ou le dépasse).', 'Rising brings you closer to 0 (or past it).', 'signed', _signed(end, 'm'))
+            _sg(end), [f'{_sg(-depth)} + {up} = {_sg(end)}', f'{_sg(end)} m'],
+            [f'{_sg(-depth)} + {up} = {_sg(end)}', f'{_sg(end)} m'],
+            'Remonter rapproche de 0.', 'Rising brings you closer to 0.', 'signed', _signed(end, 'm'))
     hi = random.choice(range(50, 400, 10))
     lo = -random.choice(range(10, 120, 5))
     return _problem(

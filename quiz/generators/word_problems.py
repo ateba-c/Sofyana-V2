@@ -65,8 +65,11 @@ _DEC_PLACE_NAMES_FR = {1: 'dixième', 2: 'centième', 3: 'millième', 4: 'dix-mi
 _DEC_PLACE_NAMES_EN = {1: 'tenth', 2: 'hundredth', 3: 'thousandth', 4: 'ten-thousandth'}
 
 
-def _decimal_to_words(integer_part: int, decimal_str: str):
-    """Return (fr_words, en_words) for integer_part.decimal_str."""
+def _decimal_to_words(integer_part: int, decimal_str: str, place_value_fr: bool = False):
+    """Return (fr_words, en_words) for integer_part.decimal_str.
+
+    French: « douze virgule zéro cinq » (every zero after the comma is read), or with
+    ``place_value_fr`` the place-value reading « douze et cinq centièmes »."""
     places = len(decimal_str)
     dec_val = int(decimal_str)
     int_fr = _int_to_fr(integer_part)
@@ -78,9 +81,20 @@ def _decimal_to_words(integer_part: int, decimal_str: str):
     if dec_val > 1:
         place_fr += 's'
         place_en += 's'
-    words_fr = f'{int_fr} virgule {dec_fr}' if dec_val else f'{int_fr}'
+    zeros = len(decimal_str) - len(decimal_str.lstrip('0'))
+    if not dec_val:
+        words_fr = f'{int_fr}'
+    elif place_value_fr:
+        words_fr = f'{int_fr} et {dec_fr} {place_fr}' if integer_part else f'{dec_fr} {place_fr}'
+    else:
+        words_fr = f'{int_fr} virgule {"zéro " * zeros}{dec_fr}'
     # School reading: "twenty-five and eighty-four hundredths"
-    words_en = f'{int_en} and {_to_en(dec_val)} {place_en}' if dec_val else f'{int_en}'
+    if not dec_val:
+        words_en = f'{int_en}'
+    elif integer_part:
+        words_en = f'{int_en} and {_to_en(dec_val)} {place_en}'
+    else:
+        words_en = f'{_to_en(dec_val)} {place_en}'
     return words_fr, words_en
 
 
@@ -401,49 +415,87 @@ def choose_operation_gen(level: str = 'medium') -> dict:
         q = random.randint(6, 25)
 
     kind = random.choice(['add', 'sub', 'mul', 'div'])
-    if kind == 'add':
-        prompt_fr = (f'Léa a **{a}** billes. Elle en reçoit **{b}** de plus. '
-                     f'Quelle opération permet de trouver combien de billes elle a maintenant ?')
-        prompt_en = (f'Léa has **{a}** marbles. She gets **{b}** more. '
-                     f'Which operation finds how many marbles she has now?')
-        hint = ('On ajoute une quantité à une autre.', 'One amount is added to another.')
-        calc = f'{a} + {b} = {a + b}'
-        ans = ('addition', 'addition')
-    elif kind == 'sub':
-        a = max(a, b + 1)
-        prompt_fr = (f'Il y a **{a}** élèves. **{b}** partent. '
-                     f'Quelle opération permet de trouver combien il en reste ?')
-        prompt_en = (f'There are **{a}** students. **{b}** leave. '
-                     f'Which operation finds how many remain?')
-        hint = ('On enlève une quantité à un tout.', 'An amount is taken away from a whole.')
-        calc = f'{a} − {b} = {a - b}'
-        ans = ('soustraction', 'subtraction')
-    elif kind == 'mul':
-        rows, per = random.randint(2, 9 if level != 'hard' else 12), b
-        prompt_fr = (f'Il y a **{rows}** rangées de **{per}** arbres. '
-                     f'Quelle opération donne le plus rapidement le nombre total d\'arbres ?')
-        prompt_en = (f'There are **{rows}** rows of **{per}** trees. '
-                     f'Which operation gives the total number of trees the fastest?')
-        hint = ('Il y a plusieurs groupes du même nombre : cherche combien en tout.',
-                'There are several groups of the same size: find how many in all.')
-        calc = f'{rows} × {per} = {rows * per}'
-        ans = ('multiplication', 'multiplication')
-    else:
-        total = b * q                       # always an exact share
-        prompt_fr = (f'**{total}** images sont réparties également dans **{b}** albums. '
-                     f'Quelle opération permet de trouver le nombre d\'images par album ?')
-        prompt_en = (f'**{total}** pictures are shared equally among **{b}** albums. '
-                     f'Which operation finds how many pictures go in each album?')
-        hint = ('On partage un tout en parts égales.', 'A whole is shared into equal parts.')
-        calc = f'{total} ÷ {b} = {q}'
-        ans = ('division', 'division')
+    rows = random.randint(2, 9 if level != 'hard' else 12)
+    big, small = max(a, b + 1), b
+    total = b * q                           # a division always shares exactly
+    # Each scenario: (prompt_fr, prompt_en, meaning_fr, meaning_en, calc). The meaning
+    # explains the situation AFTER the child answers (explanation, feedback); the hint
+    # stays neutral, otherwise it would name the operation.
+    # Easy/medium use the plain situations; hard adds the ones that need thinking
+    # (start unknown, comparison, missing part, grouping).
+    S = {
+        'add': [
+            (f'Léa a **{a}** billes. Elle en reçoit **{b}** de plus. Quelle opération permet de trouver combien de billes elle a maintenant ?',
+             f'Léa has **{a}** marbles. She gets **{b}** more. Which operation finds how many marbles she has now?',
+             'On réunit deux quantités : on cherche le total.', 'Two amounts are put together: we look for the total.',
+             f'{a} + {b} = {a + b}', False),
+            (f'La bibliothèque a **{a}** livres en français et **{b}** livres en anglais. Quelle opération permet de trouver combien de livres elle a en tout ?',
+             f'The library has **{a}** books in French and **{b}** books in English. Which operation finds how many books it has in all?',
+             'On réunit deux quantités : on cherche le total.', 'Two amounts are put together: we look for the total.',
+             f'{a} + {b} = {a + b}', False),
+            (f'Après avoir donné **{b}** autocollants, Zoé en a encore **{a}**. Quelle opération permet de trouver combien d’autocollants elle avait au début ?',
+             f'After giving away **{b}** stickers, Zoé still has **{a}**. Which operation finds how many stickers she had at the start?',
+             'On cherche la quantité du début : on remet ce qui a été donné.', 'We look for the starting amount: put back what was given away.',
+             f'{a} + {b} = {a + b}', True),
+        ],
+        'sub': [
+            (f'Il y a **{big}** élèves. **{small}** partent. Quelle opération permet de trouver combien il en reste ?',
+             f'There are **{big}** students. **{small}** leave. Which operation finds how many remain?',
+             'Une partie s’en va : on cherche ce qui reste.', 'Part of the amount goes away: we look for what is left.',
+             f'{big} − {small} = {big - small}', False),
+            (f'Un livre a **{big}** pages. Tom en a déjà lu **{small}**. Quelle opération permet de trouver combien de pages il lui reste à lire ?',
+             f'A book has **{big}** pages. Tom has already read **{small}**. Which operation finds how many pages he still has to read?',
+             'Une partie est déjà faite : on cherche ce qui reste.', 'Part is already done: we look for what is left.',
+             f'{big} − {small} = {big - small}', False),
+            (f'Mia a **{big}** points et Noah a **{small}** points. Quelle opération permet de trouver combien de points Mia a de plus que Noah ?',
+             f'Mia has **{big}** points and Noah has **{small}** points. Which operation finds how many more points Mia has than Noah?',
+             'On compare deux quantités : on cherche l’écart entre elles.', 'Two amounts are compared: we look for the difference.',
+             f'{big} − {small} = {big - small}', True),
+            (f'Un vélo coûte **{big}** $. Sam a déjà **{small}** $. Quelle opération permet de trouver combien d’argent il lui manque ?',
+             f'A bike costs **${big}**. Sam already has **${small}**. Which operation finds how much money he is missing?',
+             'On cherche ce qui manque pour aller de ce qu’on a jusqu’au total.', 'We look for what is missing to get from what we have to the total.',
+             f'{big} − {small} = {big - small}', True),
+        ],
+        'mul': [
+            (f'Il y a **{rows}** rangées de **{b}** arbres. Quelle opération donne le plus rapidement le nombre total d’arbres ?',
+             f'There are **{rows}** rows of **{b}** trees. Which operation gives the total number of trees the fastest?',
+             'Il y a plusieurs groupes égaux : on cherche combien en tout.', 'There are several equal groups: we look for how many in all.',
+             f'{rows} × {b} = {rows * b}', False),
+            (f'Il y a **{rows}** boîtes de **{b}** crayons chacune. Quelle opération donne le plus rapidement le nombre total de crayons ?',
+             f'There are **{rows}** boxes with **{b}** pencils each. Which operation gives the total number of pencils the fastest?',
+             'Il y a plusieurs groupes égaux : on cherche combien en tout.', 'There are several equal groups: we look for how many in all.',
+             f'{rows} × {b} = {rows * b}', False),
+            (f'Un billet de cinéma coûte **{b}** $. Quelle opération donne le plus rapidement le prix de **{rows}** billets ?',
+             f'A movie ticket costs **${b}**. Which operation gives the price of **{rows}** tickets the fastest?',
+             'Le même prix revient plusieurs fois : on cherche le total.', 'The same price comes up several times: we look for the total.',
+             f'{rows} × {b} = {rows * b}', True),
+        ],
+        'div': [
+            (f'**{total}** images sont réparties également dans **{b}** albums. Quelle opération permet de trouver le nombre d’images par album ?',
+             f'**{total}** pictures are shared equally among **{b}** albums. Which operation finds how many pictures go in each album?',
+             'On partage un tout en parts égales : on cherche la taille d’une part.', 'A whole is shared into equal parts: we look for the size of one part.',
+             f'{total} ÷ {b} = {q}', False),
+            (f'On range **{total}** œufs dans des boîtes de **{b}**. Quelle opération permet de trouver combien de boîtes on remplit ?',
+             f'**{total}** eggs are packed in boxes of **{b}**. Which operation finds how many boxes are filled?',
+             'On fait des groupes égaux : on cherche combien de groupes.', 'Equal groups are made: we look for how many groups.',
+             f'{total} ÷ {b} = {q}', True),
+            (f'**{total}** élèves forment des équipes de **{b}**. Quelle opération permet de trouver le nombre d’équipes ?',
+             f'**{total}** students make teams of **{b}**. Which operation finds the number of teams?',
+             'On fait des groupes égaux : on cherche combien de groupes.', 'Equal groups are made: we look for how many groups.',
+             f'{total} ÷ {b} = {q}', True),
+        ],
+    }
+    options = [s for s in S[kind] if not s[5]] if level != 'hard' else ([s for s in S[kind] if s[5]] or S[kind])
+    prompt_fr, prompt_en, meaning_fr, meaning_en, calc, _ = random.choice(options)
+    ans = {'add': ('addition', 'addition'), 'sub': ('soustraction', 'subtraction'),
+           'mul': ('multiplication', 'multiplication'), 'div': ('division', 'division')}[kind]
 
     ops = [('addition', 'addition'), ('soustraction', 'subtraction'),
            ('multiplication', 'multiplication'), ('division', 'division')]
     wrong = [o for o in ops if o[0] != ans[0]]
     random.shuffle(wrong)
     pool = [{'label': fr, 'label_en': en, 'correct': False, 'error_type': 'wrong_operation',
-             'feedback_en': f'Here: {hint[1]}', 'feedback_fr': f'Ici : {hint[0][0].lower()}{hint[0][1:]}'}
+             'feedback_en': f'Here: {meaning_en[0].lower()}{meaning_en[1:]}', 'feedback_fr': f'Ici : {meaning_fr[0].lower()}{meaning_fr[1:]}'}
             for fr, en in wrong]
     pool.insert(random.randint(0, len(pool)),
                 {'label': ans[0], 'label_en': ans[1], 'correct': True,
@@ -453,15 +505,15 @@ def choose_operation_gen(level: str = 'medium') -> dict:
         'q_type': 'multiple_choice',
         'prompt_fr': prompt_fr,
         'prompt_en': prompt_en,
-        'hint_fr': hint[0],
-        'hint_en': hint[1],
+        'hint_fr': 'Imagine la situation : la quantité augmente-t-elle ou diminue-t-elle ? Y a-t-il des groupes égaux ? Que cherche-t-on ?',
+        'hint_en': 'Picture the situation: does the amount grow or shrink? Are there equal groups? What are we looking for?',
         'shape_data': [],
         'choices': pool,
         'correct_answers': [ans[0], ans[1]],
         'time_limit': 35,
         'points': 1,
-        'explanation_fr': f'{hint[0]} {calc}, donc une **{ans[0]}**.',
-        'explanation_en': f'{hint[1]} {calc}, so the operation is **{ans[1]}**.',
+        'explanation_fr': f'{meaning_fr}\n{calc}, donc une **{ans[0]}**.',
+        'explanation_en': f'{meaning_en}\n{calc}, so the operation is **{ans[1]}**.',
     }
 
 
@@ -483,17 +535,29 @@ def read_decimal_gen(level: str = 'medium') -> dict:
         dec_digit  = random.randint(10, 99)
         dec_str    = str(dec_digit)
     else:
-        int_part  = random.randint(0, 99)
-        dec_places = 3                     # primary stops at thousandths
-        dec_digit  = random.randint(10 ** (dec_places - 1), 10 ** dec_places - 1)
-        if dec_digit % 10 == 0:            # "virgule cent cinquante" = 91,15: keep 3 real places
-            dec_digit += random.randint(1, 9)
-        dec_str    = str(dec_digit)
+        # 2nd cycle stops at hundredths: the hard case is the zero in the tenths (12,05)
+        int_part  = random.randint(1, 99)
+        dec_places = 2
+        dec_digit  = random.randint(1, 9)
+        dec_str    = f'0{dec_digit}'
 
-    words_fr, words_en = _decimal_to_words(int_part, dec_str)
+    # Two French readings: « douze virgule zéro cinq » and the place-value reading
+    # « douze et cinq centièmes » (PFEQ).
+    place_value_reading = random.random() < 0.5
+    words_fr, words_en = _decimal_to_words(int_part, dec_str, place_value_fr=place_value_reading)
     correct_str = f'{int_part}.{dec_str}'
     # Accept both comma and dot notation
     correct_comma = f'{int_part},{dec_str}'
+    place_fr = _DEC_PLACE_NAMES_FR[dec_places] + ('s' if dec_digit > 1 else '')
+    place_en = _DEC_PLACE_NAMES_EN[dec_places] + ('s' if dec_digit > 1 else '')
+    if place_value_reading:
+        work_fr = (f'{int(dec_str)} {place_fr} = 0,{dec_str}, et {int_part} + 0,{dec_str} = {correct_comma}.' if int_part
+                   else f'{int(dec_str)} {place_fr} = 0,{dec_str} : il n’y a pas d’unités.')
+    else:
+        work_fr = (f'Avant la virgule : {int_part} ; après la virgule : {dec_str} '
+                   f'({dec_places} chiffre{"s" if dec_places > 1 else ""}, jusqu’aux {_DEC_PLACE_NAMES_FR[dec_places]}s).')
+    work_en = (f'{int(dec_str)} {place_en} = 0.{dec_str}, and {int_part} + 0.{dec_str} = {correct_str}.' if int_part
+               else f'{int(dec_str)} {place_en} = 0.{dec_str}: there are no ones.')
 
     return {
         'q_type': 'text_input',
@@ -510,11 +574,9 @@ def read_decimal_gen(level: str = 'medium') -> dict:
         'correct_answers': [correct_str, correct_comma],
         'time_limit': 30,
         'points': 1,
-        'explanation_fr': (f'Partie entière : {int_part} ; partie décimale : {dec_str} '
-                           f'({_DEC_PLACE_NAMES_FR[dec_places]}s).\n'
+        'explanation_fr': (f'{work_fr}\n'
                            f'« {words_fr} » s\'écrit **{correct_comma}** en chiffres.'),
-        'explanation_en': (f'Whole part: {int_part}; decimal part: {dec_str} '
-                           f'({_DEC_PLACE_NAMES_EN[dec_places]}s).\n'
+        'explanation_en': (f'{work_en}\n'
                            f'"{words_en}" is written **{correct_str}** in digits.'),
     }
 
@@ -631,6 +693,22 @@ def number_classify_gen(level='easy'):
 
     even    = (n % 2 == 0)
     prime   = _is_prime(n)
+    d = next(k for k in range(2, n + 1) if n % k == 0)        # smallest divisor > 1
+    tried = [p for p in (2, 3, 5, 7) if p * p <= n]            # enough to show a number ≤ 100 is prime
+    if prime and len(tried) == 1:
+        why_fr = f'2 ne divise pas {n} sans reste. Ses seuls diviseurs sont 1 et {n}, donc il est premier.'
+        why_en = f'2 does not divide {n} evenly. Its only factors are 1 and {n}, so it is prime.'
+    elif prime and tried:
+        why_fr = (f'On essaie {", ".join(map(str, tried))} : aucun ne divise {n} sans reste. '
+                  f'Ses seuls diviseurs sont 1 et {n}, donc il est premier.')
+        why_en = (f'Try {", ".join(map(str, tried))}: none divides {n} evenly. '
+                  f'Its only factors are 1 and {n}, so it is prime.')
+    elif prime:
+        why_fr = f'{n} n’a que 2 diviseurs : 1 et {n}. Il est premier.'
+        why_en = f'{n} has only 2 factors: 1 and {n}. It is prime.'
+    else:
+        why_fr = f'{n} = {d} × {n // d} : il a d’autres diviseurs que 1 et {n}, donc il n’est pas premier.'
+        why_en = f'{n} = {d} × {n // d}: it has factors other than 1 and {n}, so it is not prime.'
 
     # The four classes are mutually exclusive: a plain "Impair" would also be true
     # for an odd prime, so the non-prime classes say "pas premier" explicitly.
@@ -658,9 +736,15 @@ def number_classify_gen(level='easy'):
         says_even = fr_label.startswith('Pair')
         says_odd = fr_label.startswith('Impair')
         says_prime = fr_label.endswith('et premier')
+        err = 'wrong_classification'
         if correct:
             fb_fr, fb_en = '', ''
-        elif (says_even or says_odd) and says_even != even:
+        elif not (says_even or says_odd):
+            err = 'neither'
+            fb_fr = 'Tout nombre entier est soit pair, soit impair.'
+            fb_en = 'Every whole number is either even or odd.'
+        elif says_even != even:
+            err = 'parity'
             if even:
                 fb_fr = f'{n} est pair — il se divise par 2 sans reste.'
                 fb_en = f'{n} is even — it divides evenly by 2.'
@@ -668,9 +752,11 @@ def number_classify_gen(level='easy'):
                 fb_fr = f'{n} est impair — il ne se divise pas par 2 sans reste.'
                 fb_en = f'{n} is odd — it does not divide evenly by 2.'
         elif says_prime and not prime:
-            fb_fr = f'{n} n\'est pas un nombre premier (il a plus de 2 diviseurs).'
-            fb_en = f'{n} is not a prime number (it has more than 2 factors).'
-        elif (says_even or says_odd) and not says_prime and prime:
+            err = 'not_prime'
+            fb_fr = f'{n} n\'est pas un nombre premier : {n} = {d} × {n // d}.'
+            fb_en = f'{n} is not a prime number: {n} = {d} × {n // d}.'
+        elif not says_prime and prime:
+            err = 'missed_prime'
             fb_fr = f'{n} est un nombre premier : ses seuls diviseurs sont 1 et {n}.'
             fb_en = f'{n} is a prime number: its only factors are 1 and {n}.'
         else:
@@ -682,7 +768,7 @@ def number_classify_gen(level='easy'):
             'label_fr':  fr_label,
             'label_en':  en_label,
             'correct':   correct,
-            'error_type':  '' if correct else 'wrong_classification',
+            'error_type':  '' if correct else err,
             'feedback_fr': fb_fr,
             'feedback_en': fb_en,
         })
@@ -699,13 +785,13 @@ def number_classify_gen(level='easy'):
         'pairs':           [],
         'explanation_en': (
             f'Step 1: Is {n} divisible by 2? {"Yes — it is even." if even else "No — it is odd."}\n'
-            f'Step 2: Does {n} have exactly 2 factors (1 and itself)? {"Yes — it is prime." if prime else "No — it is not prime."}\n'
+            f'Step 2: Does {n} have exactly 2 factors (1 and itself)? {why_en}\n'
             f'Answer: {n} is {ans_en.lower()}'
         ),
         'explanation_fr': (
             f'Étape 1 : {n} est-il divisible par 2 ? {"Oui — il est pair." if even else "Non — il est impair."}\n'
             f'Étape 2 : {n} a-t-il exactement 2 diviseurs (1 et lui-même) ? '
-            + ("Oui — il est premier." if prime else "Non — il n'est pas premier.")
+            + why_fr
             + f'\nRéponse : {n} est {ans_fr.lower()}'
         ),
         'correct_answers': [ans_fr],

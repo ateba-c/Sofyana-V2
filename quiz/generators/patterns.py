@@ -56,32 +56,34 @@ def number_sequence_gen(level='easy'):
     shown   = terms[:n_shown]
     answer  = terms[n_shown]
 
-    direction = "augmente" if ascending else "diminue"
-    direction_en = "increases" if ascending else "decreases"
-
     seq_str = ", ".join(str(t) for t in shown) + ", ..."
+    op = '+' if ascending else '−'
+    big, small = (shown[1], shown[0]) if ascending else (shown[0], shown[1])
+    chain = ' → '.join(str(t) for t in shown)
+    move_fr, move_en = ('avance', 'go up') if ascending else ('recule', 'go down')
 
+    # The hint says how to find the rule; finding it (the step) is the child's job.
     return {
         'q_type':          'text_input',
         'prompt_fr':       f"La suite {seq_str} — quel est le prochain nombre ?",
         'prompt_en':       f"The sequence {seq_str} — what is the next number?",
-        'hint_fr':         f"La suite {direction} de {step} à chaque fois.",
-        'hint_en':         f"The sequence {direction_en} by {step} each time.",
+        'hint_fr':         f"Regarde de combien on avance ou on recule d’un nombre au suivant, par exemple de {shown[0]} à {shown[1]}.",
+        'hint_en':         f"Look at how much you go up or down from one number to the next, for example from {shown[0]} to {shown[1]}.",
         'show_illustration': False,
         'shape_data':      [],
         'choices':         [],
         'pairs':           [],
         'explanation_en': (
-            f'Step 1: Find the common difference by subtracting two consecutive terms.\n'
-            f'Step 2: The sequence {"increases" if ascending else "decreases"} by {step} each time.\n'
-            f'Step 3: Apply to the last shown term: {shown[-1]} {"+" if ascending else "-"} {step} = {answer}.\n'
-            f'Answer: {answer}'
+            f'From {shown[0]} to {shown[1]}: {big} − {small} = {step}.\n'
+            f'Check: {chain}, you {move_en} by {step} each time.\n'
+            f'{shown[-1]} {op} {step} = {answer}\n'
+            f'The next number is {answer}.'
         ),
         'explanation_fr': (
-            f'Étape 1 : Trouve la raison en soustrayant deux termes consécutifs.\n'
-            f'Étape 2 : La suite {"augmente" if ascending else "diminue"} de {step} à chaque fois.\n'
-            f'Étape 3 : Applique au dernier terme affiché : {shown[-1]} {"+" if ascending else "-"} {step} = {answer}.\n'
-            f'Réponse : {answer}'
+            f'De {shown[0]} à {shown[1]} : {big} − {small} = {step}.\n'
+            f'On vérifie : {chain}, on {move_fr} de {step} à chaque fois.\n'
+            f'{shown[-1]} {op} {step} = {answer}\n'
+            f'Le prochain nombre est {answer}.'
         ),
         'correct_answers': [str(answer)],
     }

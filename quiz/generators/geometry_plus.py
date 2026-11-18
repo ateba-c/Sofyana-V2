@@ -529,16 +529,51 @@ def _triangle_of(kind):
         pts = [(0, 0), (a, 0), (0, -b)]
         return pts, {}, 0, (a, h, b), None
     if kind == 'iso':
-        base, apex = pick([(4, 6), (6, 5), (6, 8), (8, 6), (4, 7)])
+        # apex angle 39°, 74°, 44°, 70°, 33° — never close to a right angle
+        base, apex = pick([(4, 6), (6, 5), (6, 8), (8, 7), (4, 7)])
         hgt = math.sqrt(apex ** 2 - (base / 2) ** 2)
         pts = [(0, 0), (base, 0), (base / 2, -hgt)]
         return pts, {1: 1, 2: 1}, None, (base, apex, apex), None
-    a, b, cc = pick([(4, 6, 7), (5, 7, 9), (6, 8, 9), (5, 6, 8), (7, 8, 10)])
+    # largest angle 73°, 72° (acute) or 107°–131° (obtuse): never within 15° of 90°,
+    # so a scalene triangle without the right-angle mark never looks right-angled
+    a, b, cc = pick([(7, 8, 9), (8, 9, 10), (5, 7, 10), (4, 6, 9), (4, 7, 9), (3, 5, 7)])
     # place side a on the base, third vertex from the two other lengths
     x = (a * a + cc * cc - b * b) / (2 * a)
     y = math.sqrt(max(cc * cc - x * x, 0.1))
     pts = [(0, 0), (a, 0), (x, -y)]
     return pts, {}, None, (a, b, cc), None
+
+
+# (sides, right angle) of each category, for the per-choice feedback
+_TRI_FEATURES = {'equi': (3, False), 'iso-right': (2, True), 'iso': (2, False), 'scal-right': (0, True), 'scal': (0, False)}
+_SIDES_FR = {3: '3 côtés égaux', 2: 'exactement 2 côtés égaux', 0: 'aucun côté égal à un autre'}
+_SIDES_EN = {3: '3 equal sides', 2: 'exactly 2 equal sides', 0: 'no two equal sides'}
+
+
+def _triangle_distractors(kind):
+    """Wrong categories with feedback.  An equilateral triangle is ALSO isosceles (at least
+    2 equal sides), so « isocèle, non rectangle » is never offered when the answer is
+    « équilatéral »: an impossible « équilatéral et rectangle » takes its place."""
+    sides, right = _TRI_FEATURES[kind]
+    out = []
+    for k, label in TRI_TYPES.items():
+        if k == kind or (kind == 'equi' and k == 'iso'):
+            continue
+        ks, kr = _TRI_FEATURES[k]
+        if ks != sides:
+            fb_fr = f'Compte les côtés égaux : ce triangle a {_SIDES_FR[sides]}.'
+            fb_en = f'Count the equal sides: this triangle has {_SIDES_EN[sides]}.'
+        else:
+            fb_fr = ('Regarde les angles : ce triangle a un angle droit.' if right
+                     else 'Regarde les angles : ce triangle n’a pas d’angle droit.')
+            fb_en = ('Look at the angles: this triangle has a right angle.' if right
+                     else 'Look at the angles: this triangle has no right angle.')
+        out.append((label, 'wrong_category', fb_en, fb_fr))
+    if kind == 'equi':
+        out.append((('équilatéral et rectangle', 'equilateral and right'), 'impossible_triangle',
+                    'An equilateral triangle has three 60° angles: it never has a right angle.',
+                    'Un triangle équilatéral a trois angles de 60° : il n’a jamais d’angle droit.'))
+    return out
 
 
 def g6_triangle_type_gen(level='easy'):
@@ -557,7 +592,7 @@ def g6_triangle_type_gen(level='easy'):
                'iso': 'Two equal sides, no right angle: isosceles triangle.',
                'scal-right': 'Three different sides and a right angle: scalene right triangle.',
                'scal': 'Three different sides, no right angle: scalene triangle.'}[kind]
-    distractors = [v for k, v in TRI_TYPES.items() if k != kind]
+    distractors = _triangle_distractors(kind)
     if level == 'easy':
         return mc(('Quel est ce triangle ? (Les petits traits montrent les côtés égaux.)',
                    'What kind of triangle is this? (The small marks show equal sides.)'),
@@ -610,17 +645,41 @@ CIRCLE_PARTS = {
 }
 
 
+_PART_FB = {
+    'radius': ('A radius joins the centre O to ONE point of the circle.', 'Un rayon relie le centre O à UN point du cercle.'),
+    'diameter': ('A diameter joins two points of the circle and goes through the centre O.',
+                 'Un diamètre relie deux points du cercle en passant par le centre O.'),
+    'chord': ('A chord joins two points of the circle.', 'Une corde relie deux points du cercle.'),
+    'circumference': ('The circumference is the whole way around the circle.', 'La circonférence est le tour complet du cercle.'),
+    'central-angle': ('A central angle has its vertex at the centre O, between two radii.',
+                      'Un angle au centre a son sommet au centre O, entre deux rayons.'),
+}
+
+
+def _circle_distractors(part):
+    """Other parts, with feedback.  A diameter is a chord (the longest one): « corde » is
+    never offered when the answer is « diamètre » (an arc takes its place)."""
+    out = [(v, 'wrong_part', *_PART_FB[k]) for k, v in CIRCLE_PARTS.items()
+           if k != part and not (part == 'diameter' and k == 'chord')]
+    if part == 'diameter':
+        out.append((('arc de cercle', 'arc'), 'wrong_part', 'An arc is a piece of the circle itself, not a segment.',
+                    'Un arc est un morceau du tour du cercle, pas un segment.'))
+    return out
+
+
 def g6_circle_parts_gen(level='easy'):
     """Radius, diameter, chord, circumference, central angle; d = 2 × r (164, 165)."""
     if level == 'easy':
         part = pick(list(CIRCLE_PARTS))
         expl = {'radius': ('Le rayon relie le centre O à un point du cercle.', 'The radius joins the centre O to a point on the circle.'),
-                'diameter': ('Le diamètre traverse le cercle en passant par le centre O.', 'The diameter crosses the circle through the centre O.'),
-                'chord': ('Une corde relie deux points du cercle sans passer par le centre.', 'A chord joins two points of the circle without going through the centre.'),
+                'diameter': ('Le diamètre relie deux points du cercle en passant par le centre O : c’est la plus longue corde du cercle.',
+                             'The diameter joins two points of the circle through the centre O: it is the longest chord of the circle.'),
+                'chord': ('Une corde est un segment qui relie deux points du cercle. Celle-ci ne passe pas par le centre O : ce n’est donc pas un diamètre.',
+                          'A chord is a segment joining two points of the circle. This one does not go through the centre O, so it is not a diameter.'),
                 'circumference': ('La circonférence est le tour du cercle (sa longueur).', 'The circumference is the distance around the circle.'),
                 'central-angle': ('L’angle au centre a son sommet au centre O, entre deux rayons.', 'A central angle has its vertex at the centre O, between two radii.')}[part]
         return mc(('Comment s’appelle la partie en rouge ?', 'What is the part shown in red called?'),
-                  CIRCLE_PARTS[part], [v for k, v in CIRCLE_PARTS.items() if k != part],
+                  CIRCLE_PARTS[part], _circle_distractors(part),
                   ('Le point O est le centre du cercle.', 'Point O is the centre of the circle.'), expl,
                   shape=I.circle_parts(part, color=pick(I.PALETTE[:4]), angle=random.choice([50, 70, 90, 110])))
     if level == 'medium':

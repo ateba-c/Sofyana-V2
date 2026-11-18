@@ -326,13 +326,20 @@ def g4_digit_value_gen(level='easy'):
     n = _pick_number(level, unique_digits=True)
     i, d = _pick_position(n)
     value = d * 10 ** i
+    k = len(str(n))
+    # Finding the digit's place IS the task: the hint gives the tool (a place-value
+    # chart with every column of this number), not the column of this digit.
+    cols_fr = ', '.join(reversed(_POS_FR[:k]))
+    cols_en = ', '.join(reversed(_POS_EN[:k]))
     return {
         'q_type':           'text_input',
         'answer_type':      'integer',
         'prompt_fr':        f"Dans le nombre **{sc.fmt_n(n)}**, quelle est la valeur du chiffre **{d}** ?",
         'prompt_en':        f"In the number **{sc.fmt_n(n)}**, what is the value of the digit **{d}**?",
-        'hint_fr':          f"Le chiffre {d} est à la position des {_POS_FR[i]}.",
-        'hint_en':          f"The digit {d} is in the {_POS_EN[i]} position.",
+        'hint_fr':          (f"Place le nombre dans un tableau de numération ({cols_fr}) "
+                             f"et regarde dans quelle colonne se trouve le chiffre {d}."),
+        'hint_en':          (f"Put the number in a place-value chart ({cols_en}) "
+                             f"and see which column the digit {d} is in."),
         'show_illustration': False,
         'shape_data':       [],
         'choices':          [],

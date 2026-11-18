@@ -29,6 +29,12 @@ def _money_en(x):
     return f"${x:.2f}"
 
 
+def _money_answers(x):
+    """Every typed form of an amount: « 8,29 $ », « 8,29 », « 8.29 », « 8,29$ »."""
+    fr = f"{x:.2f}".replace('.', ',')
+    return [_money_fr(x), fr, f"{x:.2f}", fr + '$']
+
+
 # ─────────────────────────────────────────────────────────────────────────────
 # Grade 3
 # ─────────────────────────────────────────────────────────────────────────────
@@ -170,6 +176,40 @@ def fencing(grade):
         'La moitié du périmètre = longueur + largeur.', 'Half the perimeter = length + width.')
 
 
+_UNITS_DEC = [('d’un litre', 'of a litre', 'L', 'jus', 'juice'), ('d’un mètre', 'of a metre', 'm', 'ruban', 'ribbon'),
+              ('d’un kilogramme', 'of a kilogram', 'kg', 'farine', 'flour')]
+
+
+def fraction_to_decimal_story(grade):
+    """Fraction → decimal in a measuring context: « 3/10 d'un litre = ? L »."""
+    who, g = sc.pick_actor()
+    d = random.choice([2, 4, 5, 10, 10, 100])
+    n = random.randint(1, d - 1)
+    while d == 100 and n % 10 == 0:
+        n = random.randint(1, 99)
+    of_fr, of_en, unit, thing_fr, thing_en = random.choice(_UNITS_DEC)
+    dec = n / d
+    dec_fr = f'{dec:.2f}'.rstrip('0').rstrip('.').replace('.', ',')
+    dec_en = f'{dec:.2f}'.rstrip('0').rstrip('.')
+    if d == 10:
+        step_fr, step_en = f'{n}/10 = {n} dixième{"s" if n > 1 else ""}', f'{n}/10 = {n} tenth{"s" if n > 1 else ""}'
+    elif d == 100:
+        step_fr, step_en = f'{n}/100 = {n} centième{"s" if n > 1 else ""}', f'{n}/100 = {n} hundredth{"s" if n > 1 else ""}'
+    else:
+        den = 10 if d in (2, 5) else 100           # 1/2 = 5/10, 2/5 = 4/10, 3/4 = 75/100
+        k = den // d
+        step_fr = f'{n}/{d} = {n} × {k}/{d} × {k} = {n * k}/{den}'
+        step_en = step_fr
+    verb_fr, verb_en = {'L': ('verse', 'pours'), 'm': ('coupe', 'cuts'), 'kg': ('utilise', 'uses')}[unit]
+    return _problem(
+        f"{who} {verb_fr} **{n}/{d} {of_fr}** de {thing_fr}. Écris cette quantité en **{unit}**, sous forme de nombre décimal.",
+        f"{who} {verb_en} **{n}/{d} {of_en}** of {thing_en}. Write this amount in **{unit}** as a decimal number.",
+        dec, [step_fr, f'= {dec_fr} {unit}', f'{dec_fr} {unit}'], [step_en, f'= {dec_en} {unit}', f'{dec_en} {unit}'],
+        'Transforme la fraction en dixièmes ou en centièmes, puis écris le nombre décimal avec une virgule.',
+        'Turn the fraction into tenths or hundredths, then write it as a decimal.',
+        'decimal', list(dict.fromkeys([dec_fr, dec_en, f'{dec_fr} {unit}'])))
+
+
 def fraction_of(grade):
     who, g = sc.pick_actor()
     key, thing = sc.pick_thing('object')
@@ -186,8 +226,8 @@ def fraction_of(grade):
         return _problem(
             f"{who} a **{total}** {sc.noun(thing, total, 'fr')}. **{n}/{d}** d'entre {eux} sont {color_fr}. Combien de {sc.noun(thing, 2, 'fr')} sont {color_fr} ?",
             f"{who} has **{total}** {sc.noun(thing, total, 'en')}. **{n}/{d}** of them are {color_en}. How many {sc.noun(thing, 2, 'en')} are {color_en}?",
-            part, [f'1/{d} de {total} = {total} ÷ {d} = {total // d}', f'{n}/{d} = {n} × {total // d} = {part}', f'{part} {sc.noun(thing, part, "fr")} {color_fr}'],
-            [f'1/{d} of {total} = {total} ÷ {d} = {total // d}', f'{n}/{d} = {n} × {total // d} = {part}', f'{part} {color_en} {sc.noun(thing, part, "en")}'],
+            part, [f'1/{d} de {total} = {total} ÷ {d} = {total // d}', f'{n}/{d} de {total} = {n} × {total // d} = {part}', f'{part} {sc.noun(thing, part, "fr")} {color_fr}'],
+            [f'1/{d} of {total} = {total} ÷ {d} = {total // d}', f'{n}/{d} of {total} = {n} × {total // d} = {part}', f'{part} {color_en} {sc.noun(thing, part, "en")}'],
             "Trouve d'abord une part (÷ dénominateur), puis multiplie par le numérateur.", 'Find one part first (÷ denominator), then multiply by the numerator.')
     if variant == 'rest':
         return _problem(
@@ -264,7 +304,7 @@ def decimal_shopping(grade, kinds=('total', 'change', 'each', 'ops')):
             each_c / 100, [f'{_money_fr(tot)} ÷ {n} = {_money_fr(each_c / 100)}', _money_fr(each_c / 100)],
             [f'{_money_en(tot)} ÷ {n} = {_money_en(each_c / 100)}', _money_en(each_c / 100)],
             'Partager également, c’est diviser par le nombre de personnes.', 'Sharing equally means dividing by the number of people.',
-            'money', [_money_fr(each_c / 100), f'{each_c / 100:.2f}'])
+            'money', _money_answers(each_c / 100))
     if variant == 'cut':
         n = random.choice([2, 4, 5, 8, 10])
         piece_cm = random.randint(5, 95) if n in (2, 4) else random.randint(10, 60)
@@ -284,7 +324,7 @@ def decimal_shopping(grade, kinds=('total', 'change', 'each', 'ops')):
             total, [f'{qa} × {_money_fr(pa)} = {_money_fr(qa * pa)}', f'{qb} × {_money_fr(pb)} = {_money_fr(qb * pb)}', f'{_money_fr(qa * pa)} + {_money_fr(qb * pb)} = {_money_fr(total)}', _money_fr(total)],
             [f'{qa} × {_money_en(pa)} = {_money_en(qa * pa)}', f'{qb} × {_money_en(pb)} = {_money_en(qb * pb)}', f'{_money_en(qa * pa)} + {_money_en(qb * pb)} = {_money_en(total)}', _money_en(total)],
             'Multiplie chaque prix par la quantité, puis additionne.', 'Multiply each price by the quantity, then add.',
-            'money', [_money_fr(total), f'{total:.2f}'])
+            'money', _money_answers(total))
     if variant == 'change':
         paid = 20 if total < 20 else 50
         change = round(paid - total, 2)
@@ -294,7 +334,7 @@ def decimal_shopping(grade, kinds=('total', 'change', 'each', 'ops')):
             change, [f'{qa} × {_money_fr(pa)} + {qb} × {_money_fr(pb)} = {_money_fr(total)}', f'{paid} $ − {_money_fr(total)} = {_money_fr(change)}', _money_fr(change)],
             [f'{qa} × {_money_en(pa)} + {qb} × {_money_en(pb)} = {_money_en(total)}', f'${paid} − {_money_en(total)} = {_money_en(change)}', _money_en(change)],
             'Total des achats, puis soustrais du billet.', 'Total of the purchases, then subtract from the bill.',
-            'money', [_money_fr(change), f'{change:.2f}'])
+            'money', _money_answers(change))
     if variant == 'each':
         n = random.choice([3, 4, 5, 6, 8])
         each = random.randint(105, 895) / 100
@@ -304,7 +344,7 @@ def decimal_shopping(grade, kinds=('total', 'change', 'each', 'ops')):
             f"{who} pays **{_money_en(tot)}** for **{n}** identical {ae_p}. How much does one {ae_s} cost?",
             each, [f'{_money_fr(tot)} ÷ {n} = {_money_fr(each)}', _money_fr(each)], [f'{_money_en(tot)} ÷ {n} = {_money_en(each)}', _money_en(each)],
             'Divise le total par le nombre d\'objets.', 'Divide the total by the number of items.',
-            'money', [_money_fr(each), f'{each:.2f}'])
+            'money', _money_answers(each))
     boxes, per, extra, give = random.randint(3, 9), random.randint(6, 12), random.randint(2, 9), random.randint(3, 12)
     val = boxes * per + extra - give
     key, thing = sc.pick_thing('object')
@@ -541,7 +581,7 @@ FAMILIES_G35 = {
     'count-groups':        (3, [inventory, sharing]),
     'fraction-shape':      (3, [fraction_of]),
     'fraction-collection': (3, [fraction_of]),
-    'fraction-to-decimal': (3, [fraction_of]),
+    'fraction-to-decimal': (3, [fraction_to_decimal_story]),
     'money-change':        (3, [money, rounding_estimate]),
     'money-match':         (3, [money]),
     'read-clock':          (3, [schedule]),

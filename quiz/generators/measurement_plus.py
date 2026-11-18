@@ -10,6 +10,7 @@ import random
 
 from quiz import illustrations as I
 from .kit import mc, typed, ordering, pick, N
+from .scenarios import fmt_n
 
 L5 = list('ABCDE')
 
@@ -278,7 +279,14 @@ def g6_volume_units_gen(level='easy'):
         fr, en, u = pick(items)
         return mc((f'Quelle unité convient le mieux pour mesurer le volume {_de(fr)} ?',
                    f'Which unit best fits the volume of {en}?'),
-                  u, [x for x in ['cm³', 'dm³', 'm³', 'cm²', 'm'] if x != u],
+                  u, [(x, 'wrong_unit',
+                       'This is not a volume unit (no little ³).' if '³' not in x else
+                       ('Too small for this object.' if ['cm³', 'dm³', 'm³'].index(x) < ['cm³', 'dm³', 'm³'].index(u)
+                        else 'Too big for this object.'),
+                       'Ce n’est pas une unité de volume (pas de petit ³).' if '³' not in x else
+                       ('Trop petite pour cet objet.' if ['cm³', 'dm³', 'm³'].index(x) < ['cm³', 'dm³', 'm³'].index(u)
+                        else 'Trop grande pour cet objet.'))
+                      for x in ['cm³', 'dm³', 'm³', 'cm²', 'm'] if x != u],
                   ('Élimine d’abord les unités qui ne sont pas des volumes (sans le petit ³). Puis compare la taille de l’objet '
                    'à un cube de 1 cm, de 1 dm (10 cm) et de 1 m de côté.',
                    'First rule out the units that are not volumes (no little ³). Then compare the size of the object '
@@ -291,31 +299,60 @@ def g6_volume_units_gen(level='easy'):
                      [f'{a * b * h} cm³', f'{a * b * h} cm3', str(a * b * h)], 'integer',
                      ('Volume = longueur × largeur × hauteur.', 'Volume = length × width × height.'),
                      (f'{a} × {b} × {h} = {a * b * h} cm³', f'{a} × {b} × {h} = {a * b * h} cm³'))
-    kind = pick(['dm3-l', 'l-cm3', 'cm3-ml', 'dm3-cm3', 'box-l'])
+    # Hard: real conversions (never « 9 dm³ = ? L », a copy of the given number), and hints that
+    # make the child find the equivalence instead of stating it.
+    kind = pick(['cm3-l', 'l-cm3', 'box-ml', 'dm3-cm3', 'box-l'])
     n = random.randint(2, 9)
-    if kind == 'dm3-l':
-        return typed((f'Complète : **{n} dm³ = ? L**', f'Fill in: **{n} dm³ = ? L**'), [n], 'integer',
-                     ('1 dm³ contient exactement 1 litre.', '1 dm³ holds exactly 1 litre.'), (f'{n} dm³ = {n} L',) * 2)
+    cube_hint = ('Imagine un cube de 1 dm (10 cm) de côté rempli d’eau : combien de litres contient-il ? '
+                 'Combien de petits cubes de 1 cm y entrent ?',
+                 'Picture a cube 1 dm (10 cm) wide filled with water: how many litres does it hold? '
+                 'How many 1 cm cubes fit inside it?')
+    if kind == 'cm3-l':
+        half = random.random() < 0.6
+        litres_x2 = 2 * n + (1 if half else 0)              # 4,5 L → 9 half-litres
+        cm3 = litres_x2 * 500
+        l_fr = f'{litres_x2 // 2},5' if half else str(litres_x2 // 2)
+        l_en = f'{litres_x2 // 2}.5' if half else str(litres_x2 // 2)
+        return typed((f'Complète : **{fmt_n(cm3)} cm³ = ? L**', f'Fill in: **{cm3} cm³ = ? L**'),
+                     list(dict.fromkeys([l_fr, l_en])), 'decimal' if half else 'integer', cube_hint,
+                     ([f'1 L = 1 dm³ = 1 000 cm³', f'{fmt_n(cm3)} ÷ 1 000 = {l_fr}', f'{l_fr} L'],
+                      [f'1 L = 1 dm³ = 1000 cm³', f'{cm3} ÷ 1000 = {l_en}', f'{l_en} L']))
     if kind == 'l-cm3':
-        return typed((f'Complète : **{n} L = ? cm³**', f'Fill in: **{n} L = ? cm³**'), [n * 1000], 'integer',
-                     ('1 L = 1 dm³ = 1000 cm³.', '1 L = 1 dm³ = 1000 cm³.'), (f'{n} × 1000 = {N(n * 1000)} cm³',) * 2)
-    if kind == 'cm3-ml':
-        v = random.randint(2, 9) * 50
-        return typed((f'Complète : **{v} cm³ = ? mL**', f'Fill in: **{v} cm³ = ? mL**'), [v], 'integer',
-                     ('1 cm³ contient 1 mL.', '1 cm³ holds 1 mL.'), (f'{v} cm³ = {v} mL',) * 2)
+        half = random.random() < 0.5
+        l_fr, l_en = (f'{n},5', f'{n}.5') if half else (str(n), str(n))
+        cm3 = n * 1000 + (500 if half else 0)
+        return typed((f'Complète : **{l_fr} L = ? cm³**', f'Fill in: **{l_en} L = ? cm³**'), [cm3], 'integer', cube_hint,
+                     ([f'1 L = 1 dm³ = 1 000 cm³', f'{l_fr} × 1 000 = {fmt_n(cm3)}', f'{fmt_n(cm3)} cm³'],
+                      [f'1 L = 1 dm³ = 1000 cm³', f'{l_en} × 1000 = {cm3}', f'{cm3} cm³']))
+    if kind == 'box-ml':
+        a, b, h = random.randint(3, 10), random.randint(2, 8), random.randint(2, 6)
+        v = a * b * h
+        return typed((f'Une boîte de {a} cm × {b} cm × {h} cm est remplie d’eau. Combien de millilitres d’eau contient-elle ?',
+                      f'A box {a} cm × {b} cm × {h} cm is filled with water. How many millilitres of water does it hold?'),
+                     [v, f'{v} mL'], 'integer',
+                     ('Calcule d’abord le volume en cm³. Puis imagine un cube de 1 cm de côté rempli d’eau : '
+                      'quelle quantité de liquide contient-il ?',
+                      'Work out the volume in cm³ first. Then picture a cube 1 cm wide filled with water: '
+                      'how much liquid does it hold?'),
+                     ([f'{a} × {b} × {h} = {v} cm³', f'1 cm³ contient 1 mL, donc {v} cm³ = {v} mL', f'{v} mL'],
+                      [f'{a} × {b} × {h} = {v} cm³', f'1 cm³ holds 1 mL, so {v} cm³ = {v} mL', f'{v} mL']))
     if kind == 'dm3-cm3':
         return typed((f'Complète : **{n} dm³ = ? cm³**', f'Fill in: **{n} dm³ = ? cm³**'), [n * 1000], 'integer',
-                     ('Un cube de 1 dm de côté contient 10 × 10 × 10 = 1000 cubes de 1 cm.', 'A cube 1 dm wide holds 10 × 10 × 10 = 1000 one-centimetre cubes.'),
-                     (f'{n} × 1000 = {N(n * 1000)} cm³',) * 2)
+                     ('Combien de petits cubes de 1 cm tiennent le long d’une arête de 1 dm ? Sur une couche ? '
+                      'Dans tout le cube de 1 dm ?',
+                      'How many 1 cm cubes fit along one 1 dm edge? In one layer? In the whole 1 dm cube?'),
+                     ([f'1 dm³ = 10 × 10 × 10 = 1 000 cm³', f'{n} × 1 000 = {fmt_n(n * 1000)}', f'{fmt_n(n * 1000)} cm³'],
+                      [f'1 dm³ = 10 × 10 × 10 = 1000 cm³', f'{n} × 1000 = {n * 1000}', f'{n * 1000} cm³']))
     a, b = pick([(10, 10), (20, 10), (20, 20), (10, 30), (20, 30)])
     h = pick([10, 20, 30])
     litres = a * b * h // 1000
     return typed((f'Un aquarium mesure {a} cm × {b} cm × {h} cm. Combien de litres d’eau peut-il contenir ?',
                   f'A fish tank measures {a} cm × {b} cm × {h} cm. How many litres of water can it hold?'),
                  [litres], 'integer',
-                 ('Calcule le volume en cm³, puis 1000 cm³ = 1 L.', 'Work out the volume in cm³, then 1000 cm³ = 1 L.'),
-                 ([f'{a} × {b} × {h} = {N(a * b * h)} cm³', f'{N(a * b * h)} ÷ 1000 = {litres} L'],
-                  [f'{a} × {b} × {h} = {N(a * b * h)} cm³', f'{N(a * b * h)} ÷ 1000 = {litres} L']))
+                 ('Calcule le volume en cm³. Puis : combien de cm³ faut-il pour faire 1 L ?',
+                  'Work out the volume in cm³. Then: how many cm³ make 1 L?'),
+                 ([f'{a} × {b} × {h} = {fmt_n(a * b * h)} cm³', f'1 L = 1 000 cm³, donc {fmt_n(a * b * h)} ÷ 1 000 = {litres}', f'{litres} L'],
+                  [f'{a} × {b} × {h} = {a * b * h} cm³', f'1 L = 1000 cm³, so {a * b * h} ÷ 1000 = {litres}', f'{litres} L']))
 
 
 # ── G4 · Compare angles ──────────────────────────────────────────────────────
@@ -505,31 +542,50 @@ BENCHMARKS = [('cuillère', 'une cuillère ≈ 5 mL', 'a spoon ≈ 5 mL'), ('ver
 def g3_capacity_estimate_gen(level='easy'):
     """How many cups fill the jug; read a measuring jug; estimate capacities (196, 197, 199)."""
     if level == 'easy':
-        cup = pick([100, 200, 250, 500])
-        n = random.randint(2, 6) if cup < 500 else random.randint(2, 4)
+        # a container that really holds that much: (size, fr singular, fr plural, en singular, en plural)
+        cup, c_fr, c_frp, c_en, c_enp = pick([(100, 'petit gobelet', 'petits gobelets', 'small cup', 'small cups'),
+                                              (200, 'verre', 'verres', 'glass', 'glasses'),
+                                              (250, 'verre', 'verres', 'glass', 'glasses'),
+                                              (500, 'bouteille', 'bouteilles', 'bottle', 'bottles')])
+        # the jug holds less than 1 L or a whole number of litres (no « 1 500 mL » jug)
+        n = random.choice([k for k in range(2, 7) if cup * k < 1000 or cup * k % 1000 == 0])
         jug_ml = cup * n
-        jug_txt = f'{jug_ml // 1000} L' if jug_ml % 1000 == 0 else f'{jug_ml} mL'
-        return typed((f'Un verre contient {cup} mL. Combien de verres faut-il pour remplir une carafe de {jug_txt} ?',
-                      f'A glass holds {cup} mL. How many glasses does it take to fill a {jug_txt} jug?'),
+        jug_txt = f'{jug_ml // 1000} L' if jug_ml % 1000 == 0 else f'{fmt_n(jug_ml)} mL'
+        jug_en = f'{jug_ml // 1000} L' if jug_ml % 1000 == 0 else f'{jug_ml} mL'
+        art = 'Une' if c_fr == 'bouteille' else 'Un'
+        conv_fr, conv_en = (f'{jug_txt} = {fmt_n(jug_ml)} mL ; ', f'{jug_en} = {jug_ml} mL; ') if jug_ml % 1000 == 0 else ('', '')
+        return typed((f'{art} {c_fr} contient {cup} mL. Combien de {c_frp} faut-il pour remplir une carafe de {jug_txt} ?',
+                      f'A {c_en} holds {cup} mL. How many {c_enp} does it take to fill a {jug_en} jug?'),
                      [n], 'integer',
-                     ('Compte de ' + str(cup) + ' en ' + str(cup) + ' jusqu’à la capacité de la carafe. (1 L = 1000 mL)',
+                     ('Compte de ' + str(cup) + ' en ' + str(cup) + ' jusqu’à la capacité de la carafe. (1 L = 1 000 mL)',
                       f'Count by {cup}s up to the jug’s capacity. (1 L = 1000 mL)'),
-                     (f'{N(jug_ml)} mL ÷ {cup} mL = {n} verres', f'{N(jug_ml)} mL ÷ {cup} mL = {n} glasses'))
+                     (f'{conv_fr}{fmt_n(jug_ml)} mL ÷ {cup} mL = {n} {c_frp if n > 1 else c_fr}',
+                      f'{conv_en}{jug_ml} mL ÷ {cup} mL = {n} {c_enp if n > 1 else c_en}'))
     if level == 'medium':
         cap, step = pick([(500, 50), (1000, 100), (1000, 50), (2000, 250)])
         label = 100 if step == 50 and cap == 500 else 200 if step == 100 else 100 if step == 50 else 500
-        level_ml = random.randrange(step, cap, step)
-        return typed(('Quelle quantité de liquide y a-t-il dans la tasse à mesurer, en mL ?', 'How much liquid is in the measuring jug, in mL?'),
+        # never the first mark (« one mark = … mL » would already be the answer) and never a numbered
+        # mark (the answer would be printed on the jug): the child must count marks from a number
+        level_ml = random.choice([v for v in range(2 * step, cap, step) if v % label])
+        per = label // step
+        return typed(('Quelle quantité de liquide y a-t-il dans le pichet gradué, en mL ?', 'How much liquid is in the measuring jug, in mL?'),
                      [f'{level_ml} mL', str(level_ml)], 'integer',
-                     (f'Chaque petit trait vaut {step} mL.', f'Each small mark is {step} mL.'),
-                     (f'Le liquide arrive au trait de {level_ml} mL.', f'The liquid reaches the {level_ml} mL mark.'),
+                     (f'Regarde les nombres écrits : en partant de 0, combien de petits traits comptes-tu pour arriver à {label} mL ? Combien vaut un trait ?',
+                      f'Look at the numbers written on the jug: starting from 0, how many small marks do you count to reach {label} mL? What is one mark worth?'),
+                     ([f'En partant de 0, on compte {per} traits pour arriver à {label} mL : un trait vaut {label} ÷ {per} = {step} mL.',
+                       f'Le liquide arrive au trait de {fmt_n(level_ml)} mL.'],
+                      [f'Starting from 0, you count {per} marks to reach {label} mL: one mark is {label} ÷ {per} = {step} mL.',
+                       f'The liquid reaches the {level_ml} mL mark.']),
                      shape=I.jug(cap, level_ml, step, label))
     fr, en, v, u = pick(CAPACITIES)
     other = 'mL' if u == 'L' else 'L'
     # benchmarks, minus the one that is the very thing asked about
     marks = [(f, e) for key, f, e in BENCHMARKS if key not in fr]
     return mc((f'Quelle est la capacité la plus probable {_de(fr)} ?', f'What is the most likely capacity of {en}?'),
-              f'{v} {u}', [f'{v} {other}', f'{N(v * 10)} {u}', f'{N(v * 100)} {u}', f'{N(v * 1000)} {u}' if u == 'L' else f'{N(v * 10)} L'],
+              f'{v} {u}', [(lab, 'unrealistic', f'Compare with the benchmarks: {en} does not hold that much (or that little).',
+                            f'Compare avec les repères : {fr} ne contient pas autant (ou si peu).')
+                           for lab in [f'{v} {other}', f'{fmt_n(v * 10)} {u}', f'{fmt_n(v * 100)} {u}',
+                                       f'{fmt_n(v * 1000)} {u}' if u == 'L' else f'{fmt_n(v * 10)} L']],
               ('Repères : ' + ', '.join(f for f, _ in marks) + '. Compare avec l’objet.',
                'Benchmarks: ' + ', '.join(e for _, e in marks) + '. Compare with the object.'),
               (f'{fr.capitalize()} contient environ {v} {u}.', f'{en.capitalize()} holds about {v} {u}.'))

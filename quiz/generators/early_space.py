@@ -12,6 +12,25 @@ from .measurement import _fmt_time
 L5 = list('ABCDE')
 SHAPE_NAMES = {'square': ('carré', 'square'), 'rectangle': ('rectangle', 'rectangle'), 'triangle': ('triangle', 'triangle'),
                'rhombus': ('losange', 'rhombus'), 'circle': ('cercle', 'circle')}
+# what makes each shape itself (explanations) and what a wrong name would need (feedback)
+SHAPE_FACTS = {'square': ('Il a 4 côtés tous pareils et 4 coins droits.', 'It has 4 equal sides and 4 square corners.'),
+               'rectangle': ('Il a 4 côtés et 4 coins droits, mais ses côtés ne sont pas tous pareils.',
+                             'It has 4 sides and 4 square corners, but its sides are not all equal.'),
+               'triangle': ('Il a 3 côtés et 3 coins.', 'It has 3 sides and 3 corners.'),
+               'rhombus': ('Il a 4 côtés tous pareils, mais pas de coin droit.', 'It has 4 equal sides but no square corner.'),
+               'circle': ('Il est tout rond : il n’a ni côté ni coin.', 'It is perfectly round: no sides and no corners.')}
+SHAPE_FB = {'square': ('A square has 4 equal sides and 4 square corners.', 'Un carré a 4 côtés tous pareils et 4 coins droits.'),
+            'rectangle': ('A rectangle has 4 square corners, and its sides are not all equal.',
+                          'Un rectangle a 4 coins droits, et ses côtés ne sont pas tous pareils.'),
+            'triangle': ('A triangle has only 3 sides.', 'Un triangle a seulement 3 côtés.'),
+            'rhombus': ('A rhombus has 4 equal sides but no square corner.', 'Un losange a 4 côtés tous pareils, mais pas de coin droit.'),
+            'circle': ('A circle is perfectly round, with no sides.', 'Un cercle est tout rond, sans aucun côté.')}
+
+
+def _shape_distractors(kind):
+    return [(SHAPE_NAMES[k], 'wrong_shape') + SHAPE_FB[k] for k in SHAPE_NAMES if k != kind]
+
+
 COLOR_NAMES = {I.BLUE: ('bleu', 'blue'), I.RED: ('rouge', 'red'), I.GREEN: ('vert', 'green'), I.AMBER: ('jaune', 'yellow')}
 
 
@@ -70,24 +89,36 @@ def g1_name_shape_gen(level='easy'):
                    'rhombus': ('J’ai 4 côtés tous pareils, mais pas de coin droit.', 'I have 4 equal sides but no square corner.'),
                    'circle': ('Je suis tout rond : je n’ai ni côté ni coin.', 'I am perfectly round: no sides and no corners.')}
         return mc((f'Qui suis-je ? {riddles[kind][0]}', f'Who am I? {riddles[kind][1]}'),
-                  SHAPE_NAMES[kind], [v for k, v in SHAPE_NAMES.items() if k != kind],
+                  SHAPE_NAMES[kind], _shape_distractors(kind),
                   ('Compte les côtés, puis regarde les coins.', 'Count the sides, then look at the corners.'),
-                  (f'C’est un {SHAPE_NAMES[kind][0]}.', f'It is a {SHAPE_NAMES[kind][1]}.'))
+                  ([SHAPE_FACTS[kind][0], f'C’est un {SHAPE_NAMES[kind][0]}.'], [SHAPE_FACTS[kind][1], f'It is a {SHAPE_NAMES[kind][1]}.']))
     if level == 'medium':
         kinds = list(SHAPE_NAMES)
+        if kind == 'rhombus':                # a square is a rhombus too: never show one next to « où est le losange ? »
+            kinds[kinds.index('square')] = 'hexagon'
         random.shuffle(kinds)
         c, boxes = I.panels(5, 90, 80)
         for k, box in zip(kinds, boxes):
-            I.draw_plane_shape(c, k, box, pick([I.BLUE, I.RED, I.GREEN, I.AMBER]), rot=random.uniform(-0.5, 0.5))
+            # squares stay upright: a tilted square looks like the classic « diamond »
+            I.draw_plane_shape(c, k, box, pick([I.BLUE, I.RED, I.GREEN, I.AMBER]), rot=0.0 if k == 'square' else random.uniform(-0.5, 0.5))
         i = kinds.index(kind)
-        return _letters((f'Où est le **{SHAPE_NAMES[kind][0]}** ?', f'Where is the **{SHAPE_NAMES[kind][1]}**?'), i,
-                        ('Regarde le nombre de côtés et les coins.', 'Look at the number of sides and the corners.'),
-                        (f'Le {SHAPE_NAMES[kind][0]} est la figure {L5[i]}.', f'The {SHAPE_NAMES[kind][1]} is shape {L5[i]}.'), c.shape())
+        wrong = []
+        for j, k in enumerate(kinds):
+            if j != i:
+                name = SHAPE_NAMES.get(k, ('hexagone', 'hexagon'))
+                wrong.append((L5[j], 'wrong_shape', f'Shape {L5[j]} is a {name[1]}.', f'La figure {L5[j]} est un {name[0]}.'))
+        return mc((f'Où est le **{SHAPE_NAMES[kind][0]}** ?', f'Where is the **{SHAPE_NAMES[kind][1]}**?'), L5[i], wrong,
+                  ('Regarde le nombre de côtés et les coins.', 'Look at the number of sides and the corners.'),
+                  ([SHAPE_FACTS[kind][0], f'Le {SHAPE_NAMES[kind][0]} est la figure {L5[i]}.'],
+                   [SHAPE_FACTS[kind][1], f'The {SHAPE_NAMES[kind][1]} is shape {L5[i]}.']), shape=c.shape())
     c = I.Canvas(150, 130, max_h=140, css_w='max-w-[10rem]')
-    I.draw_plane_shape(c, kind, (10, 10, 130, 110), pick([I.BLUE, I.RED, I.GREEN, I.AMBER]), rot=random.uniform(-0.6, 0.6),
-                       stretch=random.uniform(0.8, 1.2))
-    return mc(('Comment s’appelle cette figure ?', 'What is this shape called?'), SHAPE_NAMES[kind], [v for k, v in SHAPE_NAMES.items() if k != kind],
-              ('Compte les côtés.', 'Count the sides.'), (f'C’est un {SHAPE_NAMES[kind][0]}.', f'It is a {SHAPE_NAMES[kind][1]}.'), shape=c.shape())
+    I.draw_plane_shape(c, kind, (10, 10, 130, 110), pick([I.BLUE, I.RED, I.GREEN, I.AMBER]),
+                       rot=0.0 if kind == 'square' else random.uniform(-0.6, 0.6), stretch=random.uniform(0.8, 1.2))
+    return mc(('Comment s’appelle cette figure ?', 'What is this shape called?'), SHAPE_NAMES[kind], _shape_distractors(kind),
+              ('Compte les côtés. Pas de côté du tout ? Regarde si la figure est toute ronde.',
+               'Count the sides. No sides at all? Check whether the shape is perfectly round.'),
+              ([SHAPE_FACTS[kind][0], f'C’est un {SHAPE_NAMES[kind][0]}.'], [SHAPE_FACTS[kind][1], f'It is a {SHAPE_NAMES[kind][1]}.']),
+              shape=c.shape())
 
 
 # ── E1.19 Open / closed, curved / broken lines ───────────────────────────────
@@ -122,11 +153,30 @@ def g1_open_closed_lines_gen(level='easy'):
 # ── E1.20 Everyday objects and solids ────────────────────────────────────────
 
 OBJECTS = [('⚽', 'un ballon', 'a ball', 'sphere'), ('🌍', 'un globe', 'a globe', 'sphere'), ('🥫', 'une boîte de conserve', 'a can', 'cylinder'),
-           ('🕯️', 'une chandelle', 'a candle', 'cylinder'), ('🎲', 'un dé', 'a dice', 'cube'), ('🧊', 'un glaçon', 'an ice cube', 'cube'),
+           ('🕯️', 'une chandelle', 'a candle', 'cylinder'), ('🎲', 'un dé', 'a die', 'cube'), ('🧊', 'un glaçon', 'an ice cube', 'cube'),
            ('🍦', 'un cornet de crème glacée', 'an ice-cream cone', 'cone'), ('🥳', 'un chapeau de fête', 'a party hat', 'cone'),
-           ('📦', 'une boîte en carton', 'a cardboard box', 'rect-prism')]
+           ('🧱', 'une brique', 'a brick', 'rect-prism')]
 SOLID_SIMPLE = {'sphere': ('boule', 'sphere'), 'cylinder': ('cylindre', 'cylinder'), 'cube': ('cube', 'cube'), 'cone': ('cône', 'cone'),
                 'rect-prism': ('prisme', 'prism'), 'square-pyramid': ('pyramide', 'pyramid')}
+SOLID_FACTS = {'sphere': ('Une boule est ronde partout.', 'A sphere is round all over.'),
+               'cylinder': ('Un cylindre est rond, avec deux faces plates rondes aux bouts.', 'A cylinder is round, with two flat round ends.'),
+               'cube': ('Un cube a 6 faces carrées toutes pareilles.', 'A cube has 6 square faces, all the same.'),
+               'cone': ('Un cône a une face plate ronde et une pointe.', 'A cone has one flat round face and a point.'),
+               'rect-prism': ('Un prisme a des faces plates en rectangle, comme une brique.',
+                              'A prism has flat rectangle faces, like a brick.'),
+               'square-pyramid': ('Une pyramide a des faces en triangle qui se rejoignent en pointe.',
+                                  'A pyramid has triangle faces that meet at a point.')}
+
+
+def _solid_distractors(kind):
+    """Every other solid, except that a cube is also a prism: never offer both cube and prism."""
+    out = []
+    for k, name in SOLID_SIMPLE.items():
+        if k == kind or {k, kind} == {'cube', 'rect-prism'}:
+            continue
+        fb_fr, fb_en = SOLID_FACTS[k]
+        out.append((name, 'wrong_solid', fb_en, fb_fr))
+    return out
 
 
 def g1_solid_objects_gen(level='easy'):
@@ -134,14 +184,16 @@ def g1_solid_objects_gen(level='easy'):
     if level == 'easy':
         icon, fr, en, kind = pick(OBJECTS)
         return mc((f'{icon} {fr.capitalize()} ressemble à quel solide ?', f'{icon} {en.capitalize()} looks like which solid?'),
-                  SOLID_SIMPLE[kind], [v for k, v in SOLID_SIMPLE.items() if k != kind],
+                  SOLID_SIMPLE[kind], _solid_distractors(kind),
                   ('Pense à sa forme : rond partout, rond avec des bouts plats, des faces carrées…', 'Think of its shape: round all over, round with flat ends, square faces…'),
-                  (f'{fr.capitalize()} ressemble à un{"e" if kind == "sphere" else ""} {SOLID_SIMPLE[kind][0]}.', f'{en.capitalize()} looks like a {SOLID_SIMPLE[kind][1]}.'))
+                  ([SOLID_FACTS[kind][0], f'{fr.capitalize()} ressemble à un{"e" if kind == "sphere" else ""} {SOLID_SIMPLE[kind][0]}.'],
+                   [SOLID_FACTS[kind][1], f'{en.capitalize()} looks like a {SOLID_SIMPLE[kind][1]}.']))
     if level == 'medium':
         kind = pick(list(SOLID_SIMPLE))
-        return mc(('Comment s’appelle ce solide ?', 'What is this solid called?'), SOLID_SIMPLE[kind], [v for k, v in SOLID_SIMPLE.items() if k != kind],
+        return mc(('Comment s’appelle ce solide ?', 'What is this solid called?'), SOLID_SIMPLE[kind], _solid_distractors(kind),
                   ('Regarde s’il est rond ou s’il a des faces plates.', 'Check whether it is round or has flat faces.'),
-                  (f'C’est un{"e" if kind in ("sphere", "square-pyramid") else ""} {SOLID_SIMPLE[kind][0]}.', f'It is a {SOLID_SIMPLE[kind][1]}.'),
+                  ([SOLID_FACTS[kind][0], f'C’est un{"e" if kind in ("sphere", "square-pyramid") else ""} {SOLID_SIMPLE[kind][0]}.'],
+                   [SOLID_FACTS[kind][1], f'It is a {SOLID_SIMPLE[kind][1]}.']),
                   shape=I.solid(kind, pick([I.BLUE, I.GREEN, I.AMBER])))
     flat = pick(['cube', 'rect-prism', 'square-pyramid', 'tri-prism'])
     kinds = ['sphere', 'cylinder', 'cone', pick(['sphere', 'cylinder']), flat]
@@ -150,21 +202,46 @@ def g1_solid_objects_gen(level='easy'):
     for k, box in zip(kinds, boxes):
         I.draw_solid(c, k, box, pick([I.BLUE, I.GREEN, I.AMBER, I.PURPLE]))
     i = kinds.index(flat)
-    return _letters(('Quel solide **ne peut pas rouler** ? (Il ne fait que glisser.)', 'Which solid **cannot roll**? (It can only slide.)'), i,
-                    ('Un solide roule s’il a une surface courbe.', 'A solid rolls if it has a curved surface.'),
-                    (f'Le solide {L5[i]} n’a que des faces plates : il glisse mais ne roule pas.', f'Solid {L5[i]} has only flat faces: it slides but does not roll.'),
-                    c.shape())
+    wrong = [(L5[j], 'rolls', f'Solid {L5[j]} has a curved surface: it can roll.', f'Le solide {L5[j]} a une surface courbe : il peut rouler.')
+             for j in range(5) if j != i]
+    return mc(('Quel solide **ne peut pas rouler** ? (Il ne fait que glisser.)', 'Which solid **cannot roll**? (It can only slide.)'), L5[i], wrong,
+              ('Un solide roule s’il a une surface courbe.', 'A solid rolls if it has a curved surface.'),
+              (f'Le solide {L5[i]} n’a que des faces plates : il glisse mais ne roule pas.', f'Solid {L5[i]} has only flat faces: it slides but does not roll.'),
+              shape=c.shape())
 
 
 # ── E1.21 Position words ─────────────────────────────────────────────────────
 
 SCENE = [('🐱', 'le chat', 'the cat'), ('🐶', 'le chien', 'the dog'), ('🌳', 'l’arbre', 'the tree'), ('🏠', 'la maison', 'the house'),
          ('⚽', 'le ballon', 'the ball'), ('🌸', 'la fleur', 'the flower'), ('🚗', 'la voiture', 'the car'), ('⭐', 'l’étoile', 'the star'),
-         ('🍎', 'la pomme', 'the apple')]
+         ('🍎', 'la pomme', 'the apple'), ('🐰', 'le lapin', 'the rabbit'), ('🐦', 'l’oiseau', 'the bird'), ('🚲', 'le vélo', 'the bike'),
+         ('🍌', 'la banane', 'the banana')]
+POS_HINTS = {(-1, 0): ('Ta main gauche est du côté gauche de l’image. Cherche dans la même rangée.',
+                       'Your left hand is on the left side of the picture. Look in the same row.'),
+             (1, 0): ('Ta main droite est du côté droit de l’image. Cherche dans la même rangée.',
+                      'Your right hand is on the right side of the picture. Look in the same row.'),
+             (0, -1): ('Au-dessus = plus haut, dans la même colonne.', 'Above = higher up, in the same column.'),
+             (0, 1): ('En dessous = plus bas, dans la même colonne.', 'Below = lower down, in the same column.')}
+
+SIDE = {(-1, 0): ('du côté gauche', 'on the left'), (1, 0): ('du côté droit', 'on the right'),
+        (0, -1): ('juste au-dessus', 'just above'), (0, 1): ('juste en dessous', 'just below')}
 
 
 def _de(name):
     return 'du ' + name[3:] if name.startswith('le ') else 'de ' + name
+
+
+def _where(pos, ref_pos):
+    """« plus haut et plus à gauche » — where an object is, compared with the reference."""
+    (ix, iy), (x, y) = pos, ref_pos
+    fr, en = [], []
+    if iy != y:
+        fr.append('plus haut' if iy < y else 'plus bas')
+        en.append('higher up' if iy < y else 'lower down')
+    if ix != x:
+        fr.append('plus à gauche' if ix < x else 'plus à droite')
+        en.append('further left' if ix < x else 'further right')
+    return ' et '.join(fr), ' and '.join(en)
 
 
 def g1_position_words_gen(level='easy'):
@@ -177,28 +254,65 @@ def g1_position_words_gen(level='easy'):
         for cc in range(cols):
             grid[(cc, r)] = items[k]
             k += 1
+    pos_of = {it: p for p, it in grid.items()}
+    outside = [it for it in SCENE if it not in pos_of]
+    random.shuffle(outside)
     pic = I.grid(cols, rows, cell=46, icons={p: it[0] for p, it in grid.items()})
+
+    def label(it):
+        return (f'{it[0]} {it[1]}', f'{it[0]} {it[2]}')
+
+    def off_picture(it):
+        return (label(it), 'not_in_picture', f'{it[2].capitalize()} is not in the picture.', f'{it[1].capitalize()} n’est pas dans l’image.')
+
+    if level == 'hard':
+        mid_y = random.randrange(rows)
+        a, b, t = grid[(0, mid_y)], grid[(2, mid_y)], grid[(1, mid_y)]
+        wrong = []
+        for it in (a, b):
+            wrong.append((label(it), 'end_not_between', f'{it[2].capitalize()} is at one end, not in the middle.',
+                          f'{it[1].capitalize()} est à un bout, pas au milieu.'))
+        wrong += [(label(it), 'other_row', f'{it[2].capitalize()} is not in the same row.', f'{it[1].capitalize()} n’est pas dans la même rangée.')
+                  for it in grid.values() if pos_of[it][1] != mid_y]
+        random.shuffle(wrong)
+        return mc((f'Qu’est-ce qui est **entre** {a[1]} {a[0]} et {b[1]} {b[0]} ?', f'What is **between** {a[2]} {a[0]} and {b[2]} {b[0]}?'),
+                  label(t), wrong,
+                  ('Entre = au milieu des deux, dans la même rangée.', 'Between = in the middle of the two, in the same row.'),
+                  ([f'{a[1].capitalize()} et {b[1]} sont aux deux bouts de la rangée.', f'{t[1].capitalize()} est entre les deux.'],
+                   [f'{a[2].capitalize()} and {b[2]} are at the two ends of the row.', f'{t[2].capitalize()} is between them.']), shape=pic)
     rels = [('à gauche', 'to the left of', (-1, 0)), ('à droite', 'to the right of', (1, 0))]
     if rows > 1:
         rels += [('au-dessus', 'above', (0, -1)), ('en dessous', 'below', (0, 1))]
     while True:
         (x, y), ref = random.choice(list(grid.items()))
+        if level == 'easy' and x != 1:       # in a row of 3, only the middle object has exactly one neighbour on each side
+            continue
         fr_rel, en_rel, (dx, dy) = pick(rels)
         target = grid.get((x + dx, y + dy))
         if target:
             break
-    if level == 'hard' and cols == 3:
-        mid_y = random.randrange(rows)
-        a, b, t = grid[(0, mid_y)], grid[(2, mid_y)], grid[(1, mid_y)]
-        return mc((f'Qu’est-ce qui est **entre** {a[1]} {a[0]} et {b[1]} {b[0]} ?', f'What is **between** {a[2]} {a[0]} and {b[2]} {b[0]}?'),
-                  (f'{t[0]} {t[1]}', f'{t[0]} {t[2]}'), [(f'{it[0]} {it[1]}', f'{it[0]} {it[2]}') for it in items if it != t][:6],
-                  ('Entre = au milieu des deux.', 'Between = in the middle of the two.'),
-                  (f'{t[1].capitalize()} est entre les deux.', f'{t[2].capitalize()} is between them.'), shape=pic)
+
+    def same_side(p):
+        """Anything else on that side of the reference (« à droite » also fits it): never a distractor."""
+        px, py = p
+        return (dx and (px - x) * dx > 0) or (dy and (py - y) * dy > 0)
+
+    wrong = []
+    for it in grid.values():
+        if it in (target, ref) or same_side(pos_of[it]):
+            continue
+        w_fr, w_en = _where(pos_of[it], (x, y))
+        wrong.append((label(it), 'wrong_direction', f'{it[2].capitalize()} is {w_en} than {ref[2]}.',
+                      f'{it[1].capitalize()} est {w_fr} que {ref[1]}.'))
+    random.shuffle(wrong)
+    wrong += [off_picture(it) for it in outside]
     return mc((f'Qu’est-ce qui est **{fr_rel}** {_de(ref[1])} {ref[0]} ?', f'What is **{en_rel}** {ref[2]} {ref[0]}?'),
-              (f'{target[0]} {target[1]}', f'{target[0]} {target[2]}'),
-              [(f'{it[0]} {it[1]}', f'{it[0]} {it[2]}') for it in items if it not in (target, ref)][:6],
-              ('Ta main gauche est du côté gauche de l’image.', 'Your left hand is on the left side of the picture.'),
-              (f'{target[1].capitalize()} est {fr_rel} {_de(ref[1])}.', f'{target[2].capitalize()} is {en_rel} {ref[2]}.'), shape=pic)
+              label(target), wrong, POS_HINTS[(dx, dy)],
+              ([f'On part {_de(ref[1])} {ref[0]} et on regarde la case voisine, {SIDE[(dx, dy)][0]}.',
+                f'{target[1].capitalize()} est {fr_rel} {_de(ref[1])}.'],
+               [f'Start from {ref[2]} {ref[0]} and look at the next square, {SIDE[(dx, dy)][1]}.',
+                f'{target[2].capitalize()} is {en_rel} {ref[2]}.']),
+              shape=pic)
 
 
 # ── E1.22 Same shape and size ────────────────────────────────────────────────
@@ -271,15 +385,39 @@ def g1_compare_lengths_gen(level='easy'):
                     (f'Le ruban {L5[i]} est {word[0]}.', f'Ribbon {L5[i]} is {word[1]}.'), c.shape())
 
 
+def _pencil_erasers(k, clip_w=26):
+    """A pencil with k erasers laid end to end under it; only the first eraser shows its 2 paper clips."""
+    e = 2 * clip_w
+    x0 = 16
+    c = I.Canvas(k * e + 48, 104, max_h=110, css_w='max-w-md')
+    c.rect(x0, 12, k * e - 14, 16, fill=I.SHADES[I.AMBER][2], stroke=I.INK, sw=1.6, rx=2)          # pencil body
+    c.poly([(x0 + k * e - 14, 12), (x0 + k * e, 20), (x0 + k * e - 14, 28)], fill='#FDE68A', stroke=I.INK, sw=1.6)
+    for j in range(k):                                                                           # erasers
+        c.rect(x0 + j * e + 1, 40, e - 2, 18, fill=I.SHADES[I.RED][2], stroke=I.INK, sw=1.4, rx=4)
+    for j in range(2):                                                                           # 1 eraser = 2 clips
+        x = x0 + j * clip_w
+        c.rect(x + 2, 70, clip_w - 4, 14, fill='none', stroke=I.SOFT, sw=2.2, rx=7)
+        c.rect(x + 6, 73, clip_w - 12, 8, fill='none', stroke=I.SOFT, sw=1.6, rx=4)
+    c.line(x0, 6, x0, 90, color=I.SOFT, sw=1, dash='3 3')
+    c.line(x0 + k * e, 6, x0 + k * e, 62, color=I.SOFT, sw=1, dash='3 3')
+    return c.shape()
+
+
 def g1_measure_units_gen(level='easy'):
     """How many paper clips long? (174)"""
     n = random.randint(2, 5) if level == 'easy' else random.randint(4, 8)
     if level == 'hard':
         k = random.randint(2, 5)
+        adds = ' + '.join(['2'] * k)                    # grade 1: repeated addition, no ×
         return typed((f'Une gomme mesure 2 trombones. Un crayon mesure {k} gommes. Combien de trombones mesure le crayon ?',
                       f'An eraser is 2 paper clips long. A pencil is {k} erasers long. How many paper clips long is the pencil?'),
-                     [2 * k], 'integer', ('Chaque gomme vaut 2 trombones.', 'Each eraser is worth 2 paper clips.'),
-                     (f'{k} × 2 = {2 * k} trombones', f'{k} × 2 = {2 * k} paper clips'))
+                     [2 * k], 'integer', ('Chaque gomme vaut 2 trombones. Compte 2 trombones pour chaque gomme.',
+                                          'Each eraser is worth 2 paper clips. Count 2 clips for each eraser.'),
+                     ([f'Le crayon mesure {k} gommes, et chaque gomme mesure 2 trombones.', f'{adds} = {2 * k}',
+                       f'Le crayon mesure {2 * k} trombones.'],
+                      [f'The pencil is {k} erasers long, and each eraser is 2 paper clips long.', f'{adds} = {2 * k}',
+                       f'The pencil is {2 * k} paper clips long.']),
+                     shape=_pencil_erasers(k))
     return typed(('Combien de trombones mesure le ruban ?', 'How many paper clips long is the ribbon?'), [n], 'integer',
                  ('Compte les trombones placés sous le ruban, du début à la fin.', 'Count the clips under the ribbon, from start to end.'),
                  (f'Le ruban mesure {n} trombones.', f'The ribbon is {n} paper clips long.'), shape=I.clip_measure(n))
@@ -424,20 +562,44 @@ def g1_half_third_quarter_gen(level='easy'):
             for k in range(dd):
                 c.rect(x0 + cuts[k], y0 + 10, cuts[k + 1] - cuts[k], h - 20, fill=I.SHADES[I.GREEN][2] if k == 0 else '#FFFFFF', stroke=I.INK, sw=1.8)
         i = order.index(0)
-        return _letters((f'Où la partie colorée est-elle **{FRAC_WORDS[d][0]}** ?', f'Where is the coloured part **{FRAC_WORDS[d][1]}**?'), i,
-                        (f'Il faut {d} parts **égales**.', f'You need {d} **equal** parts.'),
-                        (f'Figure {L5[i]} : {d} parts égales, une colorée.', f'Shape {L5[i]}: {d} equal parts, one coloured.'), c.shape())
+        wrong = []
+        for pos, j in enumerate(order):
+            kind, dd, _ = specs[j]
+            if j == 0:
+                continue
+            if kind == 'unequal':
+                wrong.append((L5[pos], 'unequal_parts', f'Shape {L5[pos]} has {dd} parts, but they are not equal.',
+                              f'La figure {L5[pos]} a {dd} parts, mais elles ne sont pas égales.'))
+            else:
+                wrong.append((L5[pos], 'wrong_fraction', f'Shape {L5[pos]} has {dd} equal parts: one part is {FRAC_WORDS[dd][1]}.',
+                              f'La figure {L5[pos]} a {dd} parts égales : une part, c’est {FRAC_WORDS[dd][0]}.'))
+        return mc((f'Où la partie colorée est-elle **{FRAC_WORDS[d][0]}** ?', f'Where is the coloured part **{FRAC_WORDS[d][1]}**?'), L5[i], wrong,
+                  (f'Il faut {d} parts **égales**.', f'You need {d} **equal** parts.'),
+                  (f'Figure {L5[i]} : {d} parts égales, une colorée.', f'Shape {L5[i]}: {d} equal parts, one coloured.'), shape=c.shape())
     d = pick([2, 3, 4])
     if level == 'hard':
         n = random.choice([4, 6, 8, 12])
         while n % d:
             n = random.choice([4, 6, 8, 12])
-        return typed((f'Combien font {FRAC_WORDS[d][0]} de {n} billes ?', f'What is {FRAC_WORDS[d][1]} of {n} marbles?'), [n // d], 'integer',
+        part = {2: ('la moitié', 'half'), 3: ('un tiers', 'one third'), 4: ('un quart', 'one quarter')}[d]
+        q = n // d
+        adds = ' + '.join([str(q)] * d)                 # grade 1: no ÷ sign
+        qb_fr, qb_en = f'{q} bille{"s" if q > 1 else ""}', f'{q} marble{"s" if q > 1 else ""}'
+        # every marble is drawn uncoloured: the child makes the groups
+        return typed((f'Combien de billes y a-t-il dans {part[0]} de {n} billes ?', f'How many marbles are in {part[1]} of {n} marbles?'),
+                     [q], 'integer',
                      (f'Partage les {n} billes en {d} groupes égaux.', f'Share the {n} marbles into {d} equal groups.'),
-                     (f'{n} ÷ {d} = {n // d}', f'{n} ÷ {d} = {n // d}'), shape=I.collection(n, n // d))
+                     ([f'On fait {d} groupes égaux avec les {n} billes : il y a {qb_fr} dans chaque groupe.', f'{adds} = {n}',
+                       f'{part[0].capitalize()} de {n} billes, c’est {qb_fr}.'],
+                      [f'Make {d} equal groups with the {n} marbles: there {"are" if q > 1 else "is"} {qb_en} in each group.', f'{adds} = {n}',
+                       f'{part[1].capitalize()} of {n} marbles is {qb_en}.']),
+                     shape=I.collection(n, 0))
     shape = I.fraction_circle(1, d) if random.random() < 0.5 else I.fraction_bars([(1, d)])
+    count_fb = (f'Count the equal parts: there are {d}.', f'Compte les parts égales : il y en a {d}.')
+    whole_fb = ('Only one part is coloured, not the whole shape.', 'Une seule part est colorée, pas toute la figure.')
     return mc(('Quelle partie de la figure est colorée ?', 'What part of the shape is coloured?'), FRAC_WORDS[d],
-              [v for k, v in FRAC_WORDS.items() if k != d] + [('deux demis', 'two halves'), ('le tout', 'the whole')],
+              [(v, 'wrong_count') + count_fb for k, v in FRAC_WORDS.items() if k != d] +
+              [(('deux demis', 'two halves'), 'whole') + whole_fb, (('le tout', 'the whole'), 'whole') + whole_fb],
               ('Compte les parts égales.', 'Count the equal parts.'),
               (f'{d} parts égales, une colorée : {FRAC_WORDS[d][0]}.', f'{d} equal parts, one coloured: {FRAC_WORDS[d][1]}.'), shape=shape)
 

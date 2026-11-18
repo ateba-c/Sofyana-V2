@@ -65,8 +65,25 @@ def _num(x):
     return s.replace('.', ','), s
 
 
-def _convert_problem(val, from_unit, to_unit, big, small):
-    """Typed conversion big ↔ small (factor 1000), with a hint that follows the direction."""
+_NNBSP = '\u202f'      # narrow no-break space: « 3 500 » never splits across lines
+
+
+def _group_fr(s):
+    """'3500' → '3 500', '1250,5' → '1 250,5' (integer part grouped from 4 digits on)."""
+    whole, _, dec_ = s.partition(',')
+    out = ''
+    while len(whole) > 3:
+        out = _NNBSP + whole[-3:] + out
+        whole = whole[:-3]
+    return whole + out + (',' + dec_ if dec_ else '')
+
+
+def _convert_problem(val, from_unit, to_unit, big, small, grouped=False):
+    """Typed conversion big ↔ small (factor 1000), with a hint that follows the direction.
+
+    grouped=True (mass): French numbers are grouped (« 3 500 g », like « 1 000 » in the
+    reminder) and the hint asks for the equivalence instead of stating it — for
+    « convertis 1 kg en g », « 1 kg = 1 000 g » would be the answer itself."""
     if from_unit == big:
         answer = round(val * 1000, 3)
         answer = int(answer) if float(answer).is_integer() else answer
@@ -75,6 +92,8 @@ def _convert_problem(val, from_unit, to_unit, big, small):
         answer = int(answer) if float(answer).is_integer() else answer
     v_fr, v_en = _num(val)
     a_fr, a_en = _num(answer)
+    if grouped:
+        v_fr, a_fr = _group_fr(v_fr), _group_fr(a_fr)
     if from_unit == big:
         hint_fr = f'1 {big} = 1 000 {small}. Pour passer de {big} à {small}, multiplie par 1 000.'
         hint_en = f'1 {big} = 1000 {small}. To go from {big} to {small}, multiply by 1000.'
@@ -85,6 +104,16 @@ def _convert_problem(val, from_unit, to_unit, big, small):
         hint_en = f'1000 {small} = 1 {big}. To go from {small} to {big}, divide by 1000.'
         op_fr = f'divise par 1 000 : {v_fr} ÷ 1 000 = {a_fr}'
         op_en = f'divide by 1000: {v_en} ÷ 1000 = {a_en}'
+    if grouped:
+        unit_word = {'g': ('grammes', 'grams'), 'kg': ('kilogramme', 'kilogram')}
+        many, one = unit_word.get(small, (small, small)), unit_word.get(big, (big, big))
+        if from_unit == big:
+            hint_fr = f'Combien de {many[0]} y a-t-il dans un {one[0]} ? Ensuite, multiplie par ce nombre.'
+            hint_en = f'How many {many[1]} are there in one {one[1]}? Then multiply by that number.'
+        else:
+            hint_fr = f'Combien de {many[0]} faut-il pour faire un {one[0]} ? Ensuite, divise par ce nombre.'
+            hint_en = f'How many {many[1]} make one {one[1]}? Then divide by that number.'
+        op_fr = op_fr.replace('1 000', f'1{_NNBSP}000')
     return {
         'q_type':           'text_input',
         'prompt_fr':        f"Convertis **{v_fr} {from_unit}** en **{to_unit}**.",
@@ -101,7 +130,7 @@ def _convert_problem(val, from_unit, to_unit, big, small):
             f'Answer: {v_en} {from_unit} = {a_en} {to_unit}'
         ),
         'explanation_fr': (
-            f'Étape 1 : Rappel : 1 {big} = 1 000 {small}.\n'
+            f'Étape 1 : Rappel : 1 {big} = 1{_NNBSP if grouped else " "}000 {small}.\n'
             f'Étape 2 : Pour convertir {from_unit} → {to_unit}, {op_fr}.\n'
             f'Réponse : {v_fr} {from_unit} = {a_fr} {to_unit}'
         ),
@@ -130,7 +159,7 @@ def g5_capacity_convert_gen(level='easy'):
 def g5_mass_convert_gen(level='easy'):
     """Typed — convert g ↔ kg."""
     if level == 'easy':
-        val, from_unit, to_unit = random.randint(1, 10), 'kg', 'g'
+        val, from_unit, to_unit = random.randint(2, 10), 'kg', 'g'       # not 1 kg: that is the fact itself
     elif level == 'medium':
         if random.random() < 0.5:
             val, from_unit, to_unit = random.choice([0.5, 1.5, 2.5, 0.25, 0.75]), 'kg', 'g'
@@ -142,7 +171,7 @@ def g5_mass_convert_gen(level='easy'):
             from_unit, to_unit = 'kg', 'g'
         else:
             val, from_unit, to_unit = random.randint(1, 9) * 1000 + random.choice([0, 250, 500, 750]), 'g', 'kg'
-    return _convert_problem(val, from_unit, to_unit, 'kg', 'g')
+    return _convert_problem(val, from_unit, to_unit, 'kg', 'g', grouped=True)
 
 
 # ─────────────────────────────────────────────────────────────────────────────
@@ -291,9 +320,9 @@ def g5_temperature_gen(level='easy'):
         'prompt_fr':        prompt_fr,
         'prompt_en':        prompt_en,
         'hint_fr':          'Sur un thermomètre, la température monte vers le haut : plus le nombre est petit, plus il fait froid.'
-                            + (' Sous zéro, −20 °C est plus froid que −5 °C.' if level == 'hard' else ''),
+                            + (' Sous zéro, plus le nombre après le signe − est grand, plus il fait froid.' if level == 'hard' else ''),
         'hint_en':          'On a thermometer, temperature rises upward: the smaller the number, the colder.'
-                            + (' Below zero, −20 °C is colder than −5 °C.' if level == 'hard' else ''),
+                            + (' Below zero, the bigger the number after the − sign, the colder it is.' if level == 'hard' else ''),
         'show_illustration': False,
         'shape_data':       [],
         'choices':          _tagged_shuffle_mc(correct_str, tagged_candidates[:4]),

@@ -104,14 +104,10 @@ class DecimalTests(SimpleTestCase):
                 self.assertNotRegex(text, r'\d,\d', slug)
 
     def test_truncation_prompt_is_not_rounding(self):
-        seen = False
+        # 2026-11 review: truncation (and thousandths) are beyond grade 4, so the
+        # skill no longer asks to truncate at all.
         for _, q in _samples('g4-round-decimal', levels=('hard',), runs=300):
-            if q['prompt_fr'].startswith('Tronque'):
-                seen = True
-                self.assertNotRegex(q['prompt_fr'], r'(?<!a)près')
-                self.assertNotIn('nearest', q['prompt_en'])
-                self.assertIn('sans arrondir', q['prompt_fr'])
-        self.assertTrue(seen)
+            self.assertFalse(q['prompt_fr'].startswith('Tronque'), q['prompt_fr'])
 
     def test_choose_notation_fraction_and_percent_differ(self):
         for _, q in _samples('g6-choose-notation'):

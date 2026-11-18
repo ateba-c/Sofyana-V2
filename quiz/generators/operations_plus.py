@@ -253,7 +253,8 @@ def g4_arrays_gen(level='medium'):
     if kind == 'count':
         return typed(('Combien y a-t-il de points en tout ? Utilise une multiplication.', 'How many dots are there in all? Use a multiplication.'),
                      [r * c], 'integer', ('Lignes × points par ligne.', 'Rows × dots in a row.'),
-                     ([f'{r} × {c} = {r * c}'], [f'{r} × {c} = {r * c}']), shape=shape)
+                     ([f'{r} lignes de {c} points : {r} × {c} = {r * c}', f'Il y a {r * c} points en tout.'],
+                      [f'{r} rows of {c} dots: {r} × {c} = {r * c}', f'There are {r * c} dots in all.']), shape=shape)
     a = random.randint(6, 9)
     b = random.randint(3, 9)
     near = 5                      # 6, 7, 8, 9 = 5 + something: start from a known fact
@@ -261,12 +262,25 @@ def g4_arrays_gen(level='medium'):
     return typed((f'Pour calculer **{a} × {b}**, Léa fait **{near} × {b} + ? × {b}**. Complète.', f'To work out **{a} × {b}**, Léa does **{near} × {b} + ? × {b}**. Fill in.'),
                  [diff], 'integer', (f'Combien faut-il ajouter à {near} pour obtenir {a} ? Chaque partie se multiplie par {b}.',
                                      f'How much must you add to {near} to get {a}? Each part is multiplied by {b}.'),
-                 ([f'{a} = {near} + {diff}', f'{a} × {b} = {near * b} + {diff * b} = {a * b}'], [f'{a} = {near} + {diff}', f'{a} × {b} = {near * b} + {diff * b} = {a * b}']))
+                 # The answer asked for is the missing factor: the explanation ends on it.
+                 ([f'{a} = {near} + {diff}', f'Donc {a} × {b} = {near} × {b} + {diff} × {b} ({near * b} + {diff * b} = {a * b})', f'Il manque {diff}.'],
+                  [f'{a} = {near} + {diff}', f'So {a} × {b} = {near} × {b} + {diff} × {b} ({near * b} + {diff * b} = {a * b})', f'The missing number is {diff}.']))
 
 
 # ── G3 · Meaning of + and − in stories ───────────────────────────────────────
 
 _OBJ = [('billes', 'marbles'), ('cartes', 'cards'), ('autocollants', 'stickers'), ('timbres', 'stamps'), ('livres', 'books')]
+_VOWELS = 'aeiouyhéèêëàâäîïôöûüœæ'
+
+
+def _que(name):
+    """« que » with elision before a vowel or a mute h: qu’Emma, qu’Hugo, que Léa."""
+    return ('qu’' if name[:1].lower() in _VOWELS else 'que ') + name
+
+
+def _de(word):
+    """« de » with elision: d’autocollants, de billes."""
+    return ('d’' if word[:1].lower() in _VOWELS else 'de ') + word
 
 
 def g3_story_meaning_gen(level='medium'):
@@ -275,55 +289,84 @@ def g3_story_meaning_gen(level='medium'):
     other = random.choice([n for n, _ in sc.ACTORS if n != who])
     obj = random.choice(_OBJ)
     il, he = sc.pronoun_fr(g), sc.pronoun_en(g)
+    him = 'her' if he == 'she' else 'him'
     a = random.randint(5, hi // 2)
     b = random.randint(3, hi // 2)
     kinds = ['join_result', 'separate_result', 'compare_diff'] if level == 'easy' else \
             ['join_change', 'join_start', 'separate_change', 'separate_start', 'compare_diff', 'compare_more', 'compare_less']
     kind = random.choice(kinds)
+    o_fr, o_en = obj
+    # Each story: prompt, answer, explanation (why this operation → calculation → answer sentence).
     if kind == 'join_result':
-        p = (f'{who} a {a} {obj[0]}. {other} lui en donne {b}. Combien de {obj[0]} {who} a-t-{il} maintenant ?',
-             f'{who} has {a} {obj[1]}. {other} gives {he == "she" and "her" or "him"} {b} more. How many {obj[1]} does {who} have now?')
-        ans, st = a + b, (f'{a} + {b} = {a + b}', f'{a} + {b} = {a + b}')
+        p = (f'{who} a {a} {o_fr}. {other} lui en donne {b}. Combien {_de(o_fr)} {who} a-t-{il} maintenant ?',
+             f'{who} has {a} {o_en}. {other} gives {him} {b} more. How many {o_en} does {who} have now?')
+        ans = a + b
+        ex = ([f'{who} reçoit des {o_fr} : {il} en a donc plus qu’au départ. On additionne.', f'{a} + {b} = {ans}', f'{who} a maintenant {ans} {o_fr}.'],
+              [f'{who} receives {o_en}, so {he} has more than at the start. Add.', f'{a} + {b} = {ans}', f'{who} now has {ans} {o_en}.'])
     elif kind == 'separate_result':
         a = a + b
-        p = (f'{who} a {a} {obj[0]}. {il.capitalize()} en perd {b}. Combien lui en reste-t-il ?',
-             f'{who} has {a} {obj[1]} and loses {b}. How many are left?')
-        ans, st = a - b, (f'{a} − {b} = {a - b}', f'{a} − {b} = {a - b}')
+        p = (f'{who} a {a} {o_fr}. {il.capitalize()} en perd {b}. Combien lui en reste-t-il ?',
+             f'{who} has {a} {o_en} and loses {b}. How many are left?')
+        ans = a - b
+        ex = ([f'{who} perd des {o_fr} : il lui en reste moins qu’au départ. On soustrait.', f'{a} − {b} = {ans}', f'Il reste {ans} {o_fr} à {who}.'],
+              [f'{who} loses {o_en}, so {he} has fewer than at the start. Subtract.', f'{a} − {b} = {ans}', f'{who} has {ans} {o_en} left.'])
     elif kind == 'join_change':
-        p = (f'{who} avait {a} {obj[0]}. On lui en donne quelques-uns. Maintenant, {il} en a {a + b}. Combien lui en a-t-on donné ?',
-             f'{who} had {a} {obj[1]}. Someone gave {he == "she" and "her" or "him"} some more. Now {he} has {a + b}. How many was {he} given?')
-        ans, st = b, (f'{a + b} − {a} = {b}', f'{a + b} − {a} = {b}')
+        p = (f'{who} avait {a} {o_fr}. On lui en donne quelques-uns. Maintenant, {il} en a {a + b}. Combien lui en a-t-on donné ?',
+             f'{who} had {a} {o_en}. Someone gave {him} some more. Now {he} has {a + b}. How many was {he} given?')
+        ans = b
+        ex = ([f'On connaît le début ({a}) et la fin ({a + b}) : on cherche ce qui a été ajouté.', f'{a + b} − {a} = {ans}', f'On a donné {ans} {o_fr} à {who}.'],
+              [f'We know the start ({a}) and the end ({a + b}): we look for what was added.', f'{a + b} − {a} = {ans}', f'{who} was given {ans} {o_en}.'])
     elif kind == 'join_start':
-        p = (f'{who} avait des {obj[0]}. On lui en donne {b}. Maintenant, {il} en a {a + b}. Combien en avait-{il} au départ ?',
-             f'{who} had some {obj[1]}. Someone gave {he == "she" and "her" or "him"} {b} more. Now {he} has {a + b}. How many did {he} have at the start?')
-        ans, st = a, (f'{a + b} − {b} = {a}', f'{a + b} − {b} = {a}')
+        p = (f'{who} avait des {o_fr}. On lui en donne {b}. Maintenant, {il} en a {a + b}. Combien en avait-{il} au départ ?',
+             f'{who} had some {o_en}. Someone gave {him} {b} more. Now {he} has {a + b}. How many did {he} have at the start?')
+        ans = a
+        ex = ([f'Au départ, {who} en avait {b} de moins que maintenant. On soustrait ce qu’on lui a donné.', f'{a + b} − {b} = {ans}', f'Au départ, {who} avait {ans} {o_fr}.'],
+              [f'At the start, {who} had {b} fewer than now. Subtract what {he} was given.', f'{a + b} − {b} = {ans}', f'At the start, {who} had {ans} {o_en}.'])
     elif kind == 'separate_change':
-        p = (f'{who} avait {a + b} {obj[0]}. {il.capitalize()} en a donné une partie. Il lui en reste {a}. Combien en a-t-{il} donné ?',
-             f'{who} had {a + b} {obj[1]} and gave some away. {he.capitalize()} has {a} left. How many did {he} give away?')
-        ans, st = b, (f'{a + b} − {a} = {b}', f'{a + b} − {a} = {b}')
+        p = (f'{who} avait {a + b} {o_fr}. {il.capitalize()} en a donné une partie. Il lui en reste {a}. Combien en a-t-{il} donné ?',
+             f'{who} had {a + b} {o_en} and gave some away. {he.capitalize()} has {a} left. How many did {he} give away?')
+        ans = b
+        ex = ([f'On connaît le début ({a + b}) et ce qui reste ({a}) : la différence est ce qui a été donné.', f'{a + b} − {a} = {ans}', f'{who} a donné {ans} {o_fr}.'],
+              [f'We know the start ({a + b}) and what is left ({a}): the difference is what was given away.', f'{a + b} − {a} = {ans}', f'{who} gave away {ans} {o_en}.'])
     elif kind == 'separate_start':
-        p = (f'{who} avait des {obj[0]}. {il.capitalize()} en a donné {b}. Il lui en reste {a}. Combien en avait-{il} au départ ?',
-             f'{who} had some {obj[1]} and gave {b} away. {he.capitalize()} has {a} left. How many did {he} have at the start?')
-        ans, st = a + b, (f'{a} + {b} = {a + b}', f'{a} + {b} = {a + b}')
+        p = (f'{who} avait des {o_fr}. {il.capitalize()} en a donné {b}. Il lui en reste {a}. Combien en avait-{il} au départ ?',
+             f'{who} had some {o_en} and gave {b} away. {he.capitalize()} has {a} left. How many did {he} have at the start?')
+        ans = a + b
+        ex = ([f'Au départ, {who} avait ce qui reste plus ce qu’{il} a donné. On additionne.', f'{a} + {b} = {ans}', f'Au départ, {who} avait {ans} {o_fr}.'],
+              [f'At the start, {who} had what is left plus what {he} gave away. Add.', f'{a} + {b} = {ans}', f'At the start, {who} had {ans} {o_en}.'])
     elif kind == 'compare_diff':
-        p = (f'{who} a {a + b} {obj[0]} et {other} en a {a}. Combien {who} en a-t-{il} de plus que {other} ?',
-             f'{who} has {a + b} {obj[1]} and {other} has {a}. How many more does {who} have than {other}?')
-        ans, st = b, (f'{a + b} − {a} = {b}', f'{a + b} − {a} = {b}')
+        p = (f'{who} a {a + b} {o_fr} et {other} en a {a}. Combien {who} en a-t-{il} de plus {_que(other)} ?',
+             f'{who} has {a + b} {o_en} and {other} has {a}. How many more does {who} have than {other}?')
+        ans = b
+        ex = ([f'On cherche l’écart entre {a + b} et {a}. On soustrait.', f'{a + b} − {a} = {ans}', f'{who} a {ans} {o_fr} de plus {_que(other)}.'],
+              [f'We look for the gap between {a + b} and {a}. Subtract.', f'{a + b} − {a} = {ans}', f'{who} has {ans} more {o_en} than {other}.'])
     elif kind == 'compare_more':
-        p = (f'{other} a {a} {obj[0]}. {who} en a {b} de plus que {other}. Combien {who} en a-t-{il} ?',
-             f'{other} has {a} {obj[1]}. {who} has {b} more than {other}. How many does {who} have?')
-        ans, st = a + b, (f'{a} + {b} = {a + b}', f'{a} + {b} = {a + b}')
+        p = (f'{other} a {a} {o_fr}. {who} en a {b} de plus {_que(other)}. Combien {who} en a-t-{il} ?',
+             f'{other} has {a} {o_en}. {who} has {b} more than {other}. How many does {who} have?')
+        ans = a + b
+        ex = ([f'{who} en a autant {_que(other)}, et encore {b} de plus. On additionne.', f'{a} + {b} = {ans}', f'{who} a {ans} {o_fr}.'],
+              [f'{who} has as many as {other}, and {b} more. Add.', f'{a} + {b} = {ans}', f'{who} has {ans} {o_en}.'])
     else:
-        p = (f'{who} a {a + b} {obj[0]}, soit {b} {obj[0]} de plus que {other}. Combien de {obj[0]} a {other} ?',
-             f'{who} has {a + b} {obj[1]}, which is {b} more {obj[1]} than {other}. How many does {other} have?')
-        ans, st = a, (f'{a + b} − {b} = {a}', f'{a + b} − {b} = {a}')
-    if kind.startswith('compare'):
-        hint = ('Compare les deux quantités : l’écart est la différence entre la plus grande et la plus petite. Fais un petit schéma.',
-                'Compare the two amounts: the gap is the difference between the larger and the smaller. Draw a quick sketch.')
+        p = (f'{who} a {a + b} {o_fr}, soit {b} {o_fr} de plus {_que(other)}. Combien {_de(o_fr)} a {other} ?',
+             f'{who} has {a + b} {o_en}, which is {b} more {o_en} than {other}. How many does {other} have?')
+        ans = a
+        ex = ([f'{other} en a {b} de moins {_que(who)}. On soustrait.', f'{a + b} − {b} = {ans}', f'{other} a {ans} {o_fr}.'],
+              [f'{other} has {b} fewer than {who}. Subtract.', f'{a + b} − {b} = {ans}', f'{other} has {ans} {o_en}.'])
+    # The hint depends on WHICH quantity is unknown: a generic « find the gap » hint
+    # would push the child to subtract when the larger amount is asked for.
+    if kind == 'compare_diff':
+        hint = ('Cherche l’écart : combien faut-il ajouter à la plus petite quantité pour obtenir la plus grande ? Fais un petit schéma.',
+                'Look for the gap: how much must you add to the smaller amount to get the larger one? Draw a quick sketch.')
+    elif kind == 'compare_more':
+        hint = (f'Dessine deux barres : {who} en a autant {_que(other)}, et encore un peu plus. Quelle barre est la plus longue ?',
+                f'Draw two bars: {who} has as many as {other}, and some more. Which bar is longer?')
+    elif kind == 'compare_less':
+        hint = (f'Dessine deux barres : {other} en a moins {_que(who)}. Quelle barre est la plus courte ?',
+                f'Draw two bars: {other} has fewer than {who}. Which bar is shorter?')
     else:
         hint = ('Demande-toi : connaît-on le début, le changement ou la fin ? Fais un petit schéma.',
                 'Ask yourself: do we know the start, the change or the end? Draw a quick sketch.')
-    return typed(p, [ans], 'integer', hint, ([st[0]], [st[1]]))
+    return typed(p, [ans], 'integer', hint, ex)
 
 
 # ── G5 · Pick the expression for a story ─────────────────────────────────────
@@ -365,8 +408,7 @@ def g5_expression_for_story_gen(level='medium'):
                    'Giving away is a subtraction, not a sharing.', 'Donner, c’est soustraire, pas partager.'),
                  d(f'{a} × {c} − {b}', a * c - b if a * c >= b else None, 'mixed_numbers',
                    f'Each of the {a} {cont_en} holds {b} {item_en}.', f'Chacun des {a} {cont_fr} contient {b} {item_fr}.')]
-        hint = (f'Calcule d’abord combien il y a de {item_fr} dans les {cont_fr}, puis enlève ceux qui sont donnés.',
-                f'First work out how many {item_en} are in the {cont_en}, then take away the ones given.')
+        ask = (f'Combien de {item_fr} lui reste-t-il ?', f'How many {item_en} does {who} have left?')
         words = ([f'Dans les {cont_fr} : {a} × {b} = {a * b} {item_fr}.', f'On en donne {c} : {a * b} − {c} = {val}.'],
                  [f'In the {cont_en}: {a} × {b} = {a * b} {item_en}.', f'{c} are given away: {a * b} − {c} = {val}.'])
     elif kind == 'plus':
@@ -387,8 +429,7 @@ def g5_expression_for_story_gen(level='medium'):
                    f'Les {c} {item_fr} ne sont pas dans chaque contenant.'),
                  d(f'{b} + {a} × {c}', b + a * c, 'mixed_numbers',
                    f'Each of the {a} {cont_en} holds {b} {item_en}.', f'Chacun des {a} {cont_fr} contient {b} {item_fr}.')]
-        hint = (f'Calcule d’abord le contenu des {cont_fr} ; les {item_fr} que {who} a déjà s’ajoutent ensuite.',
-                f'First work out what is in the {cont_en}; the {item_en} {who} already has are added after.')
+        ask = (f'Combien de {item_fr} a-t-{il.lower()} en tout ?', f'How many {item_en} does {who} have in all?')
         words = ([f'Dans les {cont_fr} : {a} × {b} = {a * b} {item_fr}.', f'Avec les {c} du départ : {c} + {a * b} = {val}.'],
                  [f'In the {cont_en}: {a} × {b} = {a * b} {item_en}.', f'With the {c} from the start: {c} + {a * b} = {val}.'])
     else:
@@ -410,8 +451,7 @@ def g5_expression_for_story_gen(level='medium'):
                    'The loose ones are added to the rest.', 'Les objets en vrac s’ajoutent au reste.'),
                  d(f'{a} × {b} ÷ {k} + {c}', F(a * b, k) + c, 'shared_boxes_only',
                    'The loose ones are shared too: group with parentheses.', 'Le vrac est partagé aussi : regroupe avec des parenthèses.')]
-        hint = ('Regroupe d’abord tout ce qui est partagé (entre parenthèses), puis divise.',
-                'First group everything that is shared (in parentheses), then divide.')
+        ask = (f'Combien de {item_fr} chaque ami reçoit-il ?', f'How many {item_en} does each friend get?')
         words = ([f'Tout ce qui est partagé : {a} × {b} + {c} = {a * b + c}.', f'Partagé entre {k} : {a * b + c} ÷ {k} = {val}.'],
                  [f'Everything shared: {a} × {b} + {c} = {a * b + c}.', f'Shared among {k}: {a * b + c} ÷ {k} = {val}.'])
     # Keep only distractors that are really wrong (a different value — 6 + 7 × 6 and
@@ -422,10 +462,35 @@ def g5_expression_for_story_gen(level='medium'):
             continue
         seen.add(value)
         wrong.append((label, err, en, fr))
-    return mc((p[0] + ' Quelle chaîne d’opérations donne la réponse ?', p[1] + ' Which chain of operations gives the answer?'),
+    # The hint helps to start without dictating the order of the operations.
+    hint = ('Fais un petit schéma de l’histoire. Que faut-il calculer en premier ? Sans parenthèses, × et ÷ se font avant + et −.',
+            'Draw a quick sketch of the story. What must be worked out first? Without parentheses, × and ÷ come before + and −.')
+    return mc((f'{p[0]} **{ask[0]}** Quelle chaîne d’opérations donne la réponse ?',
+               f'{p[1]} **{ask[1]}** Which chain of operations gives the answer?'),
               correct, wrong, hint,
               (words[0] + [f'Donc : {correct} = {val}'], words[1] + [f'So: {correct} = {val}']),
-              pad=lambda: correct.replace(f'{a} ×', f'{a + random.randint(1, 4)} ×', 1))
+              pad=_value_pad(correct, a, seen))
+
+
+def _expr_val(label):
+    """Exact value of « (3 × 4 + 8) ÷ 2 » (digits, + − × ÷ and parentheses only)."""
+    from fractions import Fraction as F
+    import re as _re
+    py = _re.sub(r'(\d+)', r'F(\1)', label.replace('×', '*').replace('÷', '/').replace('−', '-'))
+    return eval(py, {'__builtins__': {}, 'F': F})
+
+
+def _value_pad(correct, a, seen):
+    """Padding distractor whose VALUE differs from every choice already offered."""
+    def pad():
+        for _ in range(50):
+            label = correct.replace(f'{a} ×', f'{a + random.randint(1, 9)} ×', 1)
+            v = _expr_val(label)
+            if v not in seen and v >= 0:
+                seen.add(v)
+                return label
+        return label
+    return pad
 
 
 # ── Estimation ───────────────────────────────────────────────────────────────
@@ -593,7 +658,7 @@ def g6_powers_gen(level='medium'):
     if kind == 'value':
         return typed((f'Calcule : **{base}{_SUP[exp]}**', f'Calculate: **{base}{_SUP[exp]}**'),
                      [val], 'integer',
-                     (f'L’exposant {exp} dit combien de fois on multiplie {base} par lui-même.', f'The exponent {exp} tells how many times {base} is multiplied by itself.'),
+                     (f'L’exposant {exp} dit combien de fois {base} apparaît comme facteur.', f'The exponent {exp} tells how many times {base} appears as a factor.'),
                      ([f'{base}{_SUP[exp]} = {rep} = {val}'], [f'{base}{_SUP[exp]} = {rep} = {val}']))
     if kind == 'words':
         word = {2: ('le carré', 'the square'), 3: ('le cube', 'the cube')}.get(exp, ('la puissance ' + str(exp), 'the power ' + str(exp)))
@@ -601,8 +666,10 @@ def g6_powers_gen(level='medium'):
             exp, val, rep = 2, base * base, f'{base} × {base}'
             word = ('le carré', 'the square')
         return typed((f'Quel est **{word[0]} de {base}** ?', f'What is **{word[1]} of {base}**?'),
-                     [val], 'integer', (f'{word[0].capitalize()} de {base} = {rep}', f'{word[1].capitalize()} of {base} = {rep}'),
-                     ([f'{rep} = {val}'], [f'{rep} = {val}']))
+                     [val], 'integer',
+                     (f'{word[0].capitalize()} d’un nombre, c’est ce nombre utilisé {exp} fois comme facteur.',
+                      f'{word[1].capitalize()} of a number is that number used {exp} times as a factor.'),
+                     ([f'{word[0].capitalize()} de {base} = {rep}', f'{rep} = {val}'], [f'{word[1].capitalize()} of {base} = {rep}', f'{rep} = {val}']))
     if kind == 'notation':
         correct = f'{base}{_SUP[exp]}'
         def sup(e):
@@ -711,7 +778,9 @@ def g5_number_patterns_gen(level='medium'):
 def g4_times_tables_gen(level='medium'):
     tables = [2, 5, 10] if level == 'easy' else [3, 4, 6] if level == 'medium' else [6, 7, 8, 9]
     a = random.choice(tables)
-    b = random.randint(0, 10)
+    # ×0 and ×1 facts belong to the easy level; hard keeps to the 6–9 tables
+    # with non-trivial partners (no 0 × 9, 7 ÷ 1 or 10 × 7).
+    b = random.randint(0, 10) if level == 'easy' else random.randint(1, 10) if level == 'medium' else random.randint(3, 9)
     if random.random() < 0.5:
         a, b = b, a
     if level == 'hard' and random.random() < 0.4 and a and b:
@@ -727,16 +796,20 @@ def _fact_strategy(a, b):
     """A hint and a one-line worked strategy chosen from the factors of a × b."""
     p = a * b
     lo, hi = sorted((a, b))
-    if lo == 0:
-        return (('Un nombre multiplié par 0 donne toujours 0.', 'Any number times 0 is 0.'),
-                ([f'{a} × {b} = 0'], [f'{a} × {b} = 0']))
-    if lo == 1:
-        return (('Un nombre multiplié par 1 reste le même.', 'Any number times 1 stays the same.'),
-                ([f'{a} × {b} = {p}'], [f'{a} × {b} = {p}']))
+    if lo in (0, 1):
+        # Picture groups instead of stating the ×0 / ×1 rule (the rule IS the answer).
+        g_fr = f'{a} groupe{"s" if a > 1 else ""} de {b} objet{"s" if b > 1 else ""}'
+        g_en = f'{a} group{"s" if a != 1 else ""} of {b} object{"s" if b != 1 else ""}'
+        if lo == 0:
+            hint = (f'Imagine {g_fr} : combien d’objets en tout ?', f'Picture {g_en}: how many objects in all?')
+        else:                       # « 1 groupe de 7 » would already show the answer
+            hint = ('Multiplier par 1, c’est prendre un seul groupe : combien d’objets y a-t-il dans ce groupe ?',
+                    'Multiplying by 1 is taking just one group: how many objects are in that group?')
+        return (hint, ([f'{g_fr} : {a} × {b} = {p}', f'{a} × {b} = {p}'], [f'{g_en}: {a} × {b} = {p}', f'{a} × {b} = {p}']))
     if 10 in (a, b):
         o = b if a == 10 else a
-        return (('Multiplier par 10 : compte par dizaines (on ajoute un 0).', 'Times 10: count by tens (add a 0).'),
-                ([f'{o} dizaines = {p}'], [f'{o} tens = {p}']))
+        return (('Multiplier par 10 : chaque unité devient une dizaine.', 'Times 10: every one becomes a ten.'),
+                ([f'{o} dizaine{"s" if o > 1 else ""} = {p}', f'{a} × {b} = {p}'], [f'{o} ten{"s" if o > 1 else ""} = {p}', f'{a} × {b} = {p}']))
     if 2 in (a, b):
         o = b if a == 2 else a
         return (('Multiplier par 2, c’est doubler.', 'Times 2 is a double.'),
@@ -755,8 +828,21 @@ def _fact_strategy(a, b):
 
 # ── G6 · Write large numbers ─────────────────────────────────────────────────
 
+def _fr_number_words(n):
+    """French words for 0 ≤ n ≤ 999 999: « cinq cent mille », « quatre-vingt mille »
+    (cent / vingt take an s only when they end the whole number, never before mille)."""
+    from .g5_numeration import _to_fr
+    th, r = divmod(n, 1000)
+    if not th:
+        return _to_fr(n)
+    head = 'mille' if th == 1 else _to_fr(th) + ' mille'
+    head = head.replace('cents mille', 'cent mille').replace('vingts mille', 'vingt mille')
+    return head if r == 0 else head + ' ' + _to_fr(r)
+
+
 def g6_write_large_number_gen(level='medium'):
-    from .g5_numeration import _to_fr, _to_en
+    from .g5_numeration import _to_en
+    _to_fr = _fr_number_words
     lo, hi = (10_000, 99_999) if level == 'easy' else (100_000, 999_999)
     n = random.randint(lo, hi)
     if level == 'hard':

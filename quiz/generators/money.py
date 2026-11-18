@@ -38,27 +38,63 @@ def _fmt_money_en(amount_cents: int) -> str:
 
 # ─── Coin/bill combinations ────────────────────────────────────────────────────
 
-_DENOMINATIONS = [1, 5, 10, 25, 100, 200, 500, 1000, 2000]  # cents
-_DENOM_NAMES_FR = {1: '1¢', 5: '5¢', 10: '10¢', 25: '25¢',
-                   100: '1 $', 200: '2 $', 500: '5 $',
-                   1000: '10 $', 2000: '20 $'}
-_DENOM_NAMES_EN = {1: '1¢', 5: '5¢', 10: '10¢', 25: '25¢',
-                   100: '$1', 200: '$2', 500: '$5',
-                   1000: '$10', 2000: '$20'}
+# Canadian coins and bills in circulation (no 1 ¢ coin since 2013), as a child
+# would name them: « 2 pièces de 25 ¢ », « 1 billet de 5 $ ».
+_NBSP = '\u00a0'
+_CIRCULATING = [1000, 500, 200, 100, 25, 10, 5]      # ≤ 10 $: grade 3 amounts
 
 
-def _make_combination(amount_cents: int, lang: str = 'fr') -> str:
-    """Greedy coin decomposition: '1×5 $ + 2×25¢' (fr) or '1×$5 + 2×25¢' (en)."""
-    names = _DENOM_NAMES_EN if lang == 'en' else _DENOM_NAMES_FR
-    remaining = amount_cents
-    parts = []
-    for denom in sorted(_DENOMINATIONS, reverse=True):
-        count = remaining // denom
+def _denom_fr(denom: int) -> str:
+    return f'{denom // 100}{_NBSP}$' if denom >= 100 else f'{denom}{_NBSP}¢'
+
+
+def _denom_en(denom: int) -> str:
+    return f'${denom // 100}' if denom >= 100 else f'{denom}¢'
+
+
+def _greedy(amount_cents: int) -> list:
+    """[(denomination, count)] using the fewest coins and bills."""
+    parts, remaining = [], amount_cents
+    for denom in _CIRCULATING:
+        count, remaining = remaining // denom, remaining % denom
         if count:
-            lbl = names[denom]
-            parts.append(f'{count}×{lbl}')
-            remaining -= count * denom
-    return ' + '.join(parts) if parts else '0¢'
+            parts.append((denom, count))
+    assert remaining == 0, amount_cents
+    return parts
+
+
+_NAMES_EN = {1000: ('ten-dollar bill', 'ten-dollar bills'), 500: ('five-dollar bill', 'five-dollar bills'),
+             200: ('toonie', 'toonies'), 100: ('loonie', 'loonies'), 25: ('quarter', 'quarters'),
+             10: ('dime', 'dimes'), 5: ('nickel', 'nickels')}
+
+
+def _combo_label(amount_cents: int) -> tuple:
+    """(« 1 billet de 5 $ + 2 pièces de 25 ¢ », '1 five-dollar bill ($5) + 2 quarters (25¢)')."""
+    fr, en = [], []
+    for denom, count in _greedy(amount_cents):
+        word_fr = ('billet' if denom >= 500 else 'pièce') + ('s' if count > 1 else '')
+        fr.append(f'{count} {word_fr} de {_denom_fr(denom)}')
+        en.append(f'{count} {_NAMES_EN[denom][count > 1]} ({_denom_en(denom)})')
+    return ' + '.join(fr), ' + '.join(en)
+
+
+def _combo_work(amount_cents: int) -> tuple:
+    """« 7,60 $ : 5 $ + 2 $ = 7 $ et 25 ¢ + 25 ¢ + 10 ¢ = 60 ¢ » — adds up the combination."""
+    def part(values, total, fmt):
+        terms = [fmt(v) for v in values]
+        return terms[0] if len(terms) == 1 else f'{" + ".join(terms)} = {fmt(total)}'
+    parts = _greedy(amount_cents)
+    dollars = [d for d, n in parts if d >= 100 for _ in range(n)]
+    cents = [d for d, n in parts if d < 100 for _ in range(n)]
+    out = []
+    for fmt, sep, left in ((_denom_fr, ' et ', _fmt_money(amount_cents)), (_denom_en, ' and ', _fmt_money_en(amount_cents))):
+        bits = []
+        if dollars:
+            bits.append(part(dollars, sum(dollars), fmt))
+        if cents:
+            bits.append(part(cents, sum(cents), fmt))
+        out.append(f'{left} : {sep.join(bits)}' if fmt is _denom_fr else f'{left}: {sep.join(bits)}')
+    return out[0], out[1]
 
 
 # ─── 1. money_change_gen ──────────────────────────────────────────────────────
@@ -174,27 +210,33 @@ def money_composition_gen(level: str = 'medium') -> dict:
         seen = set()
         pool_cents = [x for x in pool_cents if x not in seen and not seen.add(x)][:count]
     else:
-        pool_cents = [random.randint(50, 2000) for _ in range(count + 5)]
-        seen = set()
-        pool_cents = [x for x in pool_cents if x not in seen and not seen.add(x)][:count]
+        # Multiples of 5 ¢ up to 10 $ (no 1 ¢ coin in Canada), with real cents to count
+        # and at most 5 kinds of coins/bills so each label stays readable.
+        pool_cents = []
+        while len(pool_cents) < count:
+            cents = random.randint(21, 200) * 5
+            if cents % 25 and len(_greedy(cents)) <= 5 and cents not in pool_cents:
+                pool_cents.append(cents)
 
     pairs = []
     for cents in pool_cents[:count]:
-        pairs.append({'left': _fmt_money(cents), 'right': _make_combination(cents),
-                      'left_en': _fmt_money_en(cents), 'right_en': _make_combination(cents, 'en')})
+        right_fr, right_en = _combo_label(cents)
+        pairs.append({'left': _fmt_money(cents), 'right': right_fr,
+                      'left_en': _fmt_money_en(cents), 'right_en': right_en})
+    work = [_combo_work(c) for c in pool_cents[:count]]
 
     return {
         'q_type': 'mix_match',
-        'prompt_fr': 'Associe chaque montant à la bonne combinaison de pièces ou billets.',
-        'prompt_en': 'Match each amount to the correct coin/bill combination.',
-        'hint_fr': 'Additionne chaque pièce ou billet pour vérifier le total.',
-        'hint_en': 'Add up each coin or bill to check the total.',
+        'prompt_fr': 'Associe chaque montant à la bonne combinaison de pièces ou de billets.',
+        'prompt_en': 'Match each amount to the correct coins and bills.',
+        'hint_fr': 'Additionne d’abord les billets et les pièces en dollars, puis les pièces en cents.',
+        'hint_en': 'Add the bills and dollar coins first, then the cent coins.',
         'shape_data': [],
         'choices': [],
         'pairs': pairs,
         'correct_answers': [p['right'] for p in pairs],
-        'time_limit': 45,
+        'time_limit': 60 if level == 'hard' else 45,
         'points': count,
-        'explanation_fr': '\n'.join(f'{p["left"]} → {p["right"]}' for p in pairs),
-        'explanation_en': '\n'.join(f'{p["left_en"]} → {p["right_en"]}' for p in pairs),
+        'explanation_fr': '\n'.join(w[0] for w in work),
+        'explanation_en': '\n'.join(w[1] for w in work),
     }

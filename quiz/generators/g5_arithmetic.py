@@ -36,30 +36,74 @@ def _plural(n, fr_one, fr_many, en_one, en_many):
     return (f'{n} {fr_one if n == 1 else fr_many}', f'{n} {en_one if n == 1 else en_many}')
 
 
+_UNIT_NAMES = {0: ('unité', 'unités', 'one', 'ones'), 1: ('dixième', 'dixièmes', 'tenth', 'tenths'),
+               2: ('centième', 'centièmes', 'hundredth', 'hundredths'),
+               3: ('millième', 'millièmes', 'thousandth', 'thousandths'),
+               4: ('dix-millième', 'dix-millièmes', 'ten-thousandth', 'ten-thousandths'),
+               5: ('cent-millième', 'cent-millièmes', 'hundred-thousandth', 'hundred-thousandths')}
+
+
+def _qty(n, k):
+    """(fr, en) « n unit » with agreement: 0 and 1 are singular in French, only 1 in English."""
+    fr1, frn, en1, enn = _UNIT_NAMES[k]
+    return f'{n} {fr1 if n <= 1 else frn}', f'{n} {en1 if n == 1 else enn}'
+
+
+def _grp(n):
+    s = str(n)
+    out = []
+    while len(s) > 3:
+        out.insert(0, s[-3:])
+        s = s[:-3]
+    out.insert(0, s)
+    return ' '.join(out)
+
+
 def _long_division(scaled, places, b):
     """
-    Long division of (scaled / 10**places) by b, written step by step.
+    Long division of (scaled / 10**places) by b, written step by step: each
+    remainder is exchanged for 10 units of the next place, a 0 is written only
+    when the number has no digit left and the remainder is not 0.
     Returns (steps_fr, steps_en, quotient_scaled, quotient_places).
     """
     s = str(scaled).rjust(places + 1, '0')
     whole = int(s[:-places]) if places else scaled
     digits = [int(c) for c in s[-places:]] if places else []
     q0, rem = divmod(whole, b)
-    fr = [f'Partie entière : {whole} ÷ {b} = {q0}, reste {rem}.']
-    en = [f'Whole part: {whole} ÷ {b} = {q0}, remainder {rem}.']
+    fr = [f'Partie entière : {_grp(whole)} ÷ {b} = {_grp(q0)}, reste {rem}.']
+    en = [f'Whole part: {_grp(whole)} ÷ {b} = {_grp(q0)}, remainder {rem}.']
     q_digits = []
     k = 0
-    while (k < len(digits) or rem) and k < 6:
-        d = digits[k] if k < len(digits) else 0
-        cur = rem * 10 + d
+    while (k < len(digits) or rem) and k < 5:
+        prev = rem
+        own = k < len(digits)
+        d = digits[k] if own else 0
+        cur = prev * 10 + d
         qd, rem = divmod(cur, b)
         q_digits.append(qd)
-        pfr, pen = _PLACE.get(k + 1, ('', ''))
-        extra_fr = '' if k < len(digits) else ' (on ajoute un 0)'
-        extra_en = '' if k < len(digits) else ' (write a 0)'
-        fr.append(f'{cur} {pfr} ÷ {b} = {qd} {pfr}, reste {rem}{extra_fr}.')
-        en.append(f'{cur} {pen} ÷ {b} = {qd} {pen}, remainder {rem}{extra_en}.')
+        cur_fr, cur_en = _qty(cur, k + 1)
+        qd_fr, qd_en = _qty(qd, k + 1)
+        prev_fr, prev_en = _qty(prev, k)
+        div_fr = f'{cur_fr} ÷ {b} = {qd_fr}, reste {rem}.'
+        div_en = f'{cur_en} ÷ {b} = {qd_en}, remainder {rem}.'
+        if not own:
+            fr.append(f'Reste {prev_fr} : on ajoute un 0 → {div_fr}')
+            en.append(f'{prev_en} left: write a 0 → {div_en}')
+        elif prev == 0:
+            fr.append(div_fr[0].upper() + div_fr[1:])
+            en.append(div_en[0].upper() + div_en[1:])
+        elif d == 0:
+            fr.append(f'Reste {prev_fr} = {cur_fr} → {div_fr}')
+            en.append(f'{prev_en} left = {cur_en} → {div_en}')
+        else:
+            ten_fr, ten_en = _qty(prev * 10, k + 1)
+            d_fr, d_en = _qty(d, k + 1)
+            fr.append(f'Reste {prev_fr} = {ten_fr} ; avec {"" if d == 1 else "les "}{d_fr} du nombre : {div_fr}')
+            en.append(f'{prev_en} left = {ten_en}; with the {d_en} of the number: {div_en}')
         k += 1
+    if k and rem == 0:
+        fr.append('Le reste est 0 : la division est terminée.')
+        en.append('The remainder is 0: the division is finished.')
     qp = len(q_digits)
     q_scaled = q0 * 10 ** qp + int(''.join(map(str, q_digits)) or 0)
     return fr, en, q_scaled, qp
@@ -180,10 +224,10 @@ def g5_div_decimal_gen(level='easy'):
         'q_type':           'text_input',
         'prompt_fr':        f"Calcule : **{a} ÷ {b}**",
         'prompt_en':        f"Calculate: **{a} ÷ {b}**",
-        'hint_fr':          (f'{a} ÷ {b} = {a // b}, reste {a % b}. Place la virgule, puis transforme le reste '
-                             f'en dixièmes : {a % b * 10} dixièmes ÷ {b}…'),
-        'hint_en':          (f'{a} ÷ {b} = {a // b}, remainder {a % b}. Write the decimal point, then turn the remainder '
-                             f'into tenths: {a % b * 10} tenths ÷ {b}…'),
+        'hint_fr':          ('Divise d’abord la partie entière. Place ensuite la virgule dans le quotient '
+                             'et transforme le reste en dixièmes pour continuer.'),
+        'hint_en':          ('Divide the whole part first. Then write the decimal point in the quotient '
+                             'and turn the remainder into tenths to keep going.'),
         'show_illustration': False,
         'shape_data':       [],
         'choices':          [],
@@ -223,30 +267,35 @@ def g5_decimal_mult_gen(level='easy'):
     pos_fr, pos_en = _plural(dec_places, 'rang', 'rangs', 'place', 'places')
     raw = str(product).rjust(dec_places + 1, '0')
     placed = f'{raw[:-dec_places]},{raw[-dec_places:]}'
+    placed_en = placed.replace(',', '.')
+    # 23,10 = 23,1 : say it, and accept the form the child gets from the algorithm
+    same_fr, same_en = [], []
+    if placed != p_fr:
+        same_fr = [f'{placed} = {p_fr} (les zéros à la fin de la partie décimale ne changent pas la valeur).']
+        same_en = [f'{placed_en} = {p_en} (zeros at the end of the decimal part do not change the value).']
+    answers = [p_fr, p_en] + ([placed, placed_en] if placed != p_fr else [])
 
     return {
         'q_type':           'text_input',
         'prompt_fr':        f"Calcule : **{a_fr} × {b}**",
         'prompt_en':        f"Calculate: **{a_en} × {b}**",
-        'hint_fr':          f"Calcule {q_scaled} × {b} comme des entiers, puis place la virgule ({n_fr} dans {a_fr}).",
-        'hint_en':          f"Work out {q_scaled} × {b} as whole numbers, then place the decimal point ({n_en} in {a_en}).",
+        'hint_fr':          f"Calcule {_grp(q_scaled)} × {b} comme des entiers, puis place la virgule ({n_fr} dans {a_fr}).",
+        'hint_en':          f"Work out {_grp(q_scaled)} × {b} as whole numbers, then place the decimal point ({n_en} in {a_en}).",
         'show_illustration': False,
         'shape_data':       [],
         'choices':          [],
         'pairs':            [],
-        'explanation_fr': (
-            f'Étape 1 : Sans la virgule, multiplie comme des entiers : {q_scaled} × {b} = {product}.\n'
-            f'Étape 2 : {a_fr} a {n_fr}.\n'
-            f'Étape 3 : Place la virgule à {pos_fr} depuis la droite : {placed}.\n'
-            f'Réponse : {a_fr} × {b} = **{p_fr}**'
-        ),
-        'explanation_en': (
-            f'Step 1: Ignore the decimal point and multiply as whole numbers: {q_scaled} × {b} = {product}.\n'
-            f'Step 2: {a_en} has {n_en}.\n'
-            f'Step 3: Place the decimal point {pos_en} from the right: {placed.replace(",", ".")}.\n'
-            f'Answer: {a_en} × {b} = **{p_en}**'
-        ),
-        'correct_answers':  [p_fr, p_en],
+        'explanation_fr': '\n'.join([
+            f'Étape 1 : Sans la virgule, multiplie comme des entiers : {_grp(q_scaled)} × {b} = {_grp(product)}.',
+            f'Étape 2 : {a_fr} a {n_fr}.',
+            f'Étape 3 : Place la virgule à {pos_fr} depuis la droite : {placed}.',
+        ] + same_fr + [f'Réponse : {a_fr} × {b} = **{p_fr}**']),
+        'explanation_en': '\n'.join([
+            f'Step 1: Ignore the decimal point and multiply as whole numbers: {_grp(q_scaled)} × {b} = {_grp(product)}.',
+            f'Step 2: {a_en} has {n_en}.',
+            f'Step 3: Place the decimal point {pos_en} from the right: {placed_en}.',
+        ] + same_en + [f'Answer: {a_en} × {b} = **{p_en}**']),
+        'correct_answers':  answers,
     }
 
 

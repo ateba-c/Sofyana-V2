@@ -272,15 +272,19 @@ PERIODS = {
 # Verb-based so no adjective agreement is needed.  {S} subject, {n} number.
 # keys: attr_fr, attr_en, art_fr ('le'/'la'), unit, lo, hi, subjects, fact_fr, fact_en,
 #       more_fr, more_en, less_fr, less_en, times_fr, times_en, q_fr, q_en
+# Values must stay realistic whatever subjects are paired and whatever the
+# comparison (« 3 fois plus »): no speeds (m/h was meaningless, km/h makes « 3 fois
+# plus vite » absurd) and no real animals for masses (a rhinoceros heavier than a
+# whale) — events and same-kind trucks can take any of the values.
 COMPARATIVES = [
-    dict(attr_fr='vitesse', attr_en='speed', unit='m/h', lo=20_000, hi=250_000,
-         subjects=[('la voiture de course', 'the race car'), ('le guépard', 'the cheetah'), ('le service de Serena', "Serena's serve"),
-                   ('le faucon', 'the falcon'), ('le train', 'the train'), ('la moto', 'the motorcycle')],
-         fact_fr='{S} atteint {n} m/h.', fact_en='{S} reaches {n} m/h.',
-         more_fr='{S} va {n} m/h plus vite que {T}.', more_en='{S} goes {n} m/h faster than {T}.',
-         less_fr='{S} va {n} m/h moins vite que {T}.', less_en='{S} goes {n} m/h slower than {T}.',
-         times_fr='{S} va {n} fois plus vite que {T}.', times_en='{S} goes {n} times faster than {T}.',
-         q_fr='Quelle vitesse atteint {S} ?', q_en='What speed does {S} reach?'),
+    dict(attr_fr='nombre de visiteurs', attr_en='number of visitors', unit='visiteurs', lo=12_000, hi=400_000,
+         subjects=[('le festival de musique', 'the music festival'), ('le salon du livre', 'the book fair'), ('le carnaval', 'the carnival'),
+                   ("l'exposition de dinosaures", 'the dinosaur exhibition'), ('la fête des neiges', 'the snow festival')],
+         fact_fr='{S} a accueilli {n} visiteurs.', fact_en='{S} welcomed {n} visitors.',
+         more_fr='{S} a accueilli {n} visiteurs de plus que {T}.', more_en='{S} welcomed {n} more visitors than {T}.',
+         less_fr='{S} a accueilli {n} visiteurs de moins que {T}.', less_en='{S} welcomed {n} fewer visitors than {T}.',
+         times_fr='{S} a accueilli {n} fois plus de visiteurs que {T}.', times_en='{S} welcomed {n} times as many visitors as {T}.',
+         q_fr='Combien de visiteurs a accueillis {S} ?', q_en='How many visitors did {S} welcome?'),
     dict(attr_fr='population', attr_en='population', unit='habitants', lo=15_000, hi=800_000,
          subjects=[('Rivière-Bleue', 'Rivière-Bleue'), ('Saint-Marc', 'Saint-Marc'), ('Val-des-Pins', 'Val-des-Pins'),
                    ('Lac-Doré', 'Lac-Doré'), ('Mont-Clair', 'Mont-Clair')],
@@ -297,9 +301,9 @@ COMPARATIVES = [
          less_fr='{S} coûte {n} $ de moins que {T}.', less_en='{S} costs ${n} less than {T}.',
          times_fr='{S} coûte {n} fois plus que {T}.', times_en='{S} costs {n} times as much as {T}.',
          q_fr='Combien coûte {S} ?', q_en='How much does {S} cost?'),
-    dict(attr_fr='masse', attr_en='mass', unit='kg', lo=900, hi=90_000,
-         subjects=[("l'éléphant", 'the elephant'), ('la baleine', 'the whale'), ("l'hippopotame", 'the hippo'),
-                   ('le camion', 'the truck'), ('le rhinocéros', 'the rhinoceros')],
+    dict(attr_fr='masse', attr_en='mass', unit='kg', lo=2_000, hi=24_000,
+         subjects=[('le camion bleu', 'the blue truck'), ('le camion rouge', 'the red truck'), ('le camion vert', 'the green truck'),
+                   ('le camion jaune', 'the yellow truck'), ('le camion blanc', 'the white truck')],
          fact_fr='{S} pèse {n} kg.', fact_en='{S} weighs {n} kg.',
          more_fr='{S} pèse {n} kg de plus que {T}.', more_en='{S} weighs {n} kg more than {T}.',
          less_fr='{S} pèse {n} kg de moins que {T}.', less_en='{S} weighs {n} kg less than {T}.',
@@ -317,7 +321,7 @@ COMPARATIVES = [
 
 # Unrelated facts to sprinkle into word problems as "informations inutiles".
 DISTRACTOR_FACTS = [
-    ('Le guépard court à {n} m/h.', 'The cheetah runs at {n} m/h.', 90_000, 120_000),
+    ('Le guépard peut courir à {n} km/h.', 'The cheetah can run at {n} km/h.', 95, 115),
     ("L'école compte {n} élèves.", 'The school has {n} students.', 300, 900),
     ('Le stade a {n} places.', 'The stadium has {n} seats.', 8_000, 60_000),
     ('La bibliothèque possède {n} livres.', 'The library owns {n} books.', 5_000, 80_000),

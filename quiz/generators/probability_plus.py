@@ -16,6 +16,12 @@ COLS = {'rouge': ('red', '#EF4444'), 'bleu': ('blue', '#3B82F6'), 'vert': ('gree
 FEM_FR = {'rouge': 'rouge', 'bleu': 'bleue', 'vert': 'verte', 'jaune': 'jaune'}
 
 
+def parts_fr(n, colour):
+    """« 1 part verte », « 5 parts jaunes » — the colour agrees with « part(s) » (feminine)."""
+    adj = FEM_FR[colour] + ('s' if n > 1 else '')
+    return f'{n} part{"s" if n > 1 else ""} {adj}'
+
+
 def hexof(name):
     return COLS[name][1]
 
@@ -105,11 +111,15 @@ def g4_compare_likelihood_gen(level='easy'):
                 (f'Le {a} est impossible.', f'{en(a).capitalize()} is impossible.'),
                 (f'Le {b} est certain.', f'{en(b).capitalize()} is certain.')]
         correct = opts[k]
+        count_fb = (f'Count the parts: {na} {en(a)}, {nb} {en(b)}.', f'Compte les parts : {parts_fr(na, a)}, {parts_fr(nb, b)}.')
+        fbs = [count_fb, count_fb, count_fb,
+               (f'There is at least one {en(a)} part: it can come up.', f'Il y a au moins une part {FEM_FR[a]} : le {a} peut sortir.'),
+               (f'The spinner has other colours than {en(b)}: it is not certain.', f'La roulette a d’autres couleurs que le {b} : ce n’est pas certain.')]
         return mc(('Les parts de cette roulette sont toutes de la même taille. Que peut-on dire ?',
                    'All the parts of this spinner are the same size. What can we say?'),
-                  correct, [o for j, o in enumerate(opts) if j != k],
+                  correct, [(o, 'wrong_comparison', *fbs[j]) for j, o in enumerate(opts) if j != k],
                   ('Compte les parts de chaque couleur.', 'Count the parts of each colour.'),
-                  (f'{na} part{"s" if na > 1 else ""} {a}, {nb} part{"s" if nb > 1 else ""} {b} : {correct[0][0].lower()}{correct[0][1:]}',
+                  (f'{parts_fr(na, a)}, {parts_fr(nb, b)} : {correct[0][0].lower()}{correct[0][1:]}',
                    f'{na} {en(a)} part{"s" if na > 1 else ""}, {nb} {en(b)} part{"s" if nb > 1 else ""}: {correct[1][0].lower()}{correct[1][1:]}'),
                   shape=I.spinner([hexof(s) for s in sectors]))
     if level == 'medium':
@@ -121,8 +131,12 @@ def g4_compare_likelihood_gen(level='easy'):
         opts = [(f'une bille {FEM_FR[n]}', f'a {en(n)} marble') for n in names] + \
                [(f'une bille {FEM_FR[left[0]]}', f'a {en(left[0])} marble'), ('toutes les couleurs ont la même chance', 'all colours have the same chance')]
         correct = (f'une bille {FEM_FR[best]}', f'a {en(best)} marble')
+        fb = {o: (f'There are {c} {en(n)} marbles, fewer than {en(best)}.', f'Il y a {c} billes {FEM_FR[n]}s, moins que de {FEM_FR[best]}s.')
+              for o, n, c in zip(opts, names, counts)}
+        fb[opts[3]] = (f'There is no {en(left[0])} marble in the bag.', f'Il n’y a aucune bille {FEM_FR[left[0]]} dans le sac.')
+        fb[opts[4]] = ('The colours do not have the same number of marbles.', 'Les couleurs n’ont pas le même nombre de billes.')
         return mc(('On tire une bille sans regarder. Quel résultat est **le plus probable** ?', 'You pick a marble without looking. Which result is **most likely**?'),
-                  correct, [o for o in opts if o != correct],
+                  correct, [(o, 'wrong_colour', *fb[o]) for o in opts if o != correct],
                   ('La couleur qui a le plus de billes a le plus de chances.', 'The colour with the most marbles has the best chance.'),
                   (f'Il y a {max(counts)} billes {FEM_FR[best]}s : c’est la couleur la plus nombreuse.', f'There are {max(counts)} {en(best)} marbles: the largest number.'),
                   shape=bag)
@@ -135,12 +149,28 @@ def g4_compare_likelihood_gen(level='easy'):
     pa, pb = Fraction(ra, ta), Fraction(rb, tb)
     k = 0 if pa > pb else 1 if pb > pa else 2
     opts = [('Le sac A', 'Bag A'), ('Le sac B', 'Bag B'), ('Les deux sacs donnent la même chance', 'Both bags give the same chance'),
-            ('Aucun : on ne peut jamais tirer de rouge', 'Neither: red can never be picked'), ('Le sac qui a le plus de billes', 'The bag with more marbles')]
+            ('Aucun : on ne peut jamais tirer de rouge', 'Neither: red can never be picked'),
+            ('On ne peut pas comparer : c’est le hasard', 'You cannot compare: it is just luck')]
+    # Feedback on each wrong option; « more red marbles = better » is the misconception
+    # attached to the bag that has more red marbles when it is not the answer.
+    more_red = 0 if ra > rb else 1 if rb > ra else None
+    fb = {}
+    for j, (lab, tot_j, red_j) in enumerate((('A', ta, ra), ('B', tb, rb))):
+        if j == more_red:
+            fb[j] = (f'Bag {lab} has more red marbles, but also more marbles in all: compare the fractions, not the counts.',
+                     f'Le sac {lab} a plus de billes rouges, mais aussi plus de billes en tout : compare les fractions, pas les nombres.')
+        else:
+            fb[j] = (f'Bag {lab}: {red_j} red out of {tot_j}. Compare this fraction with the other bag’s.',
+                     f'Sac {lab} : {red_j} rouge{"s" if red_j > 1 else ""} sur {tot_j}. Compare cette fraction avec celle de l’autre sac.')
+    fb[2] = ('Write each bag’s fraction of red marbles: they are not equal.', 'Écris la fraction de billes rouges de chaque sac : elles ne sont pas égales.')
+    fb[3] = ('Both bags contain red marbles, so red can be picked.', 'Les deux sacs contiennent des billes rouges : on peut en tirer une.')
+    fb[4] = ('Luck decides one draw, but the fractions tell which bag gives the better chance.',
+             'Le hasard décide d’un tirage, mais les fractions disent quel sac donne la meilleure chance.')
     c, boxes = I.panels(2, 140, 130)
     I.draw_bag(c, boxes[0], [(hexof('rouge'), ra), (hexof('bleu'), ta - ra)])
     I.draw_bag(c, boxes[1], [(hexof('rouge'), rb), (hexof('bleu'), tb - rb)])
     return mc(('Dans quel sac a-t-on **la meilleure chance** de tirer une bille rouge ?', 'Which bag gives **the better chance** of picking a red marble?'),
-              opts[k], [o for j, o in enumerate(opts) if j != k],
+              opts[k], [(o, 'wrong_comparison', *fb[j]) for j, o in enumerate(opts) if j != k],
               ('Compare la fraction de billes rouges dans chaque sac, pas seulement leur nombre.', 'Compare the fraction of red marbles in each bag, not just how many.'),
               (f'Sac A : {ra}/{ta} ; sac B : {rb}/{tb}. ' + ('Le sac A l’emporte.' if k == 0 else 'Le sac B l’emporte.' if k == 1 else 'Les deux fractions sont égales.'),
                f'Bag A: {ra}/{ta}; bag B: {rb}/{tb}. ' + ('Bag A wins.' if k == 0 else 'Bag B wins.' if k == 1 else 'Both fractions are equal.')),
@@ -161,8 +191,8 @@ def g4_independence_gen(level='easy'):
          [('face a plus de chances, c’est son tour', 'heads is more likely, it is its turn'),
           ('pile a plus de chances, la série va continuer', 'tails is more likely, the streak will go on'),
           ('face va sortir à coup sûr', 'heads will surely come up'), ('pile ne peut plus sortir', 'tails can no longer come up')],
-         ('Une pièce ne se souvient pas des lancers précédents : elle a toujours 2 côtés.',
-          'A coin does not remember earlier tosses: it still has 2 sides.'),
+         ('Avant le premier lancer, combien de côtés la pièce avait-elle ? Et maintenant ? Qu’est-ce qui a changé ?',
+          'Before the first toss, how many sides did the coin have? And now? What has changed?'),
          ('Chaque lancer est indépendant : pile et face ont toujours 1 chance sur 2.',
           'Each toss is independent: heads and tails still have a 1 in 2 chance each.')),
         ((f'{name} lance un dé équilibré {k * 2} fois et n’obtient jamais de 6. Au lancer suivant, le 6…',
@@ -170,8 +200,8 @@ def g4_independence_gen(level='easy'):
          ('a toujours 1 chance sur 6', 'still has a 1 in 6 chance'),
          [('est plus probable, il doit bientôt sortir', 'is more likely, it is due'), ('va sortir à coup sûr', 'will surely come up'),
           ('est impossible, le dé ne fait pas de 6', 'is impossible, the die does not roll 6s'), ('a 1 chance sur 2', 'has a 1 in 2 chance')],
-         ('Un dé ne se souvient pas des lancers précédents : il a toujours 6 faces.',
-          'A die does not remember earlier rolls: it still has 6 faces.'),
+         ('Combien de faces montrent un 6 sur le dé, avant le 1er lancer ? Et maintenant ? Qu’est-ce qui a changé ?',
+          'How many faces show a 6 on the die before the 1st roll? And now? What has changed?'),
          ('Chaque lancer est indépendant : le 6 a toujours 1 chance sur 6.',
           'Each roll is independent: a 6 still has a 1 in 6 chance.')),
         ((f'Une roulette a 2 parts égales, rouge et bleue. Elle s’arrête {k} fois de suite sur le rouge. Au tour suivant…',
@@ -179,8 +209,8 @@ def g4_independence_gen(level='easy'):
          ('le rouge et le bleu ont toujours autant de chances', 'red and blue still have the same chance'),
          [('le bleu est plus probable', 'blue is more likely'), ('le rouge est plus probable', 'red is more likely'),
           ('le bleu va sortir à coup sûr', 'blue will surely come up'), ('la roulette est sûrement brisée', 'the spinner must be broken')],
-         ('La roulette ne se souvient pas des tours précédents : ses deux parts sont toujours égales.',
-          'The spinner does not remember earlier spins: its two parts are still equal.'),
+         ('Regarde les parts de la roulette avant le premier tour, puis maintenant. Qu’est-ce qui a changé ?',
+          'Look at the spinner’s parts before the first spin, then now. What has changed?'),
          ('Chaque tour est indépendant : le rouge et le bleu ont toujours 1 chance sur 2.',
           'Each spin is independent: red and blue still have a 1 in 2 chance each.')),
         ((f'Un sac contient 1 bille rouge et 1 bille bleue. {name} tire une bille, la regarde, puis **la remet** dans le sac. '
@@ -189,25 +219,56 @@ def g4_independence_gen(level='easy'):
          ('la bille rouge et la bille bleue ont toujours autant de chances', 'the red and the blue marble still have the same chance'),
          [('la bille bleue est plus probable', 'the blue marble is more likely'), ('la bille rouge est plus probable', 'the red marble is more likely'),
           ('la bille bleue va sortir à coup sûr', 'the blue marble will surely come out'), ('la bille rouge ne peut plus sortir', 'the red marble can no longer come out')],
-         ('La bille est remise : le sac contient encore 1 rouge et 1 bleue, comme au début.',
-          'The marble is put back: the bag still holds 1 red and 1 blue, as at the start.'),
+         ('Recompte les billes : après avoir remis la bille, qu’y a-t-il dans le sac ? Compare avec le début.',
+          'Count the marbles again: after putting the marble back, what is in the bag? Compare with the start.'),
          ('Avec remise, chaque tirage est indépendant : la rouge et la bleue ont toujours 1 chance sur 2.',
           'When the marble is put back, each pick is independent: red and blue still have a 1 in 2 chance each.')),
     ]
+    if level == 'hard' and random.random() < 0.35:
+        # which situation really changes the chances? (with vs without putting back)
+        r = random.randint(2, 4)
+        return mc(('Dans quelle situation les chances du tirage ou du lancer suivant **changent-elles** ?',
+                   'In which situation do the chances of the next pick or throw **change**?'),
+                  (f'On tire une bille d’un sac de {r} rouges et {r} bleues, et on ne la remet pas.',
+                   f'You pick a marble from a bag of {r} red and {r} blue, and do not put it back.'),
+                  [((f'On tire une bille d’un sac de {r} rouges et {r} bleues, puis on la remet.',
+                     f'You pick a marble from a bag of {r} red and {r} blue, then put it back.'), 'independence',
+                    'The marble goes back: the bag is the same as before.', 'La bille est remise : le sac est le même qu’avant.'),
+                   (('On lance une pièce après 5 piles de suite.', 'You toss a coin after 5 tails in a row.'), 'gambler_fallacy',
+                    'The coin is the same: still 2 sides.', 'La pièce est la même : toujours 2 côtés.'),
+                   (('On lance un dé après trois 6 de suite.', 'You roll a die after three 6s in a row.'), 'gambler_fallacy',
+                    'The die is the same: still one face with a 6 out of 6.', 'Le dé est le même : toujours une face 6 sur 6.'),
+                   (('On fait tourner une roulette après 4 rouges de suite.', 'You spin a spinner after 4 reds in a row.'), 'gambler_fallacy',
+                    'The spinner’s parts have not changed.', 'Les parts de la roulette n’ont pas changé.')],
+                  ('Pour chaque situation, demande-toi : l’objet (sac, pièce, dé, roulette) est-il le même qu’avant ?',
+                   'For each situation, ask yourself: is the object (bag, coin, die, spinner) the same as before?'),
+                  ('Une pièce, un dé ou une roulette restent les mêmes après un lancer, et une bille remise laisse le sac '
+                   'comme avant : les chances ne changent pas. Sans remise, le sac a une bille de moins : les chances changent.\n'
+                   'Réponse : le tirage sans remise.',
+                   'A coin, a die or a spinner stay the same after a throw, and a marble put back leaves the bag as before: '
+                   'the chances do not change. Without putting back, the bag has one marble less: the chances change.\n'
+                   'Answer: the pick without putting back.'))
     if level == 'hard' and random.random() < 0.5:
         # contrast: without putting back, the chances DO change
         r = random.randint(3, 5)
         return mc((f'Un sac contient {r} billes rouges et {r} billes bleues. {name} tire une bille rouge et **ne la remet pas**. Au tirage suivant…',
                    f'A bag holds {r} red and {r} blue marbles. {name} picks a red marble and **does not put it back**. On the next pick…'),
                   ('le bleu est maintenant un peu plus probable', 'blue is now a little more likely'),
-                  [('rouge et bleu ont toujours autant de chances', 'red and blue still have the same chance'),
-                   ('le rouge est maintenant plus probable', 'red is now more likely'),
-                   ('le bleu va sortir à coup sûr', 'blue will surely come out'), ('le rouge ne peut plus sortir', 'red can no longer come out')],
-                  ('Sans remise, le contenu du sac change : recompte les billes.', 'Without putting back, the bag changes: count the marbles again.'),
+                  [(('rouge et bleu ont toujours autant de chances', 'red and blue still have the same chance'), 'no_change',
+                    'The red marble was NOT put back: the bag has changed.', 'La bille rouge n’a PAS été remise : le sac a changé.'),
+                   (('le rouge est maintenant plus probable', 'red is now more likely'), 'wrong_direction',
+                    'There is one red marble less, not more.', 'Il y a une bille rouge de moins, pas de plus.'),
+                   (('le bleu va sortir à coup sûr', 'blue will surely come out'), 'certainty',
+                    'Red marbles are still in the bag.', 'Il reste des billes rouges dans le sac.'),
+                   (('le rouge ne peut plus sortir', 'red can no longer come out'), 'certainty',
+                    'Only one red marble was taken out: others are left.', 'Une seule bille rouge est sortie : il en reste d’autres.')],
+                  ('Recompte les billes : combien de rouges et de bleues reste-t-il dans le sac ?', 'Count the marbles again: how many red and blue are left in the bag?'),
                   (f'Il reste {r - 1} rouges et {r} bleues : le bleu a un peu plus de chances.',
                    f'There are {r - 1} red and {r} blue left: blue has a slightly better chance.'))
     prompt, right, wrong, hint, why = pick(setups[:2] if level == 'easy' else setups)
-    return mc(prompt, right, wrong, hint, why)
+    fb = ('Each new try starts from the same coin, die, spinner or bag: earlier results do not change the chances.',
+          'Chaque nouvel essai part du même objet : les résultats d’avant ne changent pas les chances.')
+    return mc(prompt, right, [(w, 'gambler_fallacy', *fb) for w in wrong], hint, why)
 
 
 # ── G4 · Variability ─────────────────────────────────────────────────────────
@@ -286,7 +347,8 @@ TREES = [
      ('On lance une pièce, puis un dé.', 'You toss a coin, then roll a die.')),
     ((('chandail rouge', 'red top'), ('chandail bleu', 'blue top'), ('chandail vert', 'green top')),
      [('jupe', 'skirt'), ('short', 'shorts'), ('pantalon', 'trousers')],
-     ('Mia choisit un chandail, puis un bas.', 'Mia picks a top, then a bottom.')),
+     ('Mia choisit un chandail, puis un vêtement pour le bas (jupe, short ou pantalon).',
+      'Mia picks a top, then something for the bottom (skirt, shorts or trousers).')),
     ((('pâtes', 'pasta'), ('pizza', 'pizza')), [('pomme', 'apple'), ('yogourt', 'yogurt'), ('biscuit', 'cookie'), ('raisins', 'grapes')],
      ('Au dîner, on choisit un plat, puis un dessert.', 'At lunch you pick a main, then a dessert.')),
     ((('rouge', 'red'), ('bleu', 'blue')), [('A', 'A'), ('B', 'B'), ('C', 'C')],
@@ -302,12 +364,21 @@ def g5_tree_diagram_gen(level='easy'):
         return typed((f'{story[0]} Combien de résultats possibles y a-t-il en tout ?', f'{story[1]} How many possible outcomes are there in all?'),
                      [n], 'integer',
                      ('Compte les bouts de branches à droite de l’arbre.', 'Count the branch ends on the right of the tree.'),
-                     (f'{len(first)} × {len(second)} = {n} résultats', f'{len(first)} × {len(second)} = {n} outcomes'),
+                     ([f'{len(first)} branches au premier choix ; chacune se divise en {len(second)} branches.',
+                       f'{len(first)} × {len(second)} = {n} bouts de branches', f'{n} résultats'],
+                      [f'{len(first)} branches for the first choice; each splits into {len(second)} branches.',
+                       f'{len(first)} × {len(second)} = {n} branch ends', f'{n} outcomes']),
                      shape=I.tree_diagram(first, second))
     if level == 'medium':
         i, j = random.randrange(len(first)), random.randrange(len(second))
         return mc((f'{story[0]} Une étiquette de l’arbre est cachée. Laquelle manque ?', f'{story[1]} One label of the tree is hidden. Which one is missing?'),
-                  second[j], [s for s in second if s != second[j]] + [first[0], first[-1]] + [('rien', 'nothing')],
+                  second[j],
+                  [(s, 'already_shown', 'This label is already on the other branches of the same level.',
+                    'Cette étiquette est déjà sur les autres branches du même étage.') for s in second if s != second[j]]
+                  + [(f, 'wrong_level', 'That is a first-choice label: the hidden one is a second choice.',
+                      'C’est une étiquette du premier choix : celle qui manque est un deuxième choix.') for f in (first[0], first[-1])]
+                  + [(('rien', 'nothing'), 'missing_branch', 'Every first-choice branch has the same second-choice branches.',
+                      'Chaque branche du premier choix porte les mêmes branches du deuxième choix.')],
                   ('Chaque branche du premier choix porte les mêmes possibilités au deuxième choix.', 'Every first-choice branch carries the same second-choice options.'),
                   (f'Les autres branches montrent {", ".join(s[0] for s in second)} : il manque « {second[j][0]} ».',
                    f'The other branches show {", ".join(s[1] for s in second)}: “{second[j][1]}” is missing.'),
@@ -318,12 +389,18 @@ def g5_tree_diagram_gen(level='easy'):
                       f'A restaurant offers {a} starters, {b} mains and {c} desserts. How many different meals (one of each) can you make?'),
                      [a * b * c], 'integer',
                      ('Imagine un arbre à trois étages : multiplie le nombre de choix à chaque étage.', 'Picture a three-level tree: multiply the number of choices at each level.'),
-                     (f'{a} × {b} × {c} = {a * b * c}', f'{a} × {b} × {c} = {a * b * c}'))
+                     ([f'Chaque entrée va avec {b} plats : {a} × {b} = {a * b} paires.',
+                       f'Chaque paire va avec {c} desserts : {a * b} × {c} = {a * b * c}', f'{a * b * c} repas'],
+                      [f'Each starter goes with {b} mains: {a} × {b} = {a * b} pairs.',
+                       f'Each pair goes with {c} desserts: {a * b} × {c} = {a * b * c}', f'{a * b * c} meals']))
     return typed((f'On lance une pièce, puis on tire une carte parmi {b + 2} cartes numérotées. Combien de résultats possibles ?',
                   f'You toss a coin, then draw one of {b + 2} numbered cards. How many possible outcomes?'),
                  [2 * (b + 2)], 'integer',
                  ('Chaque côté de la pièce peut aller avec chaque carte.', 'Each side of the coin can go with each card.'),
-                 (f'2 × {b + 2} = {2 * (b + 2)}', f'2 × {b + 2} = {2 * (b + 2)}'))
+                 ([f'2 côtés × {b + 2} cartes : chaque côté se combine avec {b + 2} cartes.',
+                   f'2 × {b + 2} = {2 * (b + 2)}', f'{2 * (b + 2)} résultats'],
+                  [f'2 sides × {b + 2} cards: each side combines with {b + 2} cards.',
+                   f'2 × {b + 2} = {2 * (b + 2)}', f'{2 * (b + 2)} outcomes']))
 
 
 # ── G5 · Experiments, predictions and theory (simulated here) ────────────────
@@ -351,16 +428,33 @@ def g5_simulation_gen(level='easy'):
     """Prediction vs result, record results, experimental vs theoretical (224, 227, 228, 234, 235)."""
     if level == 'easy':
         t = random.choice([10, 20])
-        got = random.choice([x for x in range(t // 2 - 3, t // 2 + 4) if x != t // 2])
+        spread = 2 if t == 10 else 3                 # ±2 on 10 tosses, ±3 on 20: gaps that really happen often
+        got = random.choice([x for x in range(t // 2 - spread, t // 2 + spread + 1) if x != t // 2])
+        gap = abs(got - t // 2)
+        gap_fr = 'un petit écart' if gap == 1 else 'un écart'
+        gap_en = 'a small gap' if gap == 1 else 'a gap'
         # « pile » = tails
         return _sim(COIN, mc((f'Avant de lancer une pièce {t} fois, Jade prédit {t // 2} piles. Elle obtient {got} piles. Que peut-on dire ?',
                    f'Before tossing a coin {t} times, Jade predicts {t // 2} tails. She gets {got} tails. What can we say?'),
                   ('Un résultat peut être différent de la prédiction : c’est le hasard.', 'A result can differ from the prediction: that is chance.'),
-                  [('La pièce est sûrement truquée.', 'The coin must be rigged.'), ('Jade a sûrement mal compté.', 'Jade must have counted wrong.'),
-                   (f'Il fallait obtenir exactement {t // 2} piles.', f'She had to get exactly {t // 2} tails.'),
-                   ('Sa prédiction était impossible.', 'Her prediction was impossible.')],
+                  [(('La pièce est sûrement truquée.', 'The coin must be rigged.'), 'over_conclusion',
+                    'A gap like this happens often with a fair coin: it does not prove the coin is rigged.',
+                    'Un écart comme celui-ci arrive souvent avec une pièce équilibrée : il ne prouve pas que la pièce est truquée.'),
+                   (('Jade a sûrement mal compté.', 'Jade must have counted wrong.'), 'over_conclusion',
+                    'Nothing says she counted wrong: chance alone explains the gap.',
+                    'Rien ne dit qu’elle a mal compté : le hasard suffit à expliquer l’écart.'),
+                   ((f'Il fallait obtenir exactement {t // 2} piles.', f'She had to get exactly {t // 2} tails.'), 'certainty',
+                    f'{t // 2} is the most likely number, not a sure one.', f'{t // 2} est le nombre le plus probable, pas un résultat certain.'),
+                   (('Sa prédiction était impossible.', 'Her prediction was impossible.'), 'certainty',
+                    f'Getting {t // 2} tails is possible; it just did not happen this time.',
+                    f'Obtenir {t // 2} piles est possible ; ce n’est simplement pas arrivé cette fois.')],
                   ('Une prédiction dit ce qui est le plus probable, pas ce qui arrivera à coup sûr.', 'A prediction says what is most likely, not what will surely happen.'),
-                  (f'{got} piles au lieu de {t // 2} : un petit écart est normal avec le hasard.', f'{got} tails instead of {t // 2}: a small gap is normal with chance.')))
+                  ([f'Prédiction : {t // 2} piles (la moitié de {t}). Résultat : {got} piles, {gap_fr} de {gap}.',
+                    f'Avec seulement {t} lancers, un écart comme celui-ci arrive souvent par hasard.',
+                    'Réponse : un résultat peut être différent de la prédiction.'],
+                   [f'Prediction: {t // 2} tails (half of {t}). Result: {got} tails, {gap_en} of {gap}.',
+                    f'With only {t} tosses, a gap like this often happens by chance.',
+                    'Answer: a result can differ from the prediction.'])))
     if level == 'medium':
         colors = random.sample(list(COLS), 3)
         weights = dict(zip(colors, random.choice([(2, 1, 1), (1, 1, 1), (3, 2, 1)])))
@@ -401,9 +495,15 @@ def g5_simulation_gen(level='easy'):
     return _sim(dict(COIN, batches=[10, 100, 500]), mc(('Deux expériences avec une pièce. Laquelle a le plus de chances de donner une fréquence de piles **proche** de ½ ?',
                'Two experiments with a coin. Which one is more likely to give a share of tails **close** to ½?'),
               (f'L’expérience 2 ({big} lancers)', f'Experiment 2 ({big} tosses)'),
-              [(f'L’expérience 1 ({small} lancers)', f'Experiment 1 ({small} tosses)'),
-               ('Les deux, toujours exactement ½', 'Both, always exactly ½'), ('Aucune des deux', 'Neither'),
-               ('On ne peut jamais comparer avec ½', 'You can never compare with ½')],
+              [((f'L’expérience 1 ({small} lancers)', f'Experiment 1 ({small} tosses)'), 'few_trials',
+                'With few tosses, the share can be far from ½.', 'Avec peu de lancers, la fréquence peut être loin de ½.'),
+               (('Les deux, toujours exactement ½', 'Both, always exactly ½'), 'certainty',
+                'Chance rarely gives exactly ½.', 'Le hasard donne rarement exactement ½.'),
+               (('Aucune des deux', 'Neither'), 'no_trend', 'Many tosses bring the share close to ½.',
+                'Beaucoup de lancers rapprochent la fréquence de ½.'),
+               (('On ne peut jamais comparer avec ½', 'You can never compare with ½'), 'no_trend',
+                '½ is the theoretical probability: you can compare a share with it.',
+                '½ est la probabilité théorique : on peut y comparer une fréquence.')],
               ('Plus on fait d’essais, plus la fréquence se rapproche de la probabilité théorique.', 'The more trials you do, the closer the share gets to the theoretical probability.'),
               (f'{a}/{small} et {b}/{big} : avec beaucoup de lancers, la fréquence s’approche de ½. '
                'Avec peu de lancers, elle peut s’en éloigner beaucoup (ou tomber juste par hasard).',
@@ -430,8 +530,14 @@ def g3_list_outcomes_gen(level='easy'):
     if level == 'medium':
         sides = random.choice([4, 6, 8])
         correct = (', '.join(str(k) for k in range(1, sides + 1)),) * 2
-        wrong = [(', '.join(str(k) for k in range(1, sides)),) * 2, (', '.join(str(k) for k in range(0, sides + 1)),) * 2,
-                 (', '.join(str(k) for k in range(2, sides + 1, 2)),) * 2, (', '.join(str(k) for k in range(1, sides + 2)),) * 2]
+        wrong = [((', '.join(str(k) for k in range(1, sides)),) * 2, 'missing_outcome',
+                  f'A face is missing: the die goes up to {sides}.', f'Il manque une face : le dé va jusqu’à {sides}.'),
+                 ((', '.join(str(k) for k in range(0, sides + 1)),) * 2, 'extra_outcome',
+                  'No face shows 0.', 'Aucune face ne montre 0.'),
+                 ((', '.join(str(k) for k in range(2, sides + 1, 2)),) * 2, 'missing_outcome',
+                  'The odd numbers are faces too.', 'Les nombres impairs sont aussi des faces.'),
+                 ((', '.join(str(k) for k in range(1, sides + 2)),) * 2, 'extra_outcome',
+                  f'The die has only {sides} faces.', f'Le dé n’a que {sides} faces.')]
         return mc((f'On lance un dé à {sides} faces numérotées de 1 à {sides}. Quelle liste donne **tous** les résultats possibles ?',
                    f'You roll a die with {sides} faces numbered 1 to {sides}. Which list gives **all** the possible results?'),
                   correct, wrong,
@@ -441,14 +547,32 @@ def g3_list_outcomes_gen(level='easy'):
     if k == 2:
         # « pile » = tails (T), « face » = heads (H)
         correct = ('PP, PF, FP, FF', 'TT, TH, HT, HH')
-        wrong = [('PP, PF, FF', 'TT, TH, HH'), ('P, F', 'T, H'), ('PP, FF', 'TT, HH'), ('PF, FP', 'TH, HT')]
+        wrong = [(('PP, PF, FF', 'TT, TH, HH'), 'order_ignored',
+                  'PF and FP are different: in PF the $1 coin shows P, in FP it shows F.',
+                  'PF et FP sont différents : dans PF, la pièce de 1 $ montre P ; dans FP, elle montre F.'),
+                 (('P, F', 'T, H'), 'one_coin', 'That is one coin. Each result shows both coins.',
+                  'Ça, c’est une seule pièce. Chaque résultat montre les deux pièces.'),
+                 (('PP, FF', 'TT, HH'), 'missing_outcomes', 'The two coins can also show different sides.',
+                  'Les deux pièces peuvent aussi montrer des côtés différents.'),
+                 (('PF, FP', 'TH, HT'), 'missing_outcomes', 'The two coins can also show the same side.',
+                  'Les deux pièces peuvent aussi montrer le même côté.')]
         return mc(('On lance deux pièces (une pièce de 1 $ puis une pièce de 2 $). Quelle liste donne tous les résultats ? (P = pile, F = face)',
                    'You toss two coins (a $1 coin then a $2 coin). Which list gives all the results? (T = tails, H = heads)'),
                   correct, wrong,
-                  ('PF et FP sont différents : la pièce de 1 $ n’est pas la même que celle de 2 $.', 'TH and HT are different: the $1 coin is not the $2 coin.'),
-                  ('2 × 2 = 4 résultats : PP, PF, FP, FF.', '2 × 2 = 4 results: TT, TH, HT, HH.'))
+                  ('Fais un arbre : pour la pièce de 1 $, écris P et F ; pour chacun, que peut donner la pièce de 2 $ ?',
+                   'Draw a tree: for the $1 coin, write T and H; for each one, what can the $2 coin show?'),
+                  (['Pièce de 1 $ : P ou F. Pour chacun, la pièce de 2 $ donne P ou F.',
+                    'P → PP, PF ; F → FP, FF. PF et FP sont différents : ce n’est pas la même pièce qui montre P.',
+                    '2 × 2 = 4 résultats : PP, PF, FP, FF'],
+                   ['$1 coin: T or H. For each, the $2 coin shows T or H.',
+                    'T → TT, TH; H → HT, HH. TH and HT are different: it is not the same coin that shows T.',
+                    '2 × 2 = 4 results: TT, TH, HT, HH']))
     return typed(('On lance trois pièces l’une après l’autre. Combien de résultats possibles (comme PFP) y a-t-il ?',
                   'You toss three coins one after another. How many possible results (like HTH) are there?'),
                  [8], 'integer',
-                 ('Chaque pièce double le nombre de résultats.', 'Each coin doubles the number of results.'),
-                 ('2 × 2 × 2 = 8', '2 × 2 × 2 = 8'))
+                 ('Fais un arbre : la 1re pièce donne P ou F ; pour chacun, la 2e pièce donne P ou F ; puis la 3e. Compte les bouts de branches.',
+                  'Draw a tree: the 1st coin gives H or T; for each, the 2nd coin gives H or T; then the 3rd. Count the branch ends.'),
+                 (['Avec P en premier : PPP, PPF, PFP, PFF', 'Avec F en premier : FPP, FPF, FFP, FFF',
+                   '2 × 2 × 2 = 8 résultats'],
+                  ['Starting with H: HHH, HHT, HTH, HTT', 'Starting with T: THH, THT, TTH, TTT',
+                   '2 × 2 × 2 = 8 results']))

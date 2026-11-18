@@ -126,18 +126,27 @@ def g6_order_gen(level='easy'):
     }
 
 
+# What the numbers of each LARGE_QUANTITIES context measure (keyed by the French plural).
+_MEASURE = {'villes': ('la population', 'the population'), 'maisons': ('le prix', 'the price'),
+            'musées': ('le nombre de visiteurs', 'the number of visitors'), 'fleuves': ('la longueur', 'the length'),
+            'camions': ('la masse', 'the mass'), 'stades': ('le nombre de places', 'the number of seats'),
+            'vidéos': ('le nombre de vues', 'the number of views'), 'montagnes': ("l'altitude", 'the height')}
+
+
 def g6_extreme_gen(level='easy'):
     nums, things_fr, things_en, unit_fr, unit_en, verb_fr, verb_en = _sample_numbers(level, 5)
     biggest = random.random() < 0.5
     target = max(nums) if biggest else min(nums)
     tagged = [(_lab2(n, unit_fr, unit_en), 'not_extreme', 'Compare digit counts, then leading digits.',
                'Compare le nombre de chiffres, puis les premiers chiffres.') for n in nums if n != target]
+    random.shuffle(tagged)          # never listed in increasing order: the answer is not just « first or last »
     hint = _digits_hint(nums, smallest=not biggest)
+    m_fr, m_en = _MEASURE.get(things_fr, ('les nombres', 'the numbers'))
     return {
         'q_type': 'multiple_choice',
         # the values are listed once, in the choices
-        'prompt_fr': f"Voici les nombres de {len(nums)} {things_fr}. Lequel est le **{'plus grand' if biggest else 'plus petit'}** ?",
-        'prompt_en': f"Here are the numbers for {len(nums)} {things_en}. Which is the **{'largest' if biggest else 'smallest'}**?",
+        'prompt_fr': f"Voici {m_fr} de {len(nums)} {things_fr}. Quel nombre est le **{'plus grand' if biggest else 'plus petit'}** ?",
+        'prompt_en': f"Here is {m_en} of {len(nums)} {things_en}. Which number is the **{'largest' if biggest else 'smallest'}**?",
         'hint_fr': hint[0],
         'hint_en': hint[1],
         'show_illustration': False, 'shape_data': [],

@@ -45,9 +45,10 @@ class ClockGeneratorTests(SimpleTestCase):
                         self.assertEqual(sum(1 for c in q['choices'] if c['correct']), 1)
                         self.assertTrue(all(TIME_RE.match(l) for l in labels), labels)
                     else:
-                        self.assertEqual(q['answer_type'], 'duration')
+                        # a duration (« combien de temps ») or a time of day typed as text (« à quelle heure »)
+                        self.assertIn(q['answer_type'], ('duration', 'text'))
                         for a in q['correct_answers']:
-                            self.assertTrue(check_answer(a, q['correct_answers'], 'duration'), f'{slug}/{level}: {a!r}')
+                            self.assertTrue(check_answer(a, q['correct_answers'], q['answer_type']), f'{slug}/{level}: {a!r}')
                         self.assertTrue(_check_practice(q, q['correct_answers'][0]))
                     # no negative or past-midnight times anywhere
                     for a in q['correct_answers']:
@@ -68,6 +69,8 @@ class ClockGeneratorTests(SimpleTestCase):
         for _ in range(RUNS):
             q = clock.g5_clock_schedule_gen('hard')
             now_h, now_m = q['shape_data'][0]['hours'], q['shape_data'][0]['minutes']
+            if 'il y a' not in q['prompt_fr']:
+                continue                     # time-left items give the end time (see test_fix_group_d)
             ago = parse_duration(re.search(r'il y a \*\*(.+?)\*\*', q['prompt_fr']).group(1))
             dur = parse_duration(re.search(r'durer \*\*(.+?)\*\*', q['prompt_fr']).group(1))
             self.assertGreater(dur, ago)

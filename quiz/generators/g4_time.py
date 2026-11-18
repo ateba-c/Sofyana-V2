@@ -15,7 +15,7 @@ Difficulty:
 import random
 from .base import _tagged_shuffle_mc
 from . import scenarios as sc
-from .clock import pick_activity_for, _dur_en
+from .clock import pick_activity_for, _dur_en, time_of_day_answers, period_fr, period_en, TIME_OF_DAY
 
 
 def _fmt24(h, m):
@@ -37,11 +37,12 @@ def _en12(h, m):
 
 
 def _period_fr(h):
-    return "de l'avant-midi (AM)" if h < 12 else "de l'après-midi (PM)"
+    """By the real hour: « de la nuit » (0–4 h), « du matin », « de l'après-midi » (12–17 h), « du soir » (18–23 h)."""
+    return period_fr(h * 60)
 
 
 def _period_en(h):
-    return 'in the morning (AM)' if h < 12 else 'in the afternoon (PM)'
+    return period_en(h * 60)
 
 
 # ─────────────────────────────────────────────────────────────────────────────
@@ -66,34 +67,47 @@ def g4_clock_24h_gen(level='easy'):
     tagged = [
         (_fmt24((h + 12) % 24, m), 'wrong_period',
          'Afternoon hours are 12 more than the clock shows; morning hours stay the same.',
-         "L'après-midi, on ajoute 12 à l'heure de l'horloge ; l'avant-midi, on garde la même heure."),
+         "L'après-midi et le soir, on ajoute 12 à l'heure de l'horloge ; le matin, on garde la même heure."),
         (_fmt24(h, (m + 30) % 60), 'wrong_minutes', 'Read the long hand again.', 'Relis la grande aiguille.'),
         (_fmt24((h + 1) % 24, m), 'hour_plus_one', 'The short hand has not reached the next number yet.',
          "La petite aiguille n'a pas encore atteint le chiffre suivant."),
         (_fmt24((m // 5 or 12) if h >= 12 and (m // 5 or 12) + 12 < 24 else (m // 5 or 12), (h12 * 5) % 60), 'swapped_hands',
          'Short hand = hours, long hand = minutes.', 'Petite aiguille = heures, grande aiguille = minutes.'),
         (_fmt24((h + 12) % 24, (m + 15) % 60), 'wrong_period', 'Check AM/PM and the minutes.',
-         "Vérifie l'avant-midi / l'après-midi et les minutes."),
+         "Vérifie le moment de la journée et les minutes."),
     ]
     tagged = [t for t in tagged if t[0] != correct]
+    # Hint for THIS case (never the midnight rule for an evening time).
+    if h == 0:
+        hint_fr = "Lis l'heure sur l'horloge. Entre minuit et 1 h du matin, l'heure s'écrit 0 h en notation 24 h."
+        hint_en = 'Read the clock. Between midnight and 1 a.m., the hour is written 0 in 24-hour notation.'
+    elif h == 12:
+        hint_fr = "Lis l'heure sur l'horloge. Entre midi et 13 h, l'heure reste 12 en notation 24 h."
+        hint_en = 'Read the clock. Between noon and 1 p.m., the hour stays 12 in 24-hour notation.'
+    elif h > 12:
+        hint_fr = "Lis l'heure sur l'horloge. L'après-midi et le soir, ajoute 12 au nombre d'heures."
+        hint_en = 'Read the clock. In the afternoon and evening, add 12 to the hour.'
+    else:
+        hint_fr = "Lis l'heure sur l'horloge. Avant midi, le nombre d'heures ne change pas en notation 24 h."
+        hint_en = 'Read the clock. Before noon, the hour does not change in 24-hour notation.'
     return {
         'q_type':           'multiple_choice',
-        'prompt_fr':        f"Cette horloge indique l'heure **{_period_fr(h)}**. Écris cette heure en notation 24 h.",
+        'prompt_fr':        f"Cette horloge indique une heure **{_period_fr(h)}**. Écris cette heure en notation 24 h.",
         'prompt_en':        f"This clock shows a time **{_period_en(h)}**. Write this time in 24-hour notation.",
-        'hint_fr':          "Lis l'heure sur l'horloge. Si c'est l'après-midi, ajoute 12 aux heures (sauf pour 12 h). À minuit, 12 devient 0 h.",
-        'hint_en':          'Read the clock. In the afternoon, add 12 to the hour (except 12 itself). At midnight, 12 becomes 0:00.',
+        'hint_fr':          hint_fr,
+        'hint_en':          hint_en,
         'show_illustration': True,
         'shape_data':       [{'type': 'clock', 'hours': h12, 'minutes': m}],
         'choices':          _tagged_shuffle_mc(correct, tagged),
         'pairs':            [],
         'explanation_en': (
             f'Step 1: The clock shows {_en12(h, m)}.\n'
-            f'Step 2: It is {_period_en(h)}, so {"add 12 to the hour: " + str(h12) + " + 12 = " + str(h) if 12 < h else "the hour stays " + str(h) if h != 0 else "12 at midnight is written 0"}.\n'
+            f'Step 2: It is a time {_period_en(h)}, so {"add 12 to the hour: " + str(h12) + " + 12 = " + str(h) if 12 < h else "the hour stays " + str(h) if h != 0 else "12 at midnight is written 0"}.\n'
             f'Answer: {_en24(h, m)}'
         ),
         'explanation_fr': (
             f'Étape 1 : L\'horloge indique {_fmt12(h, m)}.\n'
-            f'Étape 2 : C\'est {_period_fr(h)}, donc {"on ajoute 12 : " + str(h12) + " + 12 = " + str(h) if 12 < h else "l\'heure reste " + str(h) if h != 0 else "minuit s\'écrit 0 h"}.\n'
+            f'Étape 2 : C\'est une heure {_period_fr(h)}, donc {"on ajoute 12 : " + str(h12) + " + 12 = " + str(h) if 12 < h else "l\'heure reste " + str(h) if h != 0 else "minuit s\'écrit 0 h"}.\n'
             f'Réponse : {correct}'
         ),
         'correct_answers':  [correct],
@@ -130,12 +144,24 @@ _CONVERSIONS = {
     ],
 }
 
-# Two-step facts, so the hint shows the chain rather than a ready-made total.
+# Two-step facts: the explanation shows the chain; the hint only names the two steps
+# (computing 7 × 24 or 24 × 60 IS the hard level, so the hint never does it).
 _CHAIN = {
     168:  ('1 semaine = 7 jours et 1 jour = 24 heures, donc 1 semaine = 7 × 24 = 168 heures',
            '1 week = 7 days and 1 day = 24 hours, so 1 week = 7 × 24 = 168 hours'),
-    1440: ('1 jour = 24 heures et 1 heure = 60 minutes, donc 1 jour = 24 × 60 = 1440 minutes',
+    1440: ('1 jour = 24 heures et 1 heure = 60 minutes, donc 1 jour = 24 × 60 = 1 440 minutes',
            '1 day = 24 hours and 1 hour = 60 minutes, so 1 day = 24 × 60 = 1440 minutes'),
+}
+_CHAIN_HINT = {
+    168:  ("Passe d'abord des semaines aux jours (1 semaine = 7 jours), puis des jours aux heures (1 jour = 24 heures).",
+           'First go from weeks to days (1 week = 7 days), then from days to hours (1 day = 24 hours).'),
+    1440: ("Passe d'abord des jours aux heures (1 jour = 24 heures), puis des heures aux minutes (1 heure = 60 minutes).",
+           'First go from days to hours (1 day = 24 hours), then from hours to minutes (1 hour = 60 minutes).'),
+}
+# Calendar years are not all the same length (leap years): say which count to use.
+_ASSUME = {
+    365: (' (Compte 365 jours par année.)', ' (Count 365 days per year.)'),
+    52:  (' (Compte 52 semaines par année.)', ' (Count 52 weeks per year.)'),
 }
 
 # Stories that fit the size of the duration: {who}, {de_who}, {dur}.
@@ -193,14 +219,19 @@ def g4_time_units_gen(level='easy'):
     one_en = _CHAIN[factor][1] if factor in _CHAIN else f"1 {_sing(big_en)} = {factor} {small_en}"
     tail_fr = " Multiplie, puis ajoute le reste." if extra else " Multiplie."
     tail_en = ' Multiply, then add the leftover.' if extra else ' Multiply.'
+    if factor in _CHAIN_HINT:
+        hint_fr, hint_en = _CHAIN_HINT[factor][0] + tail_fr, _CHAIN_HINT[factor][1] + tail_en
+    else:
+        hint_fr, hint_en = one_fr + '.' + tail_fr, one_en + '.' + tail_en
+    assume_fr, assume_en = _ASSUME.get(factor, ('', ''))
 
     return {
         'q_type':           'text_input',
         'answer_type':      'integer',
-        'prompt_fr':        f"{story_fr} Combien {'d’' if small_fr[0] in 'aeiouh' else 'de '}**{small_fr}** cela fait-il ?",
-        'prompt_en':        f"{story_en} How many **{small_en}** is that?",
-        'hint_fr':          one_fr + '.' + tail_fr,
-        'hint_en':          one_en + '.' + tail_en,
+        'prompt_fr':        f"{story_fr} Combien {'d’' if small_fr[0] in 'aeiouh' else 'de '}**{small_fr}** cela fait-il ?{assume_fr}",
+        'prompt_en':        f"{story_en} How many **{small_en}** is that?{assume_en}",
+        'hint_fr':          hint_fr,
+        'hint_en':          hint_en,
         'show_illustration': False,
         'shape_data':       [],
         'choices':          [],
@@ -212,7 +243,7 @@ def g4_time_units_gen(level='easy'):
         ),
         'explanation_fr': (
             f'Étape 1 : {one_fr}.\n'
-            f'Étape 2 : {n} × {factor} = {sc.fmt_n(n * factor)}' + (f', puis + {extra} = {sc.fmt_n(total)}' if extra else '') + '\n'
+            f'Étape 2 : {n} × {sc.fmt_n(factor)} = {sc.fmt_n(n * factor)}' + (f', puis + {extra} = {sc.fmt_n(total)}' if extra else '') + '\n'
             f'Réponse : {sc.fmt_n(total)} {small_fr}'
         ),
         'correct_answers':  [str(total)],
@@ -335,8 +366,9 @@ def g4_end_time_gen(level='easy'):
     act_fr_cap = act_fr[0].upper() + act_fr[1:]
     eh, em = divmod(end, 60)
     # The start is given in 24-hour notation, so only the 24-hour end time is right
-    # (no bare « 4 h 00 » for 16 h 00).
-    answers = [_fmt24(eh, em), f'{eh}:{em:02d}']
+    # (no bare « 4 h 00 » for 16 h 00).  A time of day is typed as text, never as a
+    # duration: no « Ex. 1 h 30 min ou 90 min » under the field, no « 965 min » accepted.
+    answers = time_of_day_answers(end)
     dh, dm = divmod(dur, 60)
     sh, sm = divmod(start, 60)
     mid = start + dh * 60
@@ -356,11 +388,11 @@ def g4_end_time_gen(level='easy'):
             steps_en.append(f'{_clock_en(mid)} + {_dur_en(dm)} = {_clock_en(end)}')
     return {
         'q_type':           'text_input',
-        'answer_type':      'duration',
+        'answer_type':      TIME_OF_DAY,
         'prompt_fr':        f"{act_fr_cap} {sc.de(who)} commence à **{_clock_str(start)}** et dure **{_dur_str(dur)}**. À quelle heure se termine-t-{sc.pronoun_fr(act_g)} ? (ex. 16 h 05)",
         'prompt_en':        f"{who}'s {act_en.replace('the ', '')} starts at **{_clock_en(start)}** and lasts **{_dur_en(dur)}**. At what time does it end? (e.g. 16:05)",
-        'hint_fr':          "Ajoute d'abord les heures, puis les minutes. Si les minutes dépassent 60, passe à l'heure suivante.",
-        'hint_en':          'Add the hours first, then the minutes. If the minutes go past 60, move to the next hour.',
+        'hint_fr':          "Ajoute d'abord les heures, puis les minutes. Si tu arrives à 60 minutes ou plus, passe à l'heure suivante.",
+        'hint_en':          'Add the hours first, then the minutes. If you reach 60 minutes or more, move to the next hour.',
         'show_illustration': False,
         'shape_data':       [],
         'choices':          [],

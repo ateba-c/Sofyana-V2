@@ -19,6 +19,8 @@ Difficulty governs the numeric range:
 """
 
 import random
+
+from quiz import illustrations as I
 from .base import _tagged_shuffle_mc
 
 # ─── French / English number words ────────────────────────────────────────────
@@ -552,52 +554,194 @@ def base10_match_gen(level: str = 'medium') -> dict:
     }
 
 
-# ─── 8. build_number_gen (ordering q_type) ────────────────────────────────────
+# ─── 8. build_number_gen ──────────────────────────────────────────────────────
+#
+# Composing a number from its place-value parts (the review rejected the old
+# « order the blocks » task: the order of the terms of a sum does not matter).
+#   easy   → base-ten blocks (hundreds, tens, ones) drawn: type the number
+#   medium → « Quels blocs forment 4 372 ? »: pick the right sum of place values
+#   hard   → the same with an internal zero, or an unusual grouping
+#            (« 2 centaines et 13 dizaines ») to type
 
-def build_number_gen(level: str = 'medium') -> dict:
-    """
-    Ordering — given shuffled place-value tiles, arrange them to build the number.
-    The "tiles" are the positional values (e.g. 300, 10, 2).
-    Student drags tiles into ascending order of value.
-    """
-    n = _pick_n(level)
+_PLACE_VALUES = [1000, 100, 10, 1]
+_PLACE_ONE_FR = ['millier', 'centaine', 'dizaine', 'unité']
+_PLACE_ONE_EN = ['thousand', 'hundred', 'ten', 'one']
 
-    tiles = []
-    if n >= 1000 and (n // 1000) > 0:
-        tiles.append((n // 1000) * 1000)
-    if (n // 100) % 10:
-        tiles.append(((n // 100) % 10) * 100)
-    if (n // 10) % 10:
-        tiles.append(((n // 10) % 10) * 10)
-    if n % 10:
-        tiles.append(n % 10)
 
-    # Add one distractor tile
-    distractor = tiles[0] + random.choice([100, 10, 1])
-    while distractor in tiles:
-        distractor += 10
-    tiles_with_extra = tiles + [distractor]
-    random.shuffle(tiles_with_extra)
+def _n_fr(n: int) -> str:
+    """« 4 372 » with a no-break space (French), « 372 » unchanged."""
+    return f'{n:,}'.replace(',', chr(160))
 
-    # items: only the correct tiles, sorted ascending for correct order
-    correct_tiles = sorted(tiles)
-    items = [{'label': str(t), 'order': i + 1} for i, t in enumerate(correct_tiles)]
 
+def _sum_labels(parts):
+    """(fr, en) labels of a sum of place values: ('4 000 + 300 + 2', '4000 + 300 + 2')."""
+    return ' + '.join(_n_fr(p) for p in parts), ' + '.join(str(p) for p in parts)
+
+
+def _count_words(k, i):
+    return (f'{k} {_PLACE_ONE_FR[i]}{"s" if k > 1 else ""}', f'{k} {_PLACE_ONE_EN[i]}{"s" if k > 1 else ""}')
+
+
+def _digits4(n):
+    return [n // 1000, (n // 100) % 10, (n // 10) % 10, n % 10]
+
+
+def _build_from_blocks(n):
+    c, d, u = _digits4(n)[1:]
+    parts = [p for p in (c * 100, d * 10, u) if p]
+    sum_fr, sum_en = _sum_labels(parts)
+    lines_fr = [f'{_count_words(k, i + 1)[0]} = {k * v}' for i, (k, v) in enumerate(zip((c, d, u), (100, 10, 1))) if k]
+    lines_en = [f'{_count_words(k, i + 1)[1]} = {k * v}' for i, (k, v) in enumerate(zip((c, d, u), (100, 10, 1))) if k]
+    if d == 0:
+        lines_fr.append('Il n’y a aucun bâtonnet : 0 dizaine.')
+        lines_en.append('There are no rods: 0 tens.')
     return {
-        'q_type': 'ordering',
-        'prompt_fr': f'Range ces blocs du plus petit au plus grand pour former {n}.',
-        'prompt_en': f'Sort these blocks from smallest to largest to build {n}.',
-        'hint_fr': f'Les {_places(n)[0][0]} ont la plus grande valeur, les unités la plus petite.',
-        'hint_en': f'{_places(n)[1][0].capitalize()} have the highest value, ones the lowest.',
+        'q_type': 'text_input',
+        'prompt_fr': 'Quel nombre forment ces blocs ?',
+        'prompt_en': 'What number do these blocks make?',
+        'hint_fr': 'Une plaque vaut 100, un bâtonnet vaut 10 et un petit cube vaut 1. Compte chaque sorte de blocs.',
+        'hint_en': 'A flat is 100, a rod is 10 and a small cube is 1. Count each kind of block.',
+        'shape_data': [I.base_ten(c, d, u)],
+        'show_illustration': True,
+        'choices': [],
+        'answer_type': 'integer',
+        'correct_answers': [str(n)],
+        'time_limit': 45,
+        'points': 1,
+        'explanation_fr': '\n'.join(lines_fr + [f'{sum_fr} = {n}']),
+        'explanation_en': '\n'.join(lines_en + [f'{sum_en} = {n}']),
+    }
+
+
+def _build_choose_blocks(n):
+    digits = _digits4(n)
+    parts = [d * v for d, v in zip(digits, _PLACE_VALUES) if d]
+    seen_sums = {n}
+    wrong = []
+
+    def add(values, err, fb_en, fb_fr):
+        values = [v for v in values if v]
+        if len(values) < 2 or sum(values) in seen_sums:
+            return
+        seen_sums.add(sum(values))
+        wrong.append((_sum_labels(values), err, fb_en, fb_fr))
+
+    nz = [i for i, d in enumerate(digits) if d]          # places that hold a non-zero digit
+    # 1. a digit given one place too low (e.g. 7 tens written as 7)
+    for i in reversed(nz):
+        if i < 3:
+            vals = [d * v for d, v in zip(digits, _PLACE_VALUES)]
+            vals[i] = digits[i] * _PLACE_VALUES[i + 1]
+            pf, pe = _PLACE_ONE_FR[i] + 's', _PLACE_ONE_EN[i] + 's'
+            add(vals, 'place_too_low', f'The {digits[i]} is in the {pe} place: it is worth {digits[i] * _PLACE_VALUES[i]}, not {vals[i]}.',
+                f'Le {digits[i]} est à la position des {pf} : il vaut {_n_fr(digits[i] * _PLACE_VALUES[i])}, pas {vals[i]}.')
+    # 2. a zero that was skipped: the next digits slide one place up
+    if 0 in digits[1:3]:
+        z = digits.index(0, 1)
+        shifted = digits[:z] + digits[z + 1:] + [0]
+        add([d * v for d, v in zip(shifted, _PLACE_VALUES)], 'skipped_zero',
+            'The 0 holds a place: the digits after it keep their places.', 'Le 0 garde une place : les chiffres après lui ne changent pas de position.')
+    # 3. two digits swapped
+    for a, b in [(1, 2), (2, 3), (0, 1)]:
+        if digits[a] != digits[b]:
+            sw = digits[:]
+            sw[a], sw[b] = sw[b], sw[a]
+            add([d * v for d, v in zip(sw, _PLACE_VALUES)], 'swapped_digits',
+                'Two digits have changed places: check each digit’s position.', 'Deux chiffres ont changé de place : vérifie la position de chaque chiffre.')
+    # 4. face value of the digits
+    i = nz[0] if nz[0] < 3 else 3
+    ex_fr = f'{digits[i]} {_PLACE_ONE_FR[i]}{"s" if digits[i] > 1 else ""}, c’est {_n_fr(digits[i] * _PLACE_VALUES[i])}, pas {digits[i]}'
+    ex_en = f'{digits[i]} {_PLACE_ONE_EN[i]}{"s" if digits[i] > 1 else ""} is {digits[i] * _PLACE_VALUES[i]}, not {digits[i]}'
+    add([d for d in digits if d], 'face_value', f'These are the digits, not their values: {ex_en}.',
+        f'Ce sont les chiffres, pas leur valeur : {ex_fr}.')
+    # 5. a digit one too many / few (counting slip)
+    for i in nz:
+        vals = [d * v for d, v in zip(digits, _PLACE_VALUES)]
+        vals[i] = (digits[i] + (1 if digits[i] < 9 else -1)) * _PLACE_VALUES[i]
+        add(vals, 'miscount', 'Check the digit in each place again.', 'Vérifie encore le chiffre de chaque position.')
+    # most telling mistakes first: one place too low, the skipped zero, a swap
+    rank = {'place_too_low': 0, 'skipped_zero': 1, 'swapped_digits': 2, 'face_value': 3, 'miscount': 4}
+    first = sorted(wrong, key=lambda w: (rank[w[1]], wrong.index(w)))
+    wrong = [first[0]] + sorted(first[1:], key=lambda w: (rank[w[1]] if w[1] != 'place_too_low' else 2.5, wrong.index(w)))
+    sum_fr, sum_en = _sum_labels(parts)
+    words_fr = [_count_words(d, i)[0] for i, d in enumerate(digits) if d]
+    words_en = [_count_words(d, i)[1] for i, d in enumerate(digits) if d]
+    zero_fr = [f'Le 0 veut dire : aucune {_PLACE_ONE_FR[i]}.' for i, d in enumerate(digits) if d == 0 and i < 3]
+    zero_en = [f'The 0 means: no {_PLACE_ONE_EN[i]}s.' for i, d in enumerate(digits) if d == 0 and i < 3]
+    choices = _tagged_shuffle_mc((sum_fr, sum_en), wrong)
+    return {
+        'q_type': 'multiple_choice',
+        'prompt_fr': f'Quels blocs forment le nombre **{_n_fr(n)}** ?',
+        'prompt_en': f'Which blocks make the number **{n}**?',
+        'hint_fr': 'Lis le nombre chiffre par chiffre : quelle est la valeur de chaque chiffre selon sa position ?',
+        'hint_en': 'Read the number digit by digit: what is each digit worth in its place?',
+        'shape_data': [],
+        'choices': choices,
+        'correct_answers': [sum_fr, sum_en],
+        'time_limit': 45,
+        'points': 1,
+        'explanation_fr': '\n'.join([f'{_n_fr(n)} = ' + _join(words_fr, 'et')] + zero_fr + [f'{sum_fr} = {_n_fr(n)}']),
+        'explanation_en': '\n'.join([f'{n} = ' + _join(words_en, 'and')] + zero_en + [f'{sum_en} = {n}']),
+    }
+
+
+def _build_regroup(n):
+    """« 2 centaines, 13 dizaines et 5 unités » → 335: one place holds 10 or more."""
+    digits = _digits4(n)
+    th, c, d, u = digits
+    if c >= 1 and random.random() < 0.5:         # trade 1 hundred for 10 tens
+        groups = [th, c - 1, d + 10, u]
+    else:                                         # trade 1 thousand for 10 hundreds
+        groups = [th - 1, c + 10, d, u]
+    words_fr = [_count_words(k, i)[0] for i, k in enumerate(groups) if k]
+    words_en = [_count_words(k, i)[1] for i, k in enumerate(groups) if k]
+    vals = [k * v for k, v in zip(groups, _PLACE_VALUES) if k]
+    sum_fr, sum_en = _sum_labels(vals)
+    big = next(i for i, k in enumerate(groups) if k >= 10)
+    k = groups[big]
+    trade_fr = (f'{k} {_PLACE_ONE_FR[big]}s = {_n_fr(k * _PLACE_VALUES[big])} '
+                f'({_count_words(1, big - 1)[0]} et {_count_words(k - 10, big)[0] if k > 10 else "0 " + _PLACE_ONE_FR[big]})')
+    trade_en = (f'{k} {_PLACE_ONE_EN[big]}s = {k * _PLACE_VALUES[big]} '
+                f'({_count_words(1, big - 1)[1]} and {_count_words(k - 10, big)[1] if k > 10 else "0 " + _PLACE_ONE_EN[big] + "s"})')
+    return {
+        'q_type': 'text_input',
+        'prompt_fr': f'Quel nombre est formé de **{_join(words_fr, "et")}** ?',
+        'prompt_en': f'What number is made of **{_join(words_en, "and")}**?',
+        'hint_fr': 'Trouve la valeur de chaque groupe de blocs, puis additionne. 10 blocs d’une sorte en font 1 de la sorte suivante.',
+        'hint_en': 'Find the value of each group of blocks, then add. 10 blocks of one kind make 1 of the next kind.',
         'shape_data': [],
         'choices': [],
-        'items': items,
-        'correct_answers': [str(t) for t in correct_tiles],
-        'time_limit': 40,
+        'answer_type': 'integer',
+        'correct_answers': [str(n)],
+        'time_limit': 60,
         'points': 1,
-        'explanation_fr': f'Les blocs de {n} sont : {" + ".join(str(t) for t in reversed(correct_tiles))}',
-        'explanation_en': f'The blocks of {n} are: {" + ".join(str(t) for t in reversed(correct_tiles))}',
+        'explanation_fr': '\n'.join([trade_fr, f'{sum_fr} = {_n_fr(n)}']),
+        'explanation_en': '\n'.join([trade_en, f'{sum_en} = {n}']),
     }
+
+
+def build_number_gen(level: str = 'medium') -> dict:
+    """Compose a number from place-value blocks (see the three forms above)."""
+    if level == 'easy':
+        c, d, u = random.randint(1, 5), random.randint(1, 9), random.randint(1, 9)
+        if random.random() < 0.2:
+            d = 0                                     # « 305 »: the empty tens place matters
+        return _build_from_blocks(100 * c + 10 * d + u)
+    if level == 'medium':
+        n = _pick_n('medium')
+        while n % 10 == 0:
+            n = _pick_n('medium')
+        return _build_choose_blocks(n)
+    if random.random() < 0.5:
+        # an internal zero (4 035, 6 207): the skipped-zero mistake becomes possible
+        n = random.randint(1000, 9999)
+        while 0 not in _digits4(n)[1:3] or n % 10 == 0 or _digits4(n)[1:3] == [0, 0]:
+            n = random.randint(1000, 9999)
+        return _build_choose_blocks(n)
+    n = random.randint(1100, 9999)
+    while 0 in _digits4(n):
+        n = random.randint(1100, 9999)
+    return _build_regroup(n)
 
 
 # ─── 9. order_numbers_gen ─────────────────────────────────────────────────────

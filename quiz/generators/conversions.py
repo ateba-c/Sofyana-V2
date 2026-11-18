@@ -1,295 +1,157 @@
+"""
+Unit conversions (length, mass, capacity) for primary school.
+
+Numbers are written with a decimal comma and « 1 000 » grouping in French and a
+decimal point in English.  Going to a smaller unit multiplies, going to a larger
+unit DIVIDES (the explanation says so and moves the comma), exactly like the hint.
+Only the primary-school units are used: km, m, cm, mm / kg, g, mg / L, mL.
+"""
 import random
-from .base import _tagged_shuffle_mc
+from fractions import Fraction
+from . import column
 
-# ── conversion tables ─────────────────────────────────────────────────────────
-# (from_unit, to_unit, factor, label_en, label_fr)
+_G = column.grp
 
-LENGTH = [
-    ('km',  'm',   1000,   'km → m',   'km en m'),
-    ('m',   'km',  0.001,  'm → km',   'm en km'),
-    ('m',   'cm',  100,    'm → cm',   'm en cm'),
-    ('cm',  'm',   0.01,   'cm → m',   'cm en m'),
-    ('cm',  'mm',  10,     'cm → mm',  'cm en mm'),
-    ('mm',  'cm',  0.1,    'mm → cm',  'mm en cm'),
-    ('m',   'mm',  1000,   'm → mm',   'm en mm'),
-    ('mm',  'm',   0.001,  'mm → m',   'mm en m'),
-]
+# size of each unit in the smallest unit of its table
+LENGTH = {'km': 1_000_000, 'm': 1000, 'cm': 10, 'mm': 1}
+MASS = {'kg': 1_000_000, 'g': 1000, 'mg': 1}
+VOLUME = {'L': 1000, 'mL': 1}
 
-MASS = [
-    ('kg',  'g',   1000,   'kg → g',   'kg en g'),
-    ('g',   'kg',  0.001,  'g → kg',   'g en kg'),
-    ('g',   'mg',  1000,   'g → mg',   'g en mg'),
-    ('mg',  'g',   0.001,  'mg → g',   'mg en g'),
-    ('kg',  'mg',  1e6,    'kg → mg',  'kg en mg'),
-]
-
-VOLUME = [
-    ('kL',  'L',   1000,   'kL → L',   'kL en L'),
-    ('L',   'kL',  0.001,  'L → kL',   'L en kL'),
-    ('L',   'mL',  1000,   'L → mL',   'L en mL'),
-    ('mL',  'L',   0.001,  'mL → L',   'mL en L'),
-    ('kL',  'mL',  1e6,    'kL → mL',  'kL en mL'),
-]
-
-# Indices of "easy" (×1000) conversions within each table
-_EASY_LENGTH = [0, 6]    # km→m, m→mm
-_EASY_MASS   = [0, 2]    # kg→g, g→mg
-_EASY_VOLUME = [0, 2]    # kL→L, L→mL
-
-# Indices of "hard" (×0.001 / multi-step) conversions
-_HARD_LENGTH = [1, 3, 5, 7]  # all ÷1000
-_HARD_MASS   = [1, 3, 4]
-_HARD_VOLUME = [1, 3, 4]
+# (bigger unit, smaller unit) pairs a child converts between
+_PAIRS = {
+    'length': [('km', 'm'), ('m', 'cm'), ('cm', 'mm'), ('m', 'mm')],
+    'mass':   [('kg', 'g'), ('g', 'mg')],
+    'volume': [('L', 'mL')],
+}
+_TABLES = {'length': LENGTH, 'mass': MASS, 'volume': VOLUME}
+_SHIFT = {10: 1, 100: 2, 1000: 3}
 
 
-def _nice_val(result, factor):
-    """Format a conversion result without trailing zeros."""
-    if result == int(result):
-        return str(int(result))
-    return f'{result:g}'
+def _num(f):
+    """Fraction → (fr, en) with as few decimals as needed (at most 3)."""
+    for p in range(4):
+        if (f * 10 ** p).denominator == 1:
+            return column.dec_str(int(f * 10 ** p), p)
+    raise ValueError(f)
 
 
-def _build_conversion(table, level, easy_indices, hard_indices):
-    if level == 'easy':
-        conv = table[random.choice(easy_indices)]
-    elif level == 'hard':
-        conv = random.choice(table)
-    else:  # medium — anything
-        conv = random.choice(table)
-
-    from_u, to_u, factor, label_en, label_fr = conv
-
-    # Generate a nice round value
-    if factor >= 1:
-        base = random.randint(1, 20)
-        value = base * (int(factor) // 100 if factor >= 100 else 1)
-        if value == 0:
-            value = base
-        value = base  # simple integer
+def _draw_value(level, ratio, to_smaller):
+    """(value, result) Fractions: easy → whole numbers, hard → decimals."""
+    r = random.random()
+    if to_smaller:
+        if level == 'easy' or (level == 'medium' and r < 0.6):
+            value = Fraction(random.randint(2, 20))
+        elif level == 'medium':
+            value = Fraction(random.randint(11, 99), 10)                   # 2,5 km
+        else:
+            places = random.choice([1, 2]) if ratio >= 100 else 1
+            value = Fraction(random.choice([v for v in range(11, 10 ** places * 10) if v % 10]), 10 ** places)
+        return value, value * ratio
+    if level in ('easy', 'medium'):
+        result = Fraction(random.randint(2, 20))                            # 18 000 m → 18 km
     else:
-        # result should be an integer (e.g. 500 cm → 5 m)
-        result_val = random.randint(1, 20)
-        value = result_val / factor  # value * factor = result_val
+        places = _SHIFT[ratio] if ratio <= 1000 else 1
+        places = min(places, 2)
+        result = Fraction(random.choice([v for v in range(1, 10 ** places * 5) if v % 10]), 10 ** places)
+    return result * ratio, result
 
-    result = round(value * factor, 6)
 
-    v_str = _nice_val(value, factor)
-    r_str = _nice_val(result, factor)
+def _steps(value, result, from_u, to_u, ratio, to_smaller):
+    v, r, k = _num(value), _num(result), _G(ratio)
+    big, small = (from_u, to_u) if to_smaller else (to_u, from_u)
+    shift = _SHIFT.get(ratio)
+    fr = [f'Rappelle-toi : 1 {big} = {k} {small}.']
+    en = [f'Remember: 1 {big} = {k} {small}.']
+    if to_smaller:
+        fr.append(f'On passe à une unité plus petite : il en faut plus, donc multiplie par {k}.')
+        en.append(f'You go to a smaller unit, so you need more of them: multiply by {k}.')
+        calc_fr, calc_en = f'{v[0]} × {k} = {r[0]}', f'{v[1]} × {k} = {r[1]}'
+        move_fr, move_en = 'vers la droite', 'to the right'
+    else:
+        fr.append(f'On passe à une unité plus grande : il en faut moins, donc divise par {k}.')
+        en.append(f'You go to a bigger unit, so you need fewer of them: divide by {k}.')
+        calc_fr, calc_en = f'{v[0]} ÷ {k} = {r[0]}', f'{v[1]} ÷ {k} = {r[1]}'
+        move_fr, move_en = 'vers la gauche', 'to the left'
+    if shift and (value.denominator > 1 or result.denominator > 1):
+        s = 's' if shift > 1 else ''
+        calc_fr += f' (la virgule se déplace de {shift} rang{s} {move_fr})'
+        calc_en += f' (the decimal point moves {shift} place{s} {move_en})'
+    fr.append(calc_fr + '.')
+    en.append(calc_en + '.')
+    return fr, en
 
-    # Also accept formatted with spaces (e.g. "3 500")
-    correct_answers = [r_str]
-    if ' ' not in r_str and len(r_str) > 3 and r_str.isdigit():
-        # Add space-formatted version
-        correct_answers.append(f'{int(r_str):,}'.replace(',', ' '))
 
-    # Build tagged distractors for informational use
-    tagged_distractors = _conversion_distractors(value, result, factor)
-
+def _build_conversion(kind, level):
+    table = _TABLES[kind]
+    big, small = random.choice(_PAIRS[kind])
+    ratio = table[big] // table[small]
+    to_smaller = level == 'easy' or random.random() < 0.5
+    from_u, to_u = (big, small) if to_smaller else (small, big)
+    value, result = _draw_value(level, ratio, to_smaller)
+    v, r = _num(value), _num(result)
+    steps_fr, steps_en = _steps(value, result, from_u, to_u, ratio, to_smaller)
+    answers = list(dict.fromkeys([r[0], r[1], r[0].replace(' ', '')]))
     return {
         'q_type':         'text_input',
-        'prompt_en':      f'Convert {v_str} {from_u} to {to_u}. Give the answer in {to_u}.',
-        'prompt_fr':      f'Convertis {v_str} {from_u} en {to_u}. Donnez la réponse en {to_u}.',
-        'hint_en':        f'Multiply by {factor:g} to convert from {from_u} to {to_u}.'
-                          if factor >= 1 else
-                          f'Divide by {1/factor:g} to convert from {from_u} to {to_u}.',
-        'hint_fr':        f'Multiplie par {factor:g} pour convertir de {from_u} en {to_u}.'
-                          if factor >= 1 else
-                          f'Divisez par {1/factor:g} pour convertir de {from_u} en {to_u}.',
+        'answer_type':    'decimal',
+        'prompt_en':      f'Convert {v[1]} {from_u} to {to_u}.',
+        'prompt_fr':      f'Convertis {v[0]} {from_u} en {to_u}.',
+        'hint_en':        f'Remember: 1 {big} = {_G(ratio)} {small}. Will you get more {to_u} than {from_u}, or fewer?',
+        'hint_fr':        f'Rappelle-toi : 1 {big} = {_G(ratio)} {small}. Y aura-t-il plus de {to_u} que de {from_u}, ou moins ?',
         'shape_data':     [],
         'choices':        [],
-        'correct_answers': correct_answers,
+        'correct_answers': answers,
         'time_limit':     45,
         'points':         2,
-        'explanation_en': (
-            f'Step 1: Recall the conversion factor: 1 {from_u} = {factor:g} {to_u}.\n'
-            f'Step 2: Multiply: {v_str} × {factor:g} = {r_str}.\n'
-            f'Answer: {v_str} {from_u} = {r_str} {to_u}'
-        ),
-        'explanation_fr': (
-            f'Étape 1 : Rappelle le facteur de conversion : 1 {from_u} = {factor:g} {to_u}.\n'
-            f'Étape 2 : Multiplie : {v_str} × {factor:g} = {r_str}.\n'
-            f'Réponse : {v_str} {from_u} = {r_str} {to_u}'
-        ),
+        'explanation_en': '\n'.join(steps_en + [f'Answer: {v[1]} {from_u} = {r[1]} {to_u}']),
+        'explanation_fr': '\n'.join(steps_fr + [f'Réponse : {v[0]} {from_u} = {r[0]} {to_u}']),
     }
 
 
-def _conversion_distractors(value, result, factor):
-    """Wrong answers based on common power-of-10 errors, returned as tagged tuples."""
-    r_str = _nice_val(result, factor)
-    tagged = []
+# ── mix_match ─────────────────────────────────────────────────────────────────
 
-    # ×10 instead of ×1000
-    d1 = _nice_val(value * 10, 10)
-    if d1 != r_str:
-        tagged.append((
-            d1,
-            'wrong_unit',
-            "Wrong conversion factor — check the relationship between these units.",
-            "Mauvais facteur de conversion — vérifie la relation entre ces unités.",
-        ))
-
-    # ×100 instead of ×1000
-    d2 = _nice_val(value * 100, 100)
-    if d2 != r_str:
-        tagged.append((
-            d2,
-            'wrong_unit',
-            "Wrong conversion factor — check the relationship between these units.",
-            "Mauvais facteur de conversion — vérifie la relation entre ces unités.",
-        ))
-
-    # reversed: divide instead of multiply (and vice versa)
-    if factor >= 1:
-        d3 = _nice_val(value / factor, factor)
-    else:
-        d3 = _nice_val(value * (1 / factor), 1 / factor)
-    if d3 != r_str:
-        tagged.append((
-            d3,
-            'no_conversion',
-            "You went the wrong direction — check if you should multiply or divide.",
-            "Tu es allé dans le mauvais sens — vérifie si tu dois multiplier ou diviser.",
-        ))
-
-    # no conversion at all — used raw value
-    d4 = _nice_val(value, 1)
-    if d4 != r_str:
-        tagged.append((
-            d4,
-            'no_conversion',
-            "You forgot to convert! Apply the conversion factor.",
-            "Tu as oublié de convertir ! Applique le facteur de conversion.",
-        ))
-
-    # off-by-one zero
-    if result >= 10:
-        d5 = _nice_val(result / 10, 10)
-        if d5 != r_str:
-            tagged.append((
-                d5,
-                'off_by_one',
-                "Very close — check your calculation.",
-                "Très proche — vérifie ton calcul.",
-            ))
-        d6 = _nice_val(result * 10, 10)
-        if d6 != r_str:
-            tagged.append((
-                d6,
-                'off_by_one',
-                "Very close — check your calculation.",
-                "Très proche — vérifie ton calcul.",
-            ))
-    else:
-        d5 = _nice_val(result + 10, 10)
-        if d5 != r_str:
-            tagged.append((
-                d5,
-                'off_by_one',
-                "Very close — check your calculation.",
-                "Très proche — vérifie ton calcul.",
-            ))
-        d6 = _nice_val(result * 100, 100)
-        if d6 != r_str:
-            tagged.append((
-                d6,
-                'off_by_one',
-                "Very close — check your calculation.",
-                "Très proche — vérifie ton calcul.",
-            ))
-
-    return tagged
+_MATCH_TEXT = {
+    'length': (('Associe chaque mesure à son équivalent.', 'Match each measurement to its equivalent.'),
+               ('Pense au sens des préfixes : kilo veut dire mille, centi veut dire centième et milli veut dire millième.',
+                'Think about what the prefixes mean: kilo means thousand, centi means hundredth and milli means thousandth.')),
+    'mass':   (('Associe chaque masse à son équivalent.', 'Match each mass to its equivalent.'),
+               ('Pense au sens des préfixes : kilo veut dire mille et milli veut dire millième.',
+                'Think about what the prefixes mean: kilo means thousand and milli means thousandth.')),
+    'volume': (('Associe chaque capacité à son équivalent.', 'Match each capacity to its equivalent.'),
+               ('Pense au sens du préfixe milli : un millilitre, c’est un millième de litre.',
+                'Think about what milli means: a millilitre is one thousandth of a litre.')),
+}
 
 
-# ── mix_match helpers ─────────────────────────────────────────────────────────
-
-def _conversion_match(table_name, level):
-    """Return a mix_match question for the given conversion domain and level."""
-
-    if table_name == 'length':
-        if level == 'easy':
-            pairs = [
-                {'left': '1 km',  'right': '1000 m'},
-                {'left': '1 m',   'right': '100 cm'},
-                {'left': '1 cm',  'right': '10 mm'},
-            ]
-        elif level == 'medium':
-            pairs = [
-                {'left': '500 cm', 'right': '5 m'},
-                {'left': '3 km',   'right': '3000 m'},
-                {'left': '250 mm', 'right': '25 cm'},
-                {'left': '2 m',    'right': '200 cm'},
-            ]
-        else:  # hard
-            pairs = [
-                {'left': '2500 m',  'right': '2.5 km'},
-                {'left': '0.5 km',  'right': '500 m'},
-                {'left': '350 cm',  'right': '3.5 m'},
-                {'left': '1500 mm', 'right': '150 cm'},
-            ]
-        prompt_en = 'Match each measurement to its equivalent.'
-        prompt_fr = 'Associez chaque mesure à son équivalent.'
-        hint_en   = 'Use the conversion factors: 1 km = 1000 m, 1 m = 100 cm, 1 cm = 10 mm.'
-        hint_fr   = 'Utilise les facteurs : 1 km = 1000 m, 1 m = 100 cm, 1 cm = 10 mm.'
-
-    elif table_name == 'mass':
-        if level == 'easy':
-            pairs = [
-                {'left': '1 kg',  'right': '1000 g'},
-                {'left': '1 g',   'right': '1000 mg'},
-                {'left': '2 kg',  'right': '2000 g'},
-            ]
-        elif level == 'medium':
-            pairs = [
-                {'left': '500 g',  'right': '0.5 kg'},
-                {'left': '3 kg',   'right': '3000 g'},
-                {'left': '250 mg', 'right': '0.25 g'},
-                {'left': '4 g',    'right': '4000 mg'},
-            ]
-        else:  # hard
-            pairs = [
-                {'left': '2500 g',  'right': '2.5 kg'},
-                {'left': '0.5 kg',  'right': '500 g'},
-                {'left': '750 mg',  'right': '0.75 g'},
-                {'left': '1500 g',  'right': '1.5 kg'},
-            ]
-        prompt_en = 'Match each mass to its equivalent.'
-        prompt_fr = 'Associez chaque masse à son équivalent.'
-        hint_en   = 'Use the conversion factors: 1 kg = 1000 g, 1 g = 1000 mg.'
-        hint_fr   = 'Utilise les facteurs : 1 kg = 1000 g, 1 g = 1000 mg.'
-
-    else:  # volume
-        if level == 'easy':
-            pairs = [
-                {'left': '1 kL',  'right': '1000 L'},
-                {'left': '1 L',   'right': '1000 mL'},
-                {'left': '2 kL',  'right': '2000 L'},
-            ]
-        elif level == 'medium':
-            pairs = [
-                {'left': '500 L',   'right': '0.5 kL'},
-                {'left': '3 kL',    'right': '3000 L'},
-                {'left': '250 mL',  'right': '0.25 L'},
-                {'left': '4 L',     'right': '4000 mL'},
-            ]
-        else:  # hard
-            pairs = [
-                {'left': '2500 L',  'right': '2.5 kL'},
-                {'left': '0.5 kL',  'right': '500 L'},
-                {'left': '750 mL',  'right': '0.75 L'},
-                {'left': '1500 L',  'right': '1.5 kL'},
-            ]
-        prompt_en = 'Match each volume to its equivalent.'
-        prompt_fr = 'Associez chaque volume à son équivalent.'
-        hint_en   = 'Use the conversion factors: 1 kL = 1000 L, 1 L = 1000 mL.'
-        hint_fr   = 'Utilise les facteurs : 1 kL = 1000 L, 1 L = 1000 mL.'
-
-    explanation_en = 'Correct pairs:\n' + '\n'.join(
-        f'{p["left"]} = {p["right"]}' for p in pairs
-    )
-    explanation_fr = 'Paires correctes :\n' + '\n'.join(
-        f'{p["left"]} = {p["right"]}' for p in pairs
-    )
-
+def _conversion_match(kind, level):
+    table = _TABLES[kind]
+    n = 3 if level == 'easy' else 4
+    pairs, lefts, rights, lines_fr, lines_en = [], set(), set(), [], []
+    tries = 0
+    while len(pairs) < n and tries < 200:
+        tries += 1
+        big, small = random.choice(_PAIRS[kind])
+        ratio = table[big] // table[small]
+        to_smaller = level == 'easy' or random.random() < 0.5
+        value, result = _draw_value(level, ratio, to_smaller)
+        from_u, to_u = (big, small) if to_smaller else (small, big)
+        v, r = _num(value), _num(result)
+        left = (f'{v[0]} {from_u}', f'{v[1]} {from_u}')
+        right = (f'{r[0]} {to_u}', f'{r[1]} {to_u}')
+        if left[0] in lefts or right[0] in rights or left[0] in rights or right[0] in lefts:
+            continue
+        lefts.add(left[0])
+        rights.add(right[0])
+        p = {'left': left[0], 'right': right[0]}
+        if left[1] != left[0]:
+            p['left_en'] = left[1]
+        if right[1] != right[0]:
+            p['right_en'] = right[1]
+        pairs.append(p)
+        op = '×' if to_smaller else '÷'
+        lines_fr.append(f'{left[0]} = {right[0]} ({op} {_G(ratio)}, car 1 {big} = {_G(ratio)} {small})')
+        lines_en.append(f'{left[1]} = {right[1]} ({op} {_G(ratio)}, since 1 {big} = {_G(ratio)} {small})')
+    (prompt_fr, prompt_en), (hint_fr, hint_en) = _MATCH_TEXT[kind]
     return {
         'q_type':          'mix_match',
         'prompt_en':       prompt_en,
@@ -301,24 +163,24 @@ def _conversion_match(table_name, level):
         'correct_answers': [],
         'time_limit':      45,
         'points':          3,
-        'explanation_en':  explanation_en,
-        'explanation_fr':  explanation_fr,
+        'explanation_en':  'Correct pairs:\n' + '\n'.join(lines_en),
+        'explanation_fr':  'Paires correctes :\n' + '\n'.join(lines_fr),
     }
 
 
 def convert_length_gen(level='medium'):
     if random.random() < 0.40:
         return _conversion_match('length', level)
-    return _build_conversion(LENGTH, level, _EASY_LENGTH, _HARD_LENGTH)
+    return _build_conversion('length', level)
 
 
 def convert_mass_gen(level='medium'):
     if random.random() < 0.40:
         return _conversion_match('mass', level)
-    return _build_conversion(MASS, level, _EASY_MASS, _HARD_MASS)
+    return _build_conversion('mass', level)
 
 
 def convert_volume_gen(level='medium'):
     if random.random() < 0.40:
         return _conversion_match('volume', level)
-    return _build_conversion(VOLUME, level, _EASY_VOLUME, _HARD_VOLUME)
+    return _build_conversion('volume', level)

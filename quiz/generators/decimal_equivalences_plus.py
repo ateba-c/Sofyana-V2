@@ -130,12 +130,16 @@ def g5_decimal_properties_gen(level='easy'):
                      ('La division défait la multiplication.', 'Division undoes multiplication.'),
                      (f'{d(a, "fr")} × {n} = {d(p, "fr")}, donc {d(p, "fr")} ÷ {n} = {d(a, "fr")}.', f'{d(a, "en")} × {n} = {d(p, "en")}, so {d(p, "en")} ÷ {n} = {d(a, "en")}.'))
     if kind == 'commute_x':
-        a = _tenths(2, 95)
-        n = random.randint(2, 9)
-        return typed((f'Complète : **{d(a, "fr")} × {n} = {n} × ?**', f'Fill in: **{d(a, "en")} × {n} = {n} × ?**'),
-                     answers(a), 'decimal',
-                     ('On peut multiplier dans n’importe quel ordre.', 'You can multiply in any order.'),
-                     (f'La multiplication est commutative : {d(a, "fr")} × {n} = {n} × {d(a, "fr")}.', f'Multiplication is commutative: {d(a, "en")} × {n} = {n} × {d(a, "en")}.'))
+        # Use commutativity to simplify (0,5 × 7 × 2 → 0,5 × 2 = 1), not to copy a number.
+        a, m = random.choice([(50, 2), (25, 4), (250, 4), (150, 2), (20, 5), (40, 5), (125, 4), (75, 4)])
+        n = random.choice([x for x in range(3, 10) if x != m])
+        am = a * m                                    # a whole number, in hundredths
+        total = am * n
+        return typed((f'Calcule astucieusement : **{d(a, "fr")} × {n} × {m}**', f'Calculate cleverly: **{d(a, "en")} × {n} × {m}**'),
+                     answers(total), 'decimal',
+                     ('Change l’ordre des facteurs : quels deux facteurs donnent un nombre entier ?', 'Change the order of the factors: which two factors make a whole number?'),
+                     ([f'{d(a, "fr")} × {n} × {m} = {d(a, "fr")} × {m} × {n}', f'{d(a, "fr")} × {m} = {d(am, "fr")}', f'{d(am, "fr")} × {n} = {d(total, "fr")}'],
+                      [f'{d(a, "en")} × {n} × {m} = {d(a, "en")} × {m} × {n}', f'{d(a, "en")} × {m} = {d(am, "en")}', f'{d(am, "en")} × {n} = {d(total, "en")}']))
     if kind == 'distribute':
         n = random.randint(3, 9)
         w = random.randint(2, 12)

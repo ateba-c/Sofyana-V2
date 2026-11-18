@@ -1,261 +1,140 @@
 import random
 from .base import _tagged_shuffle_mc
+from .scenarios import fmt_n
 
 # ── Pythagorean triples ───────────────────────────────────────────────────────
 
 _PYTH_TRIPLES = [(3, 4, 5), (5, 12, 13), (8, 15, 17)]
 
-# ── helpers ───────────────────────────────────────────────────────────────────
-
-def _pi_str(coeff):
-    """Return e.g. '9\u03c0' for a circle formula."""
-    return f'{coeff}\u03c0'
-
-
 # ── area generator ────────────────────────────────────────────────────────────
 
+def _cm(n, unit='cm'):
+    """« 1 250 cm² » — French digit grouping (narrow no-break space) and a unit."""
+    return f'{fmt_n(n)} {unit}'
+
+
+def _cm_en(n, unit='cm'):
+    return f'{n} {unit}'
+
+
+def _mc_measure(result, unit, tagged):
+    """MC on a measure with a unit: every label carries the same unit (no give-away),
+    distractors are deduplicated by value and never equal to the answer."""
+    seen, pool = {result}, []
+    for value, err, fb_en, fb_fr in tagged:
+        if value is None or value <= 0 or value in seen:
+            continue
+        seen.add(value)
+        pool.append(((_cm(value, unit), _cm_en(value, unit)), err, fb_en, fb_fr))
+    return _tagged_shuffle_mc((_cm(result, unit), _cm_en(result, unit)), pool[:4])
+
+
+_FB_CALC = ('Check your calculation.', 'Vérifie ton calcul.')
+
+
 def geometry_area_gen(level='medium'):
-    shapes = ['rectangle', 'square', 'right_triangle', 'circle']
-    shape = random.choice(shapes)
+    """Area of a rectangle, a square or a right triangle, in cm² (primary program: no circle / no π)."""
+    shape = random.choice(['rectangle', 'square', 'right_triangle'])
 
     if shape == 'rectangle':
-        if level == 'easy':
-            w, h = random.randint(2, 10), random.randint(2, 10)
-        elif level == 'medium':
-            w, h = random.randint(3, 20), random.randint(3, 20)
-        else:
-            w, h = random.randint(5, 50), random.randint(5, 50)
+        lo, hi = {'easy': (2, 10), 'medium': (3, 20)}.get(level, (5, 40))
+        w, h = random.randint(lo, hi), random.randint(lo, hi)
+        while w == h:
+            h = random.randint(lo, hi)
+        w, h = max(w, h), min(w, h)          # longueur ≥ largeur
         result = w * h
-        result_s = str(result)
-        tagged_candidates = [
-            (
-                str(2 * (w + h)),
-                'wrong_formula',
-                "You used the area formula instead of perimeter (or vice versa).",
-                "Tu as utilisé la formule d'aire au lieu du périmètre (ou vice versa).",
-            ),
-            (
-                str(w * h + w),
-                'off_by_one',
-                "Check your dimensions — you may have used the wrong one.",
-                "Vérifie tes dimensions — tu as peut-être utilisé la mauvaise.",
-            ),
-            (
-                str(max(0, w * h - h)),
-                'off_by_one',
-                "Check your dimensions — you may have used the wrong one.",
-                "Vérifie tes dimensions — tu as peut-être utilisé la mauvaise.",
-            ),
-            (
-                str((w + 1) * h),
-                'off_by_one',
-                "Check your dimensions — you may have used the wrong one.",
-                "Vérifie tes dimensions — tu as peut-être utilisé la mauvaise.",
-            ),
-            (
-                str(w * (h + 1)),
-                'off_by_one',
-                "Check your dimensions — you may have used the wrong one.",
-                "Vérifie tes dimensions — tu as peut-être utilisé la mauvaise.",
-            ),
-            (
-                str(w + h),
-                'wrong_formula',
-                "Don't forget to add all sides for the perimeter.",
-                "N'oublie pas d'additionner tous les côtés pour le périmètre.",
-            ),
+        tagged = [
+            (2 * (w + h), 'wrong_formula',
+             'That is the perimeter (the distance around). The area counts the squares inside: length × width.',
+             'Ça, c’est le périmètre (le tour). L’aire compte les carrés à l’intérieur : longueur × largeur.'),
+            (w + h, 'added_instead', 'You added the two measures. For the area, multiply them.',
+             'Tu as additionné les deux mesures. Pour l’aire, on les multiplie.'),
+            (w * (h + 1), 'off_by_one', *_FB_CALC),
+            ((w - 1) * h, 'off_by_one', *_FB_CALC),
+            (w * h + 10, 'calc_error', *_FB_CALC),
+            (w * w, 'wrong_side', 'You multiplied the length by itself. Use the length and the width.',
+             'Tu as multiplié la longueur par elle-même. Utilise la longueur et la largeur.'),
         ]
-        choices = _tagged_shuffle_mc(result_s, tagged_candidates)
-        prompt_en = f'Find the area of a rectangle with width {w} and height {h}.'
-        prompt_fr = f"Trouve l\u2019aire d\u2019un rectangle de largeur {w} et de hauteur {h}."
-        hint_en = 'Area of a rectangle = width \u00d7 height'
-        hint_fr = "Aire d\u2019un rectangle = largeur \u00d7 hauteur"
-        expl_en = (f'Step 1: Use the formula: Area = width \u00d7 height.\n'
-                   f'Step 2: Substitute: {w} \u00d7 {h}.\n'
-                   f'Answer: Area = {result}')
-        expl_fr = (f'\u00c9tape 1 : Utilise la formule : Aire = largeur \u00d7 hauteur.\n'
-                   f'\u00c9tape 2 : Remplace : {w} \u00d7 {h}.\n'
-                   f'R\u00e9ponse : Aire = {result}')
+        prompt_fr = f'Trouve l’aire d’un rectangle de {w} cm de longueur et de {h} cm de largeur.'
+        prompt_en = f'Find the area of a rectangle {w} cm long and {h} cm wide.'
+        hint_fr, hint_en = 'Aire d’un rectangle = longueur × largeur', 'Area of a rectangle = length × width'
+        expl_fr = (f'Étape 1 : Aire d’un rectangle = longueur × largeur.\n'
+                   f'Étape 2 : {w} × {h} = {fmt_n(result)}\n'
+                   f'Réponse : Aire = {_cm(result, "cm²")}')
+        expl_en = (f'Step 1: Area of a rectangle = length × width.\n'
+                   f'Step 2: {w} × {h} = {result}\n'
+                   f'Answer: Area = {result} cm²')
         shape_data = [{'type': 'rectangle', 'width': w, 'height': h,
-                       'labels': {'inner': 'A = ?'}}]
+                       'labels': {'w': f'{w} cm', 'h': f'{h} cm', 'inner': 'A = ?'}}]
 
     elif shape == 'square':
-        if level == 'easy':
-            s = random.randint(2, 10)
-        elif level == 'medium':
-            s = random.randint(3, 20)
-        else:
-            s = random.randint(5, 40)
+        lo, hi = {'easy': (2, 10), 'medium': (3, 20)}.get(level, (5, 40))
+        s = random.randint(lo, hi)
         result = s * s
-        result_s = str(result)
-        tagged_candidates = [
-            (
-                str(4 * s),
-                'wrong_formula',
-                "You used the area formula instead of perimeter (or vice versa).",
-                "Tu as utilisé la formule d'aire au lieu du périmètre (ou vice versa).",
-            ),
-            (
-                str(s * s + s),
-                'off_by_one',
-                "Check your dimensions — you may have used the wrong one.",
-                "Vérifie tes dimensions — tu as peut-être utilisé la mauvaise.",
-            ),
-            (
-                str(max(0, s * s - s)),
-                'off_by_one',
-                "Check your dimensions — you may have used the wrong one.",
-                "Vérifie tes dimensions — tu as peut-être utilisé la mauvaise.",
-            ),
-            (
-                str((s + 1) ** 2),
-                'off_by_one',
-                "Check your dimensions — you may have used the wrong one.",
-                "Vérifie tes dimensions — tu as peut-être utilisé la mauvaise.",
-            ),
-            (
-                str(max(0, (s - 1) ** 2)),
-                'off_by_one',
-                "Check your dimensions — you may have used the wrong one.",
-                "Vérifie tes dimensions — tu as peut-être utilisé la mauvaise.",
-            ),
-            (
-                str(s * 2),
-                'wrong_formula',
-                "Don't forget to add all sides for the perimeter.",
-                "N'oublie pas d'additionner tous les côtés pour le périmètre.",
-            ),
+        tagged = [
+            (4 * s, 'wrong_formula',
+             'That is the perimeter (4 sides). The area is side × side.',
+             'Ça, c’est le périmètre (4 côtés). L’aire, c’est côté × côté.'),
+            (2 * s, 'doubled', 'You doubled the side. For the area, multiply the side by itself.',
+             'Tu as doublé le côté. Pour l’aire, multiplie le côté par lui-même.'),
+            (s * (s + 1), 'off_by_one', *_FB_CALC),
+            ((s + 1) ** 2, 'off_by_one', *_FB_CALC),
+            ((s - 1) ** 2, 'off_by_one', *_FB_CALC),
+            (s * s + 10, 'calc_error', *_FB_CALC),
         ]
-        choices = _tagged_shuffle_mc(result_s, tagged_candidates)
-        prompt_en = f'Find the area of a square with side length {s}.'
-        prompt_fr = f"Trouve l\u2019aire d\u2019un carr\u00e9 de c\u00f4t\u00e9 {s}."
-        hint_en = 'Area of a square = side\u00b2'
-        hint_fr = "Aire d\u2019un carr\u00e9 = c\u00f4t\u00e9\u00b2"
-        expl_en = (f'Step 1: Use the formula: Area = side\u00b2.\n'
-                   f'Step 2: Calculate: {s} \u00d7 {s}.\n'
-                   f'Answer: Area = {result}')
-        expl_fr = (f'\u00c9tape 1 : Utilise la formule : Aire = c\u00f4t\u00e9\u00b2.\n'
-                   f'\u00c9tape 2 : Calcule : {s} \u00d7 {s}.\n'
-                   f'R\u00e9ponse : Aire = {result}')
+        prompt_fr = f'Trouve l’aire d’un carré de {s} cm de côté.'
+        prompt_en = f'Find the area of a square with {s} cm sides.'
+        hint_fr, hint_en = 'Aire d’un carré = côté × côté', 'Area of a square = side × side'
+        expl_fr = (f'Étape 1 : Aire d’un carré = côté × côté.\n'
+                   f'Étape 2 : {s} × {s} = {fmt_n(result)}\n'
+                   f'Réponse : Aire = {_cm(result, "cm²")}')
+        expl_en = (f'Step 1: Area of a square = side × side.\n'
+                   f'Step 2: {s} × {s} = {result}\n'
+                   f'Answer: Area = {result} cm²')
         shape_data = [{'type': 'square', 'side': s,
-                       'labels': {'inner': 'A = ?'}}]
+                       'labels': {'w': f'{s} cm', 'h': f'{s} cm', 'inner': 'A = ?'}}]
 
-    elif shape == 'right_triangle':
-        base_triple = random.choice(_PYTH_TRIPLES)
+    else:  # right triangle: the two sides of the right angle are base and height
+        t = random.choice(_PYTH_TRIPLES)
         k = random.choice([1, 2, 3]) if level != 'easy' else 1
-        a, b, c = base_triple[0] * k, base_triple[1] * k, base_triple[2] * k
-        actual_area_num = a * b
-        # Area = a*b/2; if product is even, result is integer
-        if actual_area_num % 2 == 0:
-            result = actual_area_num // 2
-            result_s = str(result)
-        else:
-            result = actual_area_num / 2
-            result_s = f'{result:g}'
-        tagged_candidates = [
-            (
-                str(a * b),
-                'wrong_formula',
-                "You used the area formula instead of perimeter (or vice versa).",
-                "Tu as utilisé la formule d'aire au lieu du périmètre (ou vice versa).",
-            ),
-            (
-                str((a + b) // 2) if (a + b) % 2 == 0 else str(a + b),
-                'wrong_formula',
-                "Don't forget to add all sides for the perimeter.",
-                "N'oublie pas d'additionner tous les côtés pour le périmètre.",
-            ),
-            (
-                str(actual_area_num // 2 + 1),
-                'off_by_one',
-                "Check your dimensions — you may have used the wrong one.",
-                "Vérifie tes dimensions — tu as peut-être utilisé la mauvaise.",
-            ),
-            (
-                str(max(0, actual_area_num // 2 - 1)),
-                'off_by_one',
-                "Check your dimensions — you may have used the wrong one.",
-                "Vérifie tes dimensions — tu as peut-être utilisé la mauvaise.",
-            ),
-            (
-                str(a + b),
-                'wrong_formula',
-                "Don't forget to add all sides for the perimeter.",
-                "N'oublie pas d'additionner tous les côtés pour le périmètre.",
-            ),
-            (
-                str(c * c // 2),
-                'wrong_formula',
-                "You used the area formula instead of perimeter (or vice versa).",
-                "Tu as utilisé la formule d'aire au lieu du périmètre (ou vice versa).",
-            ),
+        a, b, c = t[0] * k, t[1] * k, t[2] * k
+        result = a * b // 2                   # a × b is always even for these triples
+        tagged = [
+            (a * b, 'forgot_half',
+             'That is the area of the whole rectangle. The triangle is half of it: divide by 2.',
+             'C’est l’aire du rectangle complet. Le triangle en est la moitié : divise par 2.'),
+            (a + b + c, 'wrong_formula', 'That is the perimeter (the sum of the 3 sides).',
+             'Ça, c’est le périmètre (la somme des 3 côtés).'),
+            (a * c // 2 if (a * c) % 2 == 0 else None, 'used_long_side',
+             'Use the two sides of the right angle, not the longest side.',
+             'Utilise les deux côtés de l’angle droit, pas le plus long côté.'),
+            (b * c // 2 if (b * c) % 2 == 0 else None, 'used_long_side',
+             'Use the two sides of the right angle, not the longest side.',
+             'Utilise les deux côtés de l’angle droit, pas le plus long côté.'),
+            (result + 1, 'off_by_one', *_FB_CALC),
+            (result - 1, 'off_by_one', *_FB_CALC),
+            (result * 3 // 2 if result % 2 == 0 else result + 2, 'calc_error', *_FB_CALC),
         ]
-        choices = _tagged_shuffle_mc(result_s, tagged_candidates)
-        prompt_en = f'Find the area of a right triangle with legs {a} and {b}.'
-        prompt_fr = f"Trouve l\u2019aire d\u2019un triangle rectangle de c\u00f4t\u00e9s {a} et {b}."
-        hint_en = 'Area of a triangle = \u00bd \u00d7 base \u00d7 height'
-        hint_fr = "Aire d\u2019un triangle = \u00bd \u00d7 base \u00d7 hauteur"
-        expl_en = (f'Step 1: Use the formula: Area = \u00bd \u00d7 base \u00d7 height.\n'
-                   f'Step 2: Multiply the legs: {a} \u00d7 {b} = {a*b}.\n'
-                   f'Step 3: Divide by 2: {a*b} \u00f7 2.\n'
-                   f'Answer: Area = {result_s}')
-        expl_fr = (f'\u00c9tape 1 : Utilise la formule : Aire = \u00bd \u00d7 base \u00d7 hauteur.\n'
-                   f'\u00c9tape 2 : Multiplie les c\u00f4t\u00e9s : {a} \u00d7 {b} = {a*b}.\n'
-                   f'\u00c9tape 3 : Divise par 2 : {a*b} \u00f7 2.\n'
-                   f'R\u00e9ponse : Aire = {result_s}')
+        prompt_fr = (f'Trouve l’aire d’un triangle rectangle dont les côtés de l’angle droit mesurent '
+                     f'{a} cm et {b} cm.')
+        prompt_en = (f'Find the area of a right triangle whose two sides forming the right angle measure '
+                     f'{a} cm and {b} cm.')
+        hint_fr = 'Aire d’un triangle = base × hauteur ÷ 2'
+        hint_en = 'Area of a triangle = base × height ÷ 2'
+        expl_fr = (f'Étape 1 : Aire d’un triangle = base × hauteur ÷ 2 ; ici, la base et la hauteur sont '
+                   f'les côtés de l’angle droit.\n'
+                   f'Étape 2 : Multiplie : {a} × {b} = {fmt_n(a * b)}\n'
+                   f'Étape 3 : Divise par 2 : {fmt_n(a * b)} ÷ 2 = {fmt_n(result)}\n'
+                   f'Réponse : Aire = {_cm(result, "cm²")}')
+        expl_en = (f'Step 1: Area of a triangle = base × height ÷ 2; here the base and the height are '
+                   f'the two sides of the right angle.\n'
+                   f'Step 2: Multiply: {a} × {b} = {a * b}\n'
+                   f'Step 3: Divide by 2: {a * b} ÷ 2 = {result}\n'
+                   f'Answer: Area = {result} cm²')
         shape_data = [{'type': 'right_triangle', 'a': a, 'b': b,
-                       'labels': {'inner': 'A = ?'}}]
+                       'labels': {'a': f'{a} cm', 'b': f'{b} cm', 'c': f'{c} cm', 'inner': 'A = ?'}}]
 
-    else:  # circle
-        r = random.choice([2, 3, 4, 5, 6, 7, 8])
-        area_coeff = r * r          # A = r\u00b2\u03c0
-        result_s = _pi_str(area_coeff)
-        tagged_candidates = [
-            (
-                _pi_str(2 * r),
-                'wrong_formula',
-                "You used the area formula instead of perimeter (or vice versa).",
-                "Tu as utilisé la formule d'aire au lieu du périmètre (ou vice versa).",
-            ),
-            (
-                _pi_str(r),
-                'wrong_formula',
-                "Don't forget to add all sides for the perimeter.",
-                "N'oublie pas d'additionner tous les côtés pour le périmètre.",
-            ),
-            (
-                _pi_str(area_coeff + r),
-                'off_by_one',
-                "Check your dimensions — you may have used the wrong one.",
-                "Vérifie tes dimensions — tu as peut-être utilisé la mauvaise.",
-            ),
-            (
-                _pi_str(max(1, area_coeff - 1)),
-                'off_by_one',
-                "Check your dimensions — you may have used the wrong one.",
-                "Vérifie tes dimensions — tu as peut-être utilisé la mauvaise.",
-            ),
-            (
-                _pi_str(area_coeff + 1),
-                'off_by_one',
-                "Check your dimensions — you may have used the wrong one.",
-                "Vérifie tes dimensions — tu as peut-être utilisé la mauvaise.",
-            ),
-        ]
-        choices = _tagged_shuffle_mc(result_s, tagged_candidates)
-        prompt_en = f'Find the area of a circle with radius {r}. Express in terms of \u03c0.'
-        prompt_fr = f"Trouve l\u2019aire d\u2019un cercle de rayon {r}. Exprimez en termes de \u03c0."
-        hint_en = 'Area of a circle = \u03c0r\u00b2'
-        hint_fr = "Aire d\u2019un cercle = \u03c0r\u00b2"
-        expl_en = (f'Step 1: Use the formula: Area = \u03c0 \u00d7 r\u00b2.\n'
-                   f'Step 2: Square the radius: {r}\u00b2 = {r*r}.\n'
-                   f'Answer: Area = {result_s}')
-        expl_fr = (f'\u00c9tape 1 : Utilise la formule : Aire = \u03c0 \u00d7 r\u00b2.\n'
-                   f'\u00c9tape 2 : \u00c9l\u00e8ve le rayon au carr\u00e9 : {r}\u00b2 = {r*r}.\n'
-                   f'R\u00e9ponse : Aire = {result_s}')
-        shape_data = [{'type': 'circle', 'radius': r,
-                       'labels': {'inner': 'A = ?'}}]
-
+    unit = 'cm²'
     return {
         'q_type':         'multiple_choice',
         'prompt_en':      prompt_en,
@@ -263,8 +142,8 @@ def geometry_area_gen(level='medium'):
         'hint_en':        hint_en,
         'hint_fr':        hint_fr,
         'shape_data':     shape_data,
-        'choices':        choices,
-        'correct_answers': [result_s],
+        'choices':        _mc_measure(result, unit, tagged),
+        'correct_answers': list(dict.fromkeys([_cm(result, unit), _cm_en(result, unit), str(result)])),
         'time_limit':     60,
         'points':         3,
         'explanation_en': expl_en,
@@ -275,249 +154,91 @@ def geometry_area_gen(level='medium'):
 # ── perimeter generator ───────────────────────────────────────────────────────
 
 def geometry_perimeter_gen(level='medium'):
-    shapes = ['rectangle', 'square', 'equilateral_triangle', 'circle_circumference']
-    shape = random.choice(shapes)
+    """Perimeter of a rectangle, a square or an equilateral triangle, in cm (no circle / no π)."""
+    shape = random.choice(['rectangle', 'square', 'equilateral_triangle'])
+    lo, hi = {'easy': (2, 12), 'medium': (3, 25)}.get(level, (5, 60))
 
     if shape == 'rectangle':
-        if level == 'easy':
-            w, h = random.randint(2, 10), random.randint(2, 10)
-        elif level == 'medium':
-            w, h = random.randint(3, 25), random.randint(3, 25)
-        else:
-            w, h = random.randint(5, 60), random.randint(5, 60)
+        w, h = random.randint(lo, hi), random.randint(lo, hi)
+        while w == h:
+            h = random.randint(lo, hi)
+        w, h = max(w, h), min(w, h)
         result = 2 * (w + h)
-        result_s = str(result)
-        tagged_candidates = [
-            (
-                str(w * h),
-                'wrong_formula',
-                "You used the area formula instead of perimeter (or vice versa).",
-                "Tu as utilisé la formule d'aire au lieu du périmètre (ou vice versa).",
-            ),
-            (
-                str(w + h),
-                'wrong_formula',
-                "Don't forget to add all sides for the perimeter.",
-                "N'oublie pas d'additionner tous les côtés pour le périmètre.",
-            ),
-            (
-                str(2 * w * h),
-                'wrong_formula',
-                "You used the area formula instead of perimeter (or vice versa).",
-                "Tu as utilisé la formule d'aire au lieu du périmètre (ou vice versa).",
-            ),
-            (
-                str(2 * (w + h) + 1),
-                'off_by_one',
-                "Check your dimensions — you may have used the wrong one.",
-                "Vérifie tes dimensions — tu as peut-être utilisé la mauvaise.",
-            ),
-            (
-                str(2 * (w + h) - 1),
-                'off_by_one',
-                "Check your dimensions — you may have used the wrong one.",
-                "Vérifie tes dimensions — tu as peut-être utilisé la mauvaise.",
-            ),
-            (
-                str(w + w + h),
-                'wrong_formula',
-                "Don't forget to add all sides for the perimeter.",
-                "N'oublie pas d'additionner tous les côtés pour le périmètre.",
-            ),
+        tagged = [
+            (w * h, 'wrong_formula', 'That is the area. The perimeter is the distance around: add the 4 sides.',
+             'Ça, c’est l’aire. Le périmètre est le tour : additionne les 4 côtés.'),
+            (w + h, 'half_perimeter', 'You counted only 2 sides. A rectangle has 4.',
+             'Tu n’as compté que 2 côtés. Un rectangle en a 4.'),
+            (2 * w + h, 'missing_side', 'You forgot one side.', 'Tu as oublié un côté.'),
+            (w + 2 * h, 'missing_side', 'You forgot one side.', 'Tu as oublié un côté.'),
+            (result + 2, 'calc_error', *_FB_CALC),
+            (4 * w, 'wrong_side', 'A rectangle has 2 lengths and 2 widths.', 'Un rectangle a 2 longueurs et 2 largeurs.'),
         ]
-        choices = _tagged_shuffle_mc(result_s, tagged_candidates)
-        prompt_en = f'Find the perimeter of a rectangle with width {w} and height {h}.'
-        prompt_fr = f"Trouve le p\u00e9rim\u00e8tre d\u2019un rectangle de largeur {w} et de hauteur {h}."
-        hint_en = 'Perimeter of a rectangle = 2 \u00d7 (width + height)'
-        hint_fr = "P\u00e9rim\u00e8tre d\u2019un rectangle = 2 \u00d7 (largeur + hauteur)"
-        expl_en = (f'Step 1: Use the formula: Perimeter = 2 \u00d7 (width + height).\n'
-                   f'Step 2: Add the sides: {w} + {h} = {w+h}.\n'
-                   f'Step 3: Multiply by 2: 2 \u00d7 {w+h}.\n'
-                   f'Answer: Perimeter = {result}')
-        expl_fr = (f'\u00c9tape 1 : Utilise la formule : P\u00e9rim\u00e8tre = 2 \u00d7 (largeur + hauteur).\n'
-                   f'\u00c9tape 2 : Additionne les c\u00f4t\u00e9s : {w} + {h} = {w+h}.\n'
-                   f'\u00c9tape 3 : Multiplie par 2 : 2 \u00d7 {w+h}.\n'
-                   f'R\u00e9ponse : P\u00e9rim\u00e8tre = {result}')
+        prompt_fr = f'Trouve le périmètre d’un rectangle de {w} cm de longueur et de {h} cm de largeur.'
+        prompt_en = f'Find the perimeter of a rectangle {w} cm long and {h} cm wide.'
+        hint_fr = 'Périmètre d’un rectangle = 2 × (longueur + largeur)'
+        hint_en = 'Perimeter of a rectangle = 2 × (length + width)'
+        expl_fr = (f'Étape 1 : Périmètre d’un rectangle = 2 × (longueur + largeur).\n'
+                   f'Étape 2 : Additionne : {w} + {h} = {w + h}\n'
+                   f'Étape 3 : Multiplie par 2 : 2 × {w + h} = {result}\n'
+                   f'Réponse : Périmètre = {result} cm')
+        expl_en = (f'Step 1: Perimeter of a rectangle = 2 × (length + width).\n'
+                   f'Step 2: Add: {w} + {h} = {w + h}\n'
+                   f'Step 3: Multiply by 2: 2 × {w + h} = {result}\n'
+                   f'Answer: Perimeter = {result} cm')
         shape_data = [{'type': 'rectangle', 'width': w, 'height': h,
-                       'labels': {'inner': 'P = ?'}}]
+                       'labels': {'w': f'{w} cm', 'h': f'{h} cm', 'inner': 'P = ?'}}]
 
     elif shape == 'square':
-        if level == 'easy':
-            s = random.randint(2, 12)
-        elif level == 'medium':
-            s = random.randint(3, 25)
-        else:
-            s = random.randint(5, 50)
+        s = random.randint(lo, hi)
         result = 4 * s
-        result_s = str(result)
-        tagged_candidates = [
-            (
-                str(s * s),
-                'wrong_formula',
-                "You used the area formula instead of perimeter (or vice versa).",
-                "Tu as utilisé la formule d'aire au lieu du périmètre (ou vice versa).",
-            ),
-            (
-                str(s * 2),
-                'wrong_formula',
-                "Don't forget to add all sides for the perimeter.",
-                "N'oublie pas d'additionner tous les côtés pour le périmètre.",
-            ),
-            (
-                str(4 * s + 1),
-                'off_by_one',
-                "Check your dimensions — you may have used the wrong one.",
-                "Vérifie tes dimensions — tu as peut-être utilisé la mauvaise.",
-            ),
-            (
-                str(3 * s),
-                'wrong_formula',
-                "Don't forget to add all sides for the perimeter.",
-                "N'oublie pas d'additionner tous les côtés pour le périmètre.",
-            ),
-            (
-                str(4 * s - 1),
-                'off_by_one',
-                "Check your dimensions — you may have used the wrong one.",
-                "Vérifie tes dimensions — tu as peut-être utilisé la mauvaise.",
-            ),
-            (
-                str(s * 5),
-                'wrong_formula',
-                "Don't forget to add all sides for the perimeter.",
-                "N'oublie pas d'additionner tous les côtés pour le périmètre.",
-            ),
+        tagged = [
+            (s * s, 'wrong_formula', 'That is the area. The perimeter is the distance around: add the 4 sides.',
+             'Ça, c’est l’aire. Le périmètre est le tour : additionne les 4 côtés.'),
+            (2 * s, 'half_perimeter', 'You counted only 2 sides. A square has 4.', 'Tu n’as compté que 2 côtés. Un carré en a 4.'),
+            (3 * s, 'missing_side', 'You forgot one side.', 'Tu as oublié un côté.'),
+            (s + 4, 'added_instead', 'Multiply the side by 4 (4 equal sides), do not add 4.',
+             'Multiplie le côté par 4 (4 côtés égaux), n’ajoute pas 4.'),
+            (5 * s, 'calc_error', *_FB_CALC),
+            (result + 1, 'calc_error', *_FB_CALC),
         ]
-        choices = _tagged_shuffle_mc(result_s, tagged_candidates)
-        prompt_en = f'Find the perimeter of a square with side length {s}.'
-        prompt_fr = f"Trouve le p\u00e9rim\u00e8tre d\u2019un carr\u00e9 de c\u00f4t\u00e9 {s}."
-        hint_en = 'Perimeter of a square = 4 \u00d7 side'
-        hint_fr = "P\u00e9rim\u00e8tre d\u2019un carr\u00e9 = 4 \u00d7 c\u00f4t\u00e9"
-        expl_en = (f'Step 1: Use the formula: Perimeter = 4 \u00d7 side.\n'
-                   f'Step 2: Multiply: 4 \u00d7 {s}.\n'
-                   f'Answer: Perimeter = {result}')
-        expl_fr = (f'\u00c9tape 1 : Utilise la formule : P\u00e9rim\u00e8tre = 4 \u00d7 c\u00f4t\u00e9.\n'
-                   f'\u00c9tape 2 : Multiplie : 4 \u00d7 {s}.\n'
-                   f'R\u00e9ponse : P\u00e9rim\u00e8tre = {result}')
+        prompt_fr = f'Trouve le périmètre d’un carré de {s} cm de côté.'
+        prompt_en = f'Find the perimeter of a square with {s} cm sides.'
+        hint_fr, hint_en = 'Périmètre d’un carré = 4 × côté', 'Perimeter of a square = 4 × side'
+        expl_fr = (f'Étape 1 : Un carré a 4 côtés égaux : périmètre = 4 × côté.\n'
+                   f'Étape 2 : 4 × {s} = {result}\n'
+                   f'Réponse : Périmètre = {result} cm')
+        expl_en = (f'Step 1: A square has 4 equal sides: perimeter = 4 × side.\n'
+                   f'Step 2: 4 × {s} = {result}\n'
+                   f'Answer: Perimeter = {result} cm')
         shape_data = [{'type': 'square', 'side': s,
-                       'labels': {'inner': 'P = ?'}}]
+                       'labels': {'w': f'{s} cm', 'h': f'{s} cm', 'inner': 'P = ?'}}]
 
-    elif shape == 'equilateral_triangle':
-        if level == 'easy':
-            s = random.randint(2, 12)
-        elif level == 'medium':
-            s = random.randint(3, 25)
-        else:
-            s = random.randint(5, 50)
+    else:  # equilateral triangle
+        s = random.randint(lo, hi)
         result = 3 * s
-        result_s = str(result)
-        tagged_candidates = [
-            (
-                str(s * s),
-                'wrong_formula',
-                "You used the area formula instead of perimeter (or vice versa).",
-                "Tu as utilisé la formule d'aire au lieu du périmètre (ou vice versa).",
-            ),
-            (
-                str(s * 2),
-                'wrong_formula',
-                "Don't forget to add all sides for the perimeter.",
-                "N'oublie pas d'additionner tous les côtés pour le périmètre.",
-            ),
-            (
-                str(3 * s + 1),
-                'off_by_one',
-                "Check your dimensions — you may have used the wrong one.",
-                "Vérifie tes dimensions — tu as peut-être utilisé la mauvaise.",
-            ),
-            (
-                str(s * 4),
-                'wrong_formula',
-                "Don't forget to add all sides for the perimeter.",
-                "N'oublie pas d'additionner tous les côtés pour le périmètre.",
-            ),
-            (
-                str(3 * s - 1),
-                'off_by_one',
-                "Check your dimensions — you may have used the wrong one.",
-                "Vérifie tes dimensions — tu as peut-être utilisé la mauvaise.",
-            ),
-            (
-                str(s + 3),
-                'wrong_formula',
-                "Don't forget to add all sides for the perimeter.",
-                "N'oublie pas d'additionner tous les côtés pour le périmètre.",
-            ),
+        tagged = [
+            (s * s, 'wrong_formula', 'You multiplied the side by itself. The perimeter is the sum of the 3 sides.',
+             'Tu as multiplié le côté par lui-même. Le périmètre est la somme des 3 côtés.'),
+            (2 * s, 'missing_side', 'You forgot one side: a triangle has 3.', 'Tu as oublié un côté : un triangle en a 3.'),
+            (4 * s, 'wrong_count', 'A triangle has 3 sides, not 4.', 'Un triangle a 3 côtés, pas 4.'),
+            (s + 3, 'added_instead', 'Multiply the side by 3 (3 equal sides), do not add 3.',
+             'Multiplie le côté par 3 (3 côtés égaux), n’ajoute pas 3.'),
+            (result + 1, 'calc_error', *_FB_CALC),
+            (result - 1, 'calc_error', *_FB_CALC),
         ]
-        choices = _tagged_shuffle_mc(result_s, tagged_candidates)
-        prompt_en = f'Find the perimeter of an equilateral triangle with side length {s}.'
-        prompt_fr = f"Trouve le p\u00e9rim\u00e8tre d\u2019un triangle \u00e9quilat\u00e9ral de c\u00f4t\u00e9 {s}."
-        hint_en = 'An equilateral triangle has 3 equal sides. Perimeter = 3 \u00d7 side'
-        hint_fr = "Un triangle \u00e9quilat\u00e9ral a 3 c\u00f4t\u00e9s \u00e9gaux. P\u00e9rim\u00e8tre = 3 \u00d7 c\u00f4t\u00e9"
-        expl_en = (f'Step 1: An equilateral triangle has 3 equal sides of length {s}.\n'
-                   f'Step 2: Add all sides: {s} + {s} + {s}.\n'
-                   f'Answer: Perimeter = {result}')
-        expl_fr = (f'\u00c9tape 1 : Un triangle \u00e9quilat\u00e9ral a 3 c\u00f4t\u00e9s \u00e9gaux de longueur {s}.\n'
-                   f'\u00c9tape 2 : Additionne tous les c\u00f4t\u00e9s : {s} + {s} + {s}.\n'
-                   f'R\u00e9ponse : P\u00e9rim\u00e8tre = {result}')
+        prompt_fr = f'Trouve le périmètre d’un triangle équilatéral de {s} cm de côté.'
+        prompt_en = f'Find the perimeter of an equilateral triangle with {s} cm sides.'
+        hint_fr = 'Un triangle équilatéral a 3 côtés égaux. Périmètre = 3 × côté'
+        hint_en = 'An equilateral triangle has 3 equal sides. Perimeter = 3 × side'
+        expl_fr = (f'Étape 1 : Un triangle équilatéral a 3 côtés égaux de {s} cm.\n'
+                   f'Étape 2 : {s} + {s} + {s} = 3 × {s} = {result}\n'
+                   f'Réponse : Périmètre = {result} cm')
+        expl_en = (f'Step 1: An equilateral triangle has 3 equal sides of {s} cm.\n'
+                   f'Step 2: {s} + {s} + {s} = 3 × {s} = {result}\n'
+                   f'Answer: Perimeter = {result} cm')
         shape_data = [{'type': 'equilateral_triangle', 'side': s,
-                       'labels': {'inner': 'P = ?'}}]
-
-    else:  # circle circumference
-        r = random.choice([2, 3, 4, 5, 6, 7, 8])
-        circ_coeff = 2 * r          # C = 2\u03c0r
-        result_s = _pi_str(circ_coeff)
-        tagged_candidates = [
-            (
-                _pi_str(r),
-                'wrong_formula',
-                "Don't forget to add all sides for the perimeter.",
-                "N'oublie pas d'additionner tous les côtés pour le périmètre.",
-            ),
-            (
-                _pi_str(r * r),
-                'wrong_formula',
-                "You used the area formula instead of perimeter (or vice versa).",
-                "Tu as utilisé la formule d'aire au lieu du périmètre (ou vice versa).",
-            ),
-            (
-                _pi_str(2 * r + 2),
-                'off_by_one',
-                "Check your dimensions — you may have used the wrong one.",
-                "Vérifie tes dimensions — tu as peut-être utilisé la mauvaise.",
-            ),
-            (
-                _pi_str(r * r * 2),
-                'wrong_formula',
-                "You used the area formula instead of perimeter (or vice versa).",
-                "Tu as utilisé la formule d'aire au lieu du périmètre (ou vice versa).",
-            ),
-            (
-                _pi_str(circ_coeff + 2),
-                'off_by_one',
-                "Check your dimensions — you may have used the wrong one.",
-                "Vérifie tes dimensions — tu as peut-être utilisé la mauvaise.",
-            ),
-            (
-                _pi_str(max(1, circ_coeff - 2)),
-                'off_by_one',
-                "Check your dimensions — you may have used the wrong one.",
-                "Vérifie tes dimensions — tu as peut-être utilisé la mauvaise.",
-            ),
-        ]
-        choices = _tagged_shuffle_mc(result_s, tagged_candidates)
-        prompt_en = f'Find the circumference of a circle with radius {r}. Express in terms of \u03c0.'
-        prompt_fr = f"Trouve la circonf\u00e9rence d\u2019un cercle de rayon {r}. Exprimez en termes de \u03c0."
-        hint_en = 'Circumference = 2\u03c0r'
-        hint_fr = 'Circonf\u00e9rence = 2\u03c0r'
-        expl_en = (f'Step 1: Use the formula: Circumference = 2\u03c0r.\n'
-                   f'Step 2: Substitute: 2 \u00d7 \u03c0 \u00d7 {r}.\n'
-                   f'Answer: Circumference = {result_s}')
-        expl_fr = (f'\u00c9tape 1 : Utilise la formule : Circonf\u00e9rence = 2\u03c0r.\n'
-                   f'\u00c9tape 2 : Remplace : 2 \u00d7 \u03c0 \u00d7 {r}.\n'
-                   f'R\u00e9ponse : Circonf\u00e9rence = {result_s}')
-        shape_data = [{'type': 'circle', 'radius': r,
-                       'labels': {'inner': 'C = ?'}}]
+                       'labels': {'side': f'{s} cm', 'inner': 'P = ?'}}]
 
     return {
         'q_type':         'multiple_choice',
@@ -526,8 +247,8 @@ def geometry_perimeter_gen(level='medium'):
         'hint_en':        hint_en,
         'hint_fr':        hint_fr,
         'shape_data':     shape_data,
-        'choices':        choices,
-        'correct_answers': [result_s],
+        'choices':        _mc_measure(result, 'cm', tagged),
+        'correct_answers': list(dict.fromkeys([_cm(result), _cm_en(result), str(result)])),
         'time_limit':     60,
         'points':         3,
         'explanation_en': expl_en,
@@ -673,8 +394,9 @@ def name_polygon_gen(level='medium'):
 
 def count_sides_gen(level='medium'):
     """Typed + SVG — count the number of sides of a polygon."""
-    mapping = {'easy': [3, 4, 5], 'medium': [3, 4, 5, 6], 'hard': [5, 6, 7, 8]}
-    sides = random.choice(mapping.get(level, [3, 4, 5, 6]))
+    # Monotonic difficulty: more sides to count at each level.
+    mapping = {'easy': [3, 4], 'medium': [5, 6], 'hard': [7, 8]}
+    sides = random.choice(mapping.get(level, [5, 6]))
     name_fr, name_en = POLYGON_NAMES[sides]
     return {
         'q_type': 'text_input',

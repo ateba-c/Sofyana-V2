@@ -17,6 +17,11 @@ ICONS = [('🍎', 'pommes', 'apples'), ('⭐', 'étoiles', 'stars'), ('🐟', 'p
          ('🐞', 'coccinelles', 'ladybugs'), ('🌸', 'fleurs', 'flowers'), ('🚗', 'voitures', 'cars'), ('🍪', 'biscuits', 'cookies')]
 
 
+def _de(noun):
+    """« de pommes » / « d’étoiles » : elision before a vowel or a mute h."""
+    return f'd’{noun}' if noun[:1].lower() in 'aeiouyhéèêàâîôû' else f'de {noun}'
+
+
 def _pad_numbers(correct, lo, hi):
     def pad():
         return str(random.randint(lo, hi))
@@ -39,10 +44,21 @@ def g1_count_objects_gen(level='easy'):
         pic = I.emoji_set(icon, n, group_tens=True, size=18)
     hint = ('Touche chaque objet une seule fois en comptant.', 'Touch each object only once as you count.') if level == 'easy' else \
            ('Chaque rangée complète a 10 objets. Compte les dizaines, puis les autres.', 'Each full row has 10. Count the tens, then the rest.')
-    expl = (f'Il y a {n} {fr}.', f'There are {n} {en}.') if level == 'easy' else \
-           ([f'{n // 10} rangée{"s" if n // 10 > 1 else ""} de 10 = {n // 10 * 10}', f'{n // 10 * 10} + {n % 10} = {n}'],
-            [f'{n // 10} row{"s" if n // 10 > 1 else ""} of 10 = {n // 10 * 10}', f'{n // 10 * 10} + {n % 10} = {n}'])
-    return typed((f'Combien y a-t-il de {fr} ?', f'How many {en} are there?'), [n], 'integer', hint, expl, shape=pic)
+    if level == 'easy':
+        counting = ', '.join(str(k) for k in range(1, n + 1))
+        expl = ([f'On touche chaque objet en comptant : {counting}.', f'Il y a {n} {fr}.'],
+                [f'Touch each object as you count: {counting}.', f'There are {n} {en}.'])
+    else:
+        t, u = n // 10, n % 10
+        rows_fr = f'{t} rangée{"s" if t > 1 else ""} de 10 = {t * 10}'
+        rows_en = f'{t} row{"s" if t > 1 else ""} of 10 = {t * 10}'
+        if u:
+            expl = ([rows_fr, f'{t * 10} + {u} = {n}', f'Il y a {n} {fr}.'],
+                    [rows_en, f'{t * 10} + {u} = {n}', f'There are {n} {en}.'])
+        else:                                # no « + 0 » line when every row is full
+            expl = ([rows_fr, f'Il n’y a pas d’autres objets : il y a {n} {fr}.'],
+                    [rows_en, f'There are no others: there are {n} {en}.'])
+    return typed((f'Combien y a-t-il {_de(fr)} ?', f'How many {en} are there?'), [n], 'integer', hint, expl, shape=pic)
 
 
 # ── E1.2 Count on ────────────────────────────────────────────────────────────
@@ -189,23 +205,88 @@ def g2_hundred_chart_gen(level='easy'):
 
 def g1_compare_gen(level='easy'):
     """Which number is the greatest / smallest? (014)"""
-    hi = {'easy': 20, 'medium': 99, 'hard': 999}[level]
+    # Grade 1 works with numbers up to 100: « hard » means close numbers (same tens,
+    # reversed digits 36 / 63), not bigger numbers.
     want_big = random.random() < 0.5
-    base = random.randint(12, hi)
-    pool = {base}
-    while len(pool) < 5:
-        s = str(base)
-        cand = random.choice([int(s[::-1]) if len(s) > 1 and s[::-1][0] != '0' else base + 1,
-                              base + random.choice([-10, -1, 1, 10]), random.randint(10, hi)])
-        if 1 <= cand <= hi:
-            pool.add(cand)
+    if level == 'hard':
+        t = random.randint(4, 9)
+        u = random.choice([d for d in range(1, 10) if d != t])
+        base = 10 * t + u
+        pool = {base, 10 * u + t}                       # 47 and 74
+        if random.random() < 0.15:
+            pool.add(100)
+        while len(pool) < 5:
+            cand = random.choice([10 * t + random.randint(0, 9), 10 * u + random.randint(0, 9),
+                                  base + random.choice([-10, 10])])
+            if 10 <= cand <= 100:
+                pool.add(cand)
+    else:
+        hi = {'easy': 20, 'medium': 99}[level]
+        base = random.randint(12, hi)
+        pool = {base}
+        while len(pool) < 5:
+            s = str(base)
+            cand = random.choice([int(s[::-1]) if len(s) > 1 and s[::-1][0] != '0' else base + 1,
+                                  base + random.choice([-10, -1, 1, 10]), random.randint(10, hi)])
+            if 1 <= cand <= hi:
+                pool.add(cand)
     nums = sorted(pool)
-    correct = str(nums[-1] if want_big else nums[0])
-    return mc((f'Quel est le **plus {"grand" if want_big else "petit"}** nombre ?', f'Which number is the **{"greatest" if want_big else "smallest"}**?'),
-              correct, [str(x) for x in nums if str(x) != correct],
-              ('Compare d’abord les centaines, puis les dizaines, puis les unités.' if hi > 99 else 'Compare d’abord les dizaines, puis les unités.',
-               'Compare the hundreds first, then the tens, then the ones.' if hi > 99 else 'Compare the tens first, then the ones.'),
-              (f'{correct} est le plus {"grand" if want_big else "petit"}.', f'{correct} is the {"greatest" if want_big else "smallest"}.'))
+    c = nums[-1] if want_big else nums[0]
+    correct = str(c)
+    word_fr, word_en = ('grand', 'greatest') if want_big else ('petit', 'smallest')
+    others = [x for x in nums if x != c]
+
+    def tens(x):
+        return x // 10
+
+    def diz(k):
+        return f'{k} dizaine{"s" if k > 1 else ""}'
+
+    def ten_en(k):
+        return f'{k} ten{"s" if k != 1 else ""}'
+
+    same = [x for x in others if tens(x) == tens(c)]
+    rest = [x for x in others if tens(x) != tens(c)]
+    more_fr, more_en = ('moins', 'fewer') if want_big else ('plus', 'more')
+    steps_fr, steps_en = [], []
+    if c == 100:
+        steps_fr.append('100, c’est 10 dizaines : c’est plus que tous les autres nombres.')
+        steps_en.append('100 is 10 tens: more than all the other numbers.')
+    elif not same:
+        steps_fr.append(f'{c} a {diz(tens(c))} ; les autres en ont {more_fr}.')
+        steps_en.append(f'{c} has {ten_en(tens(c))}; the others have {more_en}.')
+    else:
+        grp = [str(x) for x in sorted(same + [c])]
+        group = ', '.join(grp[:-1]) + ' et ' + grp[-1]
+        group_en = ', '.join(grp[:-1]) + ' and ' + grp[-1]
+        if rest:
+            steps_fr.append(f'{group} ont {diz(tens(c))} ; les autres en ont {more_fr}.')
+            steps_en.append(f'{group_en} have {ten_en(tens(c))}; the others have {more_en}.')
+        else:
+            steps_fr.append(f'{group} ont {diz(tens(c))}.')
+            steps_en.append(f'{group_en} have {ten_en(tens(c))}.')
+        units = ', '.join(str(x % 10) for x in sorted(same + [c]))
+        steps_fr.append(f'On compare les unités ({units}) : {c % 10} est le plus {word_fr}.')
+        steps_en.append(f'Compare the ones ({units}): {c % 10} is the {word_en}.')
+    steps_fr.append(f'{correct} est le plus {word_fr}.')
+    steps_en.append(f'{correct} is the {word_en}.')
+
+    def wrong(x):
+        if want_big:
+            why_fr, why_en = f'{x} est plus petit que {c}.', f'{x} is smaller than {c}.'
+        else:
+            why_fr, why_en = f'{x} est plus grand que {c}.', f'{x} is greater than {c}.'
+        if x >= 10 and c >= 10 and x != 100 and c != 100 and str(x) == str(c)[::-1]:
+            return (str(x), 'digit_reversal', f'{why_en} Same digits, but not in the same places: look at the tens.',
+                    f'{why_fr} Mêmes chiffres, mais pas à la même place : regarde les dizaines.')
+        if tens(x) == tens(c):
+            return (str(x), 'compare_ones', f'{why_en} Same tens: compare the ones.', f'{why_fr} Même nombre de dizaines : compare les unités.')
+        return (str(x), 'compare_tens', f'{why_en} Compare the tens first.', f'{why_fr} Compare d’abord les dizaines.')
+
+    return mc((f'Quel est le **plus {word_fr}** nombre ?', f'Which number is the **{word_en}**?'),
+              correct, [wrong(x) for x in others],
+              ('Compare d’abord les dizaines, puis les unités.', 'Compare the tens first, then the ones.'),
+              (steps_fr, steps_en))
 
 
 def g2_order_gen(level='easy'):
@@ -216,12 +297,39 @@ def g2_order_gen(level='easy'):
         a = random.randint(100, 899)
         nums = list({a, int(str(a)[::-1]) if str(a)[-1] != '0' else a + 9, a + 10, a - 1, a + 100})[:4]
     desc = level != 'easy' and random.random() < 0.4
+    asc = sorted(nums)
     nums = sorted(nums, reverse=desc)
+    if all(len(str(x)) == 3 for x in nums):
+        hint = ('Compare d’abord les centaines. Si elles sont pareilles, compare les dizaines, puis les unités.',
+                'Compare the hundreds first. If they are the same, compare the tens, then the ones.')
+    else:
+        hint = ('Un nombre qui a plus de chiffres est plus grand. S’ils ont autant de chiffres, compare les dizaines, puis les unités.',
+                'A number with more digits is greater. If they have the same number of digits, compare the tens, then the ones.')
+    places = [('centaines', 'hundreds'), ('dizaines', 'tens'), ('unités', 'ones')]
+    steps_fr, steps_en = [], []
+    for a, b in zip(asc, asc[1:]):           # why each number comes before the next one
+        sa, sb = str(a), str(b)
+        if len(sa) < len(sb):
+            steps_fr.append(f'{a} a moins de chiffres que {b}, donc {a} < {b}.')
+            steps_en.append(f'{a} has fewer digits than {b}, so {a} < {b}.')
+            continue
+        if len(sa) == 1:
+            steps_fr.append(f'En comptant, {a} vient avant {b}, donc {a} < {b}.')
+            steps_en.append(f'Counting, {a} comes before {b}, so {a} < {b}.')
+            continue
+        k = next(i for i in range(len(sa)) if sa[i] != sb[i])
+        pf, pe = places[3 - len(sa) + k]
+        if k:
+            steps_fr.append(f'{a} et {b} commencent pareil ; aux {pf}, {sa[k]} < {sb[k]}, donc {a} < {b}.')
+            steps_en.append(f'{a} and {b} start the same; in the {pe}, {sa[k]} < {sb[k]}, so {a} < {b}.')
+        else:
+            steps_fr.append(f'Aux {pf}, {sa[k]} < {sb[k]}, donc {a} < {b}.')
+            steps_en.append(f'In the {pe}, {sa[k]} < {sb[k]}, so {a} < {b}.')
+    chain = ' > '.join(map(str, nums)) if desc else ' < '.join(map(str, nums))
     return ordering((f'Range ces nombres du plus {"grand au plus petit" if desc else "petit au plus grand"}.',
                      f'Order these numbers from {"greatest to smallest" if desc else "smallest to greatest"}.'),
-                    [str(x) for x in nums],
-                    ('Compare les chiffres de gauche à droite.', 'Compare the digits from left to right.'),
-                    (' > '.join(map(str, nums)) if desc else ' < '.join(map(str, nums)),) * 2)
+                    [str(x) for x in nums], hint,
+                    (steps_fr + [chain], steps_en + [chain]))
 
 
 # ── E1.9–E1.11 Facts and strategies ──────────────────────────────────────────
@@ -313,6 +421,38 @@ def g2_add_sub_2digit_gen(level='easy'):
 # ── E1.13 Story problems ─────────────────────────────────────────────────────
 
 NAMES = ['Léo', 'Emma', 'Nathan', 'Lily', 'Adam', 'Zoé', 'Malik', 'Rose']
+GIRLS = {'Emma', 'Lily', 'Zoé', 'Rose'}
+
+
+def _pron(name):
+    """« Zoé a-t-elle » / « Léo a-t-il »."""
+    return 'elle' if name in GIRLS else 'il'
+
+
+def _nfr(n, plural):
+    """« 1 pomme », « 3 pommes »."""
+    return f'{n} {plural[:-1] if n == 1 and plural.endswith("s") else plural}'
+
+
+def _nen(n, plural):
+    return f'{n} {plural[:-1] if n == 1 and plural.endswith("s") else plural}'
+
+
+def _two_groups(icon, a, b):
+    """The two quantities of a join story side by side: a objects, « + », b objects (not the total)."""
+    cell, per = 28, 5
+    wa, wb = min(a, per) * cell, min(b, per) * cell
+    rows = max(-(-a // per), -(-b // per))
+    h = rows * cell + 16
+    w = wa + wb + 64
+    c = I.Canvas(w, h, max_h=min(h + 10, 120), css_w='max-w-md')
+    for x0, n, color in ((6, a, I.TINTS[I.BLUE]), (wa + 58, b, I.TINTS[I.AMBER])):
+        c.rect(x0 - 2, 4, min(n, per) * cell + 4, -(-n // per) * cell + 8, fill=color, stroke=I.SOFT, sw=1.2, rx=8)
+        for k in range(n):
+            r, i = divmod(k, per)
+            c.text(x0 + i * cell + cell / 2, 8 + r * cell + cell * 0.8, icon, size=20)
+    c.text(wa + 32, h / 2 + 8, '+', size=26, bold=True, color=I.INK)
+    return c.shape()
 
 
 def g1_story_add_sub_gen(level='easy'):
@@ -321,25 +461,42 @@ def g1_story_add_sub_gen(level='easy'):
     who, other = random.sample(NAMES, 2)
     hi = 10 if level == 'easy' else 20
     kind = pick(['join', 'separate'] if level == 'easy' else ['join', 'separate', 'compare'])
+    # the hint helps picture the story without naming the operation (choosing it is the skill)
+    hint_change = ('À la fin, y en a-t-il plus ou moins qu’au début ? Tu peux dessiner les objets pour t’aider.',
+                   'At the end, are there more or fewer than at the start? You can draw the objects to help.')
     if kind == 'join':
         a, b = random.randint(1, hi - 2), random.randint(1, 5)
         b = min(b, hi - a)
-        return typed((f'{who} a {a} {fr}. On lui en donne {b} de plus. Combien de {fr} a {who} maintenant ?',
-                      f'{who} has {a} {en}. {who} gets {b} more. How many {en} does {who} have now?'),
-                     [a + b], 'integer', ('On en ajoute : addition.', 'Some are added: addition.'), (f'{a} + {b} = {a + b}',) * 2,
-                     shape=I.emoji_set(icon, a + b, per_row=10) if level == 'easy' else None)
+        return typed((f'{who} a {_nfr(a, fr)}. On lui en donne {b} de plus. Combien {_de(fr)} a {who} maintenant ?',
+                      f'{who} has {_nen(a, en)}. {who} gets {b} more. How many {en} does {who} have now?'),
+                     [a + b], 'integer', hint_change,
+                     ([f'{who} en reçoit {b} de plus : il y en a plus à la fin, on ajoute.', f'{a} + {b} = {a + b}',
+                       f'{who} a maintenant {a + b} {fr}.'],
+                      [f'{who} gets {b} more: there are more at the end, so we add.', f'{a} + {b} = {a + b}',
+                       f'{who} now has {a + b} {en}.']),
+                     shape=_two_groups(icon, a, b) if level == 'easy' else None)
     if kind == 'separate':
         a = random.randint(4, hi)
         b = random.randint(1, a - 1)
         return typed((f'{who} a {a} {fr}. {who} en donne {b} à {other}. Combien lui en reste-t-il ?',
                       f'{who} has {a} {en}. {who} gives {b} to {other}. How many are left?'),
-                     [a - b], 'integer', ('On en enlève : soustraction.', 'Some are taken away: subtraction.'), (f'{a} − {b} = {a - b}',) * 2,
+                     [a - b], 'integer', hint_change,
+                     ([f'{who} en donne {b} : il en reste moins, on enlève.', f'{a} − {b} = {a - b}',
+                       f'Il reste {_nfr(a - b, fr)} à {who}.'],
+                      [f'{who} gives {b} away: fewer are left, so we take away.', f'{a} − {b} = {a - b}',
+                       f'{who} has {_nen(a - b, en)} left.']),
                      shape=I.emoji_set(icon, a, per_row=10) if level == 'easy' else None)
     a = random.randint(6, hi)
     b = random.randint(1, a - 1)
-    return typed((f'{who} a {a} {fr}. {other} en a {b}. Combien de {fr} {who} a-t-il de plus que {other} ?',
+    return typed((f'{who} a {a} {fr}. {other} en a {b}. Combien {_de(fr)} {who} a-t-{_pron(who)} de plus que {other} ?',
                   f'{who} has {a} {en}. {other} has {b}. How many more {en} does {who} have than {other}?'),
-                 [a - b], 'integer', ('Combien de plus : on cherche l’écart.', 'How many more: find the difference.'), (f'{a} − {b} = {a - b}',) * 2)
+                 [a - b], 'integer',
+                 ('Dessine les deux collections et fais des paires : combien d’objets n’ont pas de partenaire ?',
+                  'Draw both groups and make pairs: how many objects have no partner?'),
+                 ([f'{who} en a {a} et {other} en a {b} : on cherche l’écart entre les deux.', f'{a} − {b} = {a - b}',
+                   f'{who} en a {a - b} de plus que {other}.'],
+                  [f'{who} has {a} and {other} has {b}: find the difference between them.', f'{a} − {b} = {a - b}',
+                   f'{who} has {a - b} more than {other}.']))
 
 
 # ── E1.14 Equal groups ───────────────────────────────────────────────────────
@@ -349,25 +506,43 @@ def g2_equal_groups_gen(level='easy'):
     icon = pick(['🍪', '🍓', '⚽', '🌸', '🐟'])
     g, e = random.randint(2, 4 if level == 'easy' else 5), random.randint(2, 5)
     pic = I.equal_groups(g, e, icon)
+    jumps = ', '.join(str(e * k) for k in range(1, g + 1))
+    adds = ' + '.join([str(e)] * g)
     if level == 'easy':
+        # the hint only starts the skip count: the full count ends on the answer
         return typed((f'Il y a {g} assiettes avec {e} {icon} dans chacune. Combien de {icon} en tout ?',
                       f'There are {g} plates with {e} {icon} on each. How many {icon} in all?'),
-                     [g * e], 'integer', ('Compte par bonds : ' + ', '.join(str(e * k) for k in range(1, g + 1)), 'Skip count: ' + ', '.join(str(e * k) for k in range(1, g + 1))),
-                     (f'{g} groupes de {e} = {g * e}', f'{g} groups of {e} = {g * e}'), shape=pic)
+                     [g * e], 'integer',
+                     (f'Compte par bonds de {e} : un bond pour chaque assiette.', f'Skip count by {e}: one jump for each plate.'),
+                     ([f'Compte par bonds de {e} : {jumps}.', f'{adds} = {g * e}', f'{g} groupes de {e} = {g * e}'],
+                      [f'Skip count by {e}: {jumps}.', f'{adds} = {g * e}', f'{g} groups of {e} = {g * e}']), shape=pic)
     if level == 'medium':
         correct = (f'{g} groupes de {e}', f'{g} groups of {e}')
-        wrong = [(f'{e} groupes de {g}', f'{e} groups of {g}') if e != g else (f'{g} groupes de {e + 1}', f'{g} groups of {e + 1}'),
-                 (f'{g} groupes de {e + 1}', f'{g} groups of {e + 1}'), (f'{g + 1} groupes de {e}', f'{g + 1} groups of {e}'),
-                 (f'1 groupe de {g * e}', f'1 group of {g * e}'), (f'{g} groupes de {max(1, e - 1)}', f'{g} groups of {max(1, e - 1)}')]
+        each_fb = (f'Recount the objects on one plate: there are {e}.', f'Recompte les objets dans une assiette : il y en a {e}.')
+        wrong = [((f'{e} groupes de {g}', f'{e} groups of {g}'), 'swapped',
+                  f'Swapped: there are {g} plates (groups) with {e} on each.', f'C’est inversé : il y a {g} assiettes (groupes) avec {e} dans chacune.')
+                 if e != g else None,
+                 ((f'{g} groupes de {e + 1}', f'{g} groups of {e + 1}'), 'miscount_each') + each_fb,
+                 ((f'{g + 1} groupes de {e}', f'{g + 1} groups of {e}'), 'miscount_groups',
+                  f'Recount the plates: there are {g}.', f'Recompte les assiettes : il y en a {g}.'),
+                 ((f'1 groupe de {g * e}', f'1 group of {g * e}'), 'one_group',
+                  f'The objects are not all in one group: there are {g} plates.', f'Les objets ne sont pas dans un seul groupe : il y a {g} assiettes.'),
+                 ((f'{g} groupes de {e - 1}', f'{g} groups of {e - 1}'), 'miscount_each') + each_fb,
+                 ((f'{g} groupes de {e + 2}', f'{g} groups of {e + 2}'), 'miscount_each') + each_fb]
         return mc(('Que montre cette image ?', 'What does this picture show?'), correct, wrong,
                   ('Compte les assiettes, puis les objets dans une assiette.', 'Count the plates, then the objects on one plate.'),
-                  (f'{g} assiettes, {e} dans chacune : {g} groupes de {e} ({g} × {e} = {g * e}).', f'{g} plates, {e} on each: {g} groups of {e} ({g} × {e} = {g * e}).'),
+                  ([f'Il y a {g} assiettes et {e} {icon} dans chacune.', f'{adds} = {g * e}', f'L’image montre {g} groupes de {e}.'],
+                   [f'There are {g} plates and {e} {icon} on each.', f'{adds} = {g * e}', f'The picture shows {g} groups of {e}.']),
                   shape=pic)
     total = g * e
-    return typed((f'On partage {total} {icon} également dans {g} assiettes. Combien de {icon} dans chaque assiette ?',
+    return typed((f'On partage également {total} {icon} sur {g} assiettes. Combien de {icon} dans chaque assiette ?',
                   f'{total} {icon} are shared equally on {g} plates. How many {icon} on each plate?'),
                  [e], 'integer', ('Distribue un objet à la fois dans chaque assiette.', 'Deal out one object at a time to each plate.'),
-                 (f'{total} ÷ {g} = {e}', f'{total} ÷ {g} = {e}'))
+                 ([f'On distribue les {total} {icon} un à la fois sur les {g} assiettes.', f'{adds} = {total}',
+                   f'Il y a {e} {icon} dans chaque assiette.'],
+                  [f'Deal the {total} {icon} out one at a time onto the {g} plates.', f'{adds} = {total}',
+                   f'There are {e} {icon} on each plate.']),
+                 shape=[I.emoji_set(icon, total, per_row=10), I.equal_groups(g, 0, icon)])
 
 
 # ── E1.15 True equality / E1.16 Missing number ───────────────────────────────
@@ -403,11 +578,28 @@ def g1_missing_number_gen(level='easy'):
     hi = 10 if level == 'easy' else 20
     a = random.randint(1, hi - 1)
     b = random.randint(1, hi - a)
+    if b == a and hi - a > 1:                # the hint shows one addend: it must not equal the hidden one
+        b = random.choice([x for x in range(1, hi - a + 1) if x != a])
     c = a + b
-    forms = [(f'? + {b} = {c}', a), (f'{a} + ? = {c}', b), (f'{c} − ? = {a}', b), (f'? − {b} = {a}', c),
-             (f'{c} = ? + {b}', a), (f'{a} = {c} − ?', b)]
+    # The hint gives a way to start (count on, or the related operation) using only
+    # the numbers that are shown — never the hidden one.
+    add_from_b = (f'Pars de {b} et compte jusqu’à {c} sur tes doigts. Tu peux aussi calculer {c} − {b}.',
+                  f'Start at {b} and count up to {c} on your fingers. You can also work out {c} − {b}.')
+    add_from_a = (f'Pars de {a} et compte jusqu’à {c} sur tes doigts. Tu peux aussi calculer {c} − {a}.',
+                  f'Start at {a} and count up to {c} on your fingers. You can also work out {c} − {a}.')
+    take_away = (f'Combien faut-il enlever à {c} pour qu’il reste {a} ? Compte de {a} jusqu’à {c}.',
+                 f'How many must you take from {c} to leave {a}? Count from {a} up to {c}.')
+    put_back = (f'On a enlevé {b} et il reste {a}. Remets les {b} pour retrouver le nombre du début.',
+                f'{b} were taken away and {a} are left. Put the {b} back to find the starting number.')
+    rev = ('Le signe = veut dire « pareil que » : ', 'The = sign means “the same as”: ')
+    forms = [(f'? + {b} = {c}', a, add_from_b, f'{c} − {b} = {a}'),
+             (f'{a} + ? = {c}', b, add_from_a, f'{c} − {a} = {b}'),
+             (f'{c} − ? = {a}', b, take_away, f'{c} − {a} = {b}'),
+             (f'? − {b} = {a}', c, put_back, f'{a} + {b} = {c}'),
+             (f'{c} = ? + {b}', a, (rev[0] + add_from_b[0], rev[1] + add_from_b[1]), f'{c} − {b} = {a}'),
+             (f'{a} = {c} − ?', b, (rev[0] + take_away[0], rev[1] + take_away[1]), f'{c} − {a} = {b}')]
     pool = forms[:2] if level == 'easy' else forms[:4] if level == 'medium' else forms
-    expr, ans = pick(pool)
+    expr, ans, hint, work = pick(pool)
+    filled = expr.replace('?', str(ans))
     return typed((f'Quel nombre cache le « ? » : **{expr}**', f'Which number is hiding under the “?”: **{expr}**'), [ans], 'integer',
-                 ('Pense aux familles de nombres : ' + f'{a} + {b} = {c}, {c} − {b} = {a}.', 'Think of number families: ' + f'{a} + {b} = {c}, {c} − {b} = {a}.'),
-                 (f'{expr.replace("?", str(ans))}',) * 2)
+                 hint, ([work, f'Donc ? = {ans} : {filled}'], [work, f'So ? = {ans}: {filled}']))

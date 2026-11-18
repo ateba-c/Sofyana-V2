@@ -68,6 +68,69 @@ def _answers_for_time(mins):
     return out
 
 
+def time_of_day_answers(mins, also_12h=False):
+    """Typed forms of a time of day, checked as text (answer_type 'text').
+
+    A time of day is NOT a duration: the input must not suggest « 1 h 30 min ou
+    90 min » and « 1065 min » must not be accepted for 17 h 45.  Accepts
+    « 17 h 45 », « 17h45 », « 17:45 », « 17 h 45 min », « 17 heures 45 » (and
+    « 17 h » on the hour); with ``also_12h`` the 12-hour reading of the face too.
+    """
+    h, m = divmod(mins % (24 * 60), 60)
+    hours = [h]
+    if also_12h and h > 12:
+        hours.append(h - 12)
+    out = []
+    for hh in hours:
+        hs = [str(hh)] + ([f'{hh:02d}'] if hh < 10 else [])
+        ms = [f'{m:02d}'] + ([str(m)] if m < 10 else [])
+        for a in hs:
+            for b in ms:
+                out += [f'{a} h {b}', f'{a}h{b}', f'{a} h{b}', f'{a}h {b}', f'{a}:{b}', f'{a} : {b}',
+                        f'{a} h {b} min', f'{a}h{b}min', f'{a} heures {b}']
+            if m == 0:
+                out += [f'{a} h', f'{a}h', f'{a} heures']
+    return _uniq(out)
+
+
+# Typed answers that are a time of day: plain text input (the prompt shows the format).
+TIME_OF_DAY = 'text'
+
+
+def period_fr(mins):
+    """« du matin », « de l'après-midi », « du soir », « de la nuit » — by the real hour."""
+    h = (mins // 60) % 24
+    if h < 5:
+        return 'de la nuit'
+    if h < 12:
+        return 'du matin'
+    if h < 18:
+        return "de l'après-midi"
+    return 'du soir'
+
+
+def period_en(mins):
+    h = (mins // 60) % 24
+    if h < 5:
+        return 'at night'
+    if h < 12:
+        return 'in the morning'
+    if h < 18:
+        return 'in the afternoon'
+    return 'in the evening'
+
+
+def _now_is_fr(mins):
+    """« c'est le matin » / « c'est l'après-midi » / « c'est le soir »."""
+    return {'du matin': "c'est le matin", "de l'après-midi": "c'est l'après-midi",
+            'du soir': "c'est le soir", 'de la nuit': "c'est la nuit"}[period_fr(mins)]
+
+
+def _now_is_en(mins):
+    return {'in the morning': 'it is morning', 'in the afternoon': 'it is afternoon',
+            'in the evening': 'it is evening', 'at night': 'it is night'}[period_en(mins)]
+
+
 def _answers_either_half(mins):
     """A time read on a 12-hour face with no AM/PM given: both readings are right (7 h 40 and 19 h 40)."""
     out = _answers_for_time(mins)
@@ -141,11 +204,11 @@ def _clock_shape(mins):
 
 
 def _period_fr(mins):
-    return "de l'avant-midi" if mins < 12 * 60 else "de l'après-midi"
+    return period_fr(mins)
 
 
 def _period_en(mins):
-    return 'in the morning' if mins < 12 * 60 else 'in the afternoon'
+    return period_en(mins)
 
 
 def _mc_time(correct, wrong_list):
@@ -357,33 +420,41 @@ def g5_clock_schedule_gen(level='easy'):
     ask_end = random.random() < 0.6
     dur_s, ago_s = _dur(dur), _dur(ago)
     dur_e, ago_e = _dur_en(dur), _dur_en(ago)
+    # The face shows no AM/PM: the prompt says which part of the day it is.
+    lead_fr = f"L'horloge indique l'heure qu'il est maintenant ({_now_is_fr(now)})."
+    lead_en = f'The clock shows the time now ({_now_is_en(now)}).'
     if ask_end:
-        prompt_fr = (f"L'horloge indique l'heure qu'il est maintenant. {fr_act} a commencé il y a **{ago_s}** "
+        prompt_fr = (f"{lead_fr} {fr_act} a commencé il y a **{ago_s}** "
                      f"et doit durer **{dur_s}** en tout. À quelle heure se terminera-t-{sc.pronoun_fr(act_g)} ? (ex. 15 h 30)")
-        prompt_en = (f"The clock shows the time now. {en_act} started **{ago_e}** ago and must last "
+        prompt_en = (f"{lead_en} {en_act} started **{ago_e}** ago and must last "
                      f"**{dur_e}** in total. At what time will it end? (e.g. 15:30)")
-        # the face shows no AM/PM, so the 12-hour reading is accepted too
-        answers = _answers_for_time(end)
+        # 24-hour form, or the 12-hour reading of an afternoon / evening end (the prompt asks for neither).
+        answers = time_of_day_answers(end, also_12h=True)
+        answer_type = TIME_OF_DAY
         final, final_en = _fmt24(end), _en24(end)
-        step3_en = f'Step 3: end = {_en24(start)} + {dur_e} = {final_en}'
-        step3_fr = f'Étape 3 : fin = {_fmt24(start)} + {dur_s} = {final}'
         hint_fr = "1) Lis l'heure sur l'horloge. 2) Enlève le temps écoulé pour trouver l'heure de début. 3) Ajoute la durée totale."
         hint_en = '1) Read the clock. 2) Subtract the time already spent to find the start. 3) Add the total duration.'
+        steps_fr = [f'début = {_fmt24(now)} − {ago_s} = {_fmt24(start)}',
+                    f'fin = {_fmt24(start)} + {dur_s} = {final}']
+        steps_en = [f'start = {_en24(now)} − {ago_e} = {_en24(start)}',
+                    f'end = {_en24(start)} + {dur_e} = {final_en}']
     else:
-        left = dur - ago
-        prompt_fr = (f"L'horloge indique l'heure qu'il est maintenant. {fr_act} a commencé il y a **{ago_s}** "
-                     f"et doit durer **{dur_s}** en tout. Combien de temps reste-t-il ? (en h et min, ou en minutes)")
-        prompt_en = (f"The clock shows the time now. {en_act} started **{ago_e}** ago and must last "
-                     f"**{dur_e}** in total. How much time is left? (in hours and minutes, or in minutes)")
+        # Time left from the clock reading: the end time is given, the child reads « now » on the face.
+        left = end - now
+        prompt_fr = (f"{lead_fr} {fr_act} se terminera à **{_fmt24(end)}**. "
+                     f"Combien de temps reste-t-il ? (en h et min, ou en minutes)")
+        prompt_en = (f"{lead_en} {en_act} will end at **{_en24(end)}**. "
+                     f"How much time is left? (in hours and minutes, or in minutes)")
         answers = _dur_answers(left)
+        answer_type = 'duration'
         final, final_en = _dur(left), _dur_en(left)
-        step3_en = f'Step 3: time left = {dur_e} − {ago_e} = {final_en} (it ends at {_en24(end)})'
-        step3_fr = f'Étape 3 : temps restant = {dur_s} − {ago_s} = {final} (fin à {_fmt24(end)})'
-        hint_fr = "Le temps qui reste = la durée totale − le temps déjà écoulé. (Tu peux vérifier avec l'heure de fin.)"
-        hint_en = 'Time left = total duration − time already spent. (You can check with the end time.)'
+        hint_fr = "Lis l'heure sur l'horloge. Le temps qui reste = l'heure de fin − l'heure qu'il est maintenant."
+        hint_en = 'Read the clock. Time left = end time − the time now.'
+        steps_fr = [f'temps restant = de {_fmt24(now)} à {_fmt24(end)} = {final}']
+        steps_en = [f'time left = from {_en24(now)} to {_en24(end)} = {final_en}']
     return {
         'q_type':          'text_input',
-        'answer_type':     'duration',
+        'answer_type':     answer_type,
         'prompt_fr':       prompt_fr,
         'prompt_en':       prompt_en,
         'hint_fr':         hint_fr,
@@ -392,18 +463,12 @@ def g5_clock_schedule_gen(level='easy'):
         'shape_data':      _clock_shape(now),
         'choices':         [],
         'pairs':           [],
-        'explanation_en': (
-            f'Step 1: The clock shows {_en24(now)} ({_period_en(now)}).\n'
-            f'Step 2: start = {_en24(now)} − {ago_e} = {_en24(start)}\n'
-            f'{step3_en}\n'
-            f'Answer: {final_en}'
-        ),
-        'explanation_fr': (
-            f"Étape 1 : L'horloge indique {_fmt24(now)} ({_period_fr(now)}).\n"
-            f'Étape 2 : début = {_fmt24(now)} − {ago_s} = {_fmt24(start)}\n'
-            f'{step3_fr}\n'
-            f'Réponse : {final}'
-        ),
+        'explanation_en': (f'Step 1: The clock shows {_en12(now)} {_period_en(now)} → {_en24(now)}.\n'
+                           + ''.join(f'Step {i + 2}: {t}\n' for i, t in enumerate(steps_en))
+                           + f'Answer: {final_en}'),
+        'explanation_fr': (f"Étape 1 : L'horloge indique {_fmt12(now)} {_period_fr(now)} → {_fmt24(now)}.\n"
+                           + ''.join(f'Étape {i + 2} : {t}\n' for i, t in enumerate(steps_fr))
+                           + f'Réponse : {final}'),
         'correct_answers': answers,
     }
 
@@ -422,17 +487,20 @@ def g6_clock_planning_gen(level='easy'):
         flavors = ['break', 'depart', 'end']
     flavor = random.choice(flavors)
     r = lambda lo, hi: random.choice(range(lo, hi + 1, step)) if step > 1 else random.randint(lo, hi)
-    period_fr, period_en = _period_fr(now), _period_en(now)
-    lead_fr = f"L'horloge indique l'heure qu'il est maintenant, {period_fr}."
-    lead_en = f'The clock shows the time now, {period_en}.'
-    tail_fr = ' Réponds en notation 24 h (ex. 16 h 45).'
-    tail_en = ' Answer in 24-hour notation (e.g. 16:45).'
+    period_fr_, period_en_ = _period_fr(now), _period_en(now)
+    lead_fr = f"L'horloge indique l'heure qu'il est maintenant ({_now_is_fr(now)})."
+    lead_en = f'The clock shows the time now ({_now_is_en(now)}).'
+    tail_fr = ' (en notation 24 h, ex. 16 h 45)'
+    tail_en = ' (in 24-hour notation, e.g. 16:45)'
     D, E, T = _dur, _dur_en, _en24
     # 12 h xx in the afternoon stays 12 h xx: only 1 h → 11 h get + 12.
-    read_fr = ("Lis l'heure sur l'horloge et écris-la en notation 24 h (l'après-midi, ajoute 12 aux heures de 1 à 11 ; "
+    read_fr = ("Lis l'heure sur l'horloge, puis écris cette heure en notation 24 h (l'après-midi, ajoute 12 aux heures de 1 à 11 ; "
                "12 h reste 12 h).")
     read_en = ('Read the clock and write it in 24-hour notation (in the afternoon, add 12 to hours 1 to 11; '
                '12 stays 12).')
+    bullets = None
+    # A time of day typed in 24-hour notation (only the 24-hour form is right: the prompt asks for it).
+    answer_type = TIME_OF_DAY
 
     if flavor in ('end', 'left'):
         ago, dur = r(15, 90), r(60, 180)
@@ -442,29 +510,29 @@ def g6_clock_planning_gen(level='easy'):
         fr_act, en_act, act_g, who, who_g = _actor_activity(start, dur)
         if flavor == 'end':
             prompt_fr = (f"{lead_fr} {fr_act} a commencé il y a **{D(ago)}** et dure **{D(dur)}** en tout. "
-                         f"À quelle heure se termine-t-{sc.pronoun_fr(act_g)} ?{tail_fr}")
+                         f"À quelle heure se termine-t-{sc.pronoun_fr(act_g)}{tail_fr} ?")
             prompt_en = (f"{lead_en} {en_act} started **{E(ago)}** ago and lasts **{E(dur)}** in total. "
-                         f"At what time does it end?{tail_en}")
+                         f"At what time does it end{tail_en}?")
             steps_en = [f'start = {T(now)} − {E(ago)} = {T(start)}',
                         f'end = {T(start)} + {E(dur)} = {T(end)}']
             steps_fr = [f'début = {_fmt24(now)} − {D(ago)} = {_fmt24(start)}',
                         f'fin = {_fmt24(start)} + {D(dur)} = {_fmt24(end)}']
-            answers, final, final_en = _answers_for_time(end), _fmt24(end), T(end)
+            answers, final, final_en = time_of_day_answers(end), _fmt24(end), T(end)
             hint_fr = read_fr + " Puis enlève le temps écoulé pour trouver le début, et ajoute la durée totale."
             hint_en = read_en + ' Then subtract the time already spent to find the start, and add the total duration.'
         else:
-            left = dur - ago
-            prompt_fr = (f"{lead_fr} {fr_act} a commencé il y a **{D(ago)}** et dure **{D(dur)}** en tout. "
+            # Time left from the clock reading: the end time is given.
+            left = end - now
+            prompt_fr = (f"{lead_fr} {fr_act} se termine à **{_fmt24(end)}**. "
                          f"Combien de temps reste-t-il ? (en h et min, ou en minutes)")
-            prompt_en = (f"{lead_en} {en_act} started **{E(ago)}** ago and lasts **{E(dur)}** in total. "
+            prompt_en = (f"{lead_en} {en_act} ends at **{T(end)}**. "
                          f"How much time is left? (in hours and minutes, or in minutes)")
-            steps_en = [f'time left = {E(dur)} − {E(ago)} = {E(left)}',
-                        f'check: it ends at {T(now)} + {E(left)} = {T(end)}']
-            steps_fr = [f'temps restant = {D(dur)} − {D(ago)} = {D(left)}',
-                        f'vérification : fin à {_fmt24(now)} + {D(left)} = {_fmt24(end)}']
+            steps_en = [f'time left = from {T(now)} to {T(end)} = {E(left)}']
+            steps_fr = [f'temps restant = de {_fmt24(now)} à {_fmt24(end)} = {D(left)}']
             answers, final, final_en = _dur_answers(left), D(left), E(left)
-            hint_fr = "Le temps qui reste = la durée totale − le temps déjà écoulé."
-            hint_en = 'Time left = total duration − time already spent.'
+            answer_type = 'duration'
+            hint_fr = read_fr + " Puis calcule le temps qui reste jusqu'à l'heure de fin."
+            hint_en = read_en + ' Then work out the time left until the end time.'
 
     elif flavor == 'break':
         ago = r(10, 60)
@@ -476,19 +544,21 @@ def g6_clock_planning_gen(level='easy'):
         total = part1 + brk + part2
         end = start + total
         fr_act, en_act, act_g, who, who_g = _actor_activity(start, total)
-        prompt_fr = (f"{lead_fr} {fr_act} a commencé il y a **{D(ago)}**. La première partie dure **{D(part1)}**, "
-                     f"puis il y a une pause de **{D(brk)}**, puis une deuxième partie de **{D(part2)}**. "
-                     f"À quelle heure tout sera-t-il fini ?{tail_fr}")
-        prompt_en = (f"{lead_en} {en_act} started **{E(ago)}** ago. The first part lasts **{E(part1)}**, "
-                     f"then there is a **{E(brk)}** break, then a second part of **{E(part2)}**. "
-                     f"At what time will everything be over?{tail_en}")
+        # The schedule is shown as a short list under the prompt (partials/data_table.html).
+        prompt_fr = (f"{lead_fr} {fr_act} a commencé il y a **{D(ago)}** ; voici son horaire, avec une pause. "
+                     f"À quelle heure tout sera-t-il fini{tail_fr} ?")
+        prompt_en = (f"{lead_en} {en_act} started **{E(ago)}** ago; here is its schedule, with a break. "
+                     f"At what time will everything be over{tail_en}?")
+        bullets = [(f'1re partie : {D(part1)}', f'Part 1: {E(part1)}'),
+                   (f'pause : {D(brk)}', f'Break: {E(brk)}'),
+                   (f'2e partie : {D(part2)}', f'Part 2: {E(part2)}')]
         steps_en = [f'start = {T(now)} − {E(ago)} = {T(start)}',
                     f'total = {E(part1)} + {E(brk)} + {E(part2)} = {E(total)}',
                     f'end = {T(start)} + {E(total)} = {T(end)}']
         steps_fr = [f'début = {_fmt24(now)} − {D(ago)} = {_fmt24(start)}',
                     f'total = {D(part1)} + {D(brk)} + {D(part2)} = {D(total)}',
                     f'fin = {_fmt24(start)} + {D(total)} = {_fmt24(end)}']
-        answers, final, final_en = _answers_for_time(end), _fmt24(end), T(end)
+        answers, final, final_en = time_of_day_answers(end), _fmt24(end), T(end)
         hint_fr = read_fr + (" Enlève le temps écoulé pour trouver le début, additionne les deux parties et la pause, "
                              "puis ajoute ce total au début.")
         hint_en = read_en + (' Subtract the time already spent to find the start, add up both parts and the break, '
@@ -501,22 +571,22 @@ def g6_clock_planning_gen(level='easy'):
         fr_act, en_act, act_g, who, who_g = _actor_activity(event, 60)
         prompt_fr = (f"{lead_fr} {fr_act} commence dans **{D(in_min)}**. Le trajet prend **{D(trip)}** et "
                      f"{who} veut arriver **{D(early)}** à l'avance. À quelle heure, au plus tard, "
-                     f"doit-{sc.pronoun_fr(who_g)} partir ?{tail_fr}")
+                     f"doit-{sc.pronoun_fr(who_g)} partir{tail_fr} ?")
         prompt_en = (f"{lead_en} {en_act} starts in **{E(in_min)}**. The trip takes **{E(trip)}** and "
-                     f"{who} wants to arrive **{E(early)}** early. At the latest, at what time must {who} leave?{tail_en}")
+                     f"{who} wants to arrive **{E(early)}** early. At the latest, at what time must {who} leave{tail_en}?")
         steps_en = [f'event = {T(now)} + {E(in_min)} = {T(event)}',
                     f'arrive by = {T(event)} − {E(early)} = {T(event - early)}',
                     f'leave by = {T(event - early)} − {E(trip)} = {T(leave)}']
         steps_fr = [f'événement = {_fmt24(now)} + {D(in_min)} = {_fmt24(event)}',
                     f'arrivée = {_fmt24(event)} − {D(early)} = {_fmt24(event - early)}',
                     f'départ = {_fmt24(event - early)} − {D(trip)} = {_fmt24(leave)}']
-        answers, final, final_en = _answers_for_time(leave), _fmt24(leave), T(leave)
+        answers, final, final_en = time_of_day_answers(leave), _fmt24(leave), T(leave)
         hint_fr = read_fr + " Ajoute le temps d'attente pour trouver le début de l'événement, puis enlève l'avance et le trajet."
         hint_en = read_en + ' Add the waiting time to find when the event starts, then subtract the early arrival and the trip.'
 
-    return {
+    q = {
         'q_type':          'text_input',
-        'answer_type':     'duration',
+        'answer_type':     answer_type,
         'prompt_fr':       prompt_fr,
         'prompt_en':       prompt_en,
         'hint_fr':         hint_fr,
@@ -525,11 +595,14 @@ def g6_clock_planning_gen(level='easy'):
         'shape_data':      _clock_shape(now),
         'choices':         [],
         'pairs':           [],
-        'explanation_en': (f'Step 1: The clock shows {_en12(now)} {period_en} → {T(now)}.\n'
+        'explanation_en': (f'Step 1: The clock shows {_en12(now)} {period_en_} → {T(now)}.\n'
                            + '\n'.join(f'Step {i + 2}: {s}' for i, s in enumerate(steps_en))
                            + f'\nAnswer: {final_en}'),
-        'explanation_fr': (f"Étape 1 : L'horloge indique {_fmt12(now)} {period_fr} → {_fmt24(now)}.\n"
+        'explanation_fr': (f"Étape 1 : L'horloge indique {_fmt12(now)} {period_fr_} → {_fmt24(now)}.\n"
                            + '\n'.join(f'Étape {i + 2} : {s}' for i, s in enumerate(steps_fr))
                            + f'\nRéponse : {final}'),
         'correct_answers': answers,
     }
+    if bullets:
+        q['bullets'] = bullets
+    return q

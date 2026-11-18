@@ -43,8 +43,10 @@ _BEFORE_AFTER_CTX = [
 
 def g4_before_after_gen(level='easy'):
     lo, hi = _bounds(level)
-    # Half the time force a boundary crossing (…99 → …00), the classic trap.
-    if random.random() < 0.5:
+    # Often force a boundary crossing (…99 → …00 or …00 → …99), the classic trap
+    # the hint warns about — most of the time at the hard level.
+    crossing = random.random() < (0.7 if level == 'hard' else 0.5)
+    if crossing:
         digits = len(str(hi))
         p = random.randint(1, digits - 1)
         base = random.randint(1, (hi // 10 ** p) - 1) * 10 ** p     # e.g. 600, 4000
@@ -52,14 +54,18 @@ def g4_before_after_gen(level='easy'):
     else:
         n = random.randint(lo + 1, hi - 1)
     n = max(lo, min(hi, n))
-    before = random.random() < 0.5
+    if crossing and n % 10 in (0, 9):
+        before = n % 10 == 0                                         # 600 → 599, 599 → 600
+    else:
+        before = random.random() < 0.5
     answer = n - 1 if before else n + 1
     rel_fr = 'avant' if before else 'après'
     rel_en = 'before' if before else 'after'
 
     if random.random() < 0.5:
         who, _ = sc.pick_actor()
-        ctx_fr, ctx_en = random.choice(_BEFORE_AFTER_CTX)
+        # a book has a few hundred pages at most: no « page 47 819 »
+        ctx_fr, ctx_en = random.choice(_BEFORE_AFTER_CTX if n <= 999 else _BEFORE_AFTER_CTX[1:])
         prompt_fr = ctx_fr.format(who=who, n=sc.fmt_n(n), rel_fr=rel_fr)
         prompt_en = ctx_en.format(who=who, n=sc.fmt_n(n), rel_en=rel_en)
     else:

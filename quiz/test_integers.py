@@ -43,7 +43,8 @@ class IntegerGeneratorTests(SimpleTestCase):
                             self.assertTrue(check_answer(a, q['correct_answers'], q['answer_type']), (slug, a))
                     if q['q_type'] == 'multiple_choice':
                         self.assertEqual(sum(c['correct'] for c in q['choices']), 1)
-                        self.assertEqual(len({c['label'] for c in q['choices']}), 5)
+                        # integer comparison offers exactly <, = and > (≥ / ≤ would make two choices true)
+                        self.assertEqual(len({c['label'] for c in q['choices']}), 3 if slug == 'g6-integer-compare' else 5)
 
     def test_thermometer_reading_matches_picture(self):
         for level in ('easy', 'medium'):

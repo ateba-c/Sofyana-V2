@@ -10,12 +10,19 @@ Topics:
 
 Quadrilateral names follow the INCLUSIVE hierarchy: a square is also a
 rectangle, a rhombus and a parallelogram; a rectangle and a rhombus are
-parallelograms.  A trapezoid has exactly one pair of parallel sides (it may
-have right angles or equal sides).  Where several names are true, questions
-ask for « le nom le plus précis », and every riddle has exactly one most
-precise answer (checked in quiz/test_qa_fixes_geometry.py).
+parallelograms.  Québec definition (PFEQ, as g3-vocab-geometry teaches): a
+trapezoid (trapèze) has AT LEAST one pair of parallel sides, so every
+parallelogram is also a trapezoid; « trapèze » is the most precise name only
+when exactly one pair is parallel.  Where several names are true, questions ask
+for « le nom le plus précis », and every riddle describes exactly ONE kind of
+quadrilateral (its exclusion clues rule out the special cases: « mais mes côtés
+ne sont pas tous égaux »), so the most precise name is never debatable
+(checked in quiz/test_qa_fixes_geometry.py and quiz/test_fix_group_d.py).
 """
+import math
 import random
+
+from quiz.illustrations import Canvas
 from .base import _tagged_shuffle_mc
 
 # ─────────────────────────────────────────────────────────────────────────────
@@ -67,22 +74,77 @@ _LINE_EXPL_EN = {
 }
 
 
+def _line_pair_canvas(relation, theta, gap=0.0, converge=False):
+    """Two lines drawn at ANY orientation (``theta`` in degrees, 0 = horizontal).
+
+    parallel      : same direction, offset by ``gap`` pixels
+    perpendicular : 90° apart, crossing at the centre, with the right-angle square
+    intersecting  : ``gap`` = angle between them (degrees); crossing at the centre,
+                    or — ``converge`` — drawn apart so that they only meet outside the
+                    picture (they would cross if extended)
+    Small chevrons at the ends show that the lines go on.
+    """
+    W, H, L = 260, 185, 78
+    cx, cy = W / 2, H / 2
+    c = Canvas(W, H)
+    color = '#2563EB'
+
+    def unit(deg):
+        a = math.radians(deg)
+        return math.cos(a), -math.sin(a)            # SVG y goes down
+
+    def draw(px, py, deg):
+        dx, dy = unit(deg)
+        x1, y1, x2, y2 = px - dx * L, py - dy * L, px + dx * L, py + dy * L
+        c.line(x1, y1, x2, y2, color=color, sw=3)
+        for (ex, ey, sx) in ((x2, y2, 1), (x1, y1, -1)):       # chevrons pointing outwards
+            bx, by = ex - sx * dx * 8, ey - sx * dy * 8
+            nx, ny = -dy * 5, dx * 5
+            c.path(f'M {bx + nx:.1f},{by + ny:.1f} L {ex:.1f},{ey:.1f} L {bx - nx:.1f},{by - ny:.1f}',
+                   stroke=color, sw=2)
+
+    nx, ny = -unit(theta)[1], unit(theta)[0]          # normal to the first line
+    if relation == 'parallel':
+        draw(cx + nx * gap, cy + ny * gap, theta)
+        draw(cx - nx * gap, cy - ny * gap, theta)
+    elif relation == 'perpendicular':
+        draw(cx, cy, theta)
+        draw(cx, cy, theta + 90)
+        ux, uy = unit(theta)
+        vx, vy = unit(theta + 90)
+        s = 11
+        c.path(f'M {cx + ux * s:.1f},{cy + uy * s:.1f} L {cx + (ux + vx) * s:.1f},{cy + (uy + vy) * s:.1f} '
+               f'L {cx + vx * s:.1f},{cy + vy * s:.1f}', stroke=color, sw=2)
+    elif converge:
+        off = 34
+        draw(cx + nx * off, cy + ny * off, theta - gap / 2)
+        draw(cx - nx * off, cy - ny * off, theta + gap / 2)
+    else:
+        draw(cx, cy, theta)
+        draw(cx, cy, theta + gap)
+    return c.shape()
+
+
 def g4_lines_gen(level='easy'):
     pool = ['parallel', 'perpendicular'] if level == 'easy' else ['parallel', 'perpendicular', 'intersecting']
     relation = random.choice(pool)
-    by_definition = level == 'hard' and random.random() < 0.6
+    by_definition = level == 'hard' and random.random() < 0.4
     tagged = [
         (_LINES[r], 'wrong_relation',
          'Parallel: never meet. Perpendicular: cross at 90°. Intersecting, not perpendicular: cross without a right angle.',
          'Parallèles : jamais en contact. Perpendiculaires : angle droit. Sécantes non perpendiculaires : se croisent sans angle droit.')
         for r in ['parallel', 'perpendicular', 'intersecting'] if r != relation
     ]
+    # The drawing is never two horizontal (or two vertical) lines, so « horizontales »
+    # is always false; it stays as a property-vs-relation distractor.
     tagged += [
         (('horizontales', 'horizontal'), 'irrelevant_property',
-         'Horizontal describes direction, not the relation between two lines.',
-         "« Horizontales » décrit une direction, pas la relation entre deux droites."),
+         'Horizontal describes a direction, not the relation between two lines — and these lines are not both horizontal.',
+         "« Horizontales » décrit une direction, pas la relation entre deux droites ; ici, elles ne sont pas toutes les deux horizontales."),
         (('courbes', 'curved'), 'irrelevant_property', 'These are straight lines.', 'Ce sont des droites, pas des courbes.'),
     ]
+    converge = False
+    expl_fr, expl_en = _LINE_EXPL_FR[relation], _LINE_EXPL_EN[relation]
     if by_definition:
         d_fr, d_en = random.choice(_LINE_DEFS[relation])
         prompt_fr, prompt_en = d_fr, d_en
@@ -90,21 +152,42 @@ def g4_lines_gen(level='easy'):
     else:
         prompt_fr = 'Ces deux droites sont…'
         prompt_en = 'These two lines are…'
-        shape_data, show = [{'type': 'line_pair', 'relation': relation}], True
+        # Orientation: tilted (never horizontal / vertical) for parallel lines, any tilt above easy.
+        if relation == 'parallel':
+            theta = random.choice([1, -1]) * random.randint(20, 70)
+        elif level == 'easy':
+            theta = random.choice([0, 0, 30, -30, 45, -45])
+        else:
+            theta = random.choice([1, -1]) * random.randint(15, 75)
+        if relation == 'intersecting':
+            if level == 'hard' and random.random() < 0.5:
+                gap, converge = random.randint(22, 32), True
+                theta = random.choice([1, -1]) * random.randint(5, 30)     # keeps both lines inside the frame
+                expl_fr = ('Sécantes non perpendiculaires : sur le dessin elles ne se touchent pas encore, '
+                           'mais elles se rapprochent ; si on les prolonge, elles se croisent, sans angle droit.')
+                expl_en = ('Intersecting, not perpendicular: in the picture they do not touch yet, but they get closer; '
+                           'if you extend them, they cross, without a right angle.')
+            else:
+                gap = random.choice([1, -1]) * (random.randint(30, 60) if level == 'medium' else random.randint(55, 70))
+        elif relation == 'parallel':
+            gap = random.randint(26, 40)
+        else:
+            gap = 0
+        shape_data, show = [_line_pair_canvas(relation, theta, gap, converge)], True
     return {
         'q_type':           'multiple_choice',
         'prompt_fr':        prompt_fr,
         'prompt_en':        prompt_en,
-        'hint_fr':          'Les droites se croisent-elles ? Si oui, forment-elles un angle droit ? '
+        'hint_fr':          'Imagine les droites prolongées : se croisent-elles ? Si oui, forment-elles un angle droit ? '
                             'Choisis la réponse la plus précise.',
-        'hint_en':          'Do the lines cross? If they do, do they form a right angle? '
+        'hint_en':          'Imagine the lines extended: do they cross? If they do, do they form a right angle? '
                             'Choose the most precise answer.',
         'show_illustration': show,
         'shape_data':       shape_data,
         'choices':          _tagged_shuffle_mc(_LINES[relation], tagged),
         'pairs':            [],
-        'explanation_en':   _LINE_EXPL_EN[relation],
-        'explanation_fr':   _LINE_EXPL_FR[relation],
+        'explanation_en':   expl_en,
+        'explanation_fr':   expl_fr,
         'correct_answers':  list(_LINES[relation]),
         'time_limit':       25, 'points': 1,
     }
@@ -115,7 +198,8 @@ def g4_lines_gen(level='easy'):
 # ─────────────────────────────────────────────────────────────────────────────
 
 # Feature vectors of the possible quadrilaterals (parallel pairs, right angles,
-# 4 equal sides).  A trapezoid has exactly one pair of parallel sides.
+# 4 equal sides).  TRAP = exactly one pair of parallel sides; the NAME « trapèze »
+# covers every quadrilateral with at least one pair (inclusive definition).
 SQ, RECT, RHO, PARA, TRAP = 'sq', 'rect', 'rho', 'para', 'trap'
 
 # kind → names, the set of feature vectors the NAME covers (inclusive),
@@ -140,7 +224,8 @@ QUADS = {
         'defs': [
             ("J'ai 4 angles droits et mes côtés opposés sont égaux, mais mes 4 côtés ne sont pas tous égaux.",
              'I have 4 right angles and my opposite sides are equal, but my 4 sides are not all equal.', {RECT}),
-            ("J'ai 4 angles droits.", 'I have 4 right angles.', {SQ, RECT}),
+            ("J'ai 4 angles droits, mais mes côtés ne sont pas tous égaux.",
+             'I have 4 right angles, but my sides are not all equal.', {RECT}),
         ],
     },
     'parallelogram': {
@@ -149,9 +234,10 @@ QUADS = {
         'gen': ('2 paires de côtés parallèles (ses côtés opposés sont égaux)',
                 '2 pairs of parallel sides (its opposite sides are equal)'),
         'defs': [
-            ("J'ai 2 paires de côtés parallèles.", 'I have 2 pairs of parallel sides.', {SQ, RECT, RHO, PARA}),
-            ("Mes côtés opposés sont parallèles et de même longueur.",
-             'My opposite sides are parallel and the same length.', {SQ, RECT, RHO, PARA}),
+            ("J'ai 2 paires de côtés parallèles, mais je n'ai pas d'angle droit et mes côtés ne sont pas tous égaux.",
+             'I have 2 pairs of parallel sides, but none of my angles is a right angle and my sides are not all equal.', {PARA}),
+            ("Mes côtés opposés sont parallèles et de même longueur. Je n'ai pas d'angle droit et mes 4 côtés ne sont pas tous égaux.",
+             'My opposite sides are parallel and the same length. None of my angles is a right angle and my 4 sides are not all equal.', {PARA}),
         ],
     },
     'rhombus': {
@@ -159,23 +245,42 @@ QUADS = {
         'parallel_pairs': 2, 'right_angles': 0, 'equal_sides': 4,
         'gen': ('4 côtés égaux', '4 equal sides'),
         'defs': [
-            ("J'ai 4 côtés égaux.", 'I have 4 equal sides.', {SQ, RHO}),
+            ("J'ai 4 côtés égaux, mais je n'ai pas d'angle droit.", 'I have 4 equal sides, but none of my angles is a right angle.', {RHO}),
             ("J'ai 2 paires de côtés parallèles et 4 côtés égaux, mais je ne suis pas un carré.",
              'I have 2 pairs of parallel sides and 4 equal sides, but I am not a square.', {RHO}),
         ],
     },
     'trapezoid': {
-        'fr': 'trapèze', 'en': 'trapezoid', 'covers': {TRAP},
+        'fr': 'trapèze', 'en': 'trapezoid', 'covers': {SQ, RECT, RHO, PARA, TRAP},
         # the drawn trapezoid is isosceles, without right angles
         'parallel_pairs': 1, 'right_angles': 0, 'equal_sides': 2,
-        'gen': ('une seule paire de côtés parallèles', 'exactly one pair of parallel sides'),
+        'gen': ('au moins une paire de côtés parallèles', 'at least one pair of parallel sides'),
         'defs': [
-            ("J'ai une seule paire de côtés parallèles.", 'I have exactly one pair of parallel sides.', {TRAP}),
+            ("J'ai une paire de côtés parallèles et l'autre paire ne l'est pas.",
+             'I have one pair of parallel sides and the other pair is not parallel.', {TRAP}),
             ("Seulement 2 de mes 4 côtés sont parallèles.", 'Only 2 of my 4 sides are parallel.', {TRAP}),
         ],
     },
 }
 _KINDS = list(QUADS)
+
+# Why the riddle's answer is this name and not a more precise one (explanation by elimination).
+_WHY = {
+    'square': ("4 angles droits : c'est un rectangle. Ses 4 côtés sont aussi égaux : c'est un carré, le nom le plus précis.",
+               '4 right angles: it is a rectangle. Its 4 sides are also equal: it is a square, the most precise name.'),
+    'rectangle': ("4 angles droits : c'est un rectangle. Ses côtés ne sont pas tous égaux, donc ce n'est pas un carré.",
+                  '4 right angles: it is a rectangle. Its sides are not all equal, so it is not a square.'),
+    'parallelogram': ("2 paires de côtés parallèles : c'est un parallélogramme. Pas d'angle droit : ce n'est ni un rectangle "
+                      "ni un carré. Côtés pas tous égaux : ce n'est pas un losange.",
+                      '2 pairs of parallel sides: it is a parallelogram. No right angle: not a rectangle or a square. '
+                      'Sides not all equal: not a rhombus.'),
+    'rhombus': ("4 côtés égaux : c'est un losange. Pas d'angle droit : ce n'est pas un carré.",
+                '4 equal sides: it is a rhombus. No right angle: it is not a square.'),
+    'trapezoid': ("Au moins une paire de côtés parallèles : c'est un trapèze. Ici, une seule paire est parallèle, "
+                  "donc ce n'est pas un parallélogramme : « trapèze » est le nom le plus précis.",
+                  'At least one pair of parallel sides: it is a trapezoid. Here only one pair is parallel, '
+                  'so it is not a parallelogram: “trapezoid” is the most precise name.'),
+}
 # A kind is a special case of every other kind whose name covers it.
 _SUPER = {k: [j for j in _KINDS if j != k and QUADS[k]['covers'] <= QUADS[j]['covers']] for k in _KINDS}
 
@@ -299,8 +404,8 @@ def g4_quadrilateral_riddle_gen(level='easy'):
             'show_illustration': False, 'shape_data': [],
             'choices':          _tagged_shuffle_mc((correct_fr, correct_en), tagged),
             'pairs':            [],
-            'explanation_en':   f'“{correct_en}” → {_art_en(kind)}. {_gen_en(kind)}',
-            'explanation_fr':   f'« {correct_fr} » → {_art_fr(kind)}. {_gen_fr(kind)}',
+            'explanation_en':   f'{_WHY[kind][1]}\nAnswer: “{correct_en}”',
+            'explanation_fr':   f'{_WHY[kind][0]}\nRéponse : « {correct_fr} »',
             'correct_answers':  [correct_fr, correct_en],
         }
     d_fr, d_en, _ = random.choice(QUADS[kind]['defs'])
@@ -316,8 +421,8 @@ def g4_quadrilateral_riddle_gen(level='easy'):
         'show_illustration': False, 'shape_data': [],
         'choices':          _tagged_shuffle_mc((QUADS[kind]['fr'], QUADS[kind]['en']), _kind_distractors(kind)),
         'pairs':            [],
-        'explanation_en':   f'{d_en} → {_art_en(kind)}. {_gen_en(kind)}{note[1]}',
-        'explanation_fr':   f'{d_fr} → {_art_fr(kind)}. {_gen_fr(kind)}{note[0]}',
+        'explanation_en':   f'{_WHY[kind][1]}\nAnswer: {_art_en(kind)}',
+        'explanation_fr':   f'{_WHY[kind][0]}\nRéponse : {_art_fr(kind)}',
         'correct_answers':  [QUADS[kind]['fr'], QUADS[kind]['en']],
     }
 
@@ -338,8 +443,8 @@ def g4_quadrilateral_match_gen(level='easy'):
         'show_illustration': False, 'shape_data': [],
         'choices':          [],
         'pairs':            pairs,
-        'explanation_en':   '\n'.join(_gen_en(k) for k in kinds),
-        'explanation_fr':   '\n'.join(_gen_fr(k) for k in kinds),
+        'explanation_en':   '\n'.join(f'{QUADS[k]["en"].capitalize()}: {_WHY[k][1][0].lower()}{_WHY[k][1][1:]}' for k in kinds),
+        'explanation_fr':   '\n'.join(f'{QUADS[k]["fr"].capitalize()} : {_WHY[k][0][0].lower()}{_WHY[k][0][1:]}' for k in kinds),
         'correct_answers':  [p['right'] for p in pairs],
     }
 

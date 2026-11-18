@@ -60,8 +60,20 @@ _UNIT_WHY = {
            "It fits in your hand or on a table: bigger than a millimetre, smaller than a metre. We use centimetres."),
     'm':  ("C'est plus grand que toi, mais on peut le parcourir en quelques pas : on utilise le mètre.",
            "It is bigger than you, but you can cross it in a few steps, so we use metres."),
-    'km': ("Il faudrait marcher longtemps, ou prendre la voiture : on utilise le kilomètre.",
-           "You would have to walk a long time or take a car, so we use kilometres."),
+    'km': ("C'est très long : il faudrait marcher pendant des heures. On utilise le kilomètre.",
+           "It is very long: it would take hours to walk. We use kilometres."),
+}
+
+# What each wrong unit is for (feedback on a wrong choice).
+_UNIT_FOR = {
+    'mm': ("The millimetre is for tiny things, thinner than a pencil lead.",
+           "Le millimètre sert pour de toutes petites choses, fines comme une mine de crayon."),
+    'cm': ("The centimetre is for things about the size of your hand.",
+           "Le centimètre sert pour des objets à peu près de la taille de ta main."),
+    'm':  ("The metre is for things as big as a classroom or a house.",
+           "Le mètre sert pour des choses grandes comme une salle de classe ou une maison."),
+    'km': ("The kilometre is for very long distances, like between two towns.",
+           "Le kilomètre sert pour de très longues distances, comme entre deux villes."),
 }
 
 _ALL_UNITS = ['mm', 'cm', 'm', 'km']
@@ -79,12 +91,7 @@ def measure_unit_gen(level='easy'):
     obj_fr, obj_en = random.choice(_OBJECTS[unit])
 
     wrong_len = [u for u in _ALL_UNITS if u != unit]
-    tagged_candidates = [
-        (u, 'wrong_unit',
-         "That unit is used for things of a different size.",
-         "Cette unité convient à des choses de taille différente.")
-        for u in wrong_len
-    ]
+    tagged_candidates = [(u, 'wrong_unit') + _UNIT_FOR[u] for u in wrong_len]
     # A mass / capacity unit only sometimes, so most questions are about neighbouring length units.
     if level != 'hard' or random.random() < 0.5:
         tagged_candidates.insert(random.randrange(len(tagged_candidates) + 1), (
@@ -97,8 +104,8 @@ def measure_unit_gen(level='easy'):
         'q_type':          'multiple_choice',
         'prompt_fr':       f"Quelle unité de mesure est la plus appropriée pour mesurer {obj_fr} ?",
         'prompt_en':       f"Which unit of measurement is most appropriate to measure {obj_en}?",
-        'hint_fr':         "Imagine ce qu'on mesure : est-ce minuscule, de la taille de ta main, grand comme une pièce, ou très loin ?",
-        'hint_en':         "Picture what is being measured: is it tiny, hand-sized, as big as a room, or very far?",
+        'hint_fr':         "Imagine ce qu'on mesure : est-ce minuscule, de la taille de ta main, grand comme une salle de classe, ou très loin ?",
+        'hint_en':         "Picture what is being measured: is it tiny, hand-sized, as big as a classroom, or very far?",
         'show_illustration': True,
         'shape_data':      [],
         'choices':         _tagged_shuffle_mc(unit, tagged_candidates),

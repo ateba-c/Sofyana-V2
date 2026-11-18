@@ -127,8 +127,9 @@ vocab_chance_gen = _vocab_gen('chance')
 KIDS = [('Léa', 'Tom'), ('Inès', 'Samuel'), ('Maya', 'Noah'), ('Zoé', 'Malik'), ('Rose', 'Adam')]
 
 
-def _who(claim_a, claim_b, a_right, b_right, why, story, hint=None):
-    """claim_x = (fr, en). Returns an MC problem with 5 mutually exclusive choices."""
+def _who(claim_a, claim_b, a_right, b_right, why, story, hint=None, conclude=False):
+    """claim_x = (fr, en). Returns an MC problem with 5 mutually exclusive choices.
+    conclude=True ends the explanation on the chosen answer (« Donc : seulement Adam a raison. »)."""
     a, b = pick(KIDS)
     if random.random() < 0.5:
         a, b = b, a
@@ -142,9 +143,10 @@ def _who(claim_a, claim_b, a_right, b_right, why, story, hint=None):
     lead_fr, lead_en = (f'{story[0]} ' if story[0] else ''), (f'{story[1]} ' if story[1] else '')
     return mc((f'{lead_fr}{a} dit : « {claim_a[0]} » {b} dit : « {claim_b[0]} » Qui a raison ?',
                f'{lead_en}{a} says: “{claim_a[1]}” {b} says: “{claim_b[1]}” Who is right?'),
-              opts[k], [o for j, o in enumerate(opts) if j != k],
+              opts[k], [(o, 'wrong_judgement', why[1], why[0]) if conclude else o for j, o in enumerate(opts) if j != k],
               hint or ('Vérifie chaque phrase toi-même avant de choisir.', 'Check each statement yourself before choosing.'),
-              why, time_limit=60)
+              ([why[0], f'Donc : {opts[k][0][0].lower()}{opts[k][0][1:]}'], [why[1], f'So: {opts[k][1][0].lower()}{opts[k][1][1:]}']) if conclude else why,
+              time_limit=60)
 
 
 def who_numbers_gen(level='easy'):
@@ -270,18 +272,18 @@ def who_data_gen(level='easy'):
         (2, ('Sur ce dé, le 6 est plus difficile à obtenir que le 2.', 'On this die, 6 is harder to roll than 2.'),
          ('Chaque face a 1 chance sur 6.', 'Each face has a 1 in 6 chance.'), False, True,
          ('Un dé équilibré donne la même chance à chaque face : 1 chance sur 6.', 'A fair die gives every face the same chance: 1 in 6.'),
-         ('On lance un dé équilibré à 6 faces.', 'We roll a fair six-sided die.'),
+         ('On lance un dé équilibré à 6 faces.', 'We roll a fair 6-sided die.'),
          ('Combien de faces a le dé ? Chacune a-t-elle la même chance ?', 'How many faces does the die have? Does each one have the same chance?')),
-        (2, ('Dans le diagramme, la bande la plus haute montre la réponse la plus choisie.', 'In the bar chart, the tallest bar shows the most chosen answer.'),
-         ('La bande la plus large montre la réponse la plus choisie.', 'The widest bar shows the most chosen answer.'), True, False,
-         ('C’est la hauteur de la bande qui donne le nombre, pas sa largeur.', 'The height of the bar gives the number, not its width.'),
-         ('On lit un diagramme à bandes.', 'We read a bar chart.'),
+        (2, ('Dans ce diagramme, la bande la plus haute montre la réponse la plus choisie.', 'In this chart, the tallest bar shows the most chosen answer.'),
+         ('Dans ce diagramme, la bande la plus large montre la réponse la plus choisie.', 'In this chart, the widest bar shows the most chosen answer.'), True, False,
+         ('Dans un diagramme à bandes verticales, c’est la hauteur de la bande qui donne le nombre, pas sa largeur.', 'In a vertical bar chart, the height of the bar gives the number, not its width.'),
+         ('On lit un diagramme à bandes verticales.', 'We read a vertical bar chart.'),
          ('Sur quel axe lit-on le nombre de réponses ?', 'On which axis do you read the number of answers?')),
         (3, ('La moyenne de 2, 4 et 9 est 5.', 'The mean of 2, 4 and 9 is 5.'), ('La moyenne de 2, 4 et 9 est 4, le nombre du milieu.', 'The mean of 2, 4 and 9 is 4, the middle number.'), True, False,
          ('Moyenne = (2 + 4 + 9) ÷ 3 = 15 ÷ 3 = 5. Le nombre du milieu n’est pas la moyenne.', 'Mean = (2 + 4 + 9) ÷ 3 = 15 ÷ 3 = 5. The middle number is not the mean.'),
          ('On calcule une moyenne.', 'We work out a mean.'),
          ('Pour la moyenne, additionne toutes les valeurs, puis divise par leur nombre.', 'For the mean, add all the values, then divide by how many there are.')),
-        (3, ('Avec 1000 lancers, la fréquence de pile sera proche de ½.', 'With 1000 tosses, the share of tails will be close to ½.'),
+        (3, ('Avec 1 000 lancers, la fréquence de pile sera proche de ½.', 'With 1000 tosses, the share of tails will be close to ½.'),
          ('Avec 10 lancers, on aura toujours exactement 5 piles.', 'With 10 tosses you always get exactly 5 tails.'), True, False,
          ('Beaucoup d’essais → proche de ½ ; peu d’essais → les résultats varient.', 'Many trials → close to ½; few trials → results vary.'),
          ('On lance une pièce de monnaie équilibrée.', 'We toss a fair coin.'),
@@ -289,4 +291,4 @@ def who_data_gen(level='easy'):
     ]
     top = {'easy': 1, 'medium': 2, 'hard': 3}[level]
     _, ca, cb, ra, rb, why, story, hint = pick([it for it in items if top - 1 <= it[0] <= top])
-    return _who(ca, cb, ra, rb, why, story, hint)
+    return _who(ca, cb, ra, rb, why, story, hint, conclude=True)
