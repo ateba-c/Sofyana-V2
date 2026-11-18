@@ -377,7 +377,8 @@ def volume_capacity(grade, kinds=('aquarium', 'litres', 'bottles')):
             f"Un bac mesure **{L} cm** × **{W} cm** × **{H} cm**. Sachant que 1 000 cm³ = 1 L, combien de litres d'eau peut-il contenir ?",
             f"A tub measures **{L} cm** × **{W} cm** × **{H} cm**. Knowing that 1,000 cm³ = 1 L, how many litres of water can it hold?",
             litres, [f'{L} × {W} × {H} = {N(v)} cm³', f'{N(v)} ÷ 1 000 = {litres}', f'{litres} L'], [f'{L} × {W} × {H} = {v:,} cm³', f'{v:,} ÷ 1,000 = {litres}', f'{litres} L'],
-            'Volume en cm³, puis divise par 1 000.', 'Volume in cm³, then divide by 1,000.')
+            'Quel est le volume du bac en cm³ ? Combien de fois 1 000 cm³ y a-t-il dans ce volume ?',
+            'What is the volume of the tub in cm³? How many times 1,000 cm³ is in that volume?')
     if variant == 'bottles':
         ml = random.choice([250, 330, 500, 750])
         big = random.choice([2, 3, 4])

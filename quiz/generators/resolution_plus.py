@@ -351,7 +351,7 @@ def cube_boxes(grade):
             f"A fish tank measures **{L} cm** × **{W} cm** × **{H} cm**. How many litres of water fill it? (1 L = 1,000 cm³)",
             v // 1000, [f'{L} × {W} × {H} = {N(v)} cm³', f'{N(v)} ÷ 1 000 = {v // 1000}', f'{v // 1000} L'],
             [f'{L} × {W} × {H} = {N(v)} cm³', f'{N(v)} ÷ 1,000 = {v // 1000}', f'{v // 1000} L'],
-            'Calcule le volume en cm³, puis convertis : 1 000 cm³ = 1 L.', 'Find the volume in cm³, then convert: 1,000 cm³ = 1 L.')
+            'Quel est le volume de l’aquarium en cm³ ? Combien de fois 1 000 cm³ y a-t-il dans ce volume ?', 'What is the volume of the tank in cm³? How many times 1,000 cm³ is in that volume?')
     if variant in ('litres', 'small_boxes'):
         a, b, c = random.randint(2, 5), random.randint(2, 4), random.randint(2, 4)
         s = random.choice([5, 10])
@@ -366,7 +366,8 @@ def cube_boxes(grade):
         f"A box has a volume of **{N(v)} cm³**. Its base measures **{L} cm** × **{W} cm**. What is its height?",
         H, [f'Aire de la base : {L} × {W} = {L * W} cm²', f'{N(v)} ÷ {L * W} = {H}', f'{H} cm'],
         [f'Base area: {L} × {W} = {L * W} cm²', f'{N(v)} ÷ {L * W} = {H}', f'{H} cm'],
-        'Volume = aire de la base × hauteur.', 'Volume = base area × height.')
+        f'Combien de cubes de 1 cm³ couvrent le fond ({L} cm sur {W} cm) ? Combien de couches de ce fond faut-il pour faire {N(v)} cm³ ?',
+        f'How many 1 cm³ cubes cover the bottom ({L} cm by {W} cm)? How many such layers make {N(v)} cm³?')
 
 
 def balance(grade, kinds=('same_objects', 'two_sides')):
@@ -540,8 +541,10 @@ def fair_share(grade):
             f"**{kids}** amis partagent également **{piz}** pizza{'s' if piz > 1 else ''}. Quelle fraction de pizza chacun reçoit-il ?",
             f"**{kids}** friends share **{piz}** pizza{'s' if piz > 1 else ''} equally. What fraction of a pizza does each one get?",
             _frac(fr), [f'{piz} ÷ {kids} = {piz}/{kids}', f'Chacun reçoit {_frac(fr)} de pizza'], [f'{piz} ÷ {kids} = {piz}/{kids}', f'Each one gets {_frac(fr)} of a pizza'],
-            f'Partage d’abord 1 seule pizza entre les {kids} amis : quelle part reçoit chacun ? Et avec {piz} pizza{"s" if piz > 1 else ""} ?',
-            f'First share just 1 pizza among the {kids} friends: what part does each get? And with {piz} pizza{"s" if piz > 1 else ""}?',
+            (f'Partage d’abord 1 seule pizza entre les {kids} amis : quelle part reçoit chacun ? Et avec {piz} pizzas ?' if piz > 1
+             else f'Si on coupe la pizza en {kids} parts égales, combien de parts reçoit chacun ? Quelle fraction de la pizza est-ce ?'),
+            (f'First share just 1 pizza among the {kids} friends: what part does each get? And with {piz} pizzas?' if piz > 1
+             else f'If the pizza is cut into {kids} equal parts, how many parts does each get? What fraction of the pizza is that?'),
             'fraction', _frac_answers(fr, f'{piz}/{kids}'))
     if variant == 'set':
         d = random.choice([3, 4, 5, 6])
@@ -562,7 +565,8 @@ def fair_share(grade):
         f"Group A: **{a}** children share **{p}** pie{'s' if p > 1 else ''}. Group B: **{b}** children share **{p}** pie{'s' if p > 1 else ''}. In which group does each child eat more? Give the number of children in that group.",
         more, [f'A : {p}/{a} chacun, B : {p}/{b} chacun', f'Même numérateur : le plus petit dénominateur donne la plus grande part', f'Le groupe de {more} enfants'],
         [f'A: {p}/{a} each, B: {p}/{b} each', 'Same numerator: the smaller denominator gives the bigger share', f'The group of {more} children'],
-        'Moins il y a de personnes pour la même quantité, plus la part est grande.', 'The fewer people for the same amount, the bigger each share.')
+        f'Quelle part reçoit chaque enfant dans le groupe A ? Et dans le groupe B ? Imagine une tarte coupée en {a} parts, puis en {b} parts.',
+        f'What share does each child get in group A? And in group B? Picture a pie cut into {a} parts, then into {b} parts.')
 
 
 def recipe_fractions(grade):
