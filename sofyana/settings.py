@@ -220,3 +220,6 @@ CACHES = {
         'LOCATION': os.environ.get('SOFYANA_CACHE_DIR', str(BASE_DIR / '.cache')),
     }
 }
+
+# Keep machine-readable numbers in templates whatever the UI language (see sofyana/formats/fr/formats.py).
+FORMAT_MODULE_PATH = ['sofyana.formats']
