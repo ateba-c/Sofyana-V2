@@ -161,10 +161,11 @@ _CHAIN = {
            '1 day = 24 hours and 1 hour = 60 minutes, so 1 day = 24 × 60 = 1440 minutes'),
 }
 _CHAIN_HINT = {
-    168:  ("Passe d'abord des semaines aux jours (1 semaine = 7 jours), puis des jours aux heures (1 jour = 24 heures).",
-           'First go from weeks to days (1 week = 7 days), then from days to hours (1 day = 24 hours).'),
-    1440: ("Passe d'abord des jours aux heures (1 jour = 24 heures), puis des heures aux minutes (1 heure = 60 minutes).",
-           'First go from days to hours (1 day = 24 hours), then from hours to minutes (1 hour = 60 minutes).'),
+    # Two steps: the hint gives the route as questions; the child finds each equivalence.
+    168:  ("Passe par les jours : combien de jours y a-t-il dans 1 semaine ? Et combien d’heures dans 1 jour ?",
+           'Go through days: how many days are in 1 week? And how many hours are in 1 day?'),
+    1440: ("Passe par les heures : combien d’heures y a-t-il dans 1 jour ? Et combien de minutes dans 1 heure ?",
+           'Go through hours: how many hours are in 1 day? And how many minutes are in 1 hour?'),
 }
 # Calendar years are not all the same length (leap years): say which count to use.
 _ASSUME = {
@@ -225,8 +226,8 @@ def g4_time_units_gen(level='easy'):
     story_en = ctx_en.format(who=who, dur=dur_en)
     one_fr = _CHAIN[factor][0] if factor in _CHAIN else f"1 {_sing(big_fr)} = {factor} {small_fr}"
     one_en = _CHAIN[factor][1] if factor in _CHAIN else f"1 {_sing(big_en)} = {factor} {small_en}"
-    tail_fr = " Multiplie, puis ajoute le reste." if extra else " Multiplie."
-    tail_en = ' Multiply, then add the leftover.' if extra else ' Multiply.'
+    tail_fr = " N’oublie pas le reste." if extra else ""
+    tail_en = ' Do not forget the leftover.' if extra else ''
     if factor in _CHAIN_HINT:
         hint_fr, hint_en = _CHAIN_HINT[factor][0] + tail_fr, _CHAIN_HINT[factor][1] + tail_en
     else:

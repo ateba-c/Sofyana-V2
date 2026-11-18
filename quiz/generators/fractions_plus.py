@@ -346,10 +346,10 @@ def g5_fraction_meanings_gen(level='medium'):
                    f'how much does each friend get, and what do you calculate?'),
                   ([f'{n} {"pizza" if n == 1 else "pizzas"} partagée{"" if n == 1 else "s"} entre {d} amis : '
                     f'chaque ami reçoit {frac(n, d)} de pizza.',
-                    f'Partager {n} en {d} parts égales, c’est {n} ÷ {d} (et non {d} ÷ {n}, qui partagerait {d} en {n} parts).',
+                    f'Partager {n} en {d} parts égales, c’est {n} ÷ {d} (et non {d} ÷ {n}, qui partagerait {d} en {n} {"part" if n == 1 else "parts"}).',
                     f'Réponse : {frac(n, d)} = {n} ÷ {d}'],
                    [f'{n} {"pizza" if n == 1 else "pizzas"} shared among {d} friends: each friend gets {frac(n, d)} of a pizza.',
-                    f'Sharing {n} into {d} equal parts is {n} ÷ {d} (not {d} ÷ {n}, which would share {d} into {n} parts).',
+                    f'Sharing {n} into {d} equal parts is {n} ÷ {d} (not {d} ÷ {n}, which would share {d} into {n} {"part" if n == 1 else "parts"}).',
                     f'Answer: {frac(n, d)} = {n} ÷ {d}']))
     a, b = random.randint(1, 5), random.randint(1, 6)
     if a == b:

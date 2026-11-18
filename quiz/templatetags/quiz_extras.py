@@ -70,7 +70,12 @@ def md_bold(value):
     # (« 4 jours », « 3 heures », « 2 semaines »); « fait-il » never splits at the hyphen.
     result = _re.sub(r' (?=[?!:;](?:\s|$|<))', nb, result)
     result = _re.sub(r'(?<=\d) (?=(?:jours?|heures?|semaines?|mois|ans|années?|minutes?|secondes?|siècles?|days?|hours?|weeks?|months?|years?|minutes?|seconds?)\b)', nb, result)
-    result = _re.sub(r'(\w)-(il|elle|on|ils|elles|tu|je|t-il|t-elle)\b', lambda m: m.group(1) + '‑' + m.group(2), result)
+    # No break inside a hyphenated word (« a-t-il », « Saint-Marc », « Rivière-Bleue »).
+    result = _re.sub(r'(?<=[^\W\d_])-(?=[^\W\d_])', '‑', result)
+    # A number stays with the word it counts (« entre 3 amis »), and short products stay whole
+    # (« 20 cm × 10 cm × 30 cm »).
+    result = _re.sub(r'(?<=\d) (?=[^\W\d_])', nb, result)
+    result = _re.sub(r' (×|÷) ', lambda m: nb + m.group(1) + nb, result)
     result = _re.sub(r'(?<=\s)([<>=≤≥]) ', lambda m: m.group(1) + nb, result)
     # Keep short bracketed terms on one line: « (9 × 10 000) » must not split into « (9 × » / « 10 000) ».
     result = _re.sub(r'\([^()<>]{1,24}\)', lambda m: f'<span class="whitespace-nowrap">{m.group(0)}</span>', result)

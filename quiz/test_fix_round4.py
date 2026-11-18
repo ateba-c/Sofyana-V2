@@ -122,9 +122,10 @@ class HintTests(SimpleTestCase):
     def test_time_units_single_step_hint_asks_the_fact(self):
         for level, q in _samples('g4-time-units', LEVELS, 60):
             h = q['hint_fr']
-            if h.startswith('Passe d'):          # two-step chains keep naming both steps
-                continue
-            self.assertTrue(h.startswith('Combien'), h)
+            if h.startswith('Passe par'):        # two-step chains: the route, as questions
+                self.assertIn('?', h)
+            else:
+                self.assertTrue(h.startswith('Combien'), h)
             self.assertNotIn('Multiplie', h)
             self.assertNotRegex(h, r'1 \w+ = \d')
 

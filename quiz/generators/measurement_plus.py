@@ -276,11 +276,11 @@ def g6_volume_units_gen(level='easy'):
         cm_fr = 'est à peu près aussi gros qu’un cube de 1 cm de côté'
         cm_en = 'is about as big as a cube 1 cm wide'
         items = [('un dé à jouer', 'a die', 'cm³', (f'Un dé {cm_fr}.', f'A die {cm_en}.')),
-                 ('une boîte à chaussures', 'a shoebox', 'dm³',
-                  ('Une boîte à chaussures mesure quelques dizaines de centimètres : quelques cubes de 1 dm (10 cm) de côté '
-                   'la remplissent ; des cubes de 1 cm seraient des milliers, un cube de 1 m serait bien trop gros.',
-                   'A shoebox is a few tens of centimetres long: a few cubes 1 dm (10 cm) wide fill it; '
-                   '1 cm cubes would be thousands, and a 1 m cube is far too big.')),
+                 ('un carton de lait de 1 litre', 'a 1-litre milk carton', 'dm³',
+                  ('Un carton de 1 litre contient exactement 1 dm³ : un cube de 1 dm (10 cm) de côté ; '
+                   'en cubes de 1 cm il en faudrait 1 000, et un cube de 1 m serait bien trop gros.',
+                   'A 1-litre carton holds exactly 1 dm³: a cube 1 dm (10 cm) wide; '
+                   'in 1 cm cubes it would take 1,000, and a 1 m cube is far too big.')),
                  ('une salle de classe', 'a classroom', 'm³',
                   ('Une salle de classe mesure plusieurs mètres de long, de large et de haut : on y compte des cubes de 1 m de côté.',
                    'A classroom is several metres long, wide and high: you count cubes 1 m wide in it.')),
@@ -458,7 +458,8 @@ def g6_protractor_gen(level='easy'):
                        f'The other arm crosses the small middle mark between {d - 5} and {d + 5}: {d - 5} + 5 = {d}.',
                        f'The angle measures {d}°.']),
                      shape=I.protractor(d, base_left=left, show_inner=left))
-    d = random.choice([30, 45, 60, 90, 120, 135, 150])
+    # Not 90°: a right angle is drawn with its square mark, so there would be nothing to estimate.
+    d = random.choice([30, 45, 60, 120, 135, 150])
     c = I.Canvas(200, 140, max_h=150, css_w='max-w-[13rem]')
     I.draw_angle(c, (10, 10, 180, 120), d, ray=0.9, rot=random.choice([0, 15, 30]))
     opts = [f'environ {x}°' for x in (30, 45, 60, 90, 120, 135, 150, 170)]

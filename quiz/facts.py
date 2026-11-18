@@ -47,7 +47,7 @@ def weak_facts(user, topic, window=300):
     """Facts of ``topic`` still to review for ``user``, most recently missed first."""
     from .models import ProblemInteraction
     rows = (ProblemInteraction.objects.filter(user=user, topic=topic).exclude(item='')
-            .order_by('-created_at').values_list('item', 'is_correct')[:window])
+            .order_by('-created_at', '-id').values_list('item', 'is_correct')[:window])   # id breaks same-instant ties
     state = {}                              # item -> (correct answers since the last miss, missed at all)
     order = []
     for item, ok in rows:                   # newest first
