@@ -108,7 +108,7 @@ def studio(request, pk=None):
         'rows': visible_rows, 'bands': bands, 'band': band, 'cats': cats, 'cat': cat,
         'skill': skill, 'tab': tab, 'items': items, 'sample': sample,
         'tabs': [('todo', 'À faire')] + ([('ai_issues', 'IA ⚠'), ('ai_clean', 'IA ✓')] if ai_on else [])
-                + [('flagged', 'Signalés'), ('approved', 'Validés'), ('all', 'Tous')],
+                + [('students', '🙋 Élèves'), ('flagged', 'Signalés'), ('approved', 'Validés'), ('all', 'Tous')],
         'ai_on': ai_on, 'ai_model': ai_review.model_name() if ai_on else '',
         'agreement': ai_review.agreement(in_scope) if ai_on else None,
         'diagnosis': ai_review.latest_diagnosis(skill) if (ai_on and skill) else None,
@@ -230,6 +230,7 @@ def sim_check(request, pk):
         except (ValueError, TypeError):
             answer_data = []
     return render(request, 'partials/practice_feedback.html', {
+        'sim': True,
         'correct': correct, 'streak': 1 if correct else 0, 'total': 1, 'correct_count': 1 if correct else 0,
         'wrong_streak': 0 if correct else 1, 'stars_earned': 0, 'total_stars': 0,
         'explanation': q.get(f'explanation_{lang}') or q.get('explanation_en', ''),

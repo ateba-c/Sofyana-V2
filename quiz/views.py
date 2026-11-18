@@ -1,4 +1,5 @@
 import json
+from django.http import HttpResponse
 import random as _random
 from django import forms
 from django.contrib import messages
@@ -635,7 +636,11 @@ def practice_next(request, topic):
         raw['fact'] = facts.fact_key(raw)
         q = localize_problem(raw, lang)
     else:
+        # Seeded, so the exact question can be regenerated later (student reports, QA).
+        seed = _random.SystemRandom().randrange(1, 2 ** 31)
+        _random.seed(seed)
         q = localize_problem(gen(level), lang)
+        q['seed'] = seed
     # Typed answer: explicit on the problem > editor-declared on the skill > inferred from the key.
     if q.get('q_type') == 'text_input':
         q['answer_type'] = (q.get('answer_type') or answer_type_for(topic)
@@ -656,6 +661,29 @@ def practice_next(request, topic):
         'level':    level,
         'lang':     lang,
     })
+
+
+@login_required
+@require_POST
+def practice_report(request, topic):
+    """htmx POST — a student flags the question they just answered (queued for a human in QA Studio)."""
+    from qastudio import services as qa
+    q_data = request.session.get(f'pq_{topic}')
+    lang = resolve_lang(request)
+    fr = lang == 'fr'
+    if not q_data or topic not in GENERATORS:
+        return HttpResponse('')
+    key = f'reported_{topic}'
+    if request.session.get(key) == q_data.get('served_at'):          # one report per question
+        done = True
+    else:
+        payload = {k: v for k, v in q_data.items() if k not in ('served_at', 'seed', 'input', 'answer_type', 'fact')}
+        qa.student_report(topic, request.POST.get('level', 'medium'), q_data.get('seed'), payload,
+                          request.user, request.POST.get('reason', 'other'), request.POST.get('text', ''))
+        request.session[key] = q_data.get('served_at')
+        done = True
+    msg = ('Merci ! Un adulte va vérifier cette question.' if fr else 'Thank you! A grown-up will check this question.')
+    return HttpResponse(f'<p class="text-xs font-bold text-lime-dark text-center py-1">✅ {msg}</p>' if done else '')
 
 
 @login_required
@@ -842,7 +870,9 @@ def practice_check(request, topic):
     expl_key = 'explanation_en' if lang != 'fr' else 'explanation_fr'
     _updated_student = Student.objects.filter(user=request.user).values('total_stars').first()
     total_stars_now  = _updated_student['total_stars'] if _updated_student else 0
+    from qastudio.services import REPORT_REASONS
     return render(request, 'partials/practice_feedback.html', {
+        'report_reasons':        [(k, v[0] if lang == 'fr' else v[1]) for k, v in REPORT_REASONS.items()],
         'correct':               correct,
         'streak':                stats['streak'],
         'total':                 stats['total'],

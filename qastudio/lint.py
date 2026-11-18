@@ -66,7 +66,7 @@ _LEAKS = [
     (re.compile(r'\t'), 'tab character'),
     (re.compile(r'\\n|\\t|\\frac|\\times'), 'escaped / LaTeX sequence'),
     (re.compile(r'[{}]'), 'curly brace (template placeholder?)'),
-    (re.compile(r'^\s*(None|nan|NaN|undefined|null)\s*$|\bNone\b(?!\s+of)|\bundefined\b|\[object'),
+    (re.compile(r'^\s*(None|nan|NaN|undefined|null)\s*$|\bNone\b(?!\s+of|\s*(?:→|->|is|are|of))|\bundefined\b|\[object'),
      'programming value shown to the child'),
     (re.compile(r'</?[a-zA-Z][a-zA-Z0-9]*(\s[^<>]*)?/?>'), 'HTML tag'),
     (re.compile(r'&(lt|gt|amp|nbsp|quot);'), 'HTML entity'),

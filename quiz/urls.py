@@ -16,6 +16,7 @@ urlpatterns = [
     path('practice/<slug:topic>/',                     views.practice_page,          name='practice_page'),
     path('practice/<slug:topic>/next/',                views.practice_next,          name='practice_next'),
     path('practice/<slug:topic>/check/',               views.practice_check,         name='practice_check'),
+    path('practice/<slug:topic>/report/',              views.practice_report,        name='practice_report'),
     path('search/',                                    views.search_page,            name='search'),
     path('search/run/',                                views.search_run,             name='search_run'),
     path('progress/',                                  views.dashboard,              name='progress'),

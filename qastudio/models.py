@@ -94,6 +94,8 @@ class QuestionSample(models.Model):
     lint         = models.JSONField(default=list, blank=True, help_text='[{rule, criterion, severity, lang, message}]')
     proposal     = models.JSONField(null=True, blank=True,
                                     help_text='Reviewer rewrite: what the question should look like (input for a generator fix)')
+    student_reports = models.PositiveIntegerField(default=0, db_index=True,
+                       help_text='Times a student tester flagged this exact question from the practice page')
     stale        = models.BooleanField(default=False,
                                        help_text='The generator now gives a different problem for this seed (code changed)')
     reviewed_by  = models.ForeignKey(User, null=True, blank=True, on_delete=models.SET_NULL, related_name='+')

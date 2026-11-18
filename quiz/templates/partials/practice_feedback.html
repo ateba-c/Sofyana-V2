@@ -305,6 +305,42 @@
   </div>
   {% endif %}
 
+  {% if not sim %}
+  <!-- Student testers: flag this exact question for a grown-up (QA Studio, "🙋 Élèves"). -->
+  <details id="pq-report" class="text-center">
+    <summary class="inline-block cursor-pointer list-none text-xs font-bold text-[var(--text-soft)] hover:text-coral">
+      🚩 {% if lang == 'fr' %}Signaler un problème avec cette question{% else %}Report a problem with this question{% endif %}
+    </summary>
+    <form hx-post="{% url 'quiz:practice_report' topic %}" hx-target="#pq-report" hx-swap="outerHTML"
+          class="mt-2 mx-auto max-w-md rounded-xl border border-coral/30 bg-white p-3 text-left space-y-2">
+      {% csrf_token %}
+      <input type="hidden" name="lang" value="{{ lang }}">
+      <input type="hidden" name="level" value="{{ level }}">
+      {% for code, label in report_reasons %}
+      <label class="flex items-center gap-2 text-sm font-bold text-ink">
+        <input type="radio" name="reason" value="{{ code }}" {% if forloop.first %}checked{% endif %} class="accent-coral"> {{ label }}
+      </label>
+      {% endfor %}
+      <input type="text" name="text" maxlength="300" autocomplete="off"
+             placeholder="{% if lang == 'fr' %}Dis-nous ce qui ne va pas (facultatif){% else %}Tell us what is wrong (optional){% endif %}"
+             class="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm">
+      <p class="text-[11px] font-bold text-[var(--text-soft)]">{% if lang == 'fr' %}N’écris pas ton nom ni d’information personnelle.{% else %}Don’t write your name or anything personal.{% endif %}</p>
+      <button type="submit" class="rounded-lg bg-coral px-4 py-2 text-xs font-black text-white hover:bg-coral-dark">
+        {% if lang == 'fr' %}Envoyer{% else %}Send{% endif %}
+      </button>
+    </form>
+  </details>
+  <script>
+    // Opening the report form pauses the automatic next question.
+    (function () {
+      var r = document.getElementById('pq-report');
+      if (r) r.addEventListener('toggle', function () {
+        if (r.open) { var ex = document.getElementById('pq-explanation'); if (ex && !ex.open) { ex.open = true; } }
+      });
+    })();
+  </script>
+  {% endif %}
+
 </div>
 
 {% if not suggested_action %}

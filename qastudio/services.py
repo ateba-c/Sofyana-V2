@@ -3,6 +3,7 @@ QA Studio operations: scope / permissions, ingestion, votes, generator-change
 detection, queues and export.  Views and management commands go through here.
 """
 from django.db.models import Count, Q
+from django.db.models import F as models_F
 from django.utils import timezone
 
 from quiz.models import Skill
@@ -92,6 +93,8 @@ def _store(skill, level, seed, payload, fp, user):
 
 def refresh(sample):
     """Re-run the generator with the sample's seed. If the output changed, the review no longer applies."""
+    if sample.seed < 0:                   # a student report we could not reproduce: keep what the child saw
+        return False
     try:
         payload = sampling.generate(sample.skill.slug, sample.level, sample.seed)
     except KeyError:
@@ -197,7 +200,52 @@ TABS = {
     'flagged':  [QuestionSample.FLAGGED],
     'approved': [QuestionSample.APPROVED],
     'all':      None,
+    'students': None,          # filtered on student_reports below
 }
+
+REPORT_REASONS = {
+    'wrong_answer': ('La bonne réponse est fausse', 'The right answer is wrong'),
+    'unclear':      ("La question n'est pas claire", 'The question is not clear'),
+    'picture':      ('Le dessin est bizarre ou ne s’affiche pas', 'The picture looks wrong or does not show'),
+    'other':        ('Autre chose', 'Something else'),
+}
+
+
+def _same_question(raw, seen):
+    """Is ``seen`` (as localized for the child) the question ``raw`` produces? Compares what the child saw."""
+    import copy
+    from quiz.labels import localize_problem
+    lang = 'fr' if seen.get('prompt_fr') else 'en'
+    loc = localize_problem(copy.deepcopy(raw), lang)
+    view = lambda q: (q.get('prompt_fr'), q.get('prompt_en'), q.get('correct_answers'),
+                      [c.get('label') for c in q.get('choices') or []], q.get('shape_data'))
+    return view(loc) == view(seen)
+
+
+def student_report(slug, level, seed, payload, user, reason, text=''):
+    """A student tester flags the question they just answered. Never changes approvals or
+    certification (one tap must not hide a skill): it queues the exact question for a human."""
+    skill = Skill.objects.filter(slug=slug).first()
+    if skill is None:
+        return None
+    exact = None
+    if seed is not None:
+        try:
+            regenerated = sampling.generate(slug, level, int(seed))
+            if _same_question(regenerated, payload):
+                exact = regenerated
+        except Exception:
+            exact = None
+    stored = exact if exact is not None else payload
+    fp = sampling.fingerprint(stored)
+    sample = QuestionSample.objects.filter(skill=skill, fingerprint=fp).first()
+    if sample is None:
+        sample = _store(skill, level, int(seed) if exact is not None else -1, stored, fp, None)
+    QuestionSample.objects.filter(pk=sample.pk).update(student_reports=models_F('student_reports') + 1)
+    label = REPORT_REASONS.get(reason, REPORT_REASONS['other'])[0]
+    AuditEntry.objects.create(sample=sample, user=user, action='student_report',
+                              note=(label + (f' — « {text.strip()[:300]} »' if text and text.strip() else '')))
+    return sample
 
 
 def with_ai(qs):
@@ -219,6 +267,8 @@ def queue(skills, tab='todo'):
     if tab == 'ai_clean':         # unreviewed, the AI found nothing: quick human confirmation
         return qs.filter(status=QuestionSample.UNREVIEWED, ai_verdict='clean').order_by(
             'skill__domain__grade', 'skill__order', 'id')
+    if tab == 'students':
+        return qs.filter(student_reports__gt=0).order_by('-student_reports', '-updated_at')
     statuses = TABS.get(tab)
     if statuses:
         qs = qs.filter(status__in=statuses)
