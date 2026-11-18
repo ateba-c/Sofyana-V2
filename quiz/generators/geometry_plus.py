@@ -282,7 +282,7 @@ def g3_net_match_gen(level='easy'):
     random.shuffle(specs)
     i = [s[0] for s in specs].index(kind)
     # bigger nets than the shared _net_panels, letters A–E in order
-    c, boxes = I.panels(len(specs), 128, 128)
+    c, boxes = I.panels(len(specs), 128, 128, reflow=True)
     for (k, v), box in zip(specs, boxes):
         I.draw_net(c, k, box, color, v)
     return _in_order(_letters_mc((f'Quel développement correspond à ce solide ({NAME[kind][0]}) ?', f'Which net matches this solid ({NAME[kind][1]})?'),
@@ -800,7 +800,7 @@ def g3_symmetry_axis_gen(level='easy'):
     blue, red = I.SHADES[I.BLUE][2], I.SHADES[I.RED][2]
     if level == 'easy':
         # which dashed line is an axis of symmetry?
-        c, boxes = I.panels(5, 128, 128)
+        c, boxes = I.panels(5, 128, 128, reflow=True)
         good = random.randrange(5)
         for k, box in enumerate(boxes):
             half = motif(random.randint(3, 4), 3, 4, asymmetric=False)
@@ -839,7 +839,7 @@ def g3_symmetry_axis_gen(level='easy'):
         main = I.grid(6, 5, cell=20, cells=_place(half, 0, 0, blue), axis=('v', 3))
         order = list(range(5))
         random.shuffle(order)
-        c, boxes = I.panels(5, 128, 120)
+        c, boxes = I.panels(5, 128, 120, reflow=True)
         for j, box in zip(order, boxes):
             cells = _place(half, 0, 0, blue)
             cells.update({p: red for p in options[j]})
@@ -1089,7 +1089,7 @@ def g3_congruent_gen(level='easy'):
     order = list(range(5))
     random.shuffle(order)
     # The model sits in the same picture as the options so every square has the same size.
-    c, boxes = I.panels(6, 128, 128, cols=3, letters=[('Modèle', 'Model')] + L5)
+    c, boxes = I.panels(6, 128, 128, cols=3, letters=[('Modèle', 'Model')] + L5, reflow=True)
     tiles = [(m, 4, blue)] + [(opts[j][0], opts[j][1], '#22C55E') for j in order]
     for k, ((cells, g, col), box) in enumerate(zip(tiles, boxes)):
         gw, gh = _size(cells)

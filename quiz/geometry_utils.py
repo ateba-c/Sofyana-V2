@@ -460,7 +460,10 @@ def render_shape(shape: dict, vw: float = 260, vh: float = 185,
                                 l.get('size', 13), l.get('bold', False), l.get('color', '#1E0A3C'),
                                 l.get('transform', ''), l.get('halo', 'white'))
                          for l in shape.get('labels', [])]
-        _reflow_panels(out)
+        if shape.get('reflow'):
+            # Opt-in per generator: detailed choice figures (clocks, nets, base-ten pictures, grids)
+            # get 2 per row; simple ones keep 3 per row so the card stays short on a phone.
+            _reflow_panels(out)
         return out
 
     # ── rectangle / square ──────────────────────────────────────────────────

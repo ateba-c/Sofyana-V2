@@ -150,7 +150,7 @@ def g2_tens_ones_picture_gen(level='easy'):
                 specs.append(v)
         order = list(range(5))
         random.shuffle(order)
-        c, boxes = I.panels(5, 130, 100, cols=3, css_w='max-w-xl')
+        c, boxes = I.panels(5, 130, 100, cols=3, css_w='max-w-xl', reflow=True)
         for j, box in zip(order, boxes):
             tt, oo = specs[j]
             x0, y0, w, h = box

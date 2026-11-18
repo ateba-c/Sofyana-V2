@@ -32,6 +32,7 @@ class Canvas:
     def __init__(self, w=300, h=200, max_h=None, css_w=None):
         self.w, self.h = w, h
         self.max_h, self.css_w = max_h, css_w
+        self.reflow = False      # True: A–E panels are re-laid 2 per row at display (detailed figures)
         self.marks, self.labels = [], []
 
     # primitives ------------------------------------------------------------
@@ -85,6 +86,8 @@ class Canvas:
             d['max_h'] = self.max_h
         if self.css_w:
             d['css_w'] = self.css_w
+        if self.reflow:
+            d['reflow'] = True
         return d
 
 
@@ -250,7 +253,7 @@ def factor_tree(tree, hide=None):
 LETTERS = 'ABCDEFGH'
 
 
-def panels(n, cell_w=110, cell_h=110, cols=None, letters=True, css_w='max-w-lg'):
+def panels(n, cell_w=110, cell_h=110, cols=None, letters=True, css_w='max-w-lg', reflow=False):
     """
     A canvas split into ``n`` boxes (rows of ``cols``), each with a letter under it.
     ``letters`` may also be a list of labels (str or (fr, en)), one per box.
@@ -262,6 +265,7 @@ def panels(n, cell_w=110, cell_h=110, cols=None, letters=True, css_w='max-w-lg')
     names = letters if isinstance(letters, (list, tuple)) else LETTERS
     w, h = cols * cell_w, rows * (cell_h + lab_h)
     c = Canvas(w, h, max_h=min(rows * 150, 300), css_w=css_w)
+    c.reflow = reflow
     boxes = []
     for i in range(n):
         r, k = divmod(i, cols)

@@ -393,7 +393,7 @@ def g4_compare_angles_gen(level='easy'):
         # the trap: the largest angle gets the shortest rays (or the smallest the longest)
         i = degs.index(target)
         rays[i] = 0.65 if want_big else 1.0
-    c, boxes = I.panels(5, 130, 112)
+    c, boxes = I.panels(5, 130, 112, reflow=True)
     for d, r, box in zip(degs, rays, boxes):
         rot = random.choice([0, 10, 20, 30]) if level == 'hard' else 0
         I.draw_angle(c, box, d, ray=min(r, _ray_fit(box, d, rot)), rot=rot)
