@@ -128,6 +128,13 @@ PRIZE_CATALOG = [
 
 # ── Auth forms ────────────────────────────────────────────────────────────────
 
+def _student_of(user):
+    """The practice profile of a signed-in user. Accounts made outside the sign-up form
+    (admin, reviewer, a parent who wants to try) have none; give them an empty one rather
+    than a 500. It holds only avatar, stars and grade."""
+    return Student.objects.get_or_create(user=user)[0]
+
+
 def _parse_grade(raw):
     """'4' → 4 when that grade has content, else None (= all grades)."""
     try:
@@ -602,7 +609,7 @@ def practice_page(request, topic):
         'level':              level,
         'lang':               lang,
         'topic_info':         topic_info,
-        'topic_groups':       _topic_card_groups(request.user.student),
+        'topic_groups':       _topic_card_groups(_student_of(request.user)),
         'levels':             [(lv, LEVEL_NAMES[lv][0], LEVEL_NAMES[lv][1]) for lv in level_seq],
         'resolution_unlocked': resolution_unlocked,
         'locked_notice':      locked_notice,
@@ -818,6 +825,7 @@ def practice_check(request, topic):
     from django.db.models import F
     if correct:
         stars_earned = stars_value
+        _student_of(request.user)
         Student.objects.filter(user=request.user).update(total_stars=F('total_stars') + stars_value)
         student = Student.objects.get(user=request.user)
         sr = student.skill_ratings
@@ -828,7 +836,7 @@ def practice_check(request, topic):
         student.skill_ratings = sr
         student.save(update_fields=['skill_ratings'])
     else:
-        student = Student.objects.get(user=request.user)
+        student = _student_of(request.user)
         sr = student.skill_ratings
         entry = sr.get(topic, {'correct': 0, 'total': 0})
         entry['total'] += 1
@@ -973,7 +981,7 @@ def _check_answer(question, answer):
 @login_required
 def profile_view(request):
     lang    = resolve_lang(request)
-    student = request.user.student
+    student = _student_of(request.user)
     if request.method == 'POST':
         slug = request.POST.get('avatar', '')
         if slug in AVATAR_SLUGS:
@@ -1020,7 +1028,7 @@ def dashboard(request):
         'page_title': 'Progrès' if lang == 'fr' else 'Progress',
         'page_subtitle': "Ton parcours d'apprentissage en maths." if lang == 'fr' else 'Your maths learning journey.',
         'summary_cards': [
-            {'label_en': 'Stars', 'label_fr': 'Étoiles', 'value': request.user.student.total_stars, 'tone': 'amber', 'icon': '⭐'},
+            {'label_en': 'Stars', 'label_fr': 'Étoiles', 'value': _student_of(request.user).total_stars, 'tone': 'amber', 'icon': '⭐'},
             {'label_en': 'Solved', 'label_fr': 'Réponses', 'value': solved, 'tone': 'indigo', 'icon': '🎯'},
             {'label_en': 'Accuracy', 'label_fr': 'Précision', 'value': f"{round(correct / solved * 100) if solved else 0}%", 'tone': 'emerald', 'icon': '📈'},
             {'label_en': 'Best Streak', 'label_fr': 'Meilleure série', 'value': best_streak, 'tone': 'sky', 'icon': '🔥'},
@@ -1123,7 +1131,7 @@ def dashboard(request):
 @login_required
 def prizes_view(request):
     lang = resolve_lang(request)
-    student = request.user.student
+    student = _student_of(request.user)
     unlocked = set(student.unlocked_avatars or [])
     unlocked.add('rocket')
     unlocked.add(student.avatar_slug)
@@ -1164,7 +1172,7 @@ def prizes_view(request):
 @login_required
 def profile_view(request):
     lang = resolve_lang(request)
-    student = request.user.student
+    student = _student_of(request.user)
     unlocked = set(student.unlocked_avatars or [])
     unlocked.add('rocket')
     unlocked.add(student.avatar_slug)
