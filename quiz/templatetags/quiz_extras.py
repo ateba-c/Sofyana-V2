@@ -66,6 +66,12 @@ def md_bold(value):
     result = _re.sub(r'(?<=\d) (?=\d{3}\b)', nb, result)
     result = _re.sub(r'(?<=\d) (?=(?:\$|¢|%|h\b|min\b|s\b|°C|mm\b|cm\b|dm\b|km\b|m\b|g\b|kg\b|mg\b|mL\b|L\b))', nb, result)
     result = _re.sub(r'(?<=\bh) (?=\d)', nb, result)
+    # French typography: the space before ? ! : ; never breaks, and units stay with their number
+    # (« 4 jours », « 3 heures », « 2 semaines »); « fait-il » never splits at the hyphen.
+    result = _re.sub(r' (?=[?!:;](?:\s|$|<))', nb, result)
+    result = _re.sub(r'(?<=\d) (?=(?:jours?|heures?|semaines?|mois|ans|années?|minutes?|secondes?|siècles?|days?|hours?|weeks?|months?|years?|minutes?|seconds?)\b)', nb, result)
+    result = _re.sub(r'(\w)-(il|elle|on|ils|elles|tu|je|t-il|t-elle)\b', lambda m: m.group(1) + '‑' + m.group(2), result)
+    result = _re.sub(r'(?<=\s)([<>=≤≥]) ', lambda m: m.group(1) + nb, result)
     # Keep short bracketed terms on one line: « (9 × 10 000) » must not split into « (9 × » / « 10 000) ».
     result = _re.sub(r'\([^()<>]{1,24}\)', lambda m: f'<span class="whitespace-nowrap">{m.group(0)}</span>', result)
     return mark_safe(result)
