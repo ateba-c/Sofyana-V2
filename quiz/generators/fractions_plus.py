@@ -370,10 +370,16 @@ def g5_fraction_meanings_gen(level='medium'):
                (frac(b, a + b), 'other_part', f'The question is about the {kinds[0][1]}.', f'La question porte sur les {kinds[0][0]}.'),
                (frac(b, a), 'swapped', 'Divide by the whole group.', 'Divise par le groupe entier.'),
                (frac(a + b, a), 'swapped', 'The part goes on top, the whole below.', 'La partie en haut, le tout en bas.')],
-              ('Un groupe complet contient les deux sortes : additionne-les pour le dénominateur.',
-               'One full group holds both kinds: add them for the denominator.'),
-              ([f'Groupe : {a} + {b} = {a + b}', f'{kinds[0][0]} : {a} sur {a + b} = {frac(a, a + b)}'],
-               [f'Group: {a} + {b} = {a + b}', f'{kinds[0][1]}: {a} out of {a + b} = {frac(a, a + b)}']))
+              # a reasoning question: it must not say « add them for the denominator » (the tested step)
+              (f'Combien {"d’" if kinds[2][0][0] in "aeiouéè" else "de "}{kinds[2][0]} y a-t-il dans un petit groupe complet ? '
+               f'Combien sont des {kinds[0][0]} ?',
+               f'How many {kinds[2][1]} are in one small complete group? How many of them are {kinds[0][1]}?'),
+              ([f'Un petit groupe complet : {a} + {b} = {a + b} {kinds[2][0]}.',
+                f'{kinds[0][0].capitalize()} : {a} sur {a + b}, donc {frac(a, a + b)}.',
+                f'Réponse : {frac(a, a + b)}'],
+               [f'One small complete group: {a} + {b} = {a + b} {kinds[2][1]}.',
+                f'{kinds[0][1].capitalize()}: {a} out of {a + b}, so {frac(a, a + b)}.',
+                f'Answer: {frac(a, a + b)}']))
 
 
 # ── G5 · Order fractions with the same numerator ─────────────────────────────

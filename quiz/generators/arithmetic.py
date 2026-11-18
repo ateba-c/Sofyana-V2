@@ -332,7 +332,7 @@ def divide_gen(level='medium'):
         'prompt_fr':     f'Combien font {G(a)} ÷ {b} ?',
         'hint_en':       hint_en,
         'hint_fr':       hint_fr,
-        'shape_data':    _expr_shape(a, b, '÷', level),
+        'shape_data':    _expr_shape(G(a), b, '÷', level),   # « 6 370 » as in the prompt
         'choices':       choices,
         'correct_answers': [str(result)],
         'time_limit':    45 if level == 'easy' else 90,

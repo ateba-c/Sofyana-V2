@@ -337,12 +337,22 @@ def fraction_multiply_gen(level='medium'):
     else:
         simp_fr = f'Étape 3 : {P} et {Q} n’ont pas de diviseur commun autre que 1 : {P}/{Q} est déjà simplifiée.'
         simp_en = f'Step 3: {P} and {Q} have no common factor other than 1: {P}/{Q} is already in simplest form.'
+    # The choices show the product in simplest form only (5/9, never 10/18): when the product
+    # reduces, the prompt and the hint say so. Typed levels accept any equivalent fraction.
+    if g > 1:
+        ask_en, ask_fr = 'Calculate and simplify', 'Calcule et simplifie'
+        hint_en = 'Multiply numerators together and denominators together, then simplify the fraction.'
+        hint_fr = 'Multiplie les numérateurs entre eux et les dénominateurs entre eux, puis simplifie la fraction.'
+    else:
+        ask_en, ask_fr = 'Calculate', 'Calcule'
+        hint_en = 'Multiply numerators together and denominators together.'
+        hint_fr = 'Multiplie les numérateurs entre eux et les dénominateurs entre eux.'
     return {
         'q_type':         'multiple_choice',
-        'prompt_en':      f'Calculate: {a_s} × {b_s}',
-        'prompt_fr':      f'Calcule : {a_s} × {b_s}',
-        'hint_en':        'Multiply numerators together and denominators together.',
-        'hint_fr':        'Multiplie les numérateurs entre eux et les dénominateurs entre eux.',
+        'prompt_en':      f'{ask_en}: {a_s} × {b_s}',
+        'prompt_fr':      f'{ask_fr} : {a_s} × {b_s}',
+        'hint_en':        hint_en,
+        'hint_fr':        hint_fr,
         'shape_data':     _frac_shape(n1, d1, '×', n2, d2),
         'choices':        choices,
         'correct_answers': [rs],
@@ -427,10 +437,12 @@ def fraction_divide_gen(level='medium'):
         hint_fr = f'Partage {a_s} en {w} parts égales : chaque part est-elle plus grande ou plus petite que {a_s} ?'
         hint_en = f'Share {a_s} into {w} equal parts: is each part bigger or smaller than {a_s}?'
         steps_fr = [f'Diviser {a_s} par {w}, c’est partager {a_s} en {w} parts égales.',
-                    f'Chaque 1/{d} est coupé en {w} parts égales : 1/{d} ÷ {w} = 1/{d * w}.',
+                    f'Chaque 1/{d} est coupé en {w} parts égales : l’entier est maintenant coupé en '
+                    f'{d} × {w} = {d * w} parts égales, donc 1/{d} ÷ {w} = 1/{d * w}.',
                     f'{a_s}, c’est {n} fois 1/{d}, donc {n} fois 1/{d * w} : {a_s} ÷ {w} = {n}/{d * w}.']
         steps_en = [f'Dividing {a_s} by {w} means sharing {a_s} into {w} equal parts.',
-                    f'Each 1/{d} is cut into {w} equal parts: 1/{d} ÷ {w} = 1/{d * w}.',
+                    f'Each 1/{d} is cut into {w} equal parts: the whole is now cut into '
+                    f'{d} × {w} = {d * w} equal parts, so 1/{d} ÷ {w} = 1/{d * w}.',
                     f'{a_s} is {n} times 1/{d}, so {n} times 1/{d * w}: {a_s} ÷ {w} = {n}/{d * w}.']
         if n == 1:
             steps_fr = steps_fr[:2]

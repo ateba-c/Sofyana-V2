@@ -414,6 +414,7 @@ def g4_number_line_point_gen(level='easy'):
         'shape_data':       [{
             'type': 'number_line_svg', 'nl_start': start, 'nl_end': end,
             'nl_step': step, 'nl_target': target, 'nl_labels': labels,
+            'nl_group': True,                     # « 12 000 » with a space, like the explanation
         }],
         'choices':          [],
         'pairs':            [],

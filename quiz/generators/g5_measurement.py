@@ -350,7 +350,8 @@ def g5_thermometer_gen(level='easy'):
     if level == 'easy':
         # every mark is numbered (5 by 5)
         min_t, max_t, step, minor = 0, 40, 5, None
-        temp = random.choice(range(0, 41, 5))
+        # never 0 °C on a scale that starts at 0: an empty column could be 0 °C or colder
+        temp = random.choice(range(5, 41, 5))
     elif level == 'medium':
         # numbered every 10, one small mark in between: the reading falls on that small mark
         min_t, max_t, step, minor = 0, 50, 10, 5
@@ -358,7 +359,8 @@ def g5_thermometer_gen(level='easy'):
     elif random.random() < 0.5:
         # winter scale, below zero (decision D2): numbered every 10, small marks every 2
         min_t, max_t, step, minor = -30, 20, 10, 2
-        temp = random.choice([t for t in range(-24, 0, 2) if t % 10])   # not just above the bulb
+        # above or below 0: a scale that goes below zero must not announce a negative answer
+        temp = random.choice([t for t in range(-24, 20, 2) if t % 10])   # not just above the bulb
     else:
         # numbered every 10, small marks every 2: count the small marks
         min_t, max_t, step, minor = 0, 50, 10, 2
@@ -409,5 +411,7 @@ def g5_thermometer_gen(level='easy'):
             f'Réponse : {temp_str}'
         ),
         'correct_answers':  list(dict.fromkeys([temp_str, str(temp), temp_str.replace(' °C', '')])),
-        'answer_type':      'signed' if temp < 0 else 'integer',
+        # Always the ± key (and its note), whatever the sign: showing it only for a negative
+        # reading gave the sign away (visual review).
+        'answer_type':      'signed',
     }

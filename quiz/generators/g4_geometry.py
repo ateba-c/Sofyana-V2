@@ -360,16 +360,25 @@ def g4_quadrilateral_name_gen(level='easy'):
     pool = {'easy': ['square', 'rectangle', 'trapezoid'],
             'medium': _KINDS, 'hard': _KINDS}[level]
     kind = random.choice(pool)
-    # Hard: no helper marks (right-angle squares, tick marks) and a random rotation.
-    marks = level != 'hard'
+    # Hard: only the equal-side tick marks (rhombus vs parallelogram, square vs rectangle stay
+    # decidable); the parallel sides and right angles are judged on the drawing, randomly rotated.
+    marks = True if level != 'hard' else 'sides'
     rotate = random.choice([0, 0, 15, -20, 35, 90]) if level != 'easy' else 0
     note = _precise_note(kind)
+    if marks is True:
+        hint = ('Regarde les côtés parallèles (flèches), les côtés égaux (petits traits) et les angles droits (petits carrés).',
+                'Look at the parallel sides (arrows), equal sides (tick marks) and right angles (small squares).')
+    else:
+        hint = ('Les petits traits montrent les côtés de même longueur. Cherche aussi les coins droits, et les côtés '
+                'opposés qui ne se croiseraient jamais si on les prolongeait (côtés parallèles).',
+                'The tick marks show the sides of the same length. Also look for square corners, and for opposite '
+                'sides that would never meet if you extended them (parallel sides).')
     return {
         'q_type':           'multiple_choice',
         'prompt_fr':        'Quel est le nom le plus précis de ce quadrilatère ?',
         'prompt_en':        'What is the most precise name for this quadrilateral?',
-        'hint_fr':          'Regarde les côtés parallèles (flèches), les côtés égaux (petits traits) et les angles droits (petits carrés).',
-        'hint_en':          'Look at the parallel sides (arrows), equal sides (tick marks) and right angles (small squares).',
+        'hint_fr':          hint[0],
+        'hint_en':          hint[1],
         'show_illustration': True,
         'shape_data':       [{'type': 'quadrilateral', 'kind': kind, 'marks': marks, 'rotate': rotate}],
         'choices':          _tagged_shuffle_mc((QUADS[kind]['fr'], QUADS[kind]['en']), _kind_distractors(kind)),

@@ -230,7 +230,14 @@ def g4_time_units_gen(level='easy'):
     if factor in _CHAIN_HINT:
         hint_fr, hint_en = _CHAIN_HINT[factor][0] + tail_fr, _CHAIN_HINT[factor][1] + tail_en
     else:
-        hint_fr, hint_en = one_fr + '.' + tail_fr, one_en + '.' + tail_en
+        # One step: the unit fact IS what is tested, so the hint asks for it (like g5-mass-convert)
+        # instead of stating it with the operation.
+        de_small = 'd’' if small_fr[0] in 'aeiouh' else 'de '
+        hint_fr = f'Combien {de_small}{small_fr} y a-t-il dans 1 {_sing(big_fr)} ? Et dans {n} {big_fr} ?'
+        hint_en = f'How many {small_en} are in 1 {_sing(big_en)}? And in {n} {big_en}?'
+        if extra:
+            hint_fr += f' N’oublie pas les {extra} {small_fr_x} de plus.'
+            hint_en += f' Do not forget the {extra} extra {small_en_x}.'
     assume_fr, assume_en = _ASSUME.get(factor, ('', ''))
 
     return {

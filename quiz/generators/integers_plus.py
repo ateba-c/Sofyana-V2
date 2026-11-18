@@ -245,10 +245,12 @@ def g6_integer_compare_gen(level='easy'):
     a, b = _pair(level)
     sym = '<' if a < b else '>'
     ctx = random.choice(['plain', 'temp', 'sea']) if level != 'easy' else random.choice(['plain', 'temp'])
-    NB = ' '               # the short bold comparison sits on its own line under the question
+    # The comparison is shown on its own line, large and never split (`statement`, see
+    # partials/data_table.html): in the prompt it wrapped mid-comparison on a phone.
+    NB = '\u00a0'
     if ctx == 'temp':
-        cmp_ = f'**{s(a)}{NB}°C{NB}___{NB}{s(b)}{NB}°C**'
-        p = (f'Quel symbole complète la phrase ?\n\n{cmp_}', f'Which symbol completes the sentence?\n\n{cmp_}')
+        cmp_ = f'{s(a)}{NB}°C{NB}___{NB}{s(b)}{NB}°C'
+        p = ('Quel symbole complète la phrase ?', 'Which symbol completes the sentence?')
     elif ctx == 'sea':
         # a diver is under water (below 0); above the sea it is a gull
         def who(v, first):
@@ -256,12 +258,12 @@ def g6_integer_compare_gen(level='easy'):
             en = ('a diver' if v < 0 else 'a gull') if first else ('another diver' if v < 0 and a < 0 else 'a diver' if v < 0 else 'a gull')
             return fr, en
         wa, wb = who(a, True), who(b, False)
-        cmp_ = f'**{s(a)}{NB}___{NB}{s(b)}**'
-        p = (f'{wa[0].capitalize()} est à {s(a)}{NB}m et {wb[0]} à {s(b)}{NB}m (0{NB}m = niveau de la mer). Quel symbole va entre les deux altitudes ?\n\n{cmp_}',
-             f'{wa[1].capitalize()} is at {s(a)}{NB}m and {wb[1]} at {s(b)}{NB}m (0{NB}m = sea level). Which symbol goes between the two altitudes?\n\n{cmp_}')
+        cmp_ = f'{s(a)}{NB}m{NB}___{NB}{s(b)}{NB}m'
+        p = (f'{wa[0].capitalize()} est à {s(a)}{NB}m et {wb[0]} à {s(b)}{NB}m (0{NB}m = niveau de la mer). Quel symbole va entre les deux altitudes ?',
+             f'{wa[1].capitalize()} is at {s(a)}{NB}m and {wb[1]} at {s(b)}{NB}m (0{NB}m = sea level). Which symbol goes between the two altitudes?')
     else:
-        cmp_ = f'**{s(a)}{NB}___{NB}{s(b)}**'
-        p = (f'Quel symbole va entre ces deux nombres ?\n\n{cmp_}', f'Which symbol goes between these two numbers?\n\n{cmp_}')
+        cmp_ = f'{s(a)}{NB}___{NB}{s(b)}'
+        p = ('Quel symbole va entre ces deux nombres ?', 'Which symbol goes between these two numbers?')
     big, small = max(a, b), min(a, b)
     why_fr = (f'{s(small)} est plus à gauche sur la droite numérique que {s(big)}' +
               (' : entre deux nombres négatifs, celui qui est le plus loin de 0 est le plus petit.' if big < 0 else '.'))
@@ -280,7 +282,7 @@ def g6_integer_compare_gen(level='easy'):
                  ('Imagine les deux nombres sur une droite numérique : le plus à droite est le plus grand.',
                   'Picture both numbers on a number line: the one further right is bigger.'),
                  ([why_fr, f'{s(a)} {sym} {s(b)}'], [why_en, f'{s(a)} {sym} {s(b)}']),
-                 [sym], choices=[by_sym[c] for c in ('<', '=', '>')], answer_type='symbol')
+                 [sym], choices=[by_sym[c] for c in ('<', '=', '>')], answer_type='symbol', statement=cmp_)
 
 
 def g6_integer_order_gen(level='easy'):
@@ -352,7 +354,8 @@ def g6_integer_read_gen(level='easy'):
                   ('Positif', 'Positive') if pos else ('Négatif', 'Negative'),
                   [(('Négatif', 'Negative') if pos else ('Positif', 'Positive'), 'sign', 'Look for a “−” sign in front of the number.', 'Cherche un signe « − » devant le nombre.'),
                    (('Ni l’un ni l’autre', 'Neither'), 'zero', 'Only 0 is neither positive nor negative.', 'Seul 0 n’est ni positif ni négatif.')],
-                  ('Un nombre négatif s’écrit avec le signe « − » ; il est plus petit que 0.', 'A negative number is written with a “−” sign; it is less than 0.'),
+                  ('Place ce nombre sur une droite numérique : est-il à gauche ou à droite de 0 ?',
+                   'Place this number on a number line: is it to the left or to the right of 0?'),
                   (f'{s(n)} est {"plus grand" if pos else "plus petit"} que 0 : il est {"positif" if pos else "négatif"}.',
                    f'{s(n)} is {"greater" if pos else "less"} than 0, so it is {"positive" if pos else "negative"}.'),
                   pad=lambda: random.choice([('Égal à zéro', 'Equal to zero'), ('Positif et négatif à la fois', 'Both positive and negative')]))
@@ -377,7 +380,10 @@ def g6_integer_read_gen(level='easy'):
         return mc(('Laquelle de ces situations se représente par un nombre négatif ?', 'Which of these situations is shown with a negative number?'),
                   lab(correct), [(lab(x), 'above', 'This one is above the reference (zero, the ground or the sea): positive.',
                                   'Celle-ci est au-dessus de la référence (zéro, le sol ou la mer) : nombre positif.') for x in sits if x is not correct],
-                  ('Sous zéro, sous le sol ou sous le niveau de la mer : nombre négatif.', 'Below zero, below ground or below sea level: negative number.'),
+                  ('Pour chaque situation, où est la référence 0 (zéro degré, le sol, le niveau de la mer) ? '
+                   'La situation est-elle au-dessus ou en dessous ?',
+                   'For each situation, where is the reference 0 (zero degrees, the ground, sea level)? '
+                   'Is the situation above it or below it?'),
                   (f'« {lab(correct)[0]} » se note {s(-k)}.', f'“{lab(correct)[1]}” is written {s(-k)}.'),
                   pad=lambda: (lambda m: (f'{m} élèves dans une classe', f'{m} students in a class'))(random.randint(2, 20)))
     sit = random.choice(_SITUATIONS)
@@ -385,7 +391,8 @@ def g6_integer_read_gen(level='easy'):
     v = sit[2] * k
     return typed((f'Écris un nombre entier pour représenter : {sit[0].format(n=N_(k))}.', f'Write an integer for: {sit[1].format(n=N_(k))}.'),
                  ans(v) + ([f'+{v}'] if v > 0 else []), 'signed',
-                 ('Au-dessus de 0 (ou du sol, ou de la mer) : positif. En dessous : négatif.', 'Above 0 (or ground, or sea level): positive. Below: negative.'),
+                 ('Où est la référence 0 dans cette situation ? Es-tu au-dessus ou en dessous ?',
+                  'Where is the reference 0 in this situation? Are you above it or below it?'),
                  (f'{"En dessous" if v < 0 else "Au-dessus"} de la référence, donc {MINUS if v < 0 else ""}{N_(abs(v))}.', f'{"Below" if v < 0 else "Above"} the reference, so {MINUS if v < 0 else ""}{N_(abs(v))}.'))
 
 

@@ -582,7 +582,7 @@ def perimeter_labeled_gen(level='easy'):
         else:  # isosceles
             base = random.randint(3, 20)
             leg  = random.randint(3, 20)
-            while leg == base or base >= 2 * leg:   # triangle inequality
+            while leg == base or not 0.5 * leg <= base <= 1.5 * leg:   # possible, and not a needle when drawn to scale
                 leg = random.randint(3, 20)
             sides = [leg, base, leg]
             svg = [{'type': 'labeled_triangle', 'sides': sides, 'unit': unit}]
@@ -632,7 +632,7 @@ def perimeter_labeled_gen(level='easy'):
         else:  # isosceles
             base = random.randint(5, 50)
             leg  = random.randint(5, 50)
-            while leg == base or base >= 2 * leg:   # triangle inequality
+            while leg == base or not 0.5 * leg <= base <= 1.5 * leg:   # possible, and not a needle when drawn to scale
                 leg = random.randint(5, 50)
             sides = [leg, base, leg]
             svg = [{'type': 'labeled_triangle', 'sides': sides, 'unit': unit}]

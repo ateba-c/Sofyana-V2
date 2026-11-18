@@ -710,7 +710,9 @@ def render_shape(shape: dict, vw: float = 260, vh: float = 185,
                 x1, y1 = P[i]; x2, y2 = P[(i + 1) % 4]
                 return _math.hypot(x2 - x1, y2 - y1)
 
-            both = kind in ('parallelogram', 'rhombus')      # ticks AND arrows on every side
+            # marks == 'sides': only the equal-side ticks (no arrows, no right-angle squares)
+            sides_only = marks == 'sides'
+            both = kind in ('parallelogram', 'rhombus') and not sides_only   # ticks AND arrows on every side
 
             def _side(i):
                 """Endpoints of side i, oriented so that opposite sides run the same way."""
@@ -762,7 +764,13 @@ def render_shape(shape: dict, vw: float = 260, vh: float = 185,
                     d=(f"M {x0 + ax:.1f},{y0 + ay:.1f} L {x0 + ax + bx:.1f},{y0 + ay + by:.1f} "
                        f"L {x0 + bx:.1f},{y0 + by:.1f}")))
 
-            if kind == 'square':
+            if sides_only:
+                if kind in ('square', 'rhombus'):
+                    for i in range(4):
+                        _ticks(i, 1)
+                elif kind in ('rectangle', 'parallelogram'):
+                    _ticks(0, 1); _ticks(2, 1); _ticks(1, 2); _ticks(3, 2)
+            elif kind == 'square':
                 for i in range(4):
                     _ticks(i, 1); _right_angle(i)
             elif kind == 'rectangle':
@@ -1046,12 +1054,20 @@ def render_shape(shape: dict, vw: float = 260, vh: float = 185,
     elif stype == 'labeled_triangle':
         sides    = shape.get('sides', [5, 5, 5])
         unit     = shape.get('unit', 'cm')
-        s_vis    = min(vw - 120, (vh - 44) / (math.sqrt(3) / 2))
-        h_tri    = s_vis * math.sqrt(3) / 2
+        # Drawn to scale (visual review: 36, 36, 9 cm must not look equilateral): sides[1] is
+        # the base, sides[0] runs from the apex down to the left corner, sides[2] back up.
+        L, B, R = (float(v) for v in sides[:3])
+        ax = (L * L - R * R + B * B) / (2 * B) if B else 0.0      # apex abscissa from the left corner
+        ah = math.sqrt(max(L * L - ax * ax, 0.0)) or 1.0         # apex height
+        x_lo, x_hi = min(0.0, ax), max(B, ax)
+        k        = min((vw - 120) / ((x_hi - x_lo) or 1.0), (vh - 44) / ah)
+        h_tri    = ah * k
         cx, cy   = vw / 2, vh / 2 + 6
-        p0 = (cx,            cy - h_tri * 2 / 3)
-        p1 = (cx - s_vis / 2, cy + h_tri / 3)
-        p2 = (cx + s_vis / 2, cy + h_tri / 3)
+        base_y   = cy + h_tri / 3
+        left_x   = cx - (x_lo + x_hi) / 2 * k
+        p0 = (left_x + ax * k, base_y - h_tri)
+        p1 = (left_x,          base_y)
+        p2 = (left_x + B * k,  base_y)
         pts = [p0, p1, p2]
         out['path'] = (f"M {p0[0]:.1f},{p0[1]:.1f} "
                        f"L {p1[0]:.1f},{p1[1]:.1f} "
@@ -1288,7 +1304,12 @@ def render_shape(shape: dict, vw: float = 260, vh: float = 185,
 
         # Full-width line, numbers >= 13 px on a phone, the point sits ON the line at its tick.
         n_ticks  = round((nl_end - nl_start) / nl_step) + 1
+        nl_group = shape.get('nl_group')            # opt-in: « 12 000 », not « 12000 »
+
         def _txt(v):
+            if nl_group and abs(int(v)) >= 10000:
+                s = f'{abs(int(v)):,}'.replace(',', '\u202f')
+                return ('−' if v < 0 else '') + s
             return str(v).replace('-', '−')
         shown = [nl_start + i * nl_step for i in range(n_ticks)
                  if nl_labels is None or nl_start + i * nl_step in nl_labels]

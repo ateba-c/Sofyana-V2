@@ -250,9 +250,10 @@ class MiscTests(SimpleTestCase):
 
     def test_integer_compare_comparison_on_its_own_line(self):
         for level, q in _samples('g6-integer-compare'):
-            self.assertIn('\n\n**', q['prompt_fr'])
-            self.assertTrue(q['prompt_fr'].endswith('**'))
-            self.assertNotIn('___', q['prompt_fr'].split('\n\n')[0])
+            # round 4: the comparison is the separate `statement` line (no-break spaces), not in the prompt
+            self.assertIn('___', q['statement'])
+            self.assertNotIn(' ', q['statement'])
+            self.assertNotIn('___', q['prompt_fr'])
 
 
 class ResolutionTests(SimpleTestCase):

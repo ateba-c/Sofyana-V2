@@ -159,12 +159,8 @@ def squares_gen(level='medium'):
         if random.random() < 0.25:
             bases  = random.sample(range(2, 13), 4)
             pairs  = [{'left': f'{b}²', 'right': str(b * b)} for b in bases]
-            explanation_en = 'Correct pairs:\n' + '\n'.join(
-                f'{p["left"]} = {p["right"]}' for p in pairs
-            )
-            explanation_fr = 'Paires correctes :\n' + '\n'.join(
-                f'{p["left"]} = {p["right"]}' for p in pairs
-            )
+            explanation_en = 'Correct pairs:\n' + '\n'.join(f'{b}² = {b} × {b} = {b * b}' for b in bases)
+            explanation_fr = 'Paires correctes :\n' + '\n'.join(f'{b}² = {b} × {b} = {b * b}' for b in bases)
             return {
                 'q_type':          'mix_match',
                 'prompt_en':       'Match each expression to its value.',

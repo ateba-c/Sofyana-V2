@@ -233,6 +233,18 @@ _RATE_EXTRAS = {
 }
 
 
+def _by_place(a, c):
+    """a × c (c < 10) split by place value: 1 291 × 7 = 7 000 + 1 400 + 630 + 7 = 9 037."""
+    s, parts = str(a), []
+    for k, ch in enumerate(s):
+        if ch != '0':
+            parts.append(int(ch) * 10 ** (len(s) - 1 - k))
+    if len(parts) == 1:
+        return f'{sc.fmt_n(a)} × {c} = {sc.fmt_n(a * c)}'
+    return (f'{sc.fmt_n(a)} × {c} = ' + ' + '.join(f'{sc.fmt_n(p)} × {c}' for p in parts)
+            + ' = ' + ' + '.join(sc.fmt_n(p * c) for p in parts) + f' = {sc.fmt_n(a * c)}')
+
+
 def g6_rate_problem_gen(level='easy'):
     subj_fr, subj_en, v_fr, v_en, th_fr, th_en, pkey, lo, hi = random.choice(sc.RATES)
     rate = random.randint(lo, hi)
@@ -300,18 +312,38 @@ def g6_rate_problem_gen(level='easy'):
     first_en = f"Convert the duration first ({conv_en}), then estimate" if converts else 'Estimate'
     head_fr = f'{conv_fr}. ' if converts else ''
     head_en = f'{conv_en}. ' if converts else ''
+    # Always the estimate, then the steps of the exact product (by place value when × 1 digit).
+    est_fr = f'Estimation : {sc.fmt_n(ra)} × {rc} = {sc.fmt_n(ra * rc)}.'
+    est_en = f'Estimate: {sc.fmt_n(ra)} × {rc} = {sc.fmt_n(ra * rc)}.'
     if count >= 10:
-        expl_fr = f'{head_fr}Estimation : {sc.fmt_n(ra)} × {rc} = {sc.fmt_n(ra * rc)}.\n' + _expl(rate, count, 'fr')
-        expl_en = f'{head_en}Estimate: {sc.fmt_n(ra)} × {rc} = {sc.fmt_n(ra * rc)}.\n' + _expl(rate, count, 'en')
+        expl_fr = f'{head_fr}{est_fr}\n' + _expl(rate, count, 'fr')
+        expl_en = f'{head_en}{est_en}\n' + _expl(rate, count, 'en')
     else:
-        expl_fr = f'{head_fr}{sc.fmt_n(rate)} × {count} = {sc.fmt_n(exact)}'
-        expl_en = f'{head_en}{sc.fmt_n(rate)} × {count} = {sc.fmt_n(exact)}'
+        expl_fr = f'{head_fr}{est_fr}\n{_by_place(rate, count)}'
+        expl_en = f'{head_en}{est_en}\n{_by_place(rate, count)}'
+    if level == 'hard':
+        expl_fr = f'« {extra_fr[1:]} » ne sert pas : on utilise {sc.fmt_n(rate)} {th_fr} {unit_fr} et la durée.\n' + expl_fr
+        expl_en = f'“{extra_en[1:]}” is not needed: use {sc.fmt_n(rate)} {th_en} {unit_en} and the duration.\n' + expl_en
+    expl_fr += f'\nRéponse : {sc.fmt_n(exact)} {th_fr}'
+    expl_en += f'\nAnswer: {sc.fmt_n(exact)} {th_en}'
+    if level == 'hard':
+        # Open questions: the child picks the useful data and builds the calculation (no
+        # conversion given, no « calcule a × n », no « one fact is not needed »).
+        ask_conv_fr = f' Combien {nb_units_fr} y a-t-il dans {per_fr} ?' if converts else ''
+        ask_conv_en = f' How many {unit_pl_en} are there in {per_en}?' if converts else ''
+        hint_fr = (f'Quelle donnée dit combien {de_th} il y a {unit_fr} ?{ask_conv_fr} '
+                   'Toutes les données sont-elles utiles ? Estime le résultat avant de calculer.')
+        hint_en = (f'Which fact tells how many {th_en} there are {unit_en}?{ask_conv_en} '
+                   'Are all the facts useful? Estimate the result before you calculate.')
+    else:
+        hint_fr = f"{first_fr} le résultat, puis calcule {sc.fmt_n(rate)} × {count}."
+        hint_en = f"{first_en} the result, then compute {sc.fmt_n(rate)} × {count}."
     return {
         'q_type': 'text_input', 'answer_type': 'integer',
         'prompt_fr': f"{story_fr}{extra_fr} Combien {de_th} en **{per_fr}** exactement ?",
         'prompt_en': f"{story_en}{extra_en} Exactly how many {th_en} in **{per_en}**?",
-        'hint_fr': f"{first_fr} le résultat, puis calcule {sc.fmt_n(rate)} × {count}." + (" Une des données ne sert pas." if level == 'hard' else ''),
-        'hint_en': f"{first_en} the result, then compute {sc.fmt_n(rate)} × {count}." + (" One of the facts is not needed." if level == 'hard' else ''),
+        'hint_fr': hint_fr,
+        'hint_en': hint_en,
         'show_illustration': False, 'shape_data': [], 'choices': [], 'pairs': [],
         'explanation_en': expl_en,
         'explanation_fr': expl_fr,

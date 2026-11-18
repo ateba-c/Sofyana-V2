@@ -168,14 +168,23 @@ def _stack(level):
     return counts
 
 
-def _stack_fr(c):
-    parts = [f"{n} billet{'s' if n > 1 else ''} de {b} $" for b, n in c.items() if n]
-    return ', '.join(parts[:-1]) + (' et ' if len(parts) > 1 else '') + parts[-1]
+def _stack_nb(c, lang):
+    """« 2 billets de 100 $, 1 billet de 50 $ et … » where each group of bills never splits across lines."""
+    nb = '\u00a0'
+    if lang == 'fr':
+        parts = [f"{n} billet{'s' if n > 1 else ''} de {b} $".replace(' ', nb) for b, n in c.items() if n]
+        last = ' et '
+    else:
+        parts = [f"{n} ${b} bill{'s' if n > 1 else ''}".replace(' ', nb) for b, n in c.items() if n]
+        last = ' and '
+    return ', '.join(parts[:-1]) + (last if len(parts) > 1 else '') + parts[-1]
 
 
-def _stack_en(c):
-    parts = [f"{n} ${b} bill{'s' if n > 1 else ''}" for b, n in c.items() if n]
-    return ', '.join(parts[:-1]) + (' and ' if len(parts) > 1 else '') + parts[-1]
+def _stack_line(who, c, lang):
+    """One bullet: « Inès : 2 billets de 100 $, 1 billet de 50 $ et … »."""
+    if lang == 'fr':
+        return f'{who}\u00a0: {_stack_nb(c, lang)}'
+    return f'{who}: {_stack_nb(c, lang)}'
 
 
 def _total(c):
@@ -192,8 +201,8 @@ def g6_money_compare_gen(level='easy'):
     if level == 'easy':
         return {
             'q_type': 'text_input', 'answer_type': 'money',
-            'prompt_fr': f"{who_a} a {_stack_fr(a)}. Quelle somme d'argent cela fait-il ?",
-            'prompt_en': f"{who_a} has {_stack_en(a)}. How much money is that?",
+            'prompt_fr': f"{who_a} a {_stack_nb(a, 'fr')}. Quelle somme d'argent cela fait-il ?",
+            'prompt_en': f"{who_a} has {_stack_nb(a, 'en')}. How much money is that?",
             'hint_fr': 'Multiplie chaque sorte de billet par son nombre, puis additionne.',
             'hint_en': 'Multiply each kind of bill by how many there are, then add.',
             'show_illustration': False, 'shape_data': [], 'choices': [], 'pairs': [],
@@ -208,10 +217,16 @@ def g6_money_compare_gen(level='easy'):
         who_b, _ = sc.pick_actor()
     ta, tb = _total(a), _total(b)
     sym = '<' if ta < tb else '>' if ta > tb else '='
+    NB = '\u00a0'
     return {
         'q_type': 'text_input', 'answer_type': 'symbol',
-        'prompt_fr': f"{who_a} a {_stack_fr(a)}. {who_b} a {_stack_fr(b)}. Compare les deux sommes : **l'argent {sc.de(who_a)}** ⬜ **l'argent {sc.de(who_b)}**. Écris <, > ou =.",
-        'prompt_en': f"{who_a} has {_stack_en(a)}. {who_b} has {_stack_en(b)}. Compare the two amounts: **{who_a}'s money** ⬜ **{who_b}'s money**. Type <, > or =.",
+        # The bills are listed one child per line (a 6-line paragraph was hard to read), and the
+        # comparison « Inès ⬜ Kenji » sits alone on its own line; « <, > ou = » never splits.
+        'prompt_fr': f"Qui a le plus d'argent ? Compare les deux sommes et écris <,{NB}>{NB}ou{NB}= dans la case.",
+        'prompt_en': f"Who has more money? Compare the two amounts and type <,{NB}>{NB}or{NB}= in the box.",
+        'bullets': [(_stack_line(who_a, a, 'fr'), _stack_line(who_a, a, 'en')),
+                    (_stack_line(who_b, b, 'fr'), _stack_line(who_b, b, 'en'))],
+        'statement': f'{who_a}{NB}⬜{NB}{who_b}',
         'hint_fr': "Calcule d'abord chaque somme (nombre de billets × valeur), puis compare les totaux.",
         'hint_en': 'Work out each total first (number of bills × value), then compare.',
         'show_illustration': False, 'shape_data': [], 'choices': [], 'pairs': [],

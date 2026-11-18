@@ -313,8 +313,15 @@ def g6_volume_units_gen(level='easy'):
         return typed((f'Une boîte mesure {a} cm de long, {b} cm de large et {h} cm de haut. Quel est son volume en cm³ ?',
                       f'A box is {a} cm long, {b} cm wide and {h} cm high. What is its volume in cm³?'),
                      [f'{a * b * h} cm³', f'{a * b * h} cm3', str(a * b * h)], 'integer',
-                     ('Volume = longueur × largeur × hauteur.', 'Volume = length × width × height.'),
-                     (f'{a} × {b} × {h} = {a * b * h} cm³', f'{a} × {b} × {h} = {a * b * h} cm³'))
+                     # the hint makes the child build the volume with 1 cm cubes; it never states the formula
+                     ('Combien de petits cubes de 1 cm couvrent le fond de la boîte ? Combien de couches de cubes faut-il pour la remplir ?',
+                      'How many 1 cm cubes cover the bottom of the box? How many layers of cubes fill it?'),
+                     ([f'Le fond : {a} × {b} = {a * b} petits cubes de 1 cm³.',
+                       f'Il y a {h} couches : {a * b} × {h} = {a * b * h} cubes.',
+                       f'Réponse : {a * b * h} cm³'],
+                      [f'The bottom: {a} × {b} = {a * b} small 1 cm³ cubes.',
+                       f'There are {h} layers: {a * b} × {h} = {a * b * h} cubes.',
+                       f'Answer: {a * b * h} cm³']))
     # Hard: real conversions (never « 9 dm³ = ? L », a copy of the given number), and hints that
     # make the child find the equivalence instead of stating it.
     kind = pick(['cm3-l', 'l-cm3', 'box-ml', 'dm3-cm3', 'box-l'])
@@ -465,11 +472,31 @@ def g6_protractor_gen(level='easy'):
                'Puis compare avec une ligne droite (un angle plat).',
                'Compare with the corner of a sheet of paper (a right angle): is the angle smaller, the same or bigger? '
                'Then compare with a straight line (a straight angle).'),
-              ((f'L’angle est {"plus petit qu’un angle droit (aigu)" if d < 90 else "plus grand qu’un angle droit (obtus)" if d > 90 else "un angle droit"}'
-                + (f' : il mesure environ {d}°.' if d != 90 else ' : 90°.')),
-               (f'The angle is {"smaller than a right angle (acute)" if d < 90 else "bigger than a right angle (obtuse)" if d > 90 else "a right angle"}'
-                + (f': it is about {d}°.' if d != 90 else ': 90°.'))),
+              ([f'L’angle est {"plus petit qu’un angle droit (aigu)" if d < 90 else "plus grand qu’un angle droit (obtus)" if d > 90 else "un angle droit"}.',
+                _ESTIMATE_WHY[d][0], f'Réponse : environ {d}°'],
+               [f'The angle is {"smaller than a right angle (acute)" if d < 90 else "bigger than a right angle (obtuse)" if d > 90 else "a right angle"}.',
+                _ESTIMATE_WHY[d][1], f'Answer: about {d}°']),
               shape=c.shape())
+
+
+# Benchmarks that decide between the close options (30/45/60, 120/135/150/170): half a
+# right angle is 45°, a right angle and a half is 135°, a straight angle is 180°.
+_ESTIMATE_WHY = {
+    30:  ('La moitié d’un angle droit fait 45°. L’angle est nettement plus petit que cette moitié : environ 30°, pas 45° ni 60°.',
+          'Half a right angle is 45°. The angle is clearly smaller than that half: about 30°, not 45° or 60°.'),
+    45:  ('L’angle coupe un angle droit exactement en deux moitiés égales : la moitié de 90°, c’est 45°.',
+          'The angle cuts a right angle into two equal halves: half of 90° is 45°.'),
+    60:  ('La moitié d’un angle droit fait 45°. L’angle est plus grand que cette moitié, mais plus petit qu’un angle droit : environ 60°.',
+          'Half a right angle is 45°. The angle is bigger than that half, but smaller than a right angle: about 60°.'),
+    90:  ('Ses deux côtés forment un coin comme celui d’une feuille : 90°.',
+          'Its two arms make a corner like the corner of a sheet of paper: 90°.'),
+    120: ('Il dépasse l’angle droit d’un petit morceau, moins que la moitié d’un angle droit (90° + 45° = 135°) : 90° + 30° = 120°.',
+          'It goes past the right angle by a small piece, less than half a right angle (90° + 45° = 135°): 90° + 30° = 120°.'),
+    135: ('C’est un angle droit plus la moitié d’un angle droit : 90° + 45° = 135°.',
+          'It is a right angle plus half a right angle: 90° + 45° = 135°.'),
+    150: ('Il dépasse 90° + 45° = 135°, mais il manque encore environ 30° pour faire un angle plat : 180° − 30° = 150° (pas 170°, presque plat).',
+          'It is more than 90° + 45° = 135°, but about 30° is still missing to make a straight angle: 180° − 30° = 150° (not 170°, almost flat).'),
+}
 
 
 # ── G3 · Balance scale and masses ────────────────────────────────────────────

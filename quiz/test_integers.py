@@ -78,7 +78,7 @@ class IntegerGeneratorTests(SimpleTestCase):
         for level in LEVELS:
             for _ in range(200):
                 q = ip.g6_integer_compare_gen(level)
-                a, b = [int(v.replace('−', '-')) for v in re.findall(r'(−?\d+)(?: °C| m)? ___ (−?\d+)', q['prompt_fr'])[-1]]
+                a, b = [int(v.replace('−', '-')) for v in re.findall(r'(−?\d+)(?:\s°C|\sm)?\s___\s(−?\d+)', q['statement'])[-1]]
                 self.assertEqual(q['correct_answers'][0], '<' if a < b else '>')
 
     def test_order_is_sorted(self):

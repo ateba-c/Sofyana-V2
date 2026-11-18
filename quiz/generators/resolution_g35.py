@@ -522,6 +522,14 @@ def temperature_change(grade):
         'La baisse est la différence entre les deux températures.', 'The drop is the difference between the two temperatures.')
 
 
+def temperature_change_signed(grade):
+    """temperature_change for g5-thermometer: every card of that skill shows the ± key (the
+    thermometer cards always do), so its presence never tells the sign of the answer."""
+    q = temperature_change(grade)
+    q['answer_type'] = 'signed'
+    return q
+
+
 _SOLIDS = [('cube', 'cube', 6, 8, 12), ('prisme à base triangulaire', 'triangular prism', 5, 6, 9),
            ('pyramide à base carrée', 'square pyramid', 5, 5, 8), ('prisme à base rectangulaire', 'rectangular prism', 6, 8, 12),
            ('pyramide à base triangulaire', 'triangular pyramid', 4, 4, 6), ('prisme à base pentagonale', 'pentagonal prism', 7, 10, 15)]
@@ -598,7 +606,7 @@ FAMILIES_G35 = {
     'g5-mass-convert':     (5, [mass_story]),
     'g5-elapsed-time':     (5, [schedule]),
     'g5-temperature':      (5, [temperature_change]),
-    'g5-thermometer':      (5, [temperature_change]),
+    'g5-thermometer':      (5, [temperature_change_signed]),
     'g5-large-integer':    (5, [inventory, measurements]),
     'g5-number-line':      (5, [measurements]),
     'g5-arithmetic-mean':  (5, [mean_scores]),

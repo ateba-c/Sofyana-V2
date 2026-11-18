@@ -149,7 +149,7 @@ def g4_line_graph_gen(level='easy'):
     elif kind == 'plant':
         xs = [(f'S{k + 1}', f'W{k + 1}') for k in range(n)]
         full = [(f'semaine {k + 1}', f'week {k + 1}') for k in range(n)]
-        unit, step, every = 'cm', 1, 5
+        unit, step, every = 'cm', 1, 2      # a number every 2 cm: « 8 » is read, not counted
         what = ('la hauteur d’une plante, semaine après semaine', 'the height of a plant, week by week')
         on = [(f'à la semaine {k + 1}', f'in week {k + 1}') for k in range(n)]
         ask_one = [(f'Quelle était la hauteur de la plante {o[0]} ?', f'How tall was the plant {o[1]}?') for o in on]
@@ -256,7 +256,8 @@ def g3_tally_table_gen(level='easy'):
     pic = _raw_data_pic(items)
     if level == 'easy':
         i = random.randrange(3)
-        return typed((f'Combien y a-t-il de {kinds[i][1]} {kinds[i][0]} ?', f'How many {kinds[i][2]} {kinds[i][0]} are there?'),
+        # no-break space: the emoji and « ? » never wrap alone onto the next line
+        return typed((f'Combien y a-t-il de {kinds[i][1]}\u00a0{kinds[i][0]} ?', f'How many {kinds[i][2]}\u00a0{kinds[i][0]} are there?'),
                      [counts[i]], 'integer',
                      ('Pointe chaque objet avec ton doigt et barre-le dans ta tête pour ne pas le compter deux fois.',
                       'Touch each object and cross it off in your head so you do not count it twice.'),

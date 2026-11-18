@@ -896,8 +896,11 @@ def protractor(degrees, base_left=False, show_inner=False, color=RED):
     A protractor with an angle whose vertex is at the centre. One ray lies on the 0° line
     (right side, or left side when ``base_left``). Outer scale counts from the right.
     """
-    R = 156
-    c = Canvas(2 * R + 24, R + 40, max_h=150, css_w='max-w-md')
+    # Visual review: numbers ≥ 12 px on a phone and not touching each other. A bigger radius
+    # (190, was 156) spreads the numbers along the arc; max_h 240 (was 150) lets the
+    # protractor use the full card width.
+    R = 190
+    c = Canvas(2 * R + 24, R + 40, max_h=240, css_w='max-w-md')
     cx, cy = R + 12, R + 22
     c.path(f'M {cx - R},{cy} A {R},{R} 0 0,1 {cx + R},{cy} Z', fill='#EFF6FF', stroke=INK, sw=1.8)
     for d in range(0, 181):
@@ -907,20 +910,25 @@ def protractor(degrees, base_left=False, show_inner=False, color=RED):
         c.line(cx + R * cos, cy - R * sin, cx + (R - ln) * cos, cy - (R - ln) * sin, color=INK, sw=1 if d % 10 else 1.4)
         if d % 10 == 0:
             # numbers written along the arc, as on a real protractor
-            tx, ty = cx + (R - 26) * cos, cy - (R - 26) * sin
-            c.text(tx, ty + 4.5, str(d), size=13, bold=True)
+            tx, ty = cx + (R - 25) * cos, cy - (R - 25) * sin
+            c.text(tx, ty + 5.5, str(d), size=15, bold=True)
             c.labels[-1]['transform'] = f'rotate({90 - d} {_r(tx)} {_r(ty)})'
             if show_inner:
-                tx, ty = cx + (R - 46) * cos, cy - (R - 46) * sin
-                c.text(tx, ty + 4, str(180 - d), size=12, bold=True, color='#64748B')
+                tx, ty = cx + (R - 45) * cos, cy - (R - 45) * sin
+                c.text(tx, ty + 5, str(180 - d), size=14.5, bold=True, color='#64748B')
                 c.labels[-1]['transform'] = f'rotate({90 - d} {_r(tx)} {_r(ty)})'
     c.line(cx - R, cy, cx + R, cy, color=INK, sw=1.4)
     c.dot(cx, cy, r=3.5, fill=INK)
     start = 180 if base_left else 0
     end = 180 - degrees if base_left else degrees
+    # Each arm stops before the ring of numbers and starts again across the ticks: the
+    # number it points to stays fully visible (visual review: « 130 » hidden under the arm).
+    gap_in = R - (58 if show_inner else 37)
     for d in (start, end):
         a = math.radians(d)
-        c.line(cx, cy, cx + (R + 14) * math.cos(a), cy - (R + 14) * math.sin(a), color=color, sw=3)
+        cos, sin = math.cos(a), math.sin(a)
+        c.line(cx, cy, cx + gap_in * cos, cy - gap_in * sin, color=color, sw=3)
+        c.line(cx + (R - 15) * cos, cy - (R - 15) * sin, cx + (R + 14) * cos, cy - (R + 14) * sin, color=color, sw=3)
     lo, hi_ = sorted((start, end))
     c.arc(cx, cy, 26, lo, hi_, stroke=color, sw=2.5)
     return c.shape()
@@ -1043,7 +1051,7 @@ def line_graph(xlabels, vals, step=None, unit='', color=RED, label_every=None):
     while v <= top:
         y = gy + gh - gh * v / top
         labelled = v % label_every == 0
-        c.line(gx, y, gx + gw, y, color='#CBD5E1' if labelled else '#E2E8F0', sw=1, opacity=1)
+        c.line(gx, y, gx + gw, y, color='#94A3B8' if labelled else '#CBD5E1', sw=1.2 if labelled else 1, opacity=1)   # visible at phone size
         if labelled:
             c.text(gx - 6, y + 5, f'{v}', size=14, bold=True, anchor='end')
         v += step

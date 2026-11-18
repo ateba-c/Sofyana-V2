@@ -1,4 +1,5 @@
 {# Data shown under a prompt (already localized): `table` = {headers: [str], rows: [[str]]}, or `bullets` = [str]. #}
+{# `question.statement` (optional, language-neutral, e.g. « −4 °C ___ 4 °C ») sits alone on its own line under the data, large, never split. #}
 {% if table and table.rows %}
 <div class="rounded-xl border border-slate-200 overflow-hidden mb-2">
   <table class="w-full text-sm">
@@ -29,4 +30,7 @@
   <li class="flex gap-2 text-sm font-bold text-ink"><span class="text-brand">•</span><span>{{ b }}</span></li>
   {% endfor %}
 </ul>
+{% endif %}
+{% if question.statement %}
+<p class="mb-2 text-center text-2xl font-black text-ink whitespace-nowrap">{{ question.statement }}</p>
 {% endif %}

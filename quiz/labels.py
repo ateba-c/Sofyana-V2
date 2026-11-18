@@ -192,6 +192,8 @@ def localize_problem(q, lang):
         }
     if isinstance(q.get('bullets'), list):
         q['bullets'] = [_cell(b, lang) for b in q['bullets']]
+    if isinstance(q.get('statement'), (list, tuple)):       # the line shown alone under the prompt
+        q['statement'] = _cell(q['statement'], lang)
     if q.get('q_type') == 'mix_match' and q.get('pairs'):
         q['correct_answers'] = [p['right'] for p in q['pairs']]
     elif q.get('q_type') in ('ordering', 'sorting') and q.get('items'):

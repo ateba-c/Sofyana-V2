@@ -165,11 +165,15 @@ def g2_tens_ones_picture_gen(level='easy'):
                 c.rect(x + col * (unit + 3), y0 + 4 + 10 * unit - (row + 1) * (unit + 3) + 3, unit, unit,
                        fill=I.SHADES[I.BLUE][0], stroke=I.INK, sw=1.1)
         i = order.index(0)
-        return mc((f'Quelle image montre le nombre **{n}** ?', f'Which picture shows the number **{n}**?'),
-                  L5[i], [x for x in L5 if x != L5[i]],
-                  ('Une barre = 10. Un petit cube = 1.', 'A rod = 10. A small cube = 1.'),
-                  (f'{n} = {t} dizaines et {o} unités : image {L5[i]}.', f'{n} = {t} tens and {o} ones: picture {L5[i]}.'),
-                  shape=c.shape())
+        q = mc((f'Quelle image montre le nombre **{n}** ?', f'Which picture shows the number **{n}**?'),
+               L5[i], [x for x in L5 if x != L5[i]],
+               ('Une barre = 10. Un petit cube = 1.', 'A rod = 10. A small cube = 1.'),
+               (f'{n} = {t} dizaines et {o} unité{"s" if o > 1 else ""} : image {L5[i]}.',
+                f'{n} = {t} tens and {o} one{"s" if o != 1 else ""}: picture {L5[i]}.'),
+               shape=c.shape())
+        # The buttons are letters naming the pictures: list them A, B, C, D, E like the pictures.
+        q['choices'].sort(key=lambda ch: ch.get('label') or ch.get('label_fr') or '')
+        return q
     hundreds = 0 if level == 'easy' else random.randint(1, 3)
     t, o = random.randint(1, 9), random.randint(0, 9)
     n = hundreds * 100 + t * 10 + o

@@ -257,6 +257,48 @@ def _actor_activity(start=None, dur=None):
 
 # ── Grade 3: "what time will it be in N minutes?" ────────────────────────────
 
+def _steps_via_hour(start, delta, sign):
+    """Explanation lines for start ± delta on a 12-hour face, hours first, then the minutes;
+    when the minutes cross an hour, the step goes through the full hour (9 h 15 − 50 min:
+    9 h 15 − 15 min = 9 h 00, then 9 h 00 − 35 min = 8 h 25). Returns (steps_fr, steps_en)."""
+    op = '+' if sign > 0 else '−'
+    fr, en = [], []
+    hours, mins = divmod(delta, 60)
+    t = start
+    if hours:
+        nxt = t + sign * hours * 60
+        fr.append(f'{_fmt12(t)} {op} {_dur(hours * 60)} = {_fmt12(nxt)}')
+        en.append(f'{_en12(t)} {op} {_dur_en(hours * 60)} = {_en12(nxt)}')
+        t = nxt
+    if not mins:
+        return fr, en
+    m0 = t % 60
+    if sign > 0 and m0 + mins > 60:
+        first = 60 - m0                              # up to the full hour
+    elif sign < 0 and 0 < m0 < mins:
+        first = m0                                   # down to the full hour
+    else:
+        first = None
+    if first:
+        mid = t + sign * first
+        rest = mins - first
+        fr += [f'{_fmt12(t)} {op} {first} min = {_fmt12(mid)} (l’heure juste)',
+               f'{_fmt12(mid)} {op} {rest} min = {_fmt12(mid + sign * rest)}']
+        en += [f'{_en12(t)} {op} {_dur_en(first)} = {_en12(mid)} (the full hour)',
+               f'{_en12(mid)} {op} {_dur_en(rest)} = {_en12(mid + sign * rest)}']
+    elif sign < 0 and m0 == 0:
+        # 8 h 00 − 30 min: borrow the hour, 8 h 00 = 7 h 60
+        h_before = _fmt12(t - 60)[:-2]               # « 7 h »
+        fr += [f'{_fmt12(t)}, c’est {h_before}60 (1 h = 60 min).',
+               f'{h_before}60 {op} {mins} min = {_fmt12(t - mins)}']
+        en += [f'{_en12(t)} is {_en12(t - 60)[:-3]} o’clock + 60 minutes, and 60 − {mins} = {60 - mins}.',
+               f'{_en12(t)} {op} {_dur_en(mins)} = {_en12(t - mins)}']
+    else:
+        fr.append(f'{_fmt12(t)} {op} {mins} min = {_fmt12(t + sign * mins)}')
+        en.append(f'{_en12(t)} {op} {_dur_en(mins)} = {_en12(t + sign * mins)}')
+    return fr, en
+
+
 def g3_clock_later_gen(level='easy'):
     if level == 'easy':
         now = _pick_now(30, 1, 11)          # 12-h face, morning-ish hours 1 → 11
@@ -293,8 +335,7 @@ def g3_clock_later_gen(level='easy'):
         (target + 30, 'wrong_minutes', 'Count the minutes carefully, 5 by 5.',
          'Compte bien les minutes, 5 par 5.'),
     ]
-    op_fr = '+' if later else '−'
-    op_en = op_fr
+    steps_fr, steps_en = _steps_via_hour(now, delta, sign)
     if delta % 60 == 0:
         what_fr, what_en = 'les heures', 'the hours'
     elif delta < 60:
@@ -315,13 +356,13 @@ def g3_clock_later_gen(level='easy'):
         'pairs':           [],
         'explanation_en': (
             f'Step 1: The clock shows {_en12(now)}.\n'
-            f'Step 2: {_en12(now)} {op_en} {dur_en} = {_en12(target)}\n'
-            f'Answer: {_en12(target)}'
+            + ''.join(f'Step {i + 2}: {t}\n' for i, t in enumerate(steps_en))
+            + f'Answer: {_en12(target)}'
         ),
         'explanation_fr': (
             f"Étape 1 : L'horloge indique {_fmt12(now)}.\n"
-            f'Étape 2 : {_fmt12(now)} {op_fr} {dur} = {correct}\n'
-            f'Réponse : {correct}'
+            + ''.join(f'Étape {i + 2} : {t}\n' for i, t in enumerate(steps_fr))
+            + f'Réponse : {correct}'
         ),
         'correct_answers': [correct],
     }
@@ -356,15 +397,7 @@ def g4_clock_back_gen(level='easy'):
                      f"At what time does it end?")
         op = '+'
     sign = -1 if back else 1
-    hours, mins = divmod(delta, 60)
-    mid = now + sign * hours * 60
-    steps_fr, steps_en = [], []
-    if hours:
-        steps_fr.append(f'{_fmt12(now)} {op} {hours} h = {_fmt12(mid)}')
-        steps_en.append(f"{_en12(now)} {op} {_dur_en(hours * 60)} = {_en12(mid)}")
-    if mins:
-        steps_fr.append((f'{_fmt12(mid)} ' if not hours else '') + f'{op} {mins} min = {_fmt12(target)}')
-        steps_en.append((f'{_en12(mid)} ' if not hours else '') + f'{op} {_dur_en(mins)} = {_en12(target)}')
+    steps_fr, steps_en = _steps_via_hour(now, delta, sign)
     # The face shows no AM/PM: give (and accept) both readings, e.g. 7 h 40 or 19 h 40.
     h12 = (target // 60) % 12
     other = (target % (12 * 60)) + 12 * 60 if h12 else None

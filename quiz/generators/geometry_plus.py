@@ -911,13 +911,20 @@ def g3_symmetry_axis_gen(level='easy'):
                 ['3 lines go through two opposite corners.', '3 lines join the midpoints of two opposite sides.',
                  '3 + 3 = 6 lines of symmetry']),
     }[key]
+    if len(pts) % 2:
+        # Triangles and the pentagon have no opposite corners: a fold goes from a corner to the
+        # middle of the opposite side (no diagonals, no midpoint-to-midpoint folds).
+        hint = ('Essaie de plier d’un sommet jusqu’au milieu du côté opposé, pour chaque sommet. '
+                'Les deux moitiés se superposent-elles ? Il peut y en avoir 0.',
+                'Try folding from a corner to the middle of the opposite side, for each corner. '
+                'Do both halves match? There may be none.')
+    else:
+        hint = ('Essaie chaque pli possible : les diagonales et les lignes qui joignent les milieux des côtés. '
+                'Les deux moitiés se superposent-elles ? Il peut y en avoir 0.',
+                'Try every possible fold: the diagonals and the lines joining the midpoints of the sides. '
+                'Do both halves match? There may be none.')
     return typed(('Combien d’axes de symétrie a cette figure ?', 'How many lines of symmetry does this shape have?'),
-                 [axes], 'integer',
-                 ('Essaie chaque pli possible : les diagonales et les lignes qui joignent les milieux des côtés. '
-                  'Les deux moitiés se superposent-elles ? Il peut y en avoir 0.',
-                  'Try every possible fold: the diagonals and the lines joining the midpoints of the sides. '
-                  'Do both halves match? There may be none.'),
-                 why, shape=c.shape())
+                 [axes], 'integer', hint, why, shape=c.shape())
 
 
 def _dir_words(dx, dy):

@@ -17,6 +17,17 @@ def _cap(t):
     return t[0].upper() + t[1:]
 
 
+def _de_fr(s):
+    """« de » + a subject, with the contractions: du bateau, des…, de la roulotte, de l’exposition, de Saint-Marc."""
+    if s.startswith('le '):
+        return 'du ' + s[3:]
+    if s.startswith('les '):
+        return 'des ' + s[4:]
+    if s.startswith(('la ', "l'", 'l’')):
+        return 'de ' + s
+    return sc.de(s)
+
+
 def _qty(n, unit, lang):
     """52 647 $ (fr) / $52 647 (en) / 900 kg / 5 000 visitors."""
     if unit == '$':
@@ -167,17 +178,18 @@ def g6_comparative_phrase_gen(level='easy'):
         who_fr = f"{Art_fr} est plus {adj_fr} pour {b_fr} que pour {a_fr} : l'écart est de {D_fr}."
         who_en = f"The {s['attr_en']} is {adj_en} for {b_en} than for {a_en}: the difference is {D_en}."
     if mode == 'times':
-        step_fr = (f"On connaît {a_fr} : on multiplie par {diff} pour trouver {b_fr}." if not inverted else
-                   f"On connaît {b_fr}, le plus {grand} : on divise par {diff} pour trouver {a_fr}.")
+        step_fr = (f"On connaît la valeur {_de_fr(a_fr)} : on multiplie par {diff} pour trouver celle {_de_fr(b_fr)}."
+                   if not inverted else
+                   f"On connaît la valeur {_de_fr(b_fr)}, la plus grande : on divise par {diff} pour trouver celle {_de_fr(a_fr)}.")
         step_en = (f"We know {a_en}: multiply by {diff} to find {b_en}." if not inverted else
                    f"We know {b_en}, the larger one: divide by {diff} to find {a_en}.")
     else:
         ask_bigger = (mode == 'more') != inverted          # is the unknown the larger value?
         if ask_bigger:
-            step_fr = f"{_cap(ask_fr)} a la plus {grand} valeur : on part de {known_fr} et on ajoute l'écart."
+            step_fr = f"{_cap(ask_fr)} a la plus grande valeur : on part de la valeur {_de_fr(known_fr)} et on ajoute l'écart."
             step_en = f"{_cap(ask_en)} has the larger value: start from {known_en} and add the difference."
         else:
-            step_fr = f"{_cap(ask_fr)} a la plus {petit} valeur : on part de {known_fr} et on enlève l'écart."
+            step_fr = f"{_cap(ask_fr)} a la plus petite valeur : on part de la valeur {_de_fr(known_fr)} et on enlève l'écart."
             step_en = f"{_cap(ask_en)} has the smaller value: start from {known_en} and take away the difference."
     expl_fr, expl_en = [who_fr, step_fr], [who_en, step_en]
     if level == 'hard':
