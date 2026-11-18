@@ -101,6 +101,15 @@ def _digits_hint(nums, smallest=False):
             'All the numbers have the same number of digits: compare the digits from left to right, column by column.')
 
 
+# « Range les nombres de places du plus petit au plus grand » reads better than « en ordre croissant ».
+_MEASURE_PLURAL = {'villes': ('les populations', 'the populations'), 'maisons': ('les prix', 'the prices'),
+                   'musées': ('les nombres de visiteurs', 'the numbers of visitors'), 'fleuves': ('les longueurs', 'the lengths'),
+                   'camions': ('les masses', 'the masses'), 'stades': ('les nombres de places', 'the numbers of seats'),
+                   'vidéos': ('les nombres de vues', 'the numbers of views'), 'montagnes': ('les altitudes', 'the heights')}
+
+_FEMININE = {'les populations', 'les longueurs', 'les masses', 'les altitudes'}
+
+
 def g6_order_gen(level='easy'):
     count = 4 if level == 'easy' else 5
     nums, things_fr, things_en, unit_fr, unit_en, verb_fr, verb_en = _sample_numbers(level, count)
@@ -112,17 +121,24 @@ def g6_order_gen(level='easy'):
     o_fr = 'décroissant' if desc else 'croissant'
     o_en = 'descending' if desc else 'ascending'
     sep = ' > ' if desc else ' < '
+    what_fr, what_en = _MEASURE_PLURAL.get(things_fr, ('les nombres', 'the numbers'))
     return {
         'q_type': 'ordering',
-        'prompt_fr': f"{who} {verb_fr} {len(nums)} {things_fr}. Range les nombres en ordre **{o_fr}**.",
-        'prompt_en': f"{who} {verb_en} {len(nums)} {things_en}. Sort the numbers in **{o_en}** order.",
+        'prompt_fr': (f"{who} {verb_fr} {len(nums)} {things_fr}. Range {what_fr} "
+                      + (("de la **plus grande à la plus petite**." if desc else "de la **plus petite à la plus grande**.")
+                         if what_fr in _FEMININE else
+                         ("du **plus grand au plus petit**." if desc else "du **plus petit au plus grand**."))),
+        'prompt_en': (f"{who} {verb_en} {len(nums)} {things_en}. Order {what_en} "
+                      + ("from **greatest to least**." if desc else "from **least to greatest**.")),
         'hint_fr': hint[0],
         'hint_en': hint[1],
         'show_illustration': False, 'shape_data': [], 'choices': [], 'pairs': [],
         'items': items, 'correct_answers': [i['label'] for i in items],
         'time_limit': 45, 'points': 1,
-        'explanation_en': f'{o_en.capitalize()}: ' + sep.join(sc.fmt_n(n) for n in ordered),
-        'explanation_fr': f'Ordre {o_fr} : ' + sep.join(sc.fmt_n(n) for n in ordered),
+        'explanation_en': (f'{o_en.capitalize()} order (' + ('greatest to least' if desc else 'least to greatest') + '): '
+                           + sep.join(sc.fmt_n(n) for n in ordered)),
+        'explanation_fr': (f'Ordre {o_fr} (' + ('du plus grand au plus petit' if desc else 'du plus petit au plus grand') + ') : '
+                           + sep.join(sc.fmt_n(n) for n in ordered)),
     }
 
 

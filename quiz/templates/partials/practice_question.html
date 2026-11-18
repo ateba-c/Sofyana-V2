@@ -128,15 +128,26 @@
          }
          this.items = a;
        },
-       dragStart(idx) { this.dragging = idx; },
-       dragOver(idx) {
-         if (this.dragging === null || this.dragging === idx) return;
+       {# Pointer events, not HTML5 drag-and-drop: Android/iPad Chrome never fire dragstart on touch. #}
+       move(from, to) {
+         if (this.submitted || to < 0 || to >= this.items.length || from === to) return;
          const arr = [...this.items];
-         const [moved] = arr.splice(this.dragging, 1);
-         arr.splice(idx, 0, moved);
+         const [moved] = arr.splice(from, 1);
+         arr.splice(to, 0, moved);
          this.items = arr;
-         this.dragging = idx;
        },
+       grab(idx, e) {
+         if (this.submitted || e.button > 0 || e.target.closest("button")) return;
+         this.dragging = idx;
+         e.currentTarget.setPointerCapture(e.pointerId);
+       },
+       drag(e) {
+         if (this.dragging === null) return;
+         const rows = [...this.$refs.list.querySelectorAll("[data-row]")];
+         const to = rows.findIndex(r => { const b = r.getBoundingClientRect(); return e.clientY >= b.top && e.clientY <= b.bottom; });
+         if (to !== -1 && to !== this.dragging) { this.move(this.dragging, to); this.dragging = to; }
+       },
+       drop() { this.dragging = null; },
        submit() {
          if (this.submitted) return;
          this.submitted = true;
@@ -152,7 +163,7 @@
     {% if lang == 'fr' %}{% include 'partials/read_aloud.html' with text=question.prompt_fr %}{% else %}{% include 'partials/read_aloud.html' with text=question.prompt_en %}{% endif %}
   </div>
   <p class="text-xs text-[var(--text-soft)] mb-2 flex items-center gap-1 font-bold">
-    ⬆⬇ {% if lang == 'fr' %}Glisse pour réordonner{% else %}Drag to reorder{% endif %}
+    ⬆⬇ {% if lang == 'fr' %}Glisse une ligne ou touche ▲ ▼ pour changer l'ordre{% else %}Drag a row or tap ▲ ▼ to reorder{% endif %}
   </p>
 
   {# Same illustrations as the multiple-choice view: the ribbons to order, the shapes to match… #}
@@ -163,21 +174,31 @@
   </div>
   {% endif %}
 
-  <div class="space-y-1.5 mb-2" @dragend="dragging = null">
+  <div class="space-y-1.5 mb-2" x-ref="list">
     <template x-for="(item, idx) in items" :key="item.label">
-      <div draggable="true"
-           @dragstart="dragStart(idx)"
-           @dragover.prevent="dragOver(idx)"
+      <div data-row
+           @pointerdown="grab(idx, $event)"
+           @pointermove="drag($event)"
+           @pointerup="drop()" @pointercancel="drop()"
            :class="{
-             'opacity-40 scale-95': dragging === idx,
-             'cursor-grab hover:border-brand/50 hover:bg-brand-light': !submitted,
+             'border-brand bg-brand-light shadow-card scale-[1.02]': dragging === idx,
+             'cursor-grab hover:border-brand/50': !submitted,
              'cursor-default': submitted,
            }"
-           class="flex items-center gap-3 px-3 py-2 rounded-xl border border-brand-light bg-white text-ink transition-all duration-150 select-none active:cursor-grabbing">
-        <span class="text-brand-light text-lg shrink-0" x-show="!submitted">⠿</span>
+           style="touch-action: none"
+           class="flex items-center gap-3 pl-3 pr-1 py-1 rounded-xl border border-brand-light bg-white text-ink transition-colors duration-150 select-none active:cursor-grabbing">
+        <span class="text-brand text-lg shrink-0" x-show="!submitted" aria-hidden="true">⠿</span>
         <span class="w-5 h-5 rounded-full bg-brand-light text-brand text-xs font-black flex items-center justify-center shrink-0"
               x-text="idx + 1"></span>
         <span class="text-sm font-bold flex-1" x-text="item.label"></span>
+        <span class="flex shrink-0" x-show="!submitted">
+          <button type="button" @click="move(idx, idx - 1)" :disabled="idx === 0"
+                  class="w-10 h-10 rounded-lg text-brand font-black text-base hover:bg-brand-light disabled:opacity-20"
+                  aria-label="{% if lang == 'fr' %}Monter{% else %}Move up{% endif %}">▲</button>
+          <button type="button" @click="move(idx, idx + 1)" :disabled="idx === items.length - 1"
+                  class="w-10 h-10 rounded-lg text-brand font-black text-base hover:bg-brand-light disabled:opacity-20"
+                  aria-label="{% if lang == 'fr' %}Descendre{% else %}Move down{% endif %}">▼</button>
+        </span>
       </div>
     </template>
   </div>
