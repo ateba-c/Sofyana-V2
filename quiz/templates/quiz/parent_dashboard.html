@@ -122,11 +122,14 @@
         <form x-show="mode === 'link'" x-cloak method="post" class="space-y-3">
           {% csrf_token %}
           <p class="text-sm font-bold text-[var(--text-soft)]">
-            {% if lang == 'fr' %}Demandez à votre enfant son nom d'utilisateur Sofyana.{% else %}Ask your child for their Sofyana username.{% endif %}
+            {% if lang == 'fr' %}Votre enfant a déjà un compte ? Entrez son nom d'utilisateur et son mot de passe Sofyana (il peut le taper lui-même). Le mot de passe protège son compte : personne ne peut le lier sans lui.{% else %}Your child already has an account? Enter their Sofyana username and password (they can type it themselves). The password protects their account: nobody can link it without them.{% endif %}
           </p>
-          <input type="text" name="child_username"
+          <input type="text" name="child_username" required autocomplete="off"
                  class="w-full bg-white border-2 border-teal-light rounded-xl px-4 py-3 text-ink placeholder-slate-400 focus:outline-none focus:border-teal focus:ring-2 focus:ring-teal/20 text-sm font-bold"
                  placeholder="{% if lang == 'fr' %}Nom d'utilisateur de l'enfant{% else %}Child's username{% endif %}">
+          <input type="password" name="child_password" required autocomplete="off"
+                 class="w-full bg-white border-2 border-teal-light rounded-xl px-4 py-3 text-ink placeholder-slate-400 focus:outline-none focus:border-teal focus:ring-2 focus:ring-teal/20 text-sm font-bold"
+                 placeholder="{% if lang == 'fr' %}Mot de passe de l'enfant{% else %}Child's password{% endif %}">
           <button type="submit"
                   class="w-full rounded-xl bg-gradient-to-r from-teal to-lime py-3 text-sm font-black text-white shadow-card hover:opacity-90 transition">
             {% if lang == 'fr' %}Lier le compte{% else %}Link account{% endif %}
@@ -505,16 +508,16 @@
     </h2>
     <p class="text-sm font-bold text-[var(--text-soft)] max-w-md mx-auto">
       {% if lang == 'fr' %}
-      Demandez à votre enfant de créer un compte élève sur Sofyana, puis utilisez le formulaire ci-dessus pour lier son compte avec son nom d'utilisateur.
+      Créez le compte de votre enfant ici, ou liez le compte qu'il a déjà avec son nom d'utilisateur et son mot de passe.
       {% else %}
-      Ask your child to create a student account on Sofyana, then use the form above to link their account using their username.
+      Create your child's account here, or link the account they already have with its username and password.
       {% endif %}
     </p>
-    <div class="mt-6 grid grid-cols-1 gap-3 sm:grid-cols-2 max-w-sm mx-auto">
-      <a href="{% url 'quiz:register' %}?lang={{ lang }}"
+    <div class="mt-6 flex justify-center">
+      <button type="button" @click="addChildOpen = true"
          class="rounded-xl bg-brand px-5 py-3 text-sm font-black text-white shadow-warm hover:bg-brand-dark transition">
-        {% if lang == 'fr' %}Créer un compte élève{% else %}Create student account{% endif %}
-      </a>
+        {% if lang == 'fr' %}Ajouter un enfant{% else %}Add a child{% endif %}
+      </button>
     </div>
   </section>
   {% endif %}

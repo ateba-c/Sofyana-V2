@@ -17,7 +17,7 @@ from .taxonomy import topic_groups, topic_meta, skill_map, answer_type_for, avai
 from .answers import check_answer, infer_answer_type, input_spec
 from .diagnose import diagnose, prompt_numbers
 from .labels import resolve_lang, localize_problem
-from . import facts, widgets
+from . import facts, throttle, widgets
 
 
 # ── Error-type human-readable labels (bilingual) ──────────────────────────────
@@ -167,15 +167,22 @@ def login_view(request):
     lang  = resolve_lang(request)
     error = ''
     if request.method == 'POST':
-        user = authenticate(
-            request,
-            username=request.POST.get('username', ''),
-            password=request.POST.get('password', ''),
-        )
+        from django.utils.http import url_has_allowed_host_and_scheme
+        username = request.POST.get('username', '')
+        if throttle.blocked('login', username):
+            error = ('Too many attempts. Wait 15 minutes, or ask a parent to reset the password.' if lang == 'en'
+                     else "Trop d'essais. Attends 15 minutes, ou demande à un parent de changer le mot de passe.")
+            return render(request, 'quiz/login.html', {'error': error, 'lang': lang})
+        user = authenticate(request, username=username, password=request.POST.get('password', ''))
         if user is not None:
+            throttle.reset('login', username)
             auth_login(request, user)
             next_url = request.GET.get('next') or request.POST.get('next') or '/'
+            if not url_has_allowed_host_and_scheme(next_url, allowed_hosts={request.get_host()},
+                                                   require_https=request.is_secure()):
+                next_url = '/'
             return redirect(next_url)
+        throttle.fail('login', username)
         error = 'Invalid username or password.' if lang == 'en' else 'Identifiants incorrects.'
     return render(request, 'quiz/login.html', {'error': error, 'lang': lang})
 
@@ -1489,16 +1496,26 @@ def parent_dashboard_view(request):
     link_error = ''
     link_success = ''
     if request.method == 'POST':
+        # Linking an existing child account needs that account's password: a username
+        # alone must never give a stranger access to a child's data or password reset.
         child_username = request.POST.get('child_username', '').strip()
-        try:
-            child_user = User.objects.get(username__iexact=child_username)
-            if hasattr(child_user, 'student'):
-                parent.children.add(child_user)
-                link_success = f"Linked to {child_user.username}!"
-            else:
-                link_error = "That account is not a student account."
-        except User.DoesNotExist:
-            link_error = "No student found with that username."
+        child_password = request.POST.get('child_password', '')
+        fr = lang == 'fr'
+        if throttle.blocked('link', child_username):
+            messages.error(request, "Trop d'essais. Réessayez dans 15 minutes." if fr
+                           else 'Too many attempts. Try again in 15 minutes.')
+            return redirect(f'/parent/?lang={lang}')
+        match = User.objects.filter(username__iexact=child_username).first()
+        child_user = match and authenticate(request, username=match.username, password=child_password)
+        if child_user and hasattr(child_user, 'student') and not hasattr(child_user, 'parent_profile'):
+            throttle.reset('link', child_username)
+            parent.children.add(child_user)
+            messages.success(request, f'Compte de {child_user.username} lié.' if fr else f'Linked to {child_user.username}.')
+        else:
+            throttle.fail('link', child_username)
+            # Same message whether the username exists or not: no account discovery.
+            messages.error(request, "Nom d'utilisateur ou mot de passe de l'enfant incorrect." if fr
+                           else "Child's username or password is incorrect.")
         return redirect(f'/parent/?lang={lang}')
 
     # Per-child assignments, skill picker (child's grade first) and suggestions
