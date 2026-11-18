@@ -5,15 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>QA Studio — Sofyana</title>
   <link rel="icon" type="image/svg+xml" href="/static/quiz/img/favicon.svg">
-  <script src="https://cdn.tailwindcss.com"></script>
-  <script>
-    tailwind.config = { theme: { extend: {
-      colors: { brand: { DEFAULT: '#F97316', dark: '#EA580C', light: '#FFF7ED' }, ink: '#1C1018' },
-      fontFamily: { sans: ['Nunito', 'system-ui', 'sans-serif'], display: ['"Baloo 2"', 'Nunito', 'sans-serif'] },
-    } } };
-  </script>
-  <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@700;800&family=Nunito:wght@500;700;800;900&display=swap" rel="stylesheet">
-  <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
+  {% load static %}<link rel="stylesheet" href="{% static 'quiz/vendor/fonts.css' %}">
+  <script defer src="{% static 'quiz/vendor/alpine-3.17.5.min.js' %}"></script>
   <style>
     [x-cloak] { display: none !important; }
     body { background: #F1F5F9; color: #1C1018; }
@@ -28,6 +21,8 @@
     .scroll { overflow-y: auto; scrollbar-width: thin; }
     kbd { font-family: ui-monospace, monospace; font-size: .65rem; border: 1px solid #CBD5E1; border-bottom-width: 2px; border-radius: .3rem; padding: 0 .3rem; background: #fff; color: #475569; }
   </style>
+  {# Tailwind last, like the old CDN script that injected its styles at the end of <head>. #}
+  <link rel="stylesheet" href="{% static 'quiz/css/tw-studio.css' %}">
 </head>
 <body class="font-sans antialiased text-sm" x-data="{ teamOpen: false, aiOpen: false }">
 
