@@ -654,10 +654,12 @@ def draw_grid(c, box, cols, rows, cells=None, cell=None, axis=None, arrow=None,
     if axes_numbers:
         c.line(gx, gy + rows * cell, gx + cols * cell + 8, gy + rows * cell, color=INK, sw=2)
         c.line(gx, gy + rows * cell, gx, gy - 8, color=INK, sw=2)
+        # numbers kept clear of the point markers (radius 9) that can sit on an axis
+        off = 21 if points else 15
         for k in range(cols + 1):
-            c.text(gx + k * cell, gy + rows * cell + 15, str(k), size=11, bold=True)
+            c.text(gx + k * cell, gy + rows * cell + off, str(k), size=11, bold=True)
         for r in range(1, rows + 1):
-            c.text(gx - 6, gy + (rows - r) * cell + 4, str(r), size=11, bold=True, anchor='end')
+            c.text(gx - (12 if points else 6), gy + (rows - r) * cell + 4, str(r), size=11, bold=True, anchor='end')
     if col_labels:
         for k, t in enumerate(col_labels):
             c.text(gx + k * cell + cell / 2, gy + rows * cell + 15, t, size=12, bold=True)
@@ -669,10 +671,10 @@ def draw_grid(c, box, cols, rows, cells=None, cell=None, axis=None, arrow=None,
     if axis:
         if axis[0] == 'v':
             x = gx + axis[1] * cell
-            c.line(x, gy - 6, x, gy + rows * cell + 6, color=RED, sw=2.6, dash='6 4')
+            c.line(x, gy, x, gy + rows * cell, color=RED, sw=2.6, dash='6 4')     # stays on its own grid
         else:
             y = gy + axis[1] * cell
-            c.line(gx - 6, y, gx + cols * cell + 6, y, color=RED, sw=2.6, dash='6 4')
+            c.line(gx, y, gx + cols * cell, y, color=RED, sw=2.6, dash='6 4')
     if arrow:
         (a0, b0), (a1, b1) = arrow
         X0, Y0, X1, Y1 = gx + a0 * cell, gy + b0 * cell, gx + a1 * cell, gy + b1 * cell
@@ -683,8 +685,10 @@ def draw_grid(c, box, cols, rows, cells=None, cell=None, axis=None, arrow=None,
         c.dot(X0, Y0, r=3.5, fill=GREEN)
     for (px, py), t in (points or {}).items():
         X, Y = gx + px * cell, gy + (rows - py) * cell
-        c.dot(X, Y, r=4.5, fill=PURPLE)
-        c.text(X + 8, Y - 6, t, size=13, bold=True, color=PURPLE, anchor='start')
+        # the letter sits inside a round marker centred on the node: it cannot belong to another point
+        c.circle(X, Y, 9, fill=PURPLE, stroke='#FFFFFF', sw=1.5)
+        c.text(X, Y + 4.6, t, size=13, bold=True, color='#FFFFFF')
+        c.labels[-1]['halo'] = PURPLE
     return cell, gx, gy
 
 
@@ -701,7 +705,12 @@ def grid(cols, rows, cell=22, **kw):
 def ruler(cm, start_mm, length_mm, mm_ticks=True, color=AMBER, obj='pencil'):
     """
     A ruler 0…cm with an object (pencil or ribbon) lying from start_mm to start_mm + length_mm.
+    With ``mm_ticks`` the millimetres are drawn in magnified views (« loupes ») of the
+    centimetre(s) where the object starts and ends: on a phone a whole ruler leaves only
+    ~4 px per millimetre.
     """
+    if mm_ticks:
+        return _ruler_zoom(cm, start_mm, length_mm, color, obj)
     unit = 300 / max(cm, 1)
     w = cm * unit + 40
     c = Canvas(w, 104, max_h=120, css_w='max-w-lg')
@@ -729,6 +738,93 @@ def ruler(cm, start_mm, length_mm, mm_ticks=True, color=AMBER, obj='pencil'):
         elif mm_ticks:
             c.line(x, ry, x, ry + 7, color=INK, sw=0.9)
     c.text(x0 + cm * unit, ry + 44, 'cm', size=10, anchor='end', color=SOFT)
+    return c.shape()
+
+
+ZOOM_COLORS = ('#7C3AED', '#0891B2')
+
+
+def _ruler_zoom(cm, start_mm, length_mm, color, obj):
+    end_mm = start_mm + length_mm
+    W = 340
+    unit = 300 / max(cm, 1)
+    x0, ry = 20, 44
+    ends = [end_mm] if start_mm == 0 else [start_mm, end_mm]
+    # loupe windows: the centimetre holding the end, plus a few millimetres on each side
+    wins = []
+    for e in ends:
+        a = 10 * (e // 10) - 3
+        if e % 10 >= 8:
+            a += 3
+        a = max(0, min(a, cm * 10 - 16))
+        wins.append((a, a + 16))
+    zh = 116                                   # height of the loupe row
+    H = ry + 40 + 18 + zh
+    c = Canvas(W, H, max_h=int(H * 1.05 / 1.5) + 1, css_w='max-w-md')
+
+    def draw_obj(xa, xb, y_top, thick, tip_len, clip=None):
+        """pencil or ribbon from xa to xb (tip at xb), optionally clipped to (lo, hi)."""
+        lo, hi = clip or (xa, xb)
+        a_, b_ = max(xa, lo), min(xb, hi)
+        if b_ <= a_:
+            return
+        if obj == 'pencil':
+            body_end = min(b_, xb - tip_len)
+            if body_end > a_:
+                c.rect(a_, y_top, body_end - a_, thick, fill=SHADES[color][2], stroke=INK, sw=1.6)
+            if xa >= lo:
+                c.rect(xa, y_top, min(tip_len * 0.6, (xb - xa) * 0.15), thick, fill='#FCA5A5', stroke=INK, sw=1.4)
+            if xb <= hi:
+                c.poly([(xb - tip_len, y_top), (xb, y_top + thick / 2), (xb - tip_len, y_top + thick)],
+                       fill='#FDE68A', stroke=INK, sw=1.4)
+        else:
+            c.rect(a_, y_top + thick * 0.15, b_ - a_, thick * 0.7, fill=SHADES[color][2], stroke=INK, sw=1.6, rx=2)
+
+    # overview: whole ruler, centimetres only, object above it
+    xa, xb = x0 + start_mm / 10 * unit, x0 + end_mm / 10 * unit
+    draw_obj(xa, xb, 16, 20, min(12, (xb - xa) * 0.25))
+    c.rect(x0 - 10, ry, cm * unit + 20, 40, fill='#FEF9C3', stroke=INK, sw=1.6, rx=4)
+    for k in range(cm * 10 + 1):
+        x = x0 + k / 10 * unit
+        if k % 10 == 0:
+            c.line(x, ry, x, ry + 15, color=INK, sw=1.8)
+            c.text(x, ry + 31, str(k // 10), size=14, bold=True)
+        elif k % 5 == 0:
+            c.line(x, ry, x, ry + 9, color=INK, sw=1)
+    for e in (start_mm, end_mm):
+        xe = x0 + e / 10 * unit
+        c.line(xe, 12, xe, ry, color=SOFT, sw=1, dash='3 3')
+    # loupes
+    n = len(wins)
+    gap = 14
+    zw = (W - 8 - gap * (n - 1)) / n if n > 1 else 220
+    zy = ry + 40 + 18
+    for i, ((a, b), e) in enumerate(zip(wins, ends)):
+        zc = ZOOM_COLORS[i]
+        zx = (W - zw) / 2 if n == 1 else 4 + i * (zw + gap)
+        # where the loupe looks, on the overview
+        c.rect(x0 + a / 10 * unit, ry - 2, (b - a) / 10 * unit, 44, fill='none', stroke=zc, sw=2.2, rx=3)
+        c.line(x0 + (a + b) / 20 * unit, ry + 42, zx + zw / 2, zy, color=zc, sw=1.6, dash='4 3')
+        c.rect(zx, zy, zw, zh - 4, fill='#FFFFFF', stroke=zc, sw=2.5, rx=8)
+        pad = 10
+        mm = (zw - 2 * pad) / (b - a)
+        X = lambda v: zx + pad + (v - a) * mm
+        oa, ob = X(start_mm), X(end_mm)
+        draw_obj(oa, ob, zy + 10, 24, 3 * mm, clip=(zx + 2, zx + zw - 2))
+        rb = zy + 46
+        c.rect(zx + 3, rb, zw - 6, zh - 4 - 46 - 3, fill='#FEF9C3', stroke='none')
+        c.line(zx + 3, rb, zx + zw - 3, rb, color=INK, sw=1.6)
+        for v in range(a, b + 1):
+            x = X(v)
+            if v % 10 == 0:
+                c.line(x, rb, x, rb + 26, color=INK, sw=2.2)
+                c.text(x, rb + 46, f'{v // 10} cm', size=15, bold=True)
+            elif v % 5 == 0:
+                c.line(x, rb, x, rb + 19, color=INK, sw=1.6)
+            else:
+                c.line(x, rb, x, rb + 12, color=INK, sw=1.3)
+        xe = X(e)
+        c.line(xe, zy + 6, xe, rb + 30, color=zc, sw=1.6, dash='2 3')
     return c.shape()
 
 
@@ -773,7 +869,7 @@ def cube_stack(heights, color=BLUE, unit=26):
 def draw_angle(c, box, degrees, ray=1.0, rot=0, color=BLUE, arc=True):
     """An angle of ``degrees`` with its vertex placed so the figure fits in box; ``ray`` scales the rays (0.4–1)."""
     x0, y0, w, h = box
-    R = min(w, h) * 0.8 * ray
+    R = min(w, h) * 0.8 * (0.55 + 0.45 * ray)     # short arms stay long enough to judge (>= ~60 px)
     a0, a1 = math.radians(rot), math.radians(rot + degrees)
     p0 = (R * math.cos(a0), -R * math.sin(a0))
     p1 = (R * math.cos(a1), -R * math.sin(a1))
@@ -796,9 +892,9 @@ def protractor(degrees, base_left=False, show_inner=False, color=RED):
     A protractor with an angle whose vertex is at the centre. One ray lies on the 0° line
     (right side, or left side when ``base_left``). Outer scale counts from the right.
     """
-    R = 120
-    c = Canvas(2 * R + 40, R + 46, max_h=190, css_w='max-w-sm')
-    cx, cy = R + 20, R + 22
+    R = 156
+    c = Canvas(2 * R + 24, R + 40, max_h=150, css_w='max-w-md')
+    cx, cy = R + 12, R + 22
     c.path(f'M {cx - R},{cy} A {R},{R} 0 0,1 {cx + R},{cy} Z', fill='#EFF6FF', stroke=INK, sw=1.8)
     for d in range(0, 181):
         a = math.radians(d)
@@ -806,9 +902,14 @@ def protractor(degrees, base_left=False, show_inner=False, color=RED):
         ln = 14 if d % 10 == 0 else 9 if d % 5 == 0 else 5
         c.line(cx + R * cos, cy - R * sin, cx + (R - ln) * cos, cy - (R - ln) * sin, color=INK, sw=1 if d % 10 else 1.4)
         if d % 10 == 0:
-            c.text(cx + (R - 24) * cos, cy - (R - 24) * sin + 4, str(d), size=9, bold=True)
+            # numbers written along the arc, as on a real protractor
+            tx, ty = cx + (R - 26) * cos, cy - (R - 26) * sin
+            c.text(tx, ty + 4.5, str(d), size=13, bold=True)
+            c.labels[-1]['transform'] = f'rotate({90 - d} {_r(tx)} {_r(ty)})'
             if show_inner:
-                c.text(cx + (R - 40) * cos, cy - (R - 40) * sin + 4, str(180 - d), size=8, color=SOFT)
+                tx, ty = cx + (R - 46) * cos, cy - (R - 46) * sin
+                c.text(tx, ty + 4, str(180 - d), size=12, bold=True, color='#64748B')
+                c.labels[-1]['transform'] = f'rotate({90 - d} {_r(tx)} {_r(ty)})'
     c.line(cx - R, cy, cx + R, cy, color=INK, sw=1.4)
     c.dot(cx, cy, r=3.5, fill=INK)
     start = 180 if base_left else 0
@@ -817,7 +918,7 @@ def protractor(degrees, base_left=False, show_inner=False, color=RED):
         a = math.radians(d)
         c.line(cx, cy, cx + (R + 14) * math.cos(a), cy - (R + 14) * math.sin(a), color=color, sw=3)
     lo, hi_ = sorted((start, end))
-    c.arc(cx, cy, 22, lo, hi_, stroke=color, sw=2.5)
+    c.arc(cx, cy, 26, lo, hi_, stroke=color, sw=2.5)
     return c.shape()
 
 
@@ -895,14 +996,14 @@ def draw_bar_chart(c, box, cats, vals, color=BLUE, step=None, top=None, title=No
     top = top or max(vals)
     step = step or _nice_step(top)
     top = -(-top // step) * step
-    left, bottom = (22 if small else 34), (16 if small else 24)
-    gx, gy, gw, gh = x0 + left, y0 + (4 if small else 10), w - left - 4, h - bottom - (4 if small else 10)
-    fs = 8 if small else 11
+    left, bottom = (24 if small else 38), (18 if small else 26)
+    gx, gy, gw, gh = x0 + left, y0 + (6 if small else 10), w - left - 4, h - bottom - (6 if small else 10)
+    fs = 11 if small else 14
     v = 0
     while v <= top:
         y = gy + gh - gh * v / top
         c.line(gx, y, gx + gw, y, color='#E2E8F0', sw=1, opacity=1)
-        c.text(gx - 4, y + 3, str(v), size=fs, anchor='end', color=INK)
+        c.text(gx - 4, y + fs * 0.35, str(v), size=fs, bold=True, anchor='end', color=INK)
         v += step
     c.line(gx, gy, gx, gy + gh, color=INK, sw=1.6)
     c.line(gx, gy + gh, gx + gw, gy + gh, color=INK, sw=1.6)
@@ -915,44 +1016,44 @@ def draw_bar_chart(c, box, cats, vals, color=BLUE, step=None, top=None, title=No
         col = color[i] if isinstance(color, (list, tuple)) else PALETTE[i % len(PALETTE)] if color == 'multi' else color
         c.rect(bx, gy + gh - bh, bw, bh, fill=col, stroke=INK, sw=1)
         fr, en = (cat, None) if not isinstance(cat, tuple) else cat
-        c.text(bx + bw / 2, gy + gh + (11 if small else 16), fr, size=fs if not small else 9, bold=True, text_en=en)
+        c.text(bx + bw / 2, gy + gh + (14 if small else 19), fr, size=fs, bold=True, text_en=en)
     return c
 
 
 def bar_chart(cats, vals, color=BLUE, step=None, ylabel=None):
-    c = Canvas(320, 200, max_h=210, css_w='max-w-md')
-    draw_bar_chart(c, (0, 0, 320, 200), cats, vals, color, step)
+    c = Canvas(320, 260, max_h=230, css_w='max-w-md')
+    draw_bar_chart(c, (0, 0, 320, 260), cats, vals, color, step)
     return c.shape()
 
 
 def line_graph(xlabels, vals, step=None, unit='', color=RED, label_every=None):
     """A broken-line graph: one point per x label, joined by segments.
     A gridline every ``step``; a number every ``label_every`` (default: every gridline)."""
-    c = Canvas(340, 210, max_h=220, css_w='max-w-md')
+    c = Canvas(340, 270, max_h=240, css_w='max-w-md')
     top = max(vals)
     step = step or _nice_step(top)
     label_every = label_every or step
     top = -(-top // step) * step + (step if top % step == 0 else 0)
-    gx, gy, gw, gh = 40, 30, 290, 150          # room above the top tick for the unit
+    gx, gy, gw, gh = 40, 30, 292, 208          # room above the top tick for the unit
     v = 0
     while v <= top:
         y = gy + gh - gh * v / top
         labelled = v % label_every == 0
         c.line(gx, y, gx + gw, y, color='#CBD5E1' if labelled else '#E2E8F0', sw=1, opacity=1)
         if labelled:
-            c.text(gx - 5, y + 4, f'{v}', size=10, anchor='end')
+            c.text(gx - 6, y + 5, f'{v}', size=14, bold=True, anchor='end')
         v += step
     if unit:
-        c.text(gx - 5, 12, unit, size=10, bold=True, anchor='end', color=SOFT)
+        c.text(gx - 6, 16, unit, size=14, bold=True, anchor='end', color='#475569')
     c.line(gx, gy, gx, gy + gh, color=INK, sw=1.6)
     c.line(gx, gy + gh, gx + gw, gy + gh, color=INK, sw=1.6)
     n = len(vals)
     pts = [(gx + (i + 0.5) * gw / n, gy + gh - gh * v / top) for i, v in enumerate(vals)]
     c.poly(pts, closed=False, stroke=color, sw=2.6)
     for (x, y), lab in zip(pts, xlabels):
-        c.dot(x, y, r=4, fill=color)
+        c.dot(x, y, r=4.5, fill=color)
         fr, en = (lab, None) if not isinstance(lab, tuple) else lab
-        c.text(x, gy + gh + 16, fr, size=10, bold=True, text_en=en)
+        c.text(x, gy + gh + 20, fr, size=13, bold=True, text_en=en)
     return c.shape()
 
 
@@ -1181,22 +1282,31 @@ def number_jumps(start, jumps, end_label='?'):
     c = Canvas(w, 96, max_h=110, css_w='max-w-md')
     x0, x1, y = 20, w - 20, 66
     c.line(x0 - 6, y, x1 + 6, y, color=INK, sw=2)
-    scale = (x1 - x0) / max(total, 1)
+    # proportional widths, but no jump narrower than 40 units (a −1 jump must not glue « ? » to the number)
+    span, min_w = x1 - x0, 40
+    widths = [abs(j) * span / max(total, 1) for j in jumps]
+    for _ in range(4):
+        small = [k for k, wd in enumerate(widths) if wd < min_w]
+        if not small or len(small) * min_w >= span:
+            break
+        rest = span - len(small) * min_w
+        big_total = sum(abs(jumps[k]) for k in range(len(jumps)) if k not in small) or 1
+        widths = [min_w if k in small else abs(jumps[k]) * rest / big_total for k in range(len(jumps))]
     sign = 1 if jumps[0] > 0 else -1
     pos = start
     x = x0 if sign > 0 else x1
     c.line(x, y - 7, x, y + 7, color=INK, sw=2)
-    c.text(x, y + 22, str(start), size=13, bold=True)
+    c.text(x, y + 22, str(start), size=14, bold=True)
     for k, j in enumerate(jumps):
-        nx = x + sign * abs(j) * scale
+        nx = x + sign * widths[k]
         mid = (x + nx) / 2
         hgt = 18 + min(abs(j), 10) * 2
         c.path(f'M {_r(x)},{y} Q {_r(mid)},{y - 2 * hgt} {_r(nx)},{y}', stroke=GREEN, sw=2.2)
-        c.text(mid, y - hgt - 6, f'{"+" if j > 0 else "−"}{abs(j)}', size=12, bold=True, color=GREEN)
+        c.text(mid, y - hgt - 6, f'{"+" if j > 0 else "−"}{abs(j)}', size=14, bold=True, color=GREEN)
         pos += j
         c.line(nx, y - 7, nx, y + 7, color=INK, sw=2)
         last = k == len(jumps) - 1
-        c.text(nx, y + 22, end_label if last else str(pos), size=13 if not last else 15, bold=True,
+        c.text(nx, y + 22, end_label if last else str(pos), size=14 if not last else 16, bold=True,
                color=PURPLE if last else INK)
         x = nx
     return c.shape()

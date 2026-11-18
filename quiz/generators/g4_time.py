@@ -62,6 +62,14 @@ def g4_clock_24h_gen(level='easy'):
     # Favour afternoon (the whole point of 24-h notation)
     if h < 12 and random.random() < 0.6:
         h += 12
+    if level != 'easy':
+        # Never two hands almost on top of each other (14 h 09: both near the 2): the child
+        # could not tell the hour hand from the minute hand.
+        def _gap(mm):
+            d = abs(((h % 12) * 30 + mm * 0.5) - mm * 6) % 360
+            return min(d, 360 - d)
+        while _gap(m) < 18:
+            m = random.choice(range(0, 60, 5)) if level == 'medium' else random.randint(0, 59)
     h12 = h % 12 or 12
     correct = _fmt24(h, m)
     tagged = [

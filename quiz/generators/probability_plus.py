@@ -448,7 +448,8 @@ def g5_simulation_gen(level='easy'):
                    (('Sa prédiction était impossible.', 'Her prediction was impossible.'), 'certainty',
                     f'Getting {t // 2} tails is possible; it just did not happen this time.',
                     f'Obtenir {t // 2} piles est possible ; ce n’est simplement pas arrivé cette fois.')],
-                  ('Une prédiction dit ce qui est le plus probable, pas ce qui arrivera à coup sûr.', 'A prediction says what is most likely, not what will surely happen.'),
+                  (f'Si Jade relançait la pièce {t} fois, obtiendrait-elle sûrement le même nombre de piles ?',
+                   f'If Jade tossed the coin {t} times again, would she surely get the same number of tails?'),
                   ([f'Prédiction : {t // 2} piles (la moitié de {t}). Résultat : {got} piles, {gap_fr} de {gap}.',
                     f'Avec seulement {t} lancers, un écart comme celui-ci arrive souvent par hasard.',
                     'Réponse : un résultat peut être différent de la prédiction.'],
@@ -504,11 +505,16 @@ def g5_simulation_gen(level='easy'):
                (('On ne peut jamais comparer avec ½', 'You can never compare with ½'), 'no_trend',
                 '½ is the theoretical probability: you can compare a share with it.',
                 '½ est la probabilité théorique : on peut y comparer une fréquence.')],
-              ('Plus on fait d’essais, plus la fréquence se rapproche de la probabilité théorique.', 'The more trials you do, the closer the share gets to the theoretical probability.'),
-              (f'{a}/{small} et {b}/{big} : avec beaucoup de lancers, la fréquence s’approche de ½. '
-               'Avec peu de lancers, elle peut s’en éloigner beaucoup (ou tomber juste par hasard).',
-               f'{a}/{small} and {b}/{big}: with many tosses, the share gets close to ½. '
-               'With few tosses it can be far from ½ (or land on it by luck).'),
+              ('Calcule la fréquence de piles de chaque expérience, puis compare chaque fréquence avec ½.',
+               'Work out the share of tails in each experiment and compare it with ½.'),
+              ([f'Expérience 1 : {a}/{small} ; ½ = {small // 2}/{small}, un écart de {abs(a - small // 2)} sur {small}.',
+                f'Expérience 2 : {b}/{big} ; ½ = {big // 2}/{big}, un écart de {abs(b - big // 2)} sur {big}, très petit pour {big} lancers.',
+                'Avec beaucoup de lancers, la fréquence s’approche de ½ ; avec peu de lancers, elle peut s’en éloigner beaucoup.',
+                f'Réponse : l’expérience 2 ({big} lancers)'],
+               [f'Experiment 1: {a}/{small}; ½ = {small // 2}/{small}, a gap of {abs(a - small // 2)} out of {small}.',
+                f'Experiment 2: {b}/{big}; ½ = {big // 2}/{big}, a gap of {abs(b - big // 2)} out of {big}, very small for {big} tosses.',
+                'With many tosses the share gets close to ½; with few tosses it can be far from it.',
+                f'Answer: experiment 2 ({big} tosses)']),
               bullets=[(f'Expérience 1 : {small} lancers, {a} piles', f'Experiment 1: {small} tosses, {a} tails'),
                        (f'Expérience 2 : {big} lancers, {b} piles', f'Experiment 2: {big} tosses, {b} tails')]))
 

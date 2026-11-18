@@ -278,12 +278,15 @@ def g3_tally_table_gen(level='easy'):
 # ── G3 · Which chart shows this table? ───────────────────────────────────────
 
 def g3_build_chart_gen(level='easy'):
-    """Represent data: pick the bar chart that matches a table (215, 216)."""
+    """Represent data: build the bar chart of a table, or find the bar that does not match it (215, 216).
+
+    Category names are written in full (never « Auto. » for « Autobus »: in Québec « auto »
+    means a car). The check-a-chart item shows ONE full-size chart: five thumbnail charts
+    were unreadable on a phone."""
     n = 3 if level == 'easy' else 4
     q_fr, q_en, p_fr, p_en, cats = _topic(n)
     step = 1 if level == 'easy' else 2
     vals = random.sample(range(1, 9) if level == 'easy' else range(2, 17), n)
-    short = [(c[0][:4] + '.' if len(c[0]) > 5 else c[0], c[1][:4] + '.' if len(c[1]) > 5 else c[1]) for c in cats]
     table = {'headers': [('Réponse', 'Answer'), (f'Nombre {_de(p_fr)}', f'Number of {p_en}')],
              'rows': [[c, str(v)] for c, v in zip(cats, vals)]}
     if level == 'hard' or (level == 'medium' and random.random() < 0.5):
@@ -297,50 +300,42 @@ def g3_build_chart_gen(level='easy'):
             table['rows'] = [[c, str(v)] for c, v in zip(cats, vals)]
         return build_bars((f'Sondage « {q_fr} » — les résultats sont dans le tableau. Construis le diagramme à bandes.',
                            f'Survey “{q_en}” — the results are in the table. Build the bar chart.'),
-                          short, vals,
+                          list(cats), vals,
                           (f'Pour chaque réponse, monte la bande jusqu’au nombre du tableau. Une case vaut {bstep}.',
                            f'For each answer, raise the bar up to the number in the table. One square is worth {bstep}.'),
                           ([f'{c[0]} : {v}' for c, v in zip(cats, vals)], [f'{c[1]}: {v}' for c, v in zip(cats, vals)]),
                           top=max(10, max(vals) + bstep) if bstep == 1 else max(16, max(vals) + bstep), step=bstep, table=table)
-    variants = [vals]
-    tries = 0
-    while len(variants) < 5 and tries < 200:
-        tries += 1
-        v = list(vals)
-        how = random.randrange(3)
-        if how == 0:
-            a, b = random.sample(range(n), 2)
-            v[a], v[b] = v[b], v[a]
-        elif how == 1:
-            a = random.randrange(n)
-            v[a] += random.choice([-step, step]) if v[a] > step else step
-        else:
-            a = random.randrange(n)
-            v[a] += random.choice([-1, 1]) * (2 if level == 'easy' else 3)
-            v[a] = max(1, v[a])
-        if v not in variants:
-            variants.append(v)
-    order = list(range(5))
-    random.shuffle(order)
-    top = max(max(v) for v in variants)
-    c, boxes = I.panels(5, 150, 120, cols=3, css_w='max-w-xl')
-    for j, box in zip(order, boxes):
-        I.draw_bar_chart(c, box, short, variants[j], color=I.BLUE, step=step if level == 'easy' else 2, top=top, small=True)
-    i = order.index(0)
-    big = vals.index(max(vals))
-    heights = (', '.join(f'{c[0]} {v}' for c, v in zip(cats, vals)), ', '.join(f'{c[1]} {v}' for c, v in zip(cats, vals)))
-    return mc((f'Sondage « {q_fr} » — les résultats sont dans le tableau. Quel diagramme à bandes représente ces résultats ?',
-               f'Survey “{q_en}” — the results are in the table. Which bar chart shows these results?'),
-              L5[i], [x for x in L5 if x != L5[i]],
-              (f'Commence par « {cats[big][0]} » : c’est le plus grand nombre, sa bande doit être la plus haute. '
-               'Vérifie ensuite chaque bande avec le tableau.',
-               f'Start with “{cats[big][1]}”: it is the largest number, so its bar must be the tallest. '
-               'Then check every bar against the table.'),
-              (f'Le diagramme {L5[i]} : les bandes montent à {heights[0]}, comme dans le tableau. '
-               'Dans chacun des autres diagrammes, au moins une bande n’a pas la bonne hauteur.',
-               f'Chart {L5[i]}: the bars reach {heights[1]}, as in the table. '
-               'In each of the other charts, at least one bar has the wrong height.'),
-              shape=c.shape(), table=table)
+    # Check a chart: exactly one bar has the wrong height (off by at least 2 grid lines at
+    # easy, 2 lines of 2 at medium, so the difference is visible at phone size).
+    if n == 3:                                   # 4 bars + « none » = 5 choices
+        q_fr, q_en, p_fr, p_en, cats = _topic(4)
+        vals = random.sample(range(1, 9), 4)
+        n = 4
+        table['rows'] = [[c, str(v)] for c, v in zip(cats, vals)]
+        table['headers'][1] = (f'Nombre {_de(p_fr)}', f'Number of {p_en}')
+    k = random.randrange(n)
+    deltas = [d for d in ([-3, -2, 2, 3] if level == 'easy' else [-6, -4, 4, 6]) if 1 <= vals[k] + d <= (10 if level == 'easy' else 18)]
+    drawn = list(vals)
+    drawn[k] = vals[k] + random.choice(deltas)
+    chart = I.bar_chart(list(cats), drawn, color=I.BLUE, step=step)
+    none = ('Toutes les bandes sont justes', 'All the bars are right')
+    q = mc((f'Sondage « {q_fr} » — les résultats sont dans le tableau. Noé a construit ce diagramme à bandes, '
+            'mais une bande n’a pas la bonne hauteur. Laquelle ?',
+            f'Survey “{q_en}” — the results are in the table. Noé built this bar chart, '
+            'but one bar has the wrong height. Which one?'),
+           cats[k], [(c, 'wrong_bar', 'This bar matches the table.', 'Cette bande correspond au tableau.')
+                     for j, c in enumerate(cats) if j != k] +
+           [(none, 'none', 'Compare each bar with the table again.', 'Compare encore chaque bande avec le tableau.')],
+           ('Pour chaque ligne du tableau, trouve sa bande et lis sa hauteur sur l’axe.',
+            'For each row of the table, find its bar and read its height on the axis.'),
+           ([f'{c[0]} : tableau {v}, bande {d}' + (' ✔' if v == d else ' ✘') for c, v, d in zip(cats, vals, drawn)] +
+            [f'Réponse : « {cats[k][0]} » (sa bande monte à {drawn[k]} au lieu de {vals[k]})'],
+            [f'{c[1]}: table {v}, bar {d}' + (' ✔' if v == d else ' ✘') for c, v, d in zip(cats, vals, drawn)] +
+            [f'Answer: “{cats[k][1]}” (its bar reaches {drawn[k]} instead of {vals[k]})']),
+           shape=chart, table=table)
+    order = [c[0] for c in cats] + [none[0]]       # same order as the bars, « none » last
+    q['choices'].sort(key=lambda ch: order.index(ch.get('label_fr') or ch.get('label')))
+    return q
 
 
 # ── G4 · Survey questions ────────────────────────────────────────────────────

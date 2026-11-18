@@ -443,6 +443,28 @@ def g2_ruler_cm_gen(level='easy'):
 
 # ── E1.26 Clock: o'clock and half past ───────────────────────────────────────
 
+def _hands_fr(h, m):
+    """Where the hands point, in words: (fr, en)."""
+    if m:
+        nxt = h % 12 + 1
+        return (f'la grande aiguille est sur le 6 et la petite aiguille est entre le {h} et le {nxt}',
+                f'the long hand is on 6 and the short hand is between {h} and {nxt}')
+    return (f'la petite aiguille est sur le {h} et la grande aiguille est sur le 12',
+            f'the short hand is on {h} and the long hand is on 12')
+
+
+def _clock_wrong_fb(h, m, dh, dm):
+    """Feedback for a wrong time (dh, dm) when the clock shows (h, m)."""
+    if dh == h and dm != m:
+        return ('Look at the long hand: on 12 it is o’clock, on 6 it is half past.',
+                'Regarde la grande aiguille : sur le 12, c’est l’heure juste ; sur le 6, c’est et demie.')
+    if m and dh == h % 12 + 1:
+        return (f'At half past, the short hand has gone past the {h} but not yet reached the {dh}: the hour is still {h}.',
+                f'À la demie, la petite aiguille a dépassé le {h} sans arriver au {dh} : l’heure est encore {h}.')
+    return ('The short hand shows the hour: read the number it points to.',
+            'La petite aiguille montre l’heure : lis le nombre qu’elle montre.')
+
+
 def g1_clock_hour_half_gen(level='easy'):
     """O’clock and half past (204, 206)."""
     h = random.randint(1, 12)
@@ -453,15 +475,19 @@ def g1_clock_hour_half_gen(level='easy'):
         words_fr = f'{h} heure{"s" if h > 1 else ""}' + (' et demie' if m else '')
         words_en = f'half past {h}' if m else f'{h} o’clock'
         return _clock_panels(h, m, words_fr, words_en)
-    wrong = set()
+    wrong = []
     for dh, dm in [(h % 12 + 1, m), ((h - 2) % 12 + 1, m), (h, 30 - m if m in (0, 30) else 0), ((h % 12) + 1, 30 - m), (12 if h != 12 else 6, m)]:
         if (dh, dm) != (h, m):
             f2, e2 = _fmt_time(dh, dm)
-            wrong.add((f2, e2.replace(' AM', '').replace(' PM', '')))
-    return mc(('Quelle heure est-il ?', 'What time is it?'), (fr, en), sorted(wrong),
+            label = (f2, e2.replace(' AM', '').replace(' PM', ''))
+            if all(w[0] != label for w in wrong):
+                wrong.append((label, 'wrong_time') + _clock_wrong_fb(h, m, dh, dm))
+    wrong.sort(key=lambda w: w[0])
+    hands_fr, hands_en = _hands_fr(h, m)
+    return mc(('Quelle heure est-il ?', 'What time is it?'), (fr, en), wrong,
               ('La petite aiguille montre l’heure. La grande aiguille sur le 12 : heure juste ; sur le 6 : et demie.',
                'The short hand shows the hour. Long hand on 12: o’clock; on 6: half past.'),
-              ((f'Grande aiguille sur le {"6" if m else "12"} : il est {fr}.'), (f'Long hand on {"6" if m else "12"}: it is {en}.')),
+              (f'Sur l’horloge, {hands_fr} : il est {fr}.', f'On the clock, {hands_en}: it is {en}.'),
               shape={'type': 'clock', 'hours': h, 'minutes': m})
 
 
@@ -481,10 +507,32 @@ def _clock_panels(h, m, words_fr, words_en):
     random.shuffle(order)
     shapes = [{'type': 'clock', 'hours': specs[j][0], 'minutes': specs[j][1], 'title': L5[k]} for k, j in enumerate(order)]
     i = order.index(0)
-    return mc((f'Quelle horloge indique **{words_fr}** ?', f'Which clock shows **{words_en}**?'), L5[i], [x for x in L5 if x != L5[i]],
-              ('Petite aiguille = heure ; grande aiguille sur le 12 = heure juste, sur le 6 = et demie.',
-               'Short hand = hour; long hand on 12 = o’clock, on 6 = half past.'),
-              (f'L’horloge {L5[i]}.', f'Clock {L5[i]}.'), shape=shapes)
+    # the look-alike clock: same hour, the other half (7 h vs 7 h 30)
+    k2 = order.index(1)
+    h2, m2 = specs[1]
+    f2 = _fmt_time(h2, m2)[0]
+    e2 = _fmt_time(h2, m2)[1]
+    hands_fr, hands_en = _hands_fr(h, m)
+    hands2_fr, hands2_en = _hands_fr(h2, m2)
+    fr_time, en_time = _fmt_time(h, m)
+    distractors = []
+    for k, j in enumerate(order):
+        if j == 0:
+            continue
+        th, tm = specs[j]
+        t_fr, t_en = _fmt_time(th, tm)
+        distractors.append((L5[k], 'wrong_clock', f'Clock {L5[k]} shows {t_en}.', f'L’horloge {L5[k]} indique {t_fr}.'))
+    q = mc((f'Quelle horloge indique **{words_fr}** ?', f'Which clock shows **{words_en}**?'), L5[i], distractors,
+           ('Petite aiguille = heure ; grande aiguille sur le 12 = heure juste, sur le 6 = et demie.',
+            'Short hand = hour; long hand on 12 = o’clock, on 6 = half past.'),
+           ([f'Sur l’horloge {L5[i]}, {hands_fr} : il est {fr_time}.',
+             f'Attention à l’horloge {L5[k2]} : {hands2_fr}, elle indique {f2}.',
+             f'Réponse : l’horloge {L5[i]}.'],
+            [f'On clock {L5[i]}, {hands_en}: it is {en_time}.',
+             f'Careful with clock {L5[k2]}: {hands2_en}, so it shows {e2}.',
+             f'Answer: clock {L5[i]}.']), shape=shapes)
+    q['choices'].sort(key=lambda c: c['label'])      # A, B, C, D, E in order, like the clocks
+    return q
 
 
 # ── E1.27 Calendar ───────────────────────────────────────────────────────────

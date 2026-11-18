@@ -37,6 +37,11 @@ _CURRENCY = '$€£'
 _DURATION_RE = re.compile(
     r'^\s*(?:(\d+)\s*(?:h(?:eures?|ours?|rs?|r)?|:))?\s*(?:(\d+)\s*(?:min(?:utes?)?|m|mn)?)?\s*$',
     re.IGNORECASE)
+# A time of day: « 16 h 05 », « 16h05 », « 16:05 », « 16 h », « 16 heures 05 », « 4:05 pm ».
+# An hour mark (h / : ) is required, so a duration typed in minutes (« 965 min ») is refused.
+_CLOCK_RE = re.compile(
+    r'^\s*(\d{1,2})\s*(?:h(?:eures?|rs?)?|:)\s*(?:(\d{1,2})\s*(?:min(?:utes?)?)?)?\s*([ap]\.?\s*m\.?)?\s*$',
+    re.IGNORECASE)
 _COORD_RE = re.compile(r'^\s*\(?\s*(-?[\d.,]+)\s*[;,]\s*(-?[\d.,]+)\s*\)?\s*$')
 _MIXED_RE = re.compile(r'^(-?)(\d+)\s+(\d+)\s*/\s*(\d+)$')
 _FRAC_RE = re.compile(r'^(-?\d+)\s*/\s*(-?\d+)$')
@@ -119,6 +124,22 @@ def parse_duration(s):
     return hours * 60 + mins
 
 
+def parse_clock_time(s):
+    """'16 h 05' / '16h05' / '16:05' / '16 h' / '4:05 pm' → minutes after midnight (int), or None."""
+    m = _CLOCK_RE.match(_clean(s).lower())
+    if not m:
+        return None
+    h, mins = int(m.group(1)), int(m.group(2) or 0)
+    if mins > 59 or h > 24:
+        return None
+    ampm = (m.group(3) or '').replace('.', '').replace(' ', '')
+    if ampm:
+        if not 1 <= h <= 12:
+            return None
+        h = h % 12 + (12 if ampm == 'pm' else 0)
+    return (h % 24) * 60 + mins
+
+
 def parse_coordinate(s):
     s = _clean(s)
     m = _COORD_RE.match(s)
@@ -198,6 +219,16 @@ def check_answer(submitted, correct_answers, answer_type=None) -> bool:
                 if parse_duration(c) == sub:
                     return True
 
+    elif answer_type == 'clock_time':
+        # The accepted readings are listed in correct_answers (e.g. 16 h 05 and,
+        # when the 12-hour face allows it, 4 h 05); compared as times of day.
+        sub = parse_clock_time(sub_clean)
+        if sub is not None:
+            for c in correct_answers:
+                if parse_clock_time(c) == sub:
+                    return True
+        return False
+
     elif answer_type == 'coordinate':
         sub = parse_coordinate(sub_clean)
         if sub is not None:
@@ -253,6 +284,9 @@ def input_spec(answer_type, lang='en') -> dict:
         'duration':   dict(inputmode='text', pattern=r'[0-9 hminHMIN:]*',
                            placeholder='1 h 30 min',
                            hint='Ex. 1 h 30 min ou 90 min' if fr else 'e.g. 1 h 30 min or 90 min'),
+        'clock_time': dict(inputmode='text', pattern=r'[0-9 hH:]*',
+                           placeholder='16 h 05' if fr else '16:05',
+                           hint='Une heure, ex. 16 h 05' if fr else 'A time of day, e.g. 16:05'),
         'coordinate': dict(inputmode='text', pattern=r'[-0-9 (),;]*',
                            placeholder='(3, 4)',
                            hint='Écris x, y — ex. (3, 4)' if fr else 'Write x, y — e.g. (3, 4)'),

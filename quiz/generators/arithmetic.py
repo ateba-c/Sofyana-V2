@@ -226,48 +226,119 @@ def multiply_gen(level='medium'):
     }
 
 
+def _int_long_division(a, b):
+    """
+    Written long division a ÷ b (exact) for THESE numbers: start with the first
+    part of a that holds b, then bring down one digit at a time.
+    Returns (steps_fr, steps_en, first_part, quotient_digits).
+    """
+    G = column.grp
+    s = str(a)
+    k = 1
+    while k < len(s) and int(s[:k]) < b:
+        k += 1
+    cur = int(s[:k])
+    fr, en, qd = [], [], []
+    qd_ = cur // b
+    rem = cur - qd_ * b
+    fr.append(f'On commence par {G(cur)} : {G(cur)} ÷ {b} = {qd_}, car {b} × {qd_} = {G(b * qd_)} ; reste {rem}.')
+    en.append(f'Start with {G(cur)}: {G(cur)} ÷ {b} = {qd_}, because {b} × {qd_} = {G(b * qd_)}; remainder {rem}.')
+    qd.append(qd_)
+    first = cur
+    for d in s[k:]:
+        cur = rem * 10 + int(d)
+        qd_ = cur // b
+        rem = cur - qd_ * b
+        if qd_ == 0:
+            fr.append(f'On abaisse le {d} : {G(cur)} est plus petit que {b}, on écrit 0 au quotient ; reste {G(cur)}.')
+            en.append(f'Bring down the {d}: {G(cur)} is less than {b}, write 0 in the quotient; remainder {G(cur)}.')
+        else:
+            fr.append(f'On abaisse le {d} : {G(cur)} ÷ {b} = {qd_}, car {b} × {qd_} = {G(b * qd_)} ; reste {rem}.')
+            en.append(f'Bring down the {d}: {G(cur)} ÷ {b} = {qd_}, because {b} × {qd_} = {G(b * qd_)}; remainder {rem}.')
+        qd.append(qd_)
+    return fr, en, first, qd
+
+
 def divide_gen(level='medium'):
+    G = column.grp
     if level == 'easy':
-        b = random.randint(1, 12)
-        q = random.randint(1, 12)
+        b = random.randint(2, 10)
+        q = random.randint(2, 10)
     elif level == 'medium':
         b = random.randint(2, 25)
         q = random.randint(2, 50)
     else:
         b = random.randint(2, 99)
-        q = random.randint(2, 200)
+        q = random.randint(12, 200)
+    if level != 'easy' and q == b:      # the hint names the divisor: it must not also be the answer
+        q += 1
     a = q * b
     result = q
-    choices = _tagged_shuffle_mc(str(result), [
-        (str(q + 1), 'quotient_error', f'Very close! Check how many times {b} fits into {a}.', f'Très proche ! Vérifie combien de fois {b} entre dans {a}.'),
-        (str(q - 1), 'quotient_error', f'Very close! Check how many times {b} fits into {a}.', f'Très proche ! Vérifie combien de fois {b} entre dans {a}.'),
-        (str(b), 'wrong_operation', 'You returned the divisor instead of the quotient!', 'Tu as retourné le diviseur au lieu du quotient !'),
-        (str(a - q), 'wrong_operation', 'You subtracted instead of dividing!', 'Tu as soustrait au lieu de diviser !'),
-        (str(a // (b + 1)), 'quotient_error', f'Very close! Check how many times {b} fits into {a}.', f'Très proche ! Vérifie combien de fois {b} entre dans {a}.'),
-        (str(q + 10), 'off_by_ten', 'Check your long division — you may have a place value error.', 'Vérifie ta division — tu as peut-être une erreur de valeur de position.'),
-        (str(q - 10), 'off_by_ten', 'Check your long division — you may have a place value error.', 'Vérifie ta division — tu as peut-être une erreur de valeur de position.'),
-    ])
+    if level == 'easy':
+        cands = [
+            (str(q + 1), 'quotient_error', f'{b} × {q + 1} = {b * (q + 1)}, not {a}.', f'{b} × {q + 1} = {b * (q + 1)}, pas {a}.'),
+            (str(q - 1), 'quotient_error', f'{b} × {q - 1} = {b * (q - 1)}, not {a}.', f'{b} × {q - 1} = {b * (q - 1)}, pas {a}.'),
+            (str(a - b), 'wrong_operation', 'You subtracted instead of dividing!', 'Tu as soustrait au lieu de diviser !'),
+            (str(a + b), 'wrong_operation', 'You added instead of dividing!', 'Tu as additionné au lieu de diviser !'),
+            (str(q + 2), 'quotient_error', f'{b} × {q + 2} = {b * (q + 2)}, not {a}.', f'{b} × {q + 2} = {b * (q + 2)}, pas {a}.'),
+        ]
+        if b == q:
+            hint_fr = f'Quel nombre, multiplié par lui-même, donne {a} ?'
+            hint_en = f'Which number times itself gives {a}?'
+        else:
+            hint_fr = f'Quel nombre multiplié par {b} donne {a} ? Pense à la table de {b}.'
+            hint_en = f'Which number times {b} gives {a}? Think of the {b} times table.'
+        steps_fr = [f'Diviser {a} par {b}, c’est chercher le nombre qui, multiplié par {b}, donne {a}.',
+                    f'Dans la table de {b} : {b} × {q} = {a}.']
+        steps_en = [f'Dividing {a} by {b} means finding the number that, times {b}, gives {a}.',
+                    f'In the {b} times table: {b} × {q} = {a}.']
+    else:
+        steps_fr, steps_en, first, qd = _int_long_division(a, b)
+        cands = [
+            (G(q + 1), 'quotient_error', f'Check: {b} × {q + 1} = {G(b * (q + 1))}, not {G(a)}.',
+             f'Vérifie : {b} × {q + 1} = {G(b * (q + 1))}, pas {G(a)}.'),
+            (G(q - 1), 'quotient_error', f'Check: {b} × {q - 1} = {G(b * (q - 1))}, not {G(a)}.',
+             f'Vérifie : {b} × {q - 1} = {G(b * (q - 1))}, pas {G(a)}.'),
+        ]
+        if 0 in qd[1:]:
+            no_zero = int(''.join(str(x) for x in qd if x) or 0)
+            cands.insert(0, (G(no_zero), 'forgot_zero',
+                             'When a part is smaller than the divisor, write 0 in the quotient before bringing down the next digit.',
+                             'Quand une partie est plus petite que le diviseur, écris 0 au quotient avant d’abaisser le chiffre suivant.'))
+        cands += [(G(q * 10), 'place_value', 'Your quotient has one digit too many: check the place of each digit.',
+                   'Ton quotient a un chiffre de trop : vérifie le rang de chaque chiffre.'),
+                  (G(q + 10), 'calculation', 'Check the tens digit of your quotient.', 'Vérifie le chiffre des dizaines de ton quotient.')]
+        if len(qd) == 1:
+            t = 5 if q != 5 else 3          # a first try that is not already the answer
+            hint_fr = f'Combien de fois {b} entre dans {G(a)} ? Essaie {b} × {t} = {G(b * t)}, puis ajuste.'
+            hint_en = f'How many times does {b} go into {G(a)}? Try {b} × {t} = {G(b * t)}, then adjust.'
+        else:
+            hint_fr = f'Pose la division. Commence par {G(first)} : combien de fois {b} entre dans {G(first)} ?'
+            hint_en = f'Set up the long division. Start with {G(first)}: how many times does {b} go into {G(first)}?'
+        if len(qd) == 1:            # one-digit quotient: try the multiples of b
+            steps_fr = [f'Cherche combien de fois {b} entre dans {G(a)} : essaie les multiples de {b}.',
+                        f'{b} × {q - 1} = {G(b * (q - 1))} : c’est moins que {G(a)}.',
+                        f'{b} × {q} = {G(a)} : c’est exactement {G(a)}.']
+            steps_en = [f'Find how many times {b} goes into {G(a)}: try the multiples of {b}.',
+                        f'{b} × {q - 1} = {G(b * (q - 1))}: that is less than {G(a)}.',
+                        f'{b} × {q} = {G(a)}: that is exactly {G(a)}.']
+        else:
+            steps_fr.append(f'Vérification : {b} × {G(q)} = {G(a)} ✓')
+            steps_en.append(f'Check: {b} × {G(q)} = {G(a)} ✓')
+    choices = _tagged_shuffle_mc(G(result), column.distinct_choices(result, cands))
     return {
         'q_type':        'multiple_choice',
-        'prompt_en':     f'What is {a} ÷ {b}?',
-        'prompt_fr':     f'Combien font {a} ÷ {b} ?',
-        'hint_en':       f'How many times does {b} go into {a}?',
-        'hint_fr':       f'Combien de fois {b} entre dans {a} ?',
+        'prompt_en':     f'What is {G(a)} ÷ {b}?',
+        'prompt_fr':     f'Combien font {G(a)} ÷ {b} ?',
+        'hint_en':       hint_en,
+        'hint_fr':       hint_fr,
         'shape_data':    _expr_shape(a, b, '÷', level),
         'choices':       choices,
         'correct_answers': [str(result)],
-        'time_limit':    45,
+        'time_limit':    45 if level == 'easy' else 90,
         'points':        2,
-        'explanation_en': (
-            f'Step 1: Ask — how many times does {b} fit into {a}?\n'
-            f'Step 2: Check: {b} × {result} = {a} ✓\n'
-            f'Answer: {a} ÷ {b} = {result}'
-        ),
-        'explanation_fr': (
-            f'Étape 1 : Combien de fois {b} entre dans {a} ?\n'
-            f'Étape 2 : Vérification : {b} × {result} = {a} ✓\n'
-            f'Réponse : {a} ÷ {b} = {result}'
-        ),
+        'explanation_en': '\n'.join(steps_en + [f'Answer: {G(a)} ÷ {b} = {G(result)}']),
+        'explanation_fr': '\n'.join(steps_fr + [f'Réponse : {G(a)} ÷ {b} = {G(result)}']),
     }
 
 

@@ -167,9 +167,9 @@ def fencing(grade):
             f"A square pen has sides of **{s} {unit}**. A **{gates} {unit}** opening is left for the gate. What length of fence is needed?",
             4 * s - gates, [f'4 × {s} = {4 * s}', f'{4 * s} − {gates} = {4 * s - gates}', f'{4 * s - gates} {unit}'],
             [f'4 × {s} = {4 * s}', f'{4 * s} − {gates} = {4 * s - gates}', f'{4 * s - gates} {unit}'],
-            "Périmètre du carré, puis enlève l'ouverture.", 'Perimeter of the square, then take away the opening.')
+            "Périmètre du carré, puis enlève l’ouverture.", 'Perimeter of the square, then take away the opening.')
     return _problem(
-        f"Le périmètre d'un terrain rectangulaire est **{per} {unit}**. Sa longueur est **{w} {unit}**. Quelle est sa largeur ?",
+        f"Le périmètre d’un terrain rectangulaire est **{per} {unit}**. Sa longueur est **{w} {unit}**. Quelle est sa largeur ?",
         f"The perimeter of a rectangular field is **{per} {unit}**. Its length is **{w} {unit}**. What is its width?",
         h, [f'{per} ÷ 2 = {w + h} (longueur + largeur)', f'{w + h} − {w} = {h}', f'{h} {unit}'],
         [f'{per} ÷ 2 = {w + h} (length + width)', f'{w + h} − {w} = {h}', f'{h} {unit}'],
@@ -198,8 +198,9 @@ def fraction_to_decimal_story(grade):
     else:
         den = 10 if d in (2, 5) else 100           # 1/2 = 5/10, 2/5 = 4/10, 3/4 = 75/100
         k = den // d
-        step_fr = f'{n}/{d} = {n} × {k}/{d} × {k} = {n * k}/{den}'
-        step_en = step_fr
+        # Parentheses: « 4 × 2/5 × 2 » read left to right is not 8/10.
+        step_fr = f'On multiplie le numérateur et le dénominateur par {k} : {n}/{d} = ({n} × {k})/({d} × {k}) = {n * k}/{den}'
+        step_en = f'Multiply the numerator and the denominator by {k}: {n}/{d} = ({n} × {k})/({d} × {k}) = {n * k}/{den}'
     verb_fr, verb_en = {'L': ('verse', 'pours'), 'm': ('coupe', 'cuts'), 'kg': ('utilise', 'uses')}[unit]
     return _problem(
         f"{who} {verb_fr} **{n}/{d} {of_fr}** de {thing_fr}. Écris cette quantité en **{unit}**, sous forme de nombre décimal.",
@@ -397,7 +398,7 @@ def mass_story(grade):
     if random.random() < 0.5:
         bag = random.choice([1, 2, 5])
         use = random.choice([150, 200, 250, 300, 350, 400])
-        times = random.randint(1, max(1, bag * 1000 // use - 1))
+        times = random.randint(2, max(2, bag * 1000 // use - 1))     # « 1 recettes » → always several
         left = bag * 1000 - times * use
         return _problem(
             f"Un sac contient **{bag} kg** de farine. On fait **{times}** recettes qui utilisent chacune **{use} g** de farine. Combien de grammes de farine reste-t-il ?",

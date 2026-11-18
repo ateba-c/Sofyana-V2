@@ -236,22 +236,27 @@ def squares_gen(level='medium'):
             }
 
         if random.random() < 0.5:
-            # "What is 12²?"
-            root = random.randint(6, 12)
+            # "What is 13²?" — beyond the times tables, so there is a real product to work out;
+            # the hint recalls the notation on ANOTHER number and suggests splitting.
+            root = random.randint(11, 15)
             sq = root * root
+            u = root - 10
             tagged_candidates = [
-                (str(root * 2), 'doubled', 'n² means n × n, not n × 2.', 'n² veut dire n × n, pas n × 2.'),
-                (str((root + 1) ** 2), 'off_by_one', 'Check: which number times itself?', 'Vérifie : quel nombre fois lui-même ?'),
-                (str((root - 1) ** 2), 'off_by_one', 'Check: which number times itself?', 'Vérifie : quel nombre fois lui-même ?'),
-                (str(sq + root), 'wrong_product', 'Multiply carefully.', 'Multiplie soigneusement.'),
-                (str(sq - root), 'wrong_product', 'Multiply carefully.', 'Multiplie soigneusement.'),
+                (str(root * 2), 'doubled', f'{root}² means {root} × {root}, not {root} × 2.',
+                 f'{root}² veut dire {root} × {root}, pas {root} × 2.'),
+                (str(100 + u * u), 'split_square', f'{root} × {root} is not 10 × 10 + {u} × {u}: multiply ALL of {root} by 10 and by {u}.',
+                 f'{root} × {root}, ce n’est pas 10 × 10 + {u} × {u} : multiplie TOUT {root} par 10 et par {u}.'),
+                (str(root * 10 + u), 'partial_product', f'You forgot part of the product: {root} × {u} = {root * u}, not {u}.',
+                 f'Tu as oublié une partie du produit : {root} × {u} = {root * u}, pas {u}.'),
+                (str((root + 1) ** 2), 'off_by_one', f'That is {root + 1} × {root + 1}.', f'C’est {root + 1} × {root + 1}.'),
+                (str((root - 1) ** 2), 'off_by_one', f'That is {root - 1} × {root - 1}.', f'C’est {root - 1} × {root - 1}.'),
             ]
             return {
                 'q_type':          'multiple_choice',
                 'prompt_en':       f'What is {root}²?',
                 'prompt_fr':       f'Combien vaut {root}² ?',
-                'hint_en':         f'{root}² = {root} × {root}.',
-                'hint_fr':         f'{root}² = {root} × {root}.',
+                'hint_en':         f'What does the small 2 mean? (For example, 3² = 3 × 3 = 9.) To multiply, split {root} into 10 + {u}.',
+                'hint_fr':         f'Que veut dire le petit 2 en haut ? (Par exemple, 3² = 3 × 3 = 9.) Pour multiplier, décompose {root} en 10 + {u}.',
                 'show_illustration': False,
                 'shape_data':      [],
                 'choices':         _tagged_shuffle_mc(str(sq), tagged_candidates),
@@ -259,8 +264,14 @@ def squares_gen(level='medium'):
                 'correct_answers': [str(sq)],
                 'time_limit':      20,
                 'points':          2,
-                'explanation_en':  f'{root}² = {root} × {root} = {sq}',
-                'explanation_fr':  f'{root}² = {root} × {root} = {sq}',
+                'explanation_en':  '\n'.join([f'{root}² means {root} × {root}.',
+                                              f'{root} × 10 = {root * 10} and {root} × {u} = {root * u}.',
+                                              f'{root * 10} + {root * u} = {sq}.',
+                                              f'Answer: {root}² = {sq}']),
+                'explanation_fr':  '\n'.join([f'{root}², c’est {root} × {root}.',
+                                              f'{root} × 10 = {root * 10} et {root} × {u} = {root * u}.',
+                                              f'{root * 10} + {root * u} = {sq}.',
+                                              f'Réponse : {root}² = {sq}']),
             }
 
         # "Which number, multiplied by itself, gives N?" — within the times tables (≤ 10 × 10)

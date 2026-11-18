@@ -403,25 +403,48 @@ def g2_add_sub_2digit_gen(level='easy'):
     """Add/subtract with an open number line (088, 090)."""
     sub = level == 'hard' and random.random() < 0.6 or level == 'medium' and random.random() < 0.4
     a = random.randint(21, 69)
-    tens, ones = random.randint(1, 3), random.randint(1, 8) if level != 'easy' else 0
+    # the small jump is at least 3: a jump of 1 is too short to see on the line
+    tens, ones = random.randint(1, 3), random.randint(3, 8) if level != 'easy' else 0
     if sub:
         a = random.randint(45, 98)
-        tens, ones = random.randint(1, 3), random.randint(1, 8)
+        tens, ones = random.randint(1, 3), random.randint(3, 8)
     b = tens * 10 + ones
     jumps = [10] * tens + ([ones] if ones else [])
     if sub:
         jumps = [-j for j in jumps]
     ans = a - b if sub else a + b
     op = '−' if sub else '+'
-    return typed((f'Utilise les bonds sur la droite : **{a} {op} {b} = ?**', f'Use the jumps on the line: **{a} {op} {b} = ?**'), [ans], 'integer',
+    # the worked solution redoes every jump of the line
+    parts = ' + '.join(str(abs(j)) for j in jumps)
+    steps_fr = [f'{b} = {parts} : {tens} bond{"s" if tens > 1 else ""} de 10' + (f', puis un petit bond de {ones}.' if ones else '.')]
+    steps_en = [f'{b} = {parts}: {tens} jump{"s" if tens > 1 else ""} of 10' + (f', then a small jump of {ones}.' if ones else '.')]
+    if len(jumps) == 1:
+        steps_fr = [f'{b}, c’est 1 bond de 10.']
+        steps_en = [f'{b} is 1 jump of 10.']
+    cur = a
+    for j in jumps:
+        nxt = cur + j
+        line = f'{cur} {op} {abs(j)} = {nxt}'
+        steps_fr.append(line)
+        steps_en.append(line)
+        cur = nxt
+    steps_fr.append(f'Réponse : {a} {op} {b} = {ans}')
+    steps_en.append(f'Answer: {a} {op} {b} = {ans}')
+    expr = f'{a} {op} {b} = ?'          # no-break spaces: the expression never splits
+    return typed((f'Utilise les bonds sur la droite : **{expr}**', f'Use the jumps on the line: **{expr}**'), [ans], 'integer',
                  ('Fais d’abord les bonds de 10, puis le petit bond.', 'Do the jumps of 10 first, then the small jump.'),
-                 (f'{a} {op} {b} = {ans}',) * 2, shape=I.number_jumps(a, jumps))
+                 (steps_fr, steps_en), shape=I.number_jumps(a, jumps))
 
 
 # ── E1.13 Story problems ─────────────────────────────────────────────────────
 
 NAMES = ['Léo', 'Emma', 'Nathan', 'Lily', 'Adam', 'Zoé', 'Malik', 'Rose']
 GIRLS = {'Emma', 'Lily', 'Zoé', 'Rose'}
+
+
+def _que(name):
+    """« que Léo » / « qu’Adam », « qu’Emma » : elision before a vowel."""
+    return f'qu’{name}' if name[:1].lower() in 'aeiouyéèêàâîôû' else f'que {name}'
 
 
 def _pron(name):
@@ -488,13 +511,13 @@ def g1_story_add_sub_gen(level='easy'):
                      shape=I.emoji_set(icon, a, per_row=10) if level == 'easy' else None)
     a = random.randint(6, hi)
     b = random.randint(1, a - 1)
-    return typed((f'{who} a {a} {fr}. {other} en a {b}. Combien {_de(fr)} {who} a-t-{_pron(who)} de plus que {other} ?',
+    return typed((f'{who} a {a} {fr}. {other} en a {b}. Combien {_de(fr)} {who} a-t-{_pron(who)} de plus {_que(other)} ?',
                   f'{who} has {a} {en}. {other} has {b}. How many more {en} does {who} have than {other}?'),
                  [a - b], 'integer',
                  ('Dessine les deux collections et fais des paires : combien d’objets n’ont pas de partenaire ?',
                   'Draw both groups and make pairs: how many objects have no partner?'),
                  ([f'{who} en a {a} et {other} en a {b} : on cherche l’écart entre les deux.', f'{a} − {b} = {a - b}',
-                   f'{who} en a {a - b} de plus que {other}.'],
+                   f'{who} en a {a - b} de plus {_que(other)}.'],
                   [f'{who} has {a} and {other} has {b}: find the difference between them.', f'{a} − {b} = {a - b}',
                    f'{who} has {a - b} more than {other}.']))
 

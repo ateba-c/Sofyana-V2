@@ -271,6 +271,7 @@ def g4_arrays_gen(level='medium'):
 
 _OBJ = [('billes', 'marbles'), ('cartes', 'cards'), ('autocollants', 'stickers'), ('timbres', 'stamps'), ('livres', 'books')]
 _VOWELS = 'aeiouyhéèêëàâäîïôöûüœæ'
+_OBJ_FEM = {'billes', 'cartes'}       # « quelques-unes » for a feminine noun
 
 
 def _que(name):
@@ -311,13 +312,14 @@ def g3_story_meaning_gen(level='medium'):
         ex = ([f'{who} perd des {o_fr} : il lui en reste moins qu’au départ. On soustrait.', f'{a} − {b} = {ans}', f'Il reste {ans} {o_fr} à {who}.'],
               [f'{who} loses {o_en}, so {he} has fewer than at the start. Subtract.', f'{a} − {b} = {ans}', f'{who} has {ans} {o_en} left.'])
     elif kind == 'join_change':
-        p = (f'{who} avait {a} {o_fr}. On lui en donne quelques-uns. Maintenant, {il} en a {a + b}. Combien lui en a-t-on donné ?',
+        some = 'quelques-unes' if o_fr in _OBJ_FEM else 'quelques-uns'
+        p = (f'{who} avait {a} {o_fr}. On lui en a donné {some}. Maintenant, {il} en a {a + b}. Combien lui en a-t-on donné ?',
              f'{who} had {a} {o_en}. Someone gave {him} some more. Now {he} has {a + b}. How many was {he} given?')
         ans = b
         ex = ([f'On connaît le début ({a}) et la fin ({a + b}) : on cherche ce qui a été ajouté.', f'{a + b} − {a} = {ans}', f'On a donné {ans} {o_fr} à {who}.'],
               [f'We know the start ({a}) and the end ({a + b}): we look for what was added.', f'{a + b} − {a} = {ans}', f'{who} was given {ans} {o_en}.'])
     elif kind == 'join_start':
-        p = (f'{who} avait des {o_fr}. On lui en donne {b}. Maintenant, {il} en a {a + b}. Combien en avait-{il} au départ ?',
+        p = (f'{who} avait des {o_fr}. On lui en a donné {b}. Maintenant, {il} en a {a + b}. Combien en avait-{il} au départ ?',
              f'{who} had some {o_en}. Someone gave {him} {b} more. Now {he} has {a + b}. How many did {he} have at the start?')
         ans = a
         ex = ([f'Au départ, {who} en avait {b} de moins que maintenant. On soustrait ce qu’on lui a donné.', f'{a + b} − {b} = {ans}', f'Au départ, {who} avait {ans} {o_fr}.'],

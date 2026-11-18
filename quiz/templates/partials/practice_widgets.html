@@ -37,17 +37,17 @@
          aria-label="{% if lang == 'fr' %}Diagramme à bandes à construire{% else %}Bar chart to build{% endif %}">
       {% for g in lay.grid %}
       <line x1="34" y1="{{ g.y }}" x2="{{ lay.right }}" y2="{{ g.y }}" stroke="#E2E8F0" stroke-width="1"/>
-      {% if g.label %}<text x="28" y="{{ g.y|add:4 }}" text-anchor="end" font-size="10" font-weight="800" fill="#334155">{{ g.v }}</text>{% endif %}
+      {% if g.label %}<text x="28" y="{{ g.y|add:4 }}" text-anchor="end" font-size="12.5" font-weight="800" fill="#334155">{{ g.v }}</text>{% endif %}
       {% endfor %}
       {% for col in lay.cols %}
       <rect x="{{ col.x }}" :y="{{ lay.base }} - h({{ col.i }})" width="{{ col.w }}" :height="h({{ col.i }})" rx="3" fill="#2563EB" opacity="0.85"/>
-      <text x="{{ col.cx }}" :y="{{ lay.base }} - h({{ col.i }}) - 4" text-anchor="middle" font-size="11" font-weight="800" fill="#2563EB"
+      <text x="{{ col.cx }}" :y="{{ lay.base }} - h({{ col.i }}) - 4" text-anchor="middle" font-size="12.5" font-weight="800" fill="#2563EB"
             x-text="values[{{ col.i }}] || ''"></text>
       {% for cell in col.cells %}
       <rect x="{{ col.x }}" y="{{ cell.y }}" width="{{ col.w }}" height="{{ cell.h }}" fill="transparent" stroke="#CBD5E1" stroke-width="0.6"
             class="cursor-pointer" @click="set({{ col.i }}, {{ cell.v }})"/>
       {% endfor %}
-      <text x="{{ col.cx }}" y="{{ lay.label_y }}" text-anchor="middle" font-size="11" font-weight="800" fill="#334155">{{ col.label }}</text>
+      <text x="{{ col.cx }}" y="{{ lay.label_y }}" text-anchor="middle" font-size="12.5" font-weight="800" fill="#334155">{{ col.label }}</text>
       {% endfor %}
       <line x1="34" y1="{{ lay.base }}" x2="{{ lay.right }}" y2="{{ lay.base }}" stroke="#334155" stroke-width="2"/>
     </svg>
@@ -83,8 +83,8 @@
          aria-label="{% if lang == 'fr' %}Plan cartésien{% else %}Coordinate plane{% endif %}">
       {% for ln in lay.vlines %}<line x1="{{ ln.p }}" y1="{{ lay.top }}" x2="{{ ln.p }}" y2="{{ lay.bottom }}" stroke="{% if ln.axis %}#334155{% else %}#CBD5E1{% endif %}" stroke-width="{% if ln.axis %}2{% else %}1{% endif %}"/>{% endfor %}
       {% for ln in lay.hlines %}<line x1="{{ lay.left }}" y1="{{ ln.p }}" x2="{{ lay.right }}" y2="{{ ln.p }}" stroke="{% if ln.axis %}#334155{% else %}#CBD5E1{% endif %}" stroke-width="{% if ln.axis %}2{% else %}1{% endif %}"/>{% endfor %}
-      {% for t in lay.xlabels %}<text x="{{ t.p }}" y="{{ lay.xl_y }}" text-anchor="middle" font-size="10" font-weight="800" fill="#334155">{{ t.text }}</text>{% endfor %}
-      {% for t in lay.ylabels %}<text x="{{ lay.yl_x }}" y="{{ t.p|add:4 }}" text-anchor="end" font-size="10" font-weight="800" fill="#334155">{{ t.text }}</text>{% endfor %}
+      {% for t in lay.xlabels %}<text x="{{ t.p }}" y="{{ lay.xl_y }}" text-anchor="middle" font-size="13.5" font-weight="800" fill="#334155">{{ t.text }}</text>{% endfor %}
+      {% for t in lay.ylabels %}<text x="{{ lay.yl_x }}" y="{{ t.p|add:4 }}" text-anchor="end" font-size="13.5" font-weight="800" fill="#334155">{{ t.text }}</text>{% endfor %}
       {% for p in lay.points %}
       <circle cx="{{ p.px }}" cy="{{ p.py }}" r="5" fill="#9333EA"/>
       <text x="{{ p.px|add:7 }}" y="{{ p.py|add:-7 }}" font-size="13" font-weight="800" fill="#9333EA">{{ p.label }}</text>

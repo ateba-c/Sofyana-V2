@@ -339,8 +339,18 @@ def g5_fraction_meanings_gen(level='medium'):
                    (f'{n} × {d}', 'wrong_operation', 'A fraction bar means "divided by".', 'La barre de fraction veut dire « divisé par ».'),
                    (f'{n} − {d}' if n > d else f'{d} − {n}', 'wrong_operation', 'A fraction bar means "divided by".', 'La barre de fraction veut dire « divisé par ».'),
                    (f'{n} + {d}', 'wrong_operation', 'A fraction bar means "divided by".', 'La barre de fraction veut dire « divisé par ».')],
-                  ('La barre de fraction est un signe de division.', 'The fraction bar is a division sign.'),
-                  ([f'{frac(n, d)} = {n} ÷ {d}'], [f'{frac(n, d)} = {n} ÷ {d}']))
+                  # the hint pictures a sharing story; it must not state « bar = division » (the tested fact)
+                  (f'Imagine {n} {"pizza" if n == 1 else "pizzas"} partagée{"" if n == 1 else "s"} également entre {d} amis : '
+                   f'quelle part reçoit chaque ami, et quel calcul fais-tu ?',
+                   f'Imagine {n} {"pizza" if n == 1 else "pizzas"} shared equally among {d} friends: '
+                   f'how much does each friend get, and what do you calculate?'),
+                  ([f'{n} {"pizza" if n == 1 else "pizzas"} partagée{"" if n == 1 else "s"} entre {d} amis : '
+                    f'chaque ami reçoit {frac(n, d)} de pizza.',
+                    f'Partager {n} en {d} parts égales, c’est {n} ÷ {d} (et non {d} ÷ {n}, qui partagerait {d} en {n} parts).',
+                    f'Réponse : {frac(n, d)} = {n} ÷ {d}'],
+                   [f'{n} {"pizza" if n == 1 else "pizzas"} shared among {d} friends: each friend gets {frac(n, d)} of a pizza.',
+                    f'Sharing {n} into {d} equal parts is {n} ÷ {d} (not {d} ÷ {n}, which would share {d} into {n} parts).',
+                    f'Answer: {frac(n, d)} = {n} ÷ {d}']))
     a, b = random.randint(1, 5), random.randint(1, 6)
     if a == b:
         b += 1

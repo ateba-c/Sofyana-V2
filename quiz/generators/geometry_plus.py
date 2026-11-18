@@ -104,6 +104,18 @@ def _letters_mc(prompt, kinds, correct_i, hint, explanation, shape):
     return mc(prompt, correct, [x for x in L5 if x != correct], hint, explanation, shape=shape)
 
 
+def _in_order(q):
+    """Letter choices listed A, B, C, D, E (like the pictures), not shuffled."""
+    q['choices'].sort(key=lambda ch: ch.get('label') or ch.get('label_fr') or '')
+    return q
+
+
+def _inset(box, m):
+    """A drawing box shrunk by m on every side (keeps red axes inside their own panel)."""
+    x0, y0, w, h = box
+    return (x0 + m, y0 + m, w - 2 * m, h - 2 * m)
+
+
 def g3_solid_picture_gen(level='easy'):
     """Name a solid from its drawing (141, 142, 143)."""
     color = pick(I.PALETTE[:4])
@@ -260,17 +272,26 @@ def g3_net_match_gen(level='easy'):
                    f'This net has {faces[1]}. Folded up, it makes {art(kind)[1]}.'),
                   shape=I.net(kind, color, variant=random.randrange(3)))
     # a cube net also folds into a (square) rectangular prism: never show both
+    # pentagons and hexagons look alike in a small net: never show both prisms together
     others = [k for k in ['cube', 'rect-prism', 'tri-prism', 'pent-prism', 'hex-prism', 'square-pyramid', 'cylinder', 'cone']
-              if k != kind and {k, kind} != {'cube', 'rect-prism'}]
+              if k != kind and {k, kind} != {'cube', 'rect-prism'} and {k, kind} != {'pent-prism', 'hex-prism'}]
     specs = [(kind, random.randrange(3))] + [(k, random.randrange(3)) for k in random.sample(others, 4)]
+    if kind not in ('pent-prism', 'hex-prism') and {'pent-prism', 'hex-prism'} <= {s[0] for s in specs}:
+        spare = [k for k in others if k not in {s[0] for s in specs}]
+        specs = [s if s[0] != 'pent-prism' else (random.choice(spare), s[1]) for s in specs]
     random.shuffle(specs)
     i = [s[0] for s in specs].index(kind)
-    return _solid_and_nets(kind, specs, i,
-                           (f'Quel développement correspond à ce solide ({NAME[kind][0]}) ?', f'Which net matches this solid ({NAME[kind][1]})?'),
-                           ('Les bases du solide doivent apparaître dans le développement, avec le bon nombre de faces.',
-                            'The solid’s bases must appear in the net, with the right number of faces.'),
-                           (f'Le développement {L5[i]} a {faces[0]}, comme {art(kind)[0]}. Les autres n’ont pas ces faces.',
-                            f'Net {L5[i]} has {faces[1]}, like {art(kind)[1]}. The other nets do not have these faces.'), color)
+    # bigger nets than the shared _net_panels, letters A–E in order
+    c, boxes = I.panels(len(specs), 128, 128)
+    for (k, v), box in zip(specs, boxes):
+        I.draw_net(c, k, box, color, v)
+    return _in_order(_letters_mc((f'Quel développement correspond à ce solide ({NAME[kind][0]}) ?', f'Which net matches this solid ({NAME[kind][1]})?'),
+                                 specs, i,
+                                 ('Les bases du solide doivent apparaître dans le développement, avec le bon nombre de faces.',
+                                  'The solid’s bases must appear in the net, with the right number of faces.'),
+                                 (f'Le développement {L5[i]} a {faces[0]}, comme {art(kind)[0]}. Les autres n’ont pas ces faces.',
+                                  f'Net {L5[i]} has {faces[1]}, like {art(kind)[1]}. The other nets do not have these faces.'),
+                                 [I.solid(kind, color, size=100), c.shape()]))
 
 
 def g4_net_pyramid_gen(level='easy'):
@@ -779,7 +800,7 @@ def g3_symmetry_axis_gen(level='easy'):
     blue, red = I.SHADES[I.BLUE][2], I.SHADES[I.RED][2]
     if level == 'easy':
         # which dashed line is an axis of symmetry?
-        c, boxes = I.panels(5, 104, 104)
+        c, boxes = I.panels(5, 128, 128)
         good = random.randrange(5)
         for k, box in enumerate(boxes):
             half = motif(random.randint(3, 4), 3, 4, asymmetric=False)
@@ -793,15 +814,15 @@ def g3_symmetry_axis_gen(level='easy'):
             else:
                 full = set(half) | {(5 - x, y) for x, y in half} | {(random.choice([0, 1, 2]), 4)}  # one extra square
             cells = {(x, y) if vertical else (y, x): blue for x, y in full}
-            I.draw_grid(c, box, 6, 6, cells=cells, axis=('v', 3) if vertical else ('h', 3))
-        return _letters_mc(('Dans quelle figure la ligne rouge est-elle un **axe de symétrie** ?',
+            I.draw_grid(c, _inset(box, 10), 6, 6, cells=cells, axis=('v', 3) if vertical else ('h', 3))
+        return _in_order(_letters_mc(('Dans quelle figure la ligne rouge est-elle un **axe de symétrie** ?',
                             'In which picture is the red line a **line of symmetry**?'),
                            boxes, good,
                            ('Plie la figure le long de la ligne : les deux moitiés doivent se superposer exactement.',
                             'Fold the picture along the line: both halves must match exactly.'),
                            (f'Figure {L5[good]} : chaque carré a son reflet à la même distance de l’autre côté de la ligne.',
                             f'Picture {L5[good]}: every square has its mirror image at the same distance on the other side.'),
-                           c.shape())
+                           c.shape()))
     if level == 'medium':
         while True:
             half = set(motif(random.randint(4, 5), 3, 4, asymmetric=True))
@@ -818,20 +839,20 @@ def g3_symmetry_axis_gen(level='easy'):
         main = I.grid(6, 5, cell=20, cells=_place(half, 0, 0, blue), axis=('v', 3))
         order = list(range(5))
         random.shuffle(order)
-        c, boxes = I.panels(5, 104, 96)
+        c, boxes = I.panels(5, 128, 120)
         for j, box in zip(order, boxes):
             cells = _place(half, 0, 0, blue)
             cells.update({p: red for p in options[j]})
-            I.draw_grid(c, box, 6, 5, cells=cells, axis=('v', 3))
+            I.draw_grid(c, _inset(box, 10), 6, 5, cells=cells, axis=('v', 3))
         i = order.index(0)
-        return _letters_mc(('Quelle figure complète correctement le dessin par **réflexion** sur la ligne rouge ?',
+        return _in_order(_letters_mc(('Quelle figure complète correctement le dessin par **réflexion** sur la ligne rouge ?',
                             'Which picture correctly completes the drawing by **reflection** in the red line?'),
                            boxes, i,
                            ('Chaque carré doit se retrouver à la même distance de la ligne, de l’autre côté (comme dans un miroir).',
                             'Each square must land the same distance from the line, on the other side (like in a mirror).'),
                            (f'Figure {L5[i]} : c’est l’image dans un miroir posé sur la ligne rouge.',
                             f'Picture {L5[i]}: it is the mirror image in the red line.'),
-                           [main, c.shape()])
+                           [main, c.shape()]))
     import math
     shapes = {
         'square': ([(0, 0), (1, 0), (1, 1), (0, 1)], 4, ('un carré', 'a square')),
@@ -848,13 +869,55 @@ def g3_symmetry_axis_gen(level='easy'):
     pts, axes, name = shapes[key]
     c = I.Canvas(170, 150, max_h=160, css_w='max-w-[12rem]')
     I.draw_polygon(c, pts, (10, 10, 150, 130), pick(I.PALETTE[:4]))
-    return typed((f'Combien d’axes de symétrie a cette figure ({name[0]}) ?', f'How many lines of symmetry does this shape ({name[1]}) have?'),
+    # The explanation SHOWS the axes (and the fold lines that are not axes); the prompt
+    # does not name the shape, so the child looks at the figure instead of recalling a fact.
+    why = {
+        'square': (['2 axes joignent les milieux des côtés opposés (un vertical, un horizontal).',
+                    '2 axes passent par les coins opposés : les 2 diagonales.', '2 + 2 = 4 axes de symétrie'],
+                   ['2 lines join the midpoints of opposite sides (one vertical, one horizontal).',
+                    '2 lines go through opposite corners: the 2 diagonals.', '2 + 2 = 4 lines of symmetry']),
+        'rect': (['2 axes joignent les milieux des côtés opposés (un vertical, un horizontal).',
+                  'Les diagonales ne sont pas des axes : si on plie le long d’une diagonale, les deux moitiés ne se superposent pas.',
+                  '2 axes de symétrie'],
+                 ['2 lines join the midpoints of opposite sides (one vertical, one horizontal).',
+                  'The diagonals are not lines of symmetry: folding along a diagonal, the two halves do not match.',
+                  '2 lines of symmetry']),
+        'equi': (['Les 3 côtés sont égaux.', 'Chaque axe va d’un sommet au milieu du côté opposé : 1 axe par sommet.',
+                  '3 axes de symétrie'],
+                 ['The 3 sides are equal.', 'Each line goes from a corner to the middle of the opposite side: 1 line per corner.',
+                  '3 lines of symmetry']),
+        'iso': (['Seuls 2 côtés sont égaux.', 'Un seul pli marche : du sommet entre les 2 côtés égaux jusqu’au milieu du 3e côté.',
+                 '1 axe de symétrie'],
+                ['Only 2 sides are equal.', 'Only one fold works: from the corner between the 2 equal sides to the middle of the 3rd side.',
+                 '1 line of symmetry']),
+        'scal': (['Les 3 côtés ont des longueurs différentes.', 'Aucun pli ne superpose les deux moitiés.', '0 axe de symétrie'],
+                 ['The 3 sides all have different lengths.', 'No fold makes the two halves match.', '0 lines of symmetry']),
+        'rhombus': (['Les 2 diagonales sont des axes : chacune coupe la figure en deux moitiés qui se superposent.',
+                     'Les lignes qui joignent les milieux des côtés opposés ne sont pas des axes.', '2 axes de symétrie'],
+                    ['The 2 diagonals are lines of symmetry: each one cuts the shape into two matching halves.',
+                     'The lines joining the midpoints of opposite sides are not lines of symmetry.', '2 lines of symmetry']),
+        'para': (['Plier le long d’une diagonale : les moitiés ne se superposent pas.',
+                  'Plier le long d’une ligne qui joint les milieux de deux côtés opposés : les moitiés penchent dans le même sens, elles ne se superposent pas.',
+                  '0 axe de symétrie'],
+                 ['Folding along a diagonal: the halves do not match.',
+                  'Folding along a line joining the midpoints of opposite sides: both halves lean the same way, they do not match.',
+                  '0 lines of symmetry']),
+        'pent': (['Les 5 côtés sont égaux.', 'Chaque axe va d’un sommet au milieu du côté opposé : 1 axe par sommet.',
+                  '5 axes de symétrie'],
+                 ['The 5 sides are equal.', 'Each line goes from a corner to the middle of the opposite side: 1 line per corner.',
+                  '5 lines of symmetry']),
+        'hex': (['3 axes passent par deux sommets opposés.', '3 axes joignent les milieux de deux côtés opposés.',
+                 '3 + 3 = 6 axes de symétrie'],
+                ['3 lines go through two opposite corners.', '3 lines join the midpoints of two opposite sides.',
+                 '3 + 3 = 6 lines of symmetry']),
+    }[key]
+    return typed(('Combien d’axes de symétrie a cette figure ?', 'How many lines of symmetry does this shape have?'),
                  [axes], 'integer',
-                 ('Cherche toutes les lignes de pliage où les deux moitiés se superposent. Il peut y en avoir 0.',
-                  'Look for every fold line where both halves match. There may be none.'),
-                 (f'{name[0].capitalize()} a {axes} axe{"s" if axes > 1 else ""} de symétrie.',
-                  f'{name[1].capitalize()} has {axes} line{"s" if axes != 1 else ""} of symmetry.'),
-                 shape=c.shape())
+                 ('Essaie chaque pli possible : les diagonales et les lignes qui joignent les milieux des côtés. '
+                  'Les deux moitiés se superposent-elles ? Il peut y en avoir 0.',
+                  'Try every possible fold: the diagonals and the lines joining the midpoints of the sides. '
+                  'Do both halves match? There may be none.'),
+                 why, shape=c.shape())
 
 
 def _dir_words(dx, dy):
@@ -999,7 +1062,7 @@ def g3_frieze_gen(level='easy'):
 
 def g3_congruent_gen(level='easy'):
     """Congruent (isometric) figures: same shape and same size (166)."""
-    blue = I.SHADES[I.BLUE][2]
+    blue = '#3B82F6'          # saturated: the coloured squares must stand out at phone size
     m = motif(5, 3, 3) if level != 'easy' else motif(4, 3, 3)
     if level == 'easy':
         same, how = m, ('elle est seulement déplacée', 'it is only moved')
@@ -1026,8 +1089,8 @@ def g3_congruent_gen(level='easy'):
     order = list(range(5))
     random.shuffle(order)
     # The model sits in the same picture as the options so every square has the same size.
-    c, boxes = I.panels(6, 96, 96, cols=3, letters=[('Modèle', 'Model')] + L5)
-    tiles = [(m, 4, blue)] + [(opts[j][0], opts[j][1], I.SHADES[I.GREEN][2]) for j in order]
+    c, boxes = I.panels(6, 128, 128, cols=3, letters=[('Modèle', 'Model')] + L5)
+    tiles = [(m, 4, blue)] + [(opts[j][0], opts[j][1], '#22C55E') for j in order]
     for k, ((cells, g, col), box) in enumerate(zip(tiles, boxes)):
         gw, gh = _size(cells)
         size = max(4, gw, gh) if g == 4 else max(gw, gh) + 1
@@ -1037,7 +1100,7 @@ def g3_congruent_gen(level='easy'):
         I.draw_grid(c, (x0 + (bw - span) / 2, y0 + (bh - span) / 2, span, span), size, size,
                     cells=_place(cells, 0, 0, col), cell=cell)
     i = order.index(0)
-    return _letters_mc(('Quelle figure est **isométrique** au modèle (même forme et même taille) ?',
+    return _in_order(_letters_mc(('Quelle figure est **isométrique** au modèle (même forme et même taille) ?',
                         'Which shape is **congruent** to the model (same shape and same size)?'),
                        boxes, i,
                        ('Compte les carrés et compare la forme. On peut tourner ou retourner la figure, mais pas l’agrandir.',
@@ -1048,7 +1111,7 @@ def g3_congruent_gen(level='easy'):
                         f'Shape {L5[i]} has {len(m)} squares arranged like the model’s: {how[1]}. '
                         f'It has the same shape and size. The big shape has the right form but is enlarged; '
                         f'the others do not have the same shape.'),
-                       c.shape())
+                       c.shape()))
 
 
 # ── grid map & first-quadrant points ─────────────────────────────────────────
@@ -1125,22 +1188,35 @@ def cartesian_place_point_gen(level='easy'):
                             'Start at the origin (0, 0): first move along the horizontal axis (x), then go up (y).'),
                            (f'Avance de {x} vers la droite, puis monte de {y}.', f'Go {x} to the right, then {y} up.'),
                            xmax=size, ymax=size)
-    cands = [(y, x), (x + 1, y), (x, y - 1), (x - 1, y + 1), (x, y + 1), (x + 1, y + 1), (x - 1, y),
-             (x - 1, y - 1), (x + 1, y - 1), (x + 2, y), (x, y + 2), (x - 2, y), (x, y - 2)]
+    cands = [(y, x), (x + 2, y), (x, y + 2), (x - 2, y), (x, y - 2), (x + 2, y - 1), (x - 1, y + 2),
+             (x + 2, y + 2), (x - 2, y - 2), (x + 1, y - 2), (x - 2, y + 1)]
+    rest = [(a, b) for a in range(size) for b in range(size)]
+    random.shuffle(rest)
+    def far(p, q, strict):
+        dx, dy = abs(p[0] - q[0]), abs(p[1] - q[1])
+        if strict:
+            return max(dx, dy) >= 2
+        return not (dx == 1 and dy <= 1)          # never a neighbour to the left/right (same or next row)
+
     others = []
-    for p in cands:
-        # stay off the last grid line, so no point letter is clipped at the top or right edge
-        if 0 <= p[0] < size and 0 <= p[1] < size and p != (x, y) and p not in others:
-            others.append(p)
-    others = others[:4]
+    for strict in (True, False):
+        for p in cands + rest:
+            # stay off the last grid line, so no point letter is clipped at the top or right edge;
+            # no two points in neighbouring nodes: a letter (drawn up-right of its point) would sit
+            # halfway to the neighbour and belong to either point.
+            if len(others) == 4:
+                break
+            if (0 <= p[0] < size and 0 <= p[1] < size and p != (x, y) and p not in others
+                    and all(far(p, q, strict) for q in others + [(x, y)])):
+                others.append(p)
     pts = [(x, y)] + others
     random.shuffle(pts)
     names = {p: L5[k] for k, p in enumerate(pts)}
     correct = names[(x, y)]
-    return mc((f'Quel point a pour coordonnées ({x}, {y}) ?', f'Which point is at ({x}, {y})?'),
+    return _in_order(mc((f'Quel point a pour coordonnées ({x}, {y}) ?', f'Which point is at ({x}, {y})?'),
               correct, [l for l in L5 if l != correct],
               ('Le premier nombre se lit sur l’axe horizontal (x), le deuxième sur l’axe vertical (y).',
                'The first number is on the horizontal axis (x), the second on the vertical axis (y).'),
               (f'Avance de {x} vers la droite, puis monte de {y} : c’est le point {correct}.',
                f'Go {x} to the right, then {y} up: it is point {correct}.'),
-              shape=I.grid(size, size, cell=24 if size < 9 else 20, axes_numbers=True, points=names))
+              shape=I.grid(size, size, cell=24 if size < 9 else 20, axes_numbers=True, points=names)))

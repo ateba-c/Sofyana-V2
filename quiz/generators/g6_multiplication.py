@@ -76,6 +76,39 @@ def g6_partial_products_gen(level='easy'):
         b = b - b % 10 + random.randint(2, 9)
     pu, pt = _steps(a, b)
     which = random.choice(['units', 'tens', 'sum']) if level != 'easy' else random.choice(['units', 'tens'])
+    if level == 'hard' and which != 'tens':
+        # Hard: no "add these two given numbers" item; the child finds and fixes a wrong
+        # partial product (tens row not shifted, or shifted twice) and gives the true product.
+        which = 'error'
+    if which == 'error':
+        A, u, t = sc.fmt_n(a), b % 10, b // 10
+        bad = a * t if random.random() < 0.6 else pt * 10
+        name = random.choice(['Léa', 'Noah', 'Maya', 'Félix', 'Rosalie', 'Samuel'])
+        q_fr = (f"{name} calcule **{A} × {b}**. Ses produits partiels sont {sc.fmt_n(pu)} et {sc.fmt_n(bad)}, "
+                f"et elle trouve {sc.fmt_n(pu + bad)}. Un des produits partiels est faux. Quel est le bon produit final ?")
+        if name in ('Noah', 'Félix', 'Samuel'):
+            q_fr = q_fr.replace('et elle trouve', 'et il trouve')
+        q_en = (f"{name} calculates **{A} × {b}**. The partial products are {sc.fmt_n(pu)} and {sc.fmt_n(bad)}, "
+                f"and the result is {sc.fmt_n(pu + bad)}. One partial product is wrong. What is the correct final product?")
+        why_fr = ("il manque le 0 du décalage" if bad == a * t else "il y a un 0 de trop")
+        why_en = ("the 0 for the shift is missing" if bad == a * t else "there is one 0 too many")
+        expl_fr = [f'{b} = {t * 10} + {u}.',
+                   f'Unités : {A} × {u} = {sc.fmt_n(pu)} (juste).',
+                   f'Dizaines : {A} × {t * 10} = {sc.fmt_n(pt)}, pas {sc.fmt_n(bad)} : {why_fr}.',
+                   f'{sc.fmt_n(pu)} + {sc.fmt_n(pt)} = {sc.fmt_n(a * b)}']
+        expl_en = [f'{b} = {t * 10} + {u}.',
+                   f'Ones: {A} × {u} = {sc.fmt_n(pu)} (correct).',
+                   f'Tens: {A} × {t * 10} = {sc.fmt_n(pt)}, not {sc.fmt_n(bad)}: {why_en}.',
+                   f'{sc.fmt_n(pu)} + {sc.fmt_n(pt)} = {sc.fmt_n(a * b)}']
+        return {
+            'q_type': 'text_input', 'answer_type': 'integer',
+            'prompt_fr': q_fr, 'prompt_en': q_en,
+            'hint_fr': f"Que représente chaque produit partiel dans {A} × {b} ? Par quel nombre multiplie-t-on vraiment {A} dans chaque ligne ?",
+            'hint_en': f"What does each partial product stand for in {A} × {b}? By what number is {A} really multiplied on each line?",
+            'show_illustration': False, 'shape_data': [], 'choices': [], 'pairs': [],
+            'explanation_en': '\n'.join(expl_en), 'explanation_fr': '\n'.join(expl_fr),
+            'correct_answers': [str(a * b)],
+        }
     if which == 'units':
         q_fr = f"Dans la multiplication **{sc.fmt_n(a)} × {b}**, quel est le produit partiel des **unités** ({sc.fmt_n(a)} × {b % 10}) ?"
         q_en = f"In the multiplication **{sc.fmt_n(a)} × {b}**, what is the **ones** partial product ({sc.fmt_n(a)} × {b % 10})?"
@@ -93,8 +126,10 @@ def g6_partial_products_gen(level='easy'):
                   f"Multiply {sc.fmt_n(a)} by the ones digit, {b % 10}."),
         'tens': (f"Multiplie {sc.fmt_n(a)} par le chiffre des dizaines, {b // 10}, puis place un 0 à droite : le produit des dizaines se termine toujours par 0.",
                  f"Multiply {sc.fmt_n(a)} by the tens digit, {b // 10}, then put a 0 on the right: the tens product always ends in 0."),
-        'sum': ("Le produit final est la somme des deux produits partiels.",
-                'The final product is the sum of the two partial products.'),
+        'sum': (f"Le premier produit partiel compte {sc.fmt_n(a)} fois {b % 10}, le second {sc.fmt_n(a)} fois {b // 10 * 10}. "
+                f"Comment obtenir {sc.fmt_n(a)} fois {b} ?",
+                f"The first partial product counts {sc.fmt_n(a)} {b % 10} times, the second {sc.fmt_n(a)} {b // 10 * 10} times. "
+                f"How do you get {sc.fmt_n(a)} {b} times?"),
     }[which]
     A, u, t = sc.fmt_n(a), b % 10, b // 10
     if which == 'units':
@@ -213,6 +248,7 @@ def g6_rate_problem_gen(level='easy'):
     de_th = ("d’" if th_fr[:1].lower() in 'aeiouyhéèêàâîôûœ' else 'de ') + th_fr
     unit_pl_fr = {'day': 'jours', 'minute': 'minutes', 'second': 'secondes', 'hour': 'heures', 'trip': 'sorties'}[pkey]
     unit_pl_en = {'day': 'days', 'minute': 'minutes', 'second': 'seconds', 'hour': 'hours', 'trip': 'trips'}[pkey]
+    nb_units_fr = ('d’' if unit_pl_fr[0] in 'aeiouyh' else 'de ') + unit_pl_fr      # « nombre d’heures »
     # A conversion is needed only when the duration is not already in the rate's unit
     # ("3 semaines" → 21 jours, but "30 jours" is already 30 days).
     converts = per_fr != f'{count} {unit_pl_fr}'
@@ -226,7 +262,7 @@ def g6_rate_problem_gen(level='easy'):
                   (sc.fmt_n(max(1, est // 10)), 'magnitude_div10', 'Count the zeros again.', 'Recompte les zéros.'),
                   (sc.fmt_n(est * 100), 'magnitude_x100', 'Count the zeros again.', 'Recompte les zéros.'),
                   (sc.fmt_n(ra + rc), 'added_instead', 'It is a product, not a sum.', "C'est un produit, pas une somme."),
-                  (sc.fmt_n(ra), 'forgot_duration', f'Multiply by the number of {unit_pl_en}.', f'Multiplie par le nombre de {unit_pl_fr}.'),
+                  (sc.fmt_n(ra), 'forgot_duration', f'Multiply by the number of {unit_pl_en}.', f'Multiplie par le nombre {nb_units_fr}.'),
                   (sc.fmt_n(max(1, est // 100)), 'magnitude_div100', 'Count the zeros again.', 'Recompte les zéros.')]
         tagged = [t for t in tagged if not (est / 3 < int(''.join(ch for ch in t[0] if ch.isdigit())) < est * 3)]
         # The keyed estimate must be the closest choice to the exact answer.
@@ -237,7 +273,7 @@ def g6_rate_problem_gen(level='easy'):
             'q_type': 'multiple_choice',
             'prompt_fr': f"{story_fr} Environ combien {de_th} en **{per_fr}** ? Choisis la meilleure estimation.",
             'prompt_en': f"{story_en} About how many {th_en} in **{per_en}**? Choose the best estimate.",
-            'hint_fr': f"{lead_fr}Remplace {sc.fmt_n(rate)} par un nombre proche facile à multiplier, puis multiplie par le nombre de {unit_pl_fr}.",
+            'hint_fr': f"{lead_fr}Remplace {sc.fmt_n(rate)} par un nombre proche facile à multiplier, puis multiplie par le nombre {nb_units_fr}.",
             'hint_en': f"{lead_en}Replace {sc.fmt_n(rate)} by a nearby number that is easy to multiply, then multiply by the number of {unit_pl_en}.",
             'show_illustration': False, 'shape_data': [],
             'choices': _tagged_shuffle_mc(sc.fmt_n(est), tagged), 'pairs': [],

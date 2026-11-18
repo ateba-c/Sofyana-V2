@@ -369,11 +369,31 @@ def g5_number_line_gen(level='easy'):
         (str(end), 'at_end',
          'The point is not at the end of the line.',
          'Le point ne se trouve pas au bout de la droite.'),
+        (str(start + tick_idx * step // 2) if step % 2 == 0 else None, 'half_step',
+         'Find the step first: divide the gap by the number of intervals.',
+         "Trouve d'abord le pas : divise l'écart par le nombre d'intervalles."),
+        (str(target + 3 * step), 'wrong_count',
+         'Count the tick marks again from the start.',
+         'Recompte les graduations depuis le début.'),
     ]
     seen = {correct_str}
     tagged_candidates = [c for c in tagged_candidates
-                         if c[0] is not None and int(c[0]) >= 0 and c[0] not in seen and not seen.add(c[0])]
+                         if c[0] is not None and int(c[0]) > 0 and c[0] not in seen and not seen.add(c[0])]
     steps_en = 'step' if tick_idx == 1 else 'steps'
+    # How the step is found from the numbers that are written on THIS line.
+    if level == 'hard':
+        A, B, k = start, end, n_ticks - 1
+    elif level == 'medium':
+        A, B, k = start, start + step, 1
+    else:
+        i0 = 0 if tick_idx > 1 else 2                   # two neighbouring labelled ticks
+        A, B, k = start + i0 * step, start + (i0 + 1) * step, 1
+    if k > 1:
+        step_fr = f'De {A} à {B}, il y a {k} intervalles : le pas est ({B} − {A}) ÷ {k} = {B - A} ÷ {k} = {step}.'
+        step_en = f'From {A} to {B} there are {k} intervals: the step is ({B} − {A}) ÷ {k} = {B - A} ÷ {k} = {step}.'
+    else:
+        step_fr = f'De {A} à {B}, il y a 1 intervalle : le pas est {B} − {A} = {step}.'
+        step_en = f'From {A} to {B} there is 1 interval: the step is {B} − {A} = {step}.'
 
     return {
         'q_type':           'multiple_choice',
@@ -390,18 +410,16 @@ def g5_number_line_gen(level='easy'):
             'nl_target': target,
             'nl_labels': labels,
         }],
-        'choices':          _tagged_shuffle_mc(correct_str, tagged_candidates[:4]),
+        'choices':          _tagged_shuffle_mc(correct_str, tagged_candidates),
         'pairs':            [],
         'explanation_en': (
-            f'Step 1: Find the starting value ({start}) and the end value ({end}).\n'
-            f'Step 2: Count the number of intervals between tick marks: each step = {step}.\n'
-            f'Step 3: Count {tick_idx} {steps_en} from {start}: {start} + {tick_idx} × {step} = {target}.\n'
+            f'Step 1: {step_en}\n'
+            f'Step 2: The point is {tick_idx} {steps_en} after {start}: {start} + {tick_idx} × {step} = {target}.\n'
             f'Answer: {target}'
         ),
         'explanation_fr': (
-            f'Étape 1 : Repère la valeur de départ ({start}) et la valeur finale ({end}).\n'
-            f'Étape 2 : Identifie le pas entre deux graduations : chaque pas = {step}.\n'
-            f'Étape 3 : Compte {tick_idx} pas depuis {start} : {start} + {tick_idx} × {step} = {target}.\n'
+            f'Étape 1 : {step_fr}\n'
+            f'Étape 2 : Le point est à {tick_idx} pas après {start} : {start} + {tick_idx} × {step} = {target}.\n'
             f'Réponse : {target}'
         ),
         'correct_answers':  [correct_str],

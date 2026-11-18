@@ -74,7 +74,7 @@ _LINE_EXPL_EN = {
 }
 
 
-def _line_pair_canvas(relation, theta, gap=0.0, converge=False):
+def _line_pair_canvas(relation, theta, gap=0.0, converge=False, mark_right=True):
     """Two lines drawn at ANY orientation (``theta`` in degrees, 0 = horizontal).
 
     parallel      : same direction, offset by ``gap`` pixels
@@ -110,6 +110,8 @@ def _line_pair_canvas(relation, theta, gap=0.0, converge=False):
     elif relation == 'perpendicular':
         draw(cx, cy, theta)
         draw(cx, cy, theta + 90)
+        if not mark_right:              # g3 parallel-perp: the child judges the right angle by eye
+            return c.shape()
         ux, uy = unit(theta)
         vx, vy = unit(theta + 90)
         s = 11

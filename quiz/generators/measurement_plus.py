@@ -273,10 +273,25 @@ def g3_volume_count_cubes_gen(level='easy'):
 def g6_volume_units_gen(level='easy'):
     """cm³, dm³, m³; 1 dm³ = 1 L = 1000 cm³; volume of a box (189, 191)."""
     if level == 'easy':
-        items = [('un dé à jouer', 'a die', 'cm³'), ('une boîte à chaussures', 'a shoebox', 'dm³'),
-                 ('une salle de classe', 'a classroom', 'm³'), ('un morceau de sucre', 'a sugar cube', 'cm³'),
-                 ('un carton de lait de 1 L', 'a 1 L milk carton', 'dm³'), ('un camion de déménagement', 'a moving truck', 'm³')]
-        fr, en, u = pick(items)
+        cm_fr = 'est à peu près aussi gros qu’un cube de 1 cm de côté'
+        cm_en = 'is about as big as a cube 1 cm wide'
+        items = [('un dé à jouer', 'a die', 'cm³', (f'Un dé {cm_fr}.', f'A die {cm_en}.')),
+                 ('une boîte à chaussures', 'a shoebox', 'dm³',
+                  ('Une boîte à chaussures mesure quelques dizaines de centimètres : quelques cubes de 1 dm (10 cm) de côté '
+                   'la remplissent ; des cubes de 1 cm seraient des milliers, un cube de 1 m serait bien trop gros.',
+                   'A shoebox is a few tens of centimetres long: a few cubes 1 dm (10 cm) wide fill it; '
+                   '1 cm cubes would be thousands, and a 1 m cube is far too big.')),
+                 ('une salle de classe', 'a classroom', 'm³',
+                  ('Une salle de classe mesure plusieurs mètres de long, de large et de haut : on y compte des cubes de 1 m de côté.',
+                   'A classroom is several metres long, wide and high: you count cubes 1 m wide in it.')),
+                 ('un morceau de sucre', 'a sugar cube', 'cm³', (f'Un morceau de sucre {cm_fr}.', f'A sugar cube {cm_en}.')),
+                 ('un carton de lait de 1 L', 'a 1 L milk carton', 'dm³',
+                  ('Un carton de 1 L contient autant qu’un cube de 1 dm (10 cm) de côté : 1 L = 1 dm³.',
+                   'A 1 L carton holds as much as a cube 1 dm (10 cm) wide: 1 L = 1 dm³.')),
+                 ('un camion de déménagement', 'a moving truck', 'm³',
+                  ('La boîte d’un camion de déménagement mesure plusieurs mètres : on y compte des cubes de 1 m de côté.',
+                   'The box of a moving truck is several metres long: you count cubes 1 m wide in it.'))]
+        fr, en, u, why = pick(items)
         return mc((f'Quelle unité convient le mieux pour mesurer le volume {_de(fr)} ?',
                    f'Which unit best fits the volume of {en}?'),
                   u, [(x, 'wrong_unit',
@@ -291,7 +306,8 @@ def g6_volume_units_gen(level='easy'):
                    'à un cube de 1 cm, de 1 dm (10 cm) et de 1 m de côté.',
                    'First rule out the units that are not volumes (no little ³). Then compare the size of the object '
                    'with a cube 1 cm, 1 dm (10 cm) and 1 m wide.'),
-                  (f'Pour {fr}, on utilise le {u}.', f'For {en}, use {u}.'))
+                  (['cm² (une aire) et m (une longueur) ne mesurent pas un volume.', why[0], f'Réponse : le {u}'],
+                   ['cm² (an area) and m (a length) do not measure a volume.', why[1], f'Answer: {u}']))
     if level == 'medium':
         a, b, h = random.randint(2, 10), random.randint(2, 6), random.randint(2, 5)
         return typed((f'Une boîte mesure {a} cm de long, {b} cm de large et {h} cm de haut. Quel est son volume en cm³ ?',
@@ -359,33 +375,48 @@ def g6_volume_units_gen(level='easy'):
 
 def g4_compare_angles_gen(level='easy'):
     """Compare angles: the opening counts, not the length of the rays (192, 193)."""
+    # Angles at least 20° apart (closer ones cannot be told apart by eye on a phone) and
+    # sides at least ~50 px long, even for the « short-sided » trap.
     if level == 'easy':
         degs = random.sample([20, 45, 70, 100, 135, 160], 5)
-        rays = [0.9] * 5
+        rays = [1.0] * 5
     elif level == 'medium':
         degs = random.sample(range(25, 166, 20), 5)
-        rays = [random.choice([0.45, 0.6, 0.95]) for _ in degs]
+        rays = [random.choice([0.65, 0.8, 1.0]) for _ in degs]
     else:
-        base = random.randint(50, 110)
-        degs = random.sample([base - 20, base - 10, base, base + 10, base + 20], 5)
-        rays = [random.choice([0.4, 0.55, 0.95]) for _ in degs]
+        base = random.randint(60, 100)
+        degs = random.sample([base - 40, base - 20, base, base + 20, base + 40], 5)
+        rays = [random.choice([0.65, 0.8, 1.0]) for _ in degs]
     want_big = random.random() < 0.5
     target = max(degs) if want_big else min(degs)
     if level != 'easy':
         # the trap: the largest angle gets the shortest rays (or the smallest the longest)
         i = degs.index(target)
-        rays[i] = 0.42 if want_big else 0.98
-    c, boxes = I.panels(5, 100, 90)
+        rays[i] = 0.65 if want_big else 1.0
+    c, boxes = I.panels(5, 130, 112)
     for d, r, box in zip(degs, rays, boxes):
-        I.draw_angle(c, box, d, ray=r, rot=random.choice([0, 10, 20, 30]) if level == 'hard' else 0)
+        rot = random.choice([0, 10, 20, 30]) if level == 'hard' else 0
+        I.draw_angle(c, box, d, ray=min(r, _ray_fit(box, d, rot)), rot=rot)
     i = degs.index(target)
     word = ('le plus grand', 'the largest') if want_big else ('le plus petit', 'the smallest')
-    return _letters((f'Quel angle est **{word[0]}** ?', f'Which angle is **{word[1]}**?'), i,
+    q = _letters((f'Quel angle est **{word[0]}** ?', f'Which angle is **{word[1]}**?'), i,
                     ('Compare l’ouverture entre les deux côtés. La longueur des côtés ne compte pas !',
                      'Compare how wide the two arms open. The length of the arms does not matter!'),
                     (f'L’angle {L5[i]} est {"le plus ouvert" if want_big else "le moins ouvert"}.',
                      f'Angle {L5[i]} opens {"the most" if want_big else "the least"}.'),
                     c.shape())
+    q['choices'].sort(key=lambda ch: ch['label'])          # A, B, C, D, E like the pictures
+    return q
+
+
+def _ray_fit(box, degrees, rot):
+    """Largest ``ray`` for I.draw_angle that keeps the whole angle inside its box."""
+    import math
+    _, _, w, h = box
+    a0, a1 = math.radians(rot), math.radians(rot + degrees)
+    xs, ys = [0, math.cos(a0), math.cos(a1)], [0, math.sin(a0), math.sin(a1)]
+    R = min(w, h) * 0.8
+    return min(1.0, (w - 4) / (R * (max(xs) - min(xs))), (h - 4) / (R * max(1e-6, max(ys) - min(ys))))
 
 
 # ── G6 · Protractor ──────────────────────────────────────────────────────────
@@ -397,7 +428,12 @@ def g6_protractor_gen(level='easy'):
         return typed(('Combien de degrés mesure l’angle rouge ?', 'How many degrees is the red angle?'),
                      [f'{d}°', str(d)], 'integer',
                      ('Un côté est sur le 0. Lis le nombre où passe l’autre côté.', 'One arm is on 0. Read the number where the other arm crosses.'),
-                     (f'L’angle mesure {d}°.', f'The angle measures {d}°.'), shape=I.protractor(d))
+                     (['Un côté de l’angle est posé sur le 0, à droite.',
+                       'On lit l’échelle qui part de ce 0 : 0, 10, 20, 30…',
+                       f'L’autre côté passe par la graduation {d}.', f'L’angle mesure {d}°.'],
+                      ['One arm of the angle lies on the 0, on the right.',
+                       'Read the scale that starts at this 0: 0, 10, 20, 30…',
+                       f'The other arm crosses the mark {d}.', f'The angle measures {d}°.']), shape=I.protractor(d))
     if level == 'medium':
         d = random.choice([x for x in range(15, 176, 5) if x % 10])
         left = random.random() < 0.5
@@ -406,8 +442,14 @@ def g6_protractor_gen(level='easy'):
                      [f'{d}°', str(d)], 'integer',
                      ('Pars du côté posé sur le 0 et compte de 10 en 10, puis de 5.' + (' Utilise l’échelle intérieure.' if left else ''),
                       'Start from the arm on 0 and count by tens, then by fives.' + (' Use the inner scale.' if left else '')),
-                     ((f'Lu sur l’échelle intérieure : {d}°.' if left else f'L’angle mesure {d}°.'),
-                      (f'Read on the inner scale: {d}°.' if left else f'The angle measures {d}°.')),
+                     ([('Un côté est posé sur le 0 de gauche : on lit l’échelle intérieure, qui part de ce 0.' if left else
+                        'Un côté est posé sur le 0 de droite : on lit l’échelle qui part de ce 0.'),
+                       f'L’autre côté passe sur le petit trait du milieu, entre {d - 5} et {d + 5} : {d - 5} + 5 = {d}.',
+                       f'L’angle mesure {d}°.'],
+                      [('One arm lies on the 0 on the left: read the inner scale, which starts at this 0.' if left else
+                        'One arm lies on the 0 on the right: read the scale that starts at this 0.'),
+                       f'The other arm crosses the small middle mark between {d - 5} and {d + 5}: {d - 5} + 5 = {d}.',
+                       f'The angle measures {d}°.']),
                      shape=I.protractor(d, base_left=left, show_inner=left))
     d = random.choice([30, 45, 60, 90, 120, 135, 150])
     c = I.Canvas(200, 140, max_h=150, css_w='max-w-[13rem]')
@@ -602,21 +644,52 @@ def g3_thermometer_gen(level='easy'):
         t = random.choice(range(0, 40, 2))
         shape = {'type': 'thermometer', 'temp': t, 'min_temp': 0, 'max_temp': 40, 'step': 10, 'minor': 2}
     else:
-        a = random.randint(3, 25)
+        # The thermometer shows the starting temperature; the hint makes the child picture
+        # the liquid moving instead of naming the operation (« monte » → +).
+        a = 2 * random.randint(2, 13)
         d = random.randint(2, 12)
+        start = {'type': 'thermometer', 'temp': a, 'min_temp': 0, 'max_temp': 40, 'step': 10, 'minor': 2}
+        hint = ('Fera-t-il plus chaud ou plus froid ? Imagine le liquide du thermomètre qui bouge : vers le haut ou vers le bas ?',
+                'Will it be warmer or colder? Picture the liquid in the thermometer moving: up or down?')
         if random.random() < 0.5 or a <= d:
-            return typed((f'Le matin, il fait {a} °C. L’après-midi, la température monte de {d} degrés. Quelle température fait-il l’après-midi ?',
-                          f'In the morning it is {a} °C. In the afternoon the temperature rises by {d} degrees. What is the afternoon temperature?'),
-                         [f'{a + d} °C', str(a + d)], 'integer',
-                         ('« Monte » : on ajoute.', '“Rises”: add.'),
-                         (f'{a} + {d} = {a + d} °C', f'{a} + {d} = {a + d} °C'))
-        return typed((f'À midi, il fait {a} °C. Le soir, la température baisse de {d} degrés. Quelle température fait-il le soir ?',
-                      f'At noon it is {a} °C. In the evening the temperature drops by {d} degrees. What is the evening temperature?'),
-                     [f'{a - d} °C', str(a - d)], 'integer',
-                     ('« Baisse » : on soustrait.', '“Drops”: subtract.'),
-                     (f'{a} − {d} = {a - d} °C', f'{a} − {d} = {a - d} °C'))
+            return typed((f'Le thermomètre montre la température du matin : {a} °C. L’après-midi, la température monte de {d} degrés. '
+                          'Quelle température fait-il l’après-midi ?',
+                          f'The thermometer shows the morning temperature: {a} °C. In the afternoon the temperature rises by {d} degrees. '
+                          'What is the afternoon temperature?'),
+                         [f'{a + d} °C', str(a + d)], 'integer', hint,
+                         ([f'La température monte : il fait plus chaud, le liquide monte de {d} degrés au-dessus de {a}.',
+                           f'{a} + {d} = {a + d}', f'{a + d} °C'],
+                          [f'The temperature rises: it gets warmer, the liquid goes up {d} degrees above {a}.',
+                           f'{a} + {d} = {a + d}', f'{a + d} °C']),
+                         shape=start)
+        return typed((f'Le thermomètre montre la température à midi : {a} °C. Le soir, la température baisse de {d} degrés. '
+                      'Quelle température fait-il le soir ?',
+                      f'The thermometer shows the temperature at noon: {a} °C. In the evening the temperature drops by {d} degrees. '
+                      'What is the evening temperature?'),
+                     [f'{a - d} °C', str(a - d)], 'integer', hint,
+                     ([f'La température baisse : il fait plus froid, le liquide descend de {d} degrés sous {a}.',
+                       f'{a} − {d} = {a - d}', f'{a - d} °C'],
+                      [f'The temperature drops: it gets colder, the liquid goes down {d} degrees below {a}.',
+                       f'{a} − {d} = {a - d}', f'{a - d} °C']),
+                     shape=start)
+    if level == 'easy':
+        ten, rest = t // 10 * 10, t % 10
+        expl = (['Les nombres vont de 10 en 10 ; le trait sans nombre, au milieu, vaut 5 de plus.',
+                 (f'Le liquide arrive au trait du milieu entre {ten} et {ten + 10} : {ten} + 5 = {t}.' if rest else
+                  f'Le liquide arrive exactement au nombre {t}.'), f'{t} °C'],
+                ['The numbers go up by 10; the unnumbered middle mark is 5 more.',
+                 (f'The liquid reaches the middle mark between {ten} and {ten + 10}: {ten} + 5 = {t}.' if rest else
+                  f'The liquid reaches exactly the number {t}.'), f'{t} °C'])
+    else:
+        ten, k = t // 10 * 10, (t % 10) // 2
+        expl = (['Entre deux nombres (10 degrés), il y a 5 petits espaces : chaque petit trait vaut 10 ÷ 5 = 2 °C.',
+                 (f'Le liquide dépasse {ten} de {k} petit{"s" if k > 1 else ""} trait{"s" if k > 1 else ""} : {ten} + {k} × 2 = {t}.' if k else
+                  f'Le liquide arrive exactement au nombre {t}.'), f'{t} °C'],
+                ['Between two numbers (10 degrees) there are 5 small spaces: each small mark is worth 10 ÷ 5 = 2 °C.',
+                 (f'The liquid is {k} small mark{"s" if k > 1 else ""} above {ten}: {ten} + {k} × 2 = {t}.' if k else
+                  f'The liquid reaches exactly the number {t}.'), f'{t} °C'])
     return typed(('Quelle température indique ce thermomètre ?', 'What temperature does this thermometer show?'),
                  [f'{t} °C', str(t)], 'integer',
                  ('Trouve combien vaut chaque petit trait, puis lis le haut du liquide.', 'Work out what each small mark is worth, then read the top of the liquid.'),
-                 (f'Le liquide arrive à {t} °C.', f'The liquid reaches {t} °C.'),
+                 expl,
                  shape=shape)

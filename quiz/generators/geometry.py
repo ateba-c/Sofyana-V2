@@ -259,10 +259,12 @@ def geometry_perimeter_gen(level='medium'):
 # Grade-3 geometry generators
 
 def identify_angle_gen(level="medium"):
+    # Every non-right angle stays at least 15° away from 90°: at phone size, 85° or 95°
+    # cannot be told from a right angle by eye. Hard = the closest ones (60–75°, 105–120°).
     angle_types = {
         "easy": [("acute", (20, 70)), ("right", None), ("obtuse", (110, 160))],
-        "medium": [("acute", (15, 85)), ("right", None), ("obtuse", (95, 165))],
-        "hard": [("acute", (75, 88)), ("obtuse", (92, 110))],
+        "medium": [("acute", (15, 75)), ("right", None), ("obtuse", (105, 165))],
+        "hard": [("acute", (60, 75)), ("obtuse", (105, 120))],
     }
     choices_for_level = angle_types.get(level, angle_types["medium"])
     angle_type, deg_range = random.choice(choices_for_level)
@@ -278,11 +280,12 @@ def identify_angle_gen(level="medium"):
                         "A straight angle measures 180°: its two sides form a straight line.",
                         "Un angle plat mesure 180° : ses deux côtés forment une ligne droite."))
     mc = _tagged_shuffle_mc(correct, distractors)
-    expl = {"acute": ("Un angle aigu mesure plus de 0° et moins de 90°.",
-                      "An acute angle is greater than 0° and less than 90°."),
-            "right": ("Un angle droit mesure exactement 90°.", "A right angle measures exactly 90°."),
-            "obtuse": ("Un angle obtus mesure plus de 90° et moins de 180°.",
-                       "An obtuse angle is greater than 90° and less than 180°.")}[angle_type]
+    expl = {"acute": ("Il est plus fermé que le coin d’une feuille. Un angle aigu mesure plus de 0° et moins de 90°.",
+                      "It is narrower than the corner of a sheet of paper. An acute angle is greater than 0° and less than 90°."),
+            "right": ("Il a l’ouverture exacte du coin d’une feuille. Un angle droit mesure exactement 90°.",
+                      "It opens exactly like the corner of a sheet of paper. A right angle measures exactly 90°."),
+            "obtuse": ("Il est plus ouvert que le coin d’une feuille. Un angle obtus mesure plus de 90° et moins de 180°.",
+                       "It is wider than the corner of a sheet of paper. An obtuse angle is greater than 90° and less than 180°.")}[angle_type]
     return {
         "q_type": "multiple_choice",
         "prompt_fr": "Quel type d’angle vois-tu ?",
@@ -294,8 +297,8 @@ def identify_angle_gen(level="medium"):
         "choices": mc,
         "correct_answers": list(correct),
         "time_limit": 25, "points": 1,
-        "explanation_fr": f"Cet angle mesure {degrees}°. {expl[0]} C’est un angle {correct[0]}.",
-        "explanation_en": f"This angle measures {degrees}°. {expl[1]} It is {_a_en(correct[1])} angle.",
+        "explanation_fr": f"Cet angle mesure {degrees}°.\n{expl[0]}\nC’est un angle {correct[0]}.",
+        "explanation_en": f"This angle measures {degrees}°.\n{expl[1]}\nIt is {_a_en(correct[1])} angle.",
     }
 
 
@@ -330,15 +333,33 @@ def parallel_perpendicular_gen(level='medium'):
     expl_en = {'parallel': 'They never meet and stay the same distance apart: they are parallel.',
                'perpendicular': 'They cross forming a right angle (90°): they are perpendicular.',
                'intersecting': 'They cross at one point, without a right angle: they are intersecting, not perpendicular.'}[relation]
+    # Varied drawing, with NO right-angle square and NO parallel marks (they gave the
+    # answer away): the child judges by eye. Non-right crossings stay ≥ 30° away from 90°.
+    from .g4_geometry import _line_pair_canvas
+    if relation == 'parallel':
+        theta = random.choice([0, 90]) if level == 'easy' and random.random() < 0.4 else random.choice([1, -1]) * random.randint(15, 70)
+        gap = random.randint(24, 40)
+    elif relation == 'perpendicular':
+        theta = random.choice([0, 0, 30, -30, 45, -45]) if level == 'easy' else random.choice([1, -1]) * random.randint(10, 80)
+        gap = 0
+    else:
+        theta = random.choice([1, -1]) * random.randint(0, 60)
+        gap = random.choice([1, -1]) * random.randint(30, 60)          # angle between the lines
+    shape = _line_pair_canvas(relation, theta, gap, mark_right=False)
+    if relation == 'intersecting':
+        expl_fr = (f'Elles se croisent en un point en formant un angle de {abs(gap)}°, plus fermé qu’un coin de feuille.\n'
+                   'Il n’y a pas d’angle droit : elles sont sécantes non perpendiculaires.')
+        expl_en = (f'They cross at one point, forming a {abs(gap)}° angle, narrower than the corner of a sheet.\n'
+                   'There is no right angle: they are intersecting, not perpendicular.')
     return {
         'q_type': 'multiple_choice',
         'prompt_fr': 'Ces deux droites sont-elles parallèles, perpendiculaires ou sécantes non perpendiculaires ?',
         'prompt_en': 'Are these two lines parallel, perpendicular, or intersecting but not perpendicular?',
-        'hint_fr': 'Les droites se croisent-elles ? Si oui, cherche un angle droit (petit carré). '
+        'hint_fr': 'Imagine les droites prolongées : se croisent-elles ? Si oui, compare l’angle avec le coin d’une feuille. '
                    'Des droites perpendiculaires sont aussi sécantes : choisis la réponse la plus précise.',
-        'hint_en': 'Do the lines cross? If they do, look for a right angle (small square). '
+        'hint_en': 'Imagine the lines extended: do they cross? If they do, compare the angle with the corner of a sheet of paper. '
                    'Perpendicular lines also intersect: choose the most precise answer.',
-        'shape_data': [{'type': 'line_pair', 'relation': relation}],
+        'shape_data': [shape],
         'show_illustration': True,
         'choices': choices,
         'correct_answers': list(correct),
@@ -533,7 +554,7 @@ def perimeter_labeled_gen(level='easy'):
         else:
             w = random.randint(2, 10)
             h = random.randint(2, 10)
-            while h == w:
+            while h == w or max(w, h) > 3 * min(w, h):   # no thin "stick" rectangle
                 h = random.randint(2, 10)
             sides = [w, h, w, h]
             svg = [{'type': 'labeled_rect', 'w_val': w, 'h_val': h, 'unit': unit}]
@@ -548,7 +569,7 @@ def perimeter_labeled_gen(level='easy'):
         elif shape_type == 'rectangle':
             w = random.randint(3, 20)
             h = random.randint(3, 20)
-            while h == w:
+            while h == w or max(w, h) > 3 * min(w, h):   # no thin "stick" rectangle
                 h = random.randint(3, 20)
             sides = [w, h, w, h]
             svg = [{'type': 'labeled_rect', 'w_val': w, 'h_val': h, 'unit': unit}]
@@ -598,7 +619,7 @@ def perimeter_labeled_gen(level='easy'):
         elif shape_type == 'rectangle':
             w = random.randint(5, 50)
             h = random.randint(5, 50)
-            while h == w:
+            while h == w or max(w, h) > 3 * min(w, h):   # no thin "stick" rectangle
                 h = random.randint(5, 50)
             sides = [w, h, w, h]
             svg = [{'type': 'labeled_rect', 'w_val': w, 'h_val': h, 'unit': unit}]
@@ -621,8 +642,8 @@ def perimeter_labeled_gen(level='easy'):
 
     return {
         'q_type':          'text_input',
-        'prompt_fr':       "Quel est le périmètre de cet enclos (en cm) ?",
-        'prompt_en':       "What is the perimeter of this enclosure (in cm)?",
+        'prompt_fr':       "Quel est le périmètre de cette figure (en cm) ?",
+        'prompt_en':       "What is the perimeter of this shape (in cm)?",
         'hint_fr':         _PERIM_HINTS[shape_type][0],
         'hint_en':         _PERIM_HINTS[shape_type][1],
         'show_illustration': True,

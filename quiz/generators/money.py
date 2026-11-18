@@ -117,8 +117,11 @@ def money_change_gen(level: str = 'medium') -> dict:
         while paid_cents < price_cents:
             paid_cents = random.choice([1000, 2000])
     else:
-        # Arbitrary cent amounts
-        price_cents = random.randint(50, 1999)
+        # Cents to count, but in multiples of 5 ¢: a cash price is rounded to
+        # the nearest 0,05 $ in Canada (no 1 ¢ coin).
+        price_cents = random.randint(10, 399) * 5
+        while price_cents % 25 == 0:
+            price_cents = random.randint(10, 399) * 5
         paid_cents  = random.choice([500, 1000, 2000])
         while paid_cents < price_cents:
             paid_cents = random.choice([1000, 2000])
@@ -159,8 +162,36 @@ def money_change_gen(level: str = 'medium') -> dict:
          'Close! Check your cents carefully.',
          'Presque ! Vérifie bien les centimes.'),
     ]
+    if price_cents % 100:
+        # 10 $ − 7,45 $ → 3,45 $: dollars subtracted, the price's cents copied (no exchange of 1 $)
+        tagged.insert(1, (_m((paid_cents // 100 - price_cents // 100) * 100 + price_cents % 100),
+                          'forgot_borrow',
+                          'You copied the cents of the price: count up from the price to the next dollar instead.',
+                          'Tu as recopié les cents du prix : compte plutôt à partir du prix jusqu’au dollar suivant.'))
     # Amounts are never zero or negative.
     tagged = [t for t in tagged if t[0][0] != '0 $' and not t[0][0].startswith('-')]
+    # Worked solution: count up from the price to the amount paid (how a cashier gives change).
+    stops, cur = [], price_cents
+    big = 500 if paid_cents == 500 else 1000
+    for unit in (10, 100, big):
+        nxt = -(-cur // unit) * unit
+        if cur < nxt < paid_cents:
+            stops.append(nxt)
+            cur = nxt
+    stops.append(paid_cents)
+    steps_fr = [f'Compte à partir du prix jusqu’à {paid_str} :']
+    steps_en = [f'Count up from the price to {paid_en}:']
+    jumps, cur = [], price_cents
+    for nxt in stops:
+        jumps.append(nxt - cur)
+        steps_fr.append(f'{_fmt_money(cur)} → {_fmt_money(nxt)} : {_fmt_money(nxt - cur)}')
+        steps_en.append(f'{_fmt_money_en(cur)} → {_fmt_money_en(nxt)}: {_fmt_money_en(nxt - cur)}')
+        cur = nxt
+    if len(jumps) > 1:
+        steps_fr.append(f'Monnaie : {" + ".join(_fmt_money(j) for j in jumps)} = {change_str}')
+        steps_en.append(f'Change: {" + ".join(_fmt_money_en(j) for j in jumps)} = {change_en}')
+    steps_fr.append(f'Réponse : {paid_str} − {price_str} = {change_str}')
+    steps_en.append(f'Answer: {paid_en} − {price_en} = {change_en}')
     choices = _tagged_shuffle_mc((change_str, change_en), tagged)
 
     return {
@@ -175,19 +206,19 @@ def money_change_gen(level: str = 'medium') -> dict:
             f'You pay with **{paid_en}**. '
             f'What change do you receive?'
         ),
-        'hint_fr': 'Monnaie = somme payée − prix de l\'objet.',
-        'hint_en': 'Change = amount paid − item price.',
+        'hint_fr': ('Monnaie = somme payée − prix. Tu peux compter à partir du prix : '
+                    'jusqu’au dollar suivant, puis jusqu’à la somme payée.' if price_cents % 100 else
+                    'Monnaie = somme payée − prix de l’objet.'),
+        'hint_en': ('Change = amount paid − price. You can count up from the price: '
+                    'to the next dollar, then to the amount paid.' if price_cents % 100 else
+                    'Change = amount paid − item price.'),
         'shape_data': [],
         'choices': choices,
         'correct_answers': [change_str, change_en],
         'time_limit': 35,
         'points': 1,
-        'explanation_fr': (
-            f'Monnaie = {paid_str} − {price_str} = **{change_str}**'
-        ),
-        'explanation_en': (
-            f'Change = {paid_en} − {price_en} = **{change_en}**'
-        ),
+        'explanation_fr': '\n'.join(steps_fr),
+        'explanation_en': '\n'.join(steps_en),
     }
 
 

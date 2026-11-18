@@ -358,11 +358,12 @@ def g5_thermometer_gen(level='easy'):
     elif random.random() < 0.5:
         # winter scale, below zero (decision D2): numbered every 10, small marks every 2
         min_t, max_t, step, minor = -30, 20, 10, 2
-        temp = random.choice([t for t in range(-28, 0, 2) if t % 10])
+        temp = random.choice([t for t in range(-24, 0, 2) if t % 10])   # not just above the bulb
     else:
         # numbered every 10, small marks every 2: count the small marks
         min_t, max_t, step, minor = 0, 50, 10, 2
-        temp = random.choice([t for t in range(2, 50, 2) if t % 10])
+        # not 2 or 4 °C: the liquid would barely leave the bulb and read as 0 °C
+        temp = random.choice([t for t in range(6, 50, 2) if t % 10])
 
     temp_str = (f'−{abs(temp)}' if temp < 0 else str(temp)) + ' °C'
     # As drawn: numbers every 10 °C; the small marks in between are worth `small` °C.

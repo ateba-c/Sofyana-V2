@@ -181,7 +181,8 @@ class Grade6Tests(SimpleTestCase):
 
     def test_comparative_explanation_names_the_key_phrase_and_the_unused_fact(self):
         for lv, q in _samples('g6-comparative-phrase'):
-            self.assertRegex(q['explanation_fr'].split('\n')[0], r'^« .+ » → on (additionne|soustrait|multiplie)\.$')
+            # round 3: no « keyword → operation » rule; the first line says who has the larger value
+            self.assertRegex(q['explanation_fr'].split('\n')[0], r' est (\d+ fois )?plus (grande?|petite?) pour ')
             if lv == 'hard':
                 self.assertIn('ne sert pas', q['explanation_fr'])
             self.assertNotIn('m/h', q['prompt_fr'])

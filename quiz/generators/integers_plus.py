@@ -122,6 +122,15 @@ def _context(lo=-30, hi=30):
     return v, f'{s(v)} m', f'{s(v)} m', 'm'
 
 
+def deg_fr(n):
+    """« 1 degré », « 0 degré », « 5 degrés »."""
+    return f'{n} degré' if abs(n) < 2 else f'{n} degrés'
+
+
+def deg_en(n):
+    return f'{n} degree' if abs(n) == 1 else f'{n} degrees'
+
+
 # ── generators ───────────────────────────────────────────────────────────────
 
 def g6_integer_thermometer_gen(level='easy'):
@@ -152,9 +161,13 @@ def g6_integer_thermometer_gen(level='easy'):
                       f'In {city} it is {s(a)} °C in the morning. The temperature rises by {d} degrees. What is the temperature then?'),
                      ans(b, '°C'), 'signed',
                      ('« Monte » : avance vers le haut du thermomètre (vers les nombres plus grands).', '“Rises”: move up the thermometer (towards bigger numbers).'),
-                     ([f'De {s(a)} à 0 : {abs(a)} degrés', f'Il reste {d} − {abs(a)} = {d - abs(a)} degrés' if b >= 0 else f'{d} degrés ne suffisent pas pour atteindre 0',
+                     ([f'De {s(a)} à 0 : {deg_fr(abs(a))}',
+                       (f'Après 0, il reste {d} − {abs(a)} = {deg_fr(d - abs(a))} à monter.' if b >= 0 else
+                        f'La température monte de {deg_fr(d)} seulement : il manque {abs(a)} − {d} = {deg_fr(abs(b))} pour arriver à 0.'),
                        f'Réponse : {s(b)} °C'],
-                      [f'From {s(a)} to 0: {abs(a)} degrees', f'{d} − {abs(a)} = {d - abs(a)} degrees left' if b >= 0 else f'{d} degrees are not enough to reach 0',
+                      [f'From {s(a)} to 0: {deg_en(abs(a))}',
+                       (f'After 0, {d} − {abs(a)} = {deg_en(d - abs(a))} still to go up.' if b >= 0 else
+                        f'The temperature only rises {deg_en(d)}: it is {abs(a)} − {d} = {deg_en(abs(b))} short of 0.'),
                        f'Answer: {s(b)} °C']),
                      shape=thermometer(a, -20, 20, 10, minor=2))
     if kind == 'drop':
@@ -165,8 +178,8 @@ def g6_integer_thermometer_gen(level='easy'):
                       f'In {city} it is {a} °C at noon. In the evening the temperature drops by {d} degrees. What is the evening temperature?'),
                      ans(b, '°C'), 'signed',
                      ('Descends d’abord jusqu’à 0, puis continue sous 0.', 'First go down to 0, then keep going below 0.'),
-                     ([f'De {a} à 0 : {a} degrés', f'Encore {d} − {a} = {d - a} degrés sous 0', f'Réponse : {s(b)} °C'],
-                      [f'From {a} to 0: {a} degrees', f'Another {d} − {a} = {d - a} degrees below 0', f'Answer: {s(b)} °C']))
+                     ([f'De {a} à 0 : {deg_fr(a)}', f'Encore {d} − {a} = {deg_fr(d - a)} sous 0', f'Réponse : {s(b)} °C'],
+                      [f'From {a} to 0: {deg_en(a)}', f'Another {d} − {a} = {deg_en(d - a)} below 0', f'Answer: {s(b)} °C']))
     a = random.randint(-18, -1)
     b = random.randint(1, 18)
     return typed((f'La nuit, il fait {s(a)} °C à {city}. Le jour, il fait {b} °C. Quel est l’écart entre les deux températures ?',
@@ -174,8 +187,8 @@ def g6_integer_thermometer_gen(level='easy'):
                  [f'{b - a} °C', str(b - a)], 'integer',
                  ('Compte les degrés de la température négative jusqu’à 0, puis de 0 jusqu’à la température positive.',
                   'Count the degrees from the negative temperature up to 0, then from 0 up to the positive one.'),
-                 ([f'De {s(a)} à 0 : {abs(a)} degrés', f'De 0 à {b} : {b} degrés', f'{abs(a)} + {b} = {b - a} °C'],
-                  [f'From {s(a)} to 0: {abs(a)} degrees', f'From 0 to {b}: {b} degrees', f'{abs(a)} + {b} = {b - a} °C']))
+                 ([f'De {s(a)} à 0 : {deg_fr(abs(a))}', f'De 0 à {b} : {deg_fr(b)}', f'{abs(a)} + {b} = {b - a} °C'],
+                  [f'From {s(a)} to 0: {deg_en(abs(a))}', f'From 0 to {b}: {deg_en(b)}', f'{abs(a)} + {b} = {b - a} °C']))
 
 
 def g6_integer_number_line_gen(level='easy'):
@@ -232,8 +245,10 @@ def g6_integer_compare_gen(level='easy'):
     a, b = _pair(level)
     sym = '<' if a < b else '>'
     ctx = random.choice(['plain', 'temp', 'sea']) if level != 'easy' else random.choice(['plain', 'temp'])
+    NB = ' '               # the short bold comparison sits on its own line under the question
     if ctx == 'temp':
-        p = (f'Quel symbole complète la phrase ? {s(a)} °C ___ {s(b)} °C', f'Which symbol completes the sentence? {s(a)} °C ___ {s(b)} °C')
+        cmp_ = f'**{s(a)}{NB}°C{NB}___{NB}{s(b)}{NB}°C**'
+        p = (f'Quel symbole complète la phrase ?\n\n{cmp_}', f'Which symbol completes the sentence?\n\n{cmp_}')
     elif ctx == 'sea':
         # a diver is under water (below 0); above the sea it is a gull
         def who(v, first):
@@ -241,10 +256,12 @@ def g6_integer_compare_gen(level='easy'):
             en = ('a diver' if v < 0 else 'a gull') if first else ('another diver' if v < 0 and a < 0 else 'a diver' if v < 0 else 'a gull')
             return fr, en
         wa, wb = who(a, True), who(b, False)
-        p = (f'{wa[0].capitalize()} est à {s(a)} m et {wb[0]} à {s(b)} m (0 m = niveau de la mer). Quel symbole va entre les deux altitudes ? {s(a)} ___ {s(b)}',
-             f'{wa[1].capitalize()} is at {s(a)} m and {wb[1]} at {s(b)} m (0 m = sea level). Which symbol goes between the two altitudes? {s(a)} ___ {s(b)}')
+        cmp_ = f'**{s(a)}{NB}___{NB}{s(b)}**'
+        p = (f'{wa[0].capitalize()} est à {s(a)}{NB}m et {wb[0]} à {s(b)}{NB}m (0{NB}m = niveau de la mer). Quel symbole va entre les deux altitudes ?\n\n{cmp_}',
+             f'{wa[1].capitalize()} is at {s(a)}{NB}m and {wb[1]} at {s(b)}{NB}m (0{NB}m = sea level). Which symbol goes between the two altitudes?\n\n{cmp_}')
     else:
-        p = (f'Quel symbole va entre ces deux nombres ? {s(a)} ___ {s(b)}', f'Which symbol goes between these two numbers? {s(a)} ___ {s(b)}')
+        cmp_ = f'**{s(a)}{NB}___{NB}{s(b)}**'
+        p = (f'Quel symbole va entre ces deux nombres ?\n\n{cmp_}', f'Which symbol goes between these two numbers?\n\n{cmp_}')
     big, small = max(a, b), min(a, b)
     why_fr = (f'{s(small)} est plus à gauche sur la droite numérique que {s(big)}' +
               (' : entre deux nombres négatifs, celui qui est le plus loin de 0 est le plus petit.' if big < 0 else '.'))
@@ -324,8 +341,8 @@ def g6_integer_read_gen(level='easy'):
              ((word_fr(n - 1), word_en(n - 1)), 'misread', 'Read the digits again.', 'Relis les chiffres.')]
         return mc((f'Comment lit-on le nombre {s(n)} ?', f'How do you read the number {s(n)}?'),
                   (word_fr(n), word_en(n)), d,
-                  ('Le signe « − » montre un nombre plus petit que 0. Quel mot dit-on pour une température sous zéro ?',
-                   'The “−” sign shows a number less than 0. Which word means “less than zero”?'),
+                  ('Lis d’abord le signe, puis le nombre : dans quel ordre les dit-on ?',
+                   'Read the sign first, then the number: in which order do you say them?'),
                   (f'{s(n)} se lit « {word_fr(n)} ».', f'{s(n)} is read “{word_en(n)}”.'),
                   pad=lambda: (lambda m: (word_fr(m), word_en(m)))(n + random.choice([-10, 1, 10, 2])))
     if kind == 'sign':
@@ -362,7 +379,7 @@ def g6_integer_read_gen(level='easy'):
                                   'Celle-ci est au-dessus de la référence (zéro, le sol ou la mer) : nombre positif.') for x in sits if x is not correct],
                   ('Sous zéro, sous le sol ou sous le niveau de la mer : nombre négatif.', 'Below zero, below ground or below sea level: negative number.'),
                   (f'« {lab(correct)[0]} » se note {s(-k)}.', f'“{lab(correct)[1]}” is written {s(-k)}.'),
-                  pad=lambda: (f'{random.randint(2, 20)} élèves dans une classe', f'{random.randint(2, 20)} students in a class'))
+                  pad=lambda: (lambda m: (f'{m} élèves dans une classe', f'{m} students in a class'))(random.randint(2, 20)))
     sit = random.choice(_SITUATIONS)
     k = _sit_k(sit)
     v = sit[2] * k

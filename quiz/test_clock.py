@@ -46,7 +46,7 @@ class ClockGeneratorTests(SimpleTestCase):
                         self.assertTrue(all(TIME_RE.match(l) for l in labels), labels)
                     else:
                         # a duration (« combien de temps ») or a time of day typed as text (« à quelle heure »)
-                        self.assertIn(q['answer_type'], ('duration', 'text'))
+                        self.assertIn(q['answer_type'], ('duration', 'text', 'clock_time'))
                         for a in q['correct_answers']:
                             self.assertTrue(check_answer(a, q['correct_answers'], q['answer_type']), f'{slug}/{level}: {a!r}')
                         self.assertTrue(_check_practice(q, q['correct_answers'][0]))

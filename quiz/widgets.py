@@ -91,7 +91,7 @@ def feedback_shape(q, answer, lang='fr'):
         for g in lay['grid']:
             c.line(LEFT, g['y'], lay['right'], g['y'], color=SOFT, sw=1)
             if g['label']:
-                c.text(LEFT - 6, g['y'] + 4, g['v'], size=10, anchor='end', bold=True)
+                c.text(LEFT - 6, g['y'] + 4, g['v'], size=12.5, anchor='end', bold=True)
         for col in lay['cols']:
             v = want[col['i']]
             hgt = v / lay['step'] * lay['cell']
@@ -99,8 +99,8 @@ def feedback_shape(q, answer, lang='fr'):
             if col['i'] < len(got) and got[col['i']] != v:
                 gy = lay['base'] - got[col['i']] / lay['step'] * lay['cell']
                 c.line(col['x'] - 3, gy, col['x'] + col['w'] + 3, gy, color=RED, sw=3, dash='5 3')
-            c.text(col['cx'], lay['base'] - hgt - 5, v, size=11, bold=True, color=GREEN)
-            c.text(col['cx'], lay['label_y'], col['label'], size=11, bold=True)
+            c.text(col['cx'], lay['base'] - hgt - 5, v, size=12.5, bold=True, color=GREEN)
+            c.text(col['cx'], lay['label_y'], col['label'], size=12.5, bold=True)
         return c.shape()
     if q.get('q_type') == 'place_point':
         spec = q['plane']
@@ -111,9 +111,9 @@ def feedback_shape(q, answer, lang='fr'):
         for ln in lay['hlines']:
             c.line(lay['left'], ln['p'], lay['right'], ln['p'], color=INK if ln['axis'] else SOFT, sw=2 if ln['axis'] else 1)
         for t in lay['xlabels']:
-            c.text(t['p'], lay['xl_y'], t['text'], size=10, bold=True)
+            c.text(t['p'], lay['xl_y'], t['text'], size=13.5, bold=True)
         for t in lay['ylabels']:
-            c.text(lay['yl_x'], t['p'] + 4, t['text'], size=10, bold=True, anchor='end')
+            c.text(lay['yl_x'], t['p'] + 4, t['text'], size=13.5, bold=True, anchor='end')
         for p in lay['points']:
             c.dot(p['px'], p['py'], r=5, fill=PURPLE)
             c.text(p['px'] + 7, p['py'] - 7, p['label'], size=13, bold=True, color=PURPLE, anchor='start')

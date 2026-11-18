@@ -95,6 +95,9 @@ def time_of_day_answers(mins, also_12h=False):
 
 # Typed answers that are a time of day: plain text input (the prompt shows the format).
 TIME_OF_DAY = 'text'
+# Newer items: a real time-of-day answer type (quiz/answers.py) — the field shows
+# « Ex. 16 h 05 » and refuses a duration such as « 965 min ».
+CLOCK_TIME = 'clock_time'
 
 
 def period_fr(mins):
@@ -371,9 +374,9 @@ def g4_clock_back_gen(level='easy'):
     carry_en = ' If the minutes go past 60, trade 60 min for 1 hour; if there are not enough, borrow 1 hour = 60 min.'
     return {
         'q_type':          'text_input',
-        'answer_type':     'duration',
-        'prompt_fr':       prompt_fr + " (réponds en heures et minutes, ex. 9 h 15)",
-        'prompt_en':       prompt_en + ' (answer in hours and minutes, e.g. 9:15)',
+        'answer_type':     CLOCK_TIME,
+        'prompt_fr':       prompt_fr,
+        'prompt_en':       prompt_en,
         'hint_fr':         ("Lis l'heure sur l'horloge, puis " + ('enlève' if back else 'ajoute')
                             + " les heures d'abord, les minutes ensuite." + carry_fr),
         'hint_en':         ('Read the clock, then ' + ('subtract' if back else 'add')
@@ -483,7 +486,9 @@ def g6_clock_planning_gen(level='easy'):
         step, now = 5, _pick_now(5, 12, 17)
         flavors = ['end', 'break', 'left']
     else:
-        step, now = 1, _pick_now(0, 12, 17)
+        # Durations to the minute, but the clock itself is read to 5 minutes:
+        # a face without minute ticks can't be read as 16 h 13.
+        step, now = 1, _pick_now(5, 12, 17)
         flavors = ['break', 'depart', 'end']
     flavor = random.choice(flavors)
     r = lambda lo, hi: random.choice(range(lo, hi + 1, step)) if step > 1 else random.randint(lo, hi)

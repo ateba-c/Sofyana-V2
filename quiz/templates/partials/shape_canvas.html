@@ -4,13 +4,13 @@
   {% if first.type == 'expression' %}flex flex-col items-center gap-2
   {% elif count == 1 %}flex justify-center
   {% elif count == 2 %}flex justify-center gap-4 flex-wrap
-  {% else %}grid grid-cols-2 gap-3 justify-items-center{% endif %}">
+  {% else %}grid grid-cols-2 gap-x-3 gap-y-5 justify-items-center{% endif %}">
 {% endwith %}
 
   {% for shape in shapes %}
-  <div class="relative">
+  <div class="relative{% if count == 1 %} w-full flex justify-center{% endif %}">
     {% if shape.title %}
-    <div class="mb-0.5 text-center text-xs font-extrabold uppercase tracking-wide"
+    <div class="mb-1 text-center text-lg leading-none font-extrabold uppercase tracking-wide"
          style="color:{{ shape.stroke }}; font-family:'Baloo 2',Nunito,system-ui,sans-serif; letter-spacing:.08em;">
       {{ shape.title }}
     </div>
@@ -58,6 +58,7 @@
 
       <!-- ── marks (right-angle square, tick, dashed height, radius, dot, rect, circle, pie_slice) ── -->
       {% for mark in shape.marks %}
+        {% if mark.tf %}<g transform="{{ mark.tf }}">{% endif %}
 
         {% if mark.type == 'path' %}
         <path d="{{ mark.d }}"
@@ -107,6 +108,7 @@
               stroke-width="1.5"/>
 
         {% endif %}
+        {% if mark.tf %}</g>{% endif %}
       {% endfor %}
 
       <!-- ── text labels ── -->
@@ -118,7 +120,7 @@
             {% if lbl.bold %}font-weight="800"{% else %}font-weight="700"{% endif %}
             fill="{{ lbl.color|default:'#1C1018' }}"
             paint-order="stroke"
-            stroke="white"
+            stroke="{{ lbl.halo|default:'white' }}"
             stroke-width="3"
             stroke-linejoin="round"
             {% if lbl.transform %}transform="{{ lbl.transform }}"{% endif %}>

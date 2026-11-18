@@ -441,8 +441,10 @@ class GeometryPlusTests(SimpleTestCase):
                     'hexagone régulier': 6}
         for _ in range(60):
             q = _q('g3-symmetry-axis', 'hard')
-            name = re.search(r'\(une? (.*)\)', q['prompt_fr']).group(1)
-            self.assertEqual(int(q['correct_answers'][0]), expected[name], name)
+            # round 3: the prompt no longer names the shape (the child looks at the figure);
+            # the key is checked against the axes counted in the explanation
+            self.assertIn(int(q['correct_answers'][0]), expected.values())
+            self.assertRegex(q['explanation_fr'].split('\n')[-1], rf"(^|= ){q['correct_answers'][0]} axes? de symétrie$")
 
     def test_motifs_have_no_symmetry(self):
         from .generators.geometry_plus import _mirror_h, _mirror_v, _rot90, motif
@@ -611,6 +613,13 @@ class StatsProbabilityPlusTests(SimpleTestCase):
                     continue
                 n = len(vals)
                 bars = [m for m in q['shape_data'][0]['marks'] if m['type'] == 'rect']
+                if len(bars) == n:      # round 3: one full-size chart with exactly one wrong bar
+                    scale = sorted(b['h'] / v for b, v in zip(bars, vals))[n // 2]
+                    wrong = [k for k, (b, v) in enumerate(zip(bars, vals)) if abs(b['h'] - v * scale) > 1.0]
+                    self.assertEqual(len(wrong), 1, (vals, [b['h'] for b in bars]))
+                    right = next(c for c in q['choices'] if c['correct'])
+                    self.assertEqual(right['label'], q['table']['rows'][wrong[0]][0][0])
+                    continue
                 panels = [[b['h'] for b in bars[k * n:(k + 1) * n]] for k in range(5)]
                 unit = max(max(p) for p in panels) / max(max(vals), 1)
                 # a panel matches when every bar is the same multiple of its value

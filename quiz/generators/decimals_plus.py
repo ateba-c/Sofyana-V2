@@ -536,9 +536,9 @@ def _measure(k, unit_fr, unit_en, of_fr, of_en):
             ((f'{w} {r}/{f.denominator} {unit_fr}', en(f'{w} {r}/{f.denominator}')), 'mixed'),
             ((f'{k} % {of_fr}', f'{k}% {of_en}'), 'percent')]
     wrong = [(lab, err, _SAME_EN, _SAME_FR) for lab, err in same]
-    # k/100 already in lowest terms (1,93 = 193/100): one more choice, with the point misplaced.
-    wrong.append(((f'{Dfr(k, 1)} {unit_fr}', en(D(k, 1)[1])), 'place',
-                  'That is not the same value: check the decimal point.', 'Ce n’est pas la même valeur : vérifie la virgule.'))
+    # k/100 already in lowest terms (1,93 = 193/100): one more choice, still the SAME value
+    # (the quantity is not stated, so a different value such as 19,3 would also be defensible).
+    wrong.append(((f'{k * 10}/1000 {unit_fr}', en(f'{k * 10}/1000')), 'fraction_1000', _SAME_EN, _SAME_FR))
     return correct, wrong
 
 
@@ -622,8 +622,8 @@ def _notation_item(ctx, who):
     wrong = [((f'{f.numerator}/{f.denominator} {thing_fr}', f'{f.numerator}/{f.denominator} {thing_en}'), 'fraction', _SAME_EN, _SAME_FR),
              ((f'{Dtrim(p, 2)[0]} {thing_fr}', f'{Dtrim(p, 2)[1]} {thing_en}'), 'decimal', _SAME_EN, _SAME_FR),
              ((f'{p}/100 {thing_fr}', f'{p}/100 {thing_en}'), 'fraction', _SAME_EN, _SAME_FR),
-             ((f'{Dtrim(p, 1)[0]} % {thing_fr}', f'{Dtrim(p, 1)[1]}% {thing_en}'), 'scale',
-              f'{p}/100 is {p}%, not {Dtrim(p, 1)[1]}%.', f'{p}/100, c’est {p} %, pas {Dtrim(p, 1)[0]} %.')]
+             # same value again: the amount is not stated, so 3,5 % would also be a defensible discount
+             ((f'{p * 10}/1000 {thing_fr}', f'{p * 10}/1000 {thing_en}'), 'fraction_1000', _SAME_EN, _SAME_FR)]
     return q, correct, wrong, why
 
 

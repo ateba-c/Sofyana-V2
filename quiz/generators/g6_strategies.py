@@ -86,7 +86,9 @@ def _build(level):
                 q_fr=q_fr, q_en=q_en, dist_fr=dist_fr, dist_en=dist_en, answer=answer, calc=calc,
                 unit=unit, attr_fr=c['attr_fr'], attr_en=c['attr_en'], attr_art_fr=art,
                 subj_fr=b_fr, subj_en=b_en, phrase=phrase,
-                res_fr=_qty(answer, unit, 'fr'), res_en=_qty(answer, unit, 'en'))
+                res_fr=_qty(answer, unit, 'fr'), res_en=_qty(answer, unit, 'en'),
+                # raw story parts (used by g6_comparative_phrase_gen to invert the question)
+                c=c, a_fr=a_fr, a_en=a_en, b_fr=b_fr, b_en=b_en, base=base, diff=diff, mode=mode)
 
 
 def g6_relevant_info_gen(level='easy'):
@@ -124,26 +126,77 @@ def g6_relevant_info_gen(level='easy'):
 
 def g6_comparative_phrase_gen(level='easy'):
     s = _build(level)
-    facts = [(s['fact1_fr'], s['fact1_en']), (s['fact2_fr'], s['fact2_en'])]
+    c, mode, base, diff = s['c'], s['mode'], s['base'], s['diff']
+    a_fr, a_en, b_fr, b_en = s['a_fr'], s['a_en'], s['b_fr'], s['b_en']
+    big = base * diff if mode == 'times' else (base + diff if mode == 'more' else base - diff)   # value of B
+    # Medium/hard: sometimes the value of the COMPARED subject (B) is given and the question
+    # asks for the reference (A): "B has 5 000 more than A; B has 20 000" → subtraction.
+    # A keyword rule ("plus que" → add) fails here, so the child must picture who has more.
+    inverted = level != 'easy' and random.random() < 0.4
+    fact2 = (s['fact2_fr'], s['fact2_en'])
+    if inverted:
+        fact1 = (c['fact_fr'].format(S=_cap(b_fr), n=sc.fmt_n(big)), c['fact_en'].format(S=_cap(b_en), n=sc.fmt_n(big)))
+        q_fr, q_en = c['q_fr'].format(S=a_fr), c['q_en'].format(S=a_en)
+        answer = base
+        if mode == 'more':
+            calc = f'{sc.fmt_n(big)} − {sc.fmt_n(diff)} = {sc.fmt_n(base)}'
+        elif mode == 'less':
+            calc = f'{sc.fmt_n(big)} + {sc.fmt_n(diff)} = {sc.fmt_n(base)}'
+        else:
+            calc = f'{sc.fmt_n(big)} ÷ {diff} = {sc.fmt_n(base)}'
+        known_fr, known_en, ask_fr, ask_en = b_fr, b_en, a_fr, a_en
+    else:
+        fact1 = (s['fact1_fr'], s['fact1_en'])
+        q_fr, q_en, answer, calc = s['q_fr'], s['q_en'], s['answer'], s['calc']
+        known_fr, known_en, ask_fr, ask_en = a_fr, a_en, b_fr, b_en
+    facts = [fact1, fact2]
     if level == 'hard':
         facts.append((s['dist_fr'], s['dist_en']))
         random.shuffle(facts)
-    (ph_fr, ph_en), (op_fr, op_en) = s['phrase']
-    expl_fr = [f"« {ph_fr} » → {op_fr}."]
-    expl_en = [f'“{ph_en}” → {op_en}.']
+    # "Who has more?" reasoning, in words that fit every attribute (prix, masse, population…).
+    art_fr = s['attr_art_fr']
+    fem = art_fr.startswith('la ')
+    grand, petit = ('grande', 'petite') if fem else ('grand', 'petit')
+    Art_fr = _cap(art_fr)
+    D_fr, D_en = _qty(diff, s['unit'], 'fr'), _qty(diff, s['unit'], 'en')
+    if mode == 'times':
+        who_fr = f"{Art_fr} est {diff} fois plus {grand} pour {b_fr} que pour {a_fr}."
+        who_en = f"The {s['attr_en']} is {diff} times as large for {b_en} as for {a_en}."
+    else:
+        adj_fr, adj_en = (grand, 'greater') if mode == 'more' else (petit, 'smaller')
+        who_fr = f"{Art_fr} est plus {adj_fr} pour {b_fr} que pour {a_fr} : l'écart est de {D_fr}."
+        who_en = f"The {s['attr_en']} is {adj_en} for {b_en} than for {a_en}: the difference is {D_en}."
+    if mode == 'times':
+        step_fr = (f"On connaît {a_fr} : on multiplie par {diff} pour trouver {b_fr}." if not inverted else
+                   f"On connaît {b_fr}, le plus {grand} : on divise par {diff} pour trouver {a_fr}.")
+        step_en = (f"We know {a_en}: multiply by {diff} to find {b_en}." if not inverted else
+                   f"We know {b_en}, the larger one: divide by {diff} to find {a_en}.")
+    else:
+        ask_bigger = (mode == 'more') != inverted          # is the unknown the larger value?
+        if ask_bigger:
+            step_fr = f"{_cap(ask_fr)} a la plus {grand} valeur : on part de {known_fr} et on ajoute l'écart."
+            step_en = f"{_cap(ask_en)} has the larger value: start from {known_en} and add the difference."
+        else:
+            step_fr = f"{_cap(ask_fr)} a la plus {petit} valeur : on part de {known_fr} et on enlève l'écart."
+            step_en = f"{_cap(ask_en)} has the smaller value: start from {known_en} and take away the difference."
+    expl_fr, expl_en = [who_fr, step_fr], [who_en, step_en]
     if level == 'hard':
         expl_fr.append(f"« {s['dist_fr']} » ne sert pas.")
         expl_en.append(f"“{s['dist_en']}” is not needed.")
-    expl_fr += [s['calc'], f"Réponse : {s['res_fr']}"]
-    expl_en += [s['calc'], f"Answer: {s['res_en']}"]
+    expl_fr += [calc, f"Réponse : {_qty(answer, s['unit'], 'fr')}"]
+    expl_en += [calc, f"Answer: {_qty(answer, s['unit'], 'en')}"]
+    extra_fr = ' Une des données ne sert pas.' if level == 'hard' else ''
+    extra_en = ' One of the facts is not needed.' if level == 'hard' else ''
     return {
         'q_type': 'text_input', 'answer_type': 'integer',
-        'prompt_fr': f"{' '.join(f[0] for f in facts)} **{s['q_fr']}**",
-        'prompt_en': f"{' '.join(f[1] for f in facts)} **{s['q_en']}**",
-        'hint_fr': "« plus … que » → addition ; « moins … que » → soustraction ; « fois plus » → multiplication. Ignore les données qui ne concernent pas la question.",
-        'hint_en': '“more … than” → add; “less … than” → subtract; “times as many” → multiply. Ignore facts unrelated to the question.',
+        'prompt_fr': f"{' '.join(f[0] for f in facts)} **{q_fr}**",
+        'prompt_en': f"{' '.join(f[1] for f in facts)} **{q_en}**",
+        'hint_fr': ("Qui est comparé à qui ? Pour celui que tu cherches, la valeur est-elle plus grande ou plus petite "
+                    "que pour l'autre ? Dessine deux barres, une pour chacun, avant de calculer." + extra_fr),
+        'hint_en': ("Who is compared with whom? For the one you are looking for, is the value larger or smaller "
+                    "than for the other? Draw two bars, one for each, before you calculate." + extra_en),
         'show_illustration': False, 'shape_data': [], 'choices': [], 'pairs': [],
         'explanation_en': '\n'.join(expl_en),
         'explanation_fr': '\n'.join(expl_fr),
-        'correct_answers': [str(s['answer'])],
+        'correct_answers': [str(answer)],
     }

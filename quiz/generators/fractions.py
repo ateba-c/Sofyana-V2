@@ -177,11 +177,57 @@ def fraction_add_gen(level='medium'):
         ]
     cands.append((abs(f1 - f2) if f1 != f2 else None, 'wrong_operation', 'You subtracted instead of adding!',
                   'Tu as soustrait au lieu d’additionner !'))
-    choices = _tagged_shuffle_mc(rs, _frac_cands(result, cands, den=L))
     S = N1 + N2
     add_fr = f'Additionne les numérateurs et garde le dénominateur : {N1}/{L} + {N2}/{L} = {S}/{L}.'
     add_en = f'Add the numerators and keep the denominator: {N1}/{L} + {N2}/{L} = {S}/{L}.'
-    simp_fr, simp_en = _simplify_steps(S, L)
+    answers = [rs]
+    last_fr = f'Réponse : {a_s} + {b_s} = {rs}'
+    last_en = f'Answer: {a_s} + {b_s} = {rs}'
+    if level == 'easy':
+        # Same denominator: the hint leads to S/L (6/8), so that is the key; the
+        # simplified form is accepted too.  Distractors are written the way the
+        # mistake is made (4/8 + 2/8 → 6/16), never auto-reduced.
+        key = f'{S}/{L}'
+        raw = [(f'{n1 + n2}/{d1 + d2}', 'add_across',
+                "Don't add the denominators! The parts keep their size: add only the numerators.",
+                "N'additionne pas les dénominateurs ! La taille des parts ne change pas : additionne seulement les numérateurs."),
+               (f'{n1 + n2}/{d1 * d1}', 'denominator_confusion',
+                'You multiplied the denominators: the parts keep their size, keep the denominator.',
+                'Tu as multiplié les dénominateurs : la taille des parts ne change pas, garde le dénominateur.'),
+               (f'{abs(n1 - n2)}/{d1}' if n1 != n2 else None, 'wrong_operation',
+                'You subtracted instead of adding!', 'Tu as soustrait au lieu d’additionner !'),
+               (f'{n1 * n2}/{d1}', 'wrong_operation', 'You multiplied the numerators instead of adding them.',
+                'Tu as multiplié les numérateurs au lieu de les additionner.')]
+        for dn in (1, -1, 2):
+            if S + dn > 0:
+                raw.append((f'{S + dn}/{L}', 'off_by_one', 'Very close: count the parts again.',
+                            'Très proche : recompte les parts.'))
+        seen, picked = {result}, []
+        for c in raw:
+            if c[0] is None:
+                continue
+            v = Fraction(c[0])
+            if v > 0 and v not in seen:
+                seen.add(v)
+                picked.append(c)
+            if len(picked) == 4:
+                break
+        choices = _tagged_shuffle_mc(key, picked)
+        simp_fr, simp_en = [], []
+        if key != rs:
+            answers = [key, rs]
+            if result.denominator == 1:
+                simp_fr = [f'{S}/{L}, c’est {L} parts sur {L} : un entier, donc {S}/{L} = {rs}.']
+                simp_en = [f'{S}/{L} is {L} parts out of {L}: one whole, so {S}/{L} = {rs}.']
+            else:
+                g = L // result.denominator
+                simp_fr = [f'On peut simplifier : {S} et {L} se divisent par {g}, donc {S}/{L} = {rs}.']
+                simp_en = [f'You can simplify: {S} and {L} are both divisible by {g}, so {S}/{L} = {rs}.']
+            last_fr = f'Réponse : {a_s} + {b_s} = {key} = {rs}'
+            last_en = f'Answer: {a_s} + {b_s} = {key} = {rs}'
+    else:
+        choices = _tagged_shuffle_mc(rs, _frac_cands(result, cands, den=L))
+        simp_fr, simp_en = _simplify_steps(S, L)
     return {
         'q_type':         'multiple_choice',
         'prompt_en':      f'Calculate: {a_s} + {b_s}',
@@ -192,11 +238,11 @@ def fraction_add_gen(level='medium'):
                            'Un des dénominateurs est-il un multiple de l’autre ? Écris d’abord les fractions avec le même dénominateur.'),
         'shape_data':     _frac_shape(n1, d1, '+', n2, d2),
         'choices':        choices,
-        'correct_answers': [rs],
+        'correct_answers': answers,
         'time_limit':     45,
         'points':         2,
-        'explanation_en': '\n'.join(cv_en + [add_en] + simp_en + [f'Answer: {a_s} + {b_s} = {rs}']),
-        'explanation_fr': '\n'.join(cv_fr + [add_fr] + simp_fr + [f'Réponse : {a_s} + {b_s} = {rs}']),
+        'explanation_en': '\n'.join(cv_en + [add_en] + simp_en + [last_en]),
+        'explanation_fr': '\n'.join(cv_fr + [add_fr] + simp_fr + [last_fr]),
     }
 
 
@@ -283,6 +329,14 @@ def fraction_multiply_gen(level='medium'):
     choices = _tagged_shuffle_mc(rs, _frac_cands(result, cands))
     a_s = _frac_str(n1, d1)
     b_s = _frac_str(n2, d2)
+    P, Q = n1 * n2, d1 * d2
+    g = _gcd(P, Q)
+    if g > 1:
+        simp_fr = f'Étape 3 : {P} et {Q} se divisent tous les deux par {g} : {P}/{Q} = ({P} ÷ {g})/({Q} ÷ {g}) = {rs}.'
+        simp_en = f'Step 3: {P} and {Q} are both divisible by {g}: {P}/{Q} = ({P} ÷ {g})/({Q} ÷ {g}) = {rs}.'
+    else:
+        simp_fr = f'Étape 3 : {P} et {Q} n’ont pas de diviseur commun autre que 1 : {P}/{Q} est déjà simplifiée.'
+        simp_en = f'Step 3: {P} and {Q} have no common factor other than 1: {P}/{Q} is already in simplest form.'
     return {
         'q_type':         'multiple_choice',
         'prompt_en':      f'Calculate: {a_s} × {b_s}',
@@ -297,13 +351,13 @@ def fraction_multiply_gen(level='medium'):
         'explanation_en': (
             f'Step 1: Multiply the numerators: {n1} × {n2} = {n1 * n2}.\n'
             f'Step 2: Multiply the denominators: {d1} × {d2} = {d1 * d2}.\n'
-            f'Step 3: Simplify the result if possible.\n'
+            f'{simp_en}\n'
             f'Answer: {a_s} × {b_s} = {rs}'
         ),
         'explanation_fr': (
             f'Étape 1 : Multiplie les numérateurs : {n1} × {n2} = {n1 * n2}.\n'
             f'Étape 2 : Multiplie les dénominateurs : {d1} × {d2} = {d1 * d2}.\n'
-            f'Étape 3 : Simplifie le résultat si possible.\n'
+            f'{simp_fr}\n'
             f'Réponse : {a_s} × {b_s} = {rs}'
         ),
     }
@@ -387,6 +441,11 @@ def fraction_divide_gen(level='medium'):
 
     rs = _fs(result)
     choices = _tagged_shuffle_mc(rs, _frac_cands(result, cands))
+    extra = {}
+    if level != 'easy' and result.denominator == 1:
+        # Typed levels: the answer is a whole number, so the field must ask for one
+        # (typed_above_easy would otherwise show « Écris la fraction avec / »).
+        extra = {'q_type': 'text_input', 'answer_type': 'integer', 'choices': []}
     return {
         'q_type':         'multiple_choice',
         'prompt_en':      f'Calculate: {a_s} ÷ {b_s}',
@@ -400,6 +459,7 @@ def fraction_divide_gen(level='medium'):
         'points':         3,
         'explanation_en': '\n'.join(steps_en + [f'Answer: {a_s} ÷ {b_s} = {rs}']),
         'explanation_fr': '\n'.join(steps_fr + [f'Réponse : {a_s} ÷ {b_s} = {rs}']),
+        **extra,
     }
 
 

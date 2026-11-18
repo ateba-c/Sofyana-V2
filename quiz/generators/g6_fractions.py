@@ -4,7 +4,7 @@ g6_fractions.py — Grade-6 fractions on the number line (content_g6.md §6).
 Topics:
   g6_fraction_on_line_gen   QCM + SVG        – which fraction is at the "?" point (proper & improper)
   g6_fraction_between_gen   QCM              – 5/3 lies between which two whole numbers?
-  g6_fraction_order_gen     ordering         – sort fractions with the same denominator (proper & improper)
+  g6_fraction_order_gen     ordering         – sort fractions with different, related denominators (proper & improper)
 """
 import random
 from fractions import Fraction
@@ -23,7 +23,8 @@ def _setup(level):
         units = 2
         num = random.randint(1, 2 * d - 1)
     else:
-        d = random.choice([5, 6, 7, 8, 9, 10])
+        # 3 units: at most 18 equal parts on the line, so neighbouring ticks stay readable on a phone
+        d = random.choice([3, 4, 5, 6])
         units = 3
         num = random.randint(d + 1, 3 * d - 1)      # always improper
     return d, units, num
@@ -105,29 +106,82 @@ def g6_fraction_between_gen(level='easy'):
 
 
 def g6_fraction_order_gen(level='easy'):
+    """
+    Order fractions whose denominators are DIFFERENT but related (all divide a
+    common denominator L): the child must convert before comparing, so the task
+    is never just sorting whole numbers.
+      easy   – 4 proper fractions, two denominators (one a multiple of the other)
+      medium – 5 proper fractions, three or more denominators dividing 6, 8, 10 or 12
+      hard   – 5 fractions, some bigger than 1, denominators dividing 12, 18, 20 or 24
+    """
     if level == 'easy':
-        d = random.choice([5, 7, 9]); pool = range(1, d); count = 4
+        small, L = random.choice([(3, 6), (4, 8), (5, 10), (3, 9), (4, 12), (6, 12)])
+        dens, count, top = [small, L], 4, 1
     elif level == 'medium':
-        d = random.choice([5, 6, 7, 8, 9]); pool = range(1, 2 * d); count = 5
+        L = random.choice([6, 8, 10, 12])
+        dens, count, top = [d for d in range(2, L + 1) if L % d == 0], 5, 1
     else:
-        d = random.choice([6, 7, 8, 9, 10]); pool = range(1, 3 * d); count = 5
-    nums = sorted(random.sample(list(pool), count))
+        L = random.choice([12, 18, 20, 24])
+        dens, count, top = [d for d in range(2, L + 1) if L % d == 0], 5, 2
+    while True:
+        picked, values = [], set()
+        tries = 0
+        while len(picked) < count and tries < 200:
+            tries += 1
+            d = random.choice(dens)
+            n = random.randint(1, top * d - 1)
+            if n % d == 0 or Fraction(n, d) in values:
+                continue
+            if Fraction(n, d).denominator != d:        # written in lowest terms (no 2/4 next to 1/2)
+                continue
+            values.add(Fraction(n, d))
+            picked.append((n, d))
+        if len(picked) < count:
+            continue
+        used = {d for _, d in picked}
+        if L not in used or len(used) < (2 if level == 'easy' else 3):
+            continue
+        if level == 'easy' and sum(1 for _, d in picked if d == L) != 2:     # two of each denominator
+            continue
+        if level == 'hard' and not any(n > d for n, d in picked):
+            continue
+        break
     desc = level == 'hard' and random.random() < 0.5
-    ordered = nums[::-1] if desc else nums
-    items = [{'label': _frac(n, d), 'order': i + 1} for i, n in enumerate(ordered)]
-    improper = any(n > d for n in nums)
-    more_fr = f" Une fraction dont le numérateur dépasse {d} est plus grande que 1." if improper else ''
-    more_en = f" A fraction whose numerator is above {d} is bigger than 1." if improper else ''
+    ordered = sorted(picked, key=lambda t: Fraction(*t), reverse=desc)
+    items = [{'label': _frac(n, d), 'order': i + 1} for i, (n, d) in enumerate(ordered)]
+    sign = ' > ' if desc else ' < '
+    conv_fr, conv_en = [], []
+    for n, d in ordered:
+        k = L // d
+        if k > 1:
+            conv_fr.append(f'{n}/{d} = ({n} × {k})/({d} × {k}) = {n * k}/{L}')
+            conv_en.append(f'{n}/{d} = ({n} × {k})/({d} × {k}) = {n * k}/{L}')
+    same = sign.join(f'{n * (L // d)}/{L}' for n, d in ordered)
+    steps_fr = ([f'Les dénominateurs sont différents : on écrit toutes les fractions sur {L}, '
+                 f'un multiple de {", ".join(str(d) for d in sorted(used)[:-1])} et {sorted(used)[-1]}.']
+                + conv_fr
+                + [f'Même dénominateur, on compare les numérateurs : {same}.',
+                   f'Réponse : {sign.join(_frac(n, d) for n, d in ordered)}'])
+    steps_en = ([f'The denominators are different: write every fraction over {L}, '
+                 f'a multiple of {", ".join(str(d) for d in sorted(used)[:-1])} and {sorted(used)[-1]}.']
+                + conv_en
+                + [f'Same denominator, so compare the numerators: {same}.',
+                   f'Answer: {sign.join(_frac(n, d) for n, d in ordered)}'])
+    improper = level == 'hard'
+    more_fr = ' Repère aussi celles qui dépassent 1 (numérateur plus grand que le dénominateur).' if improper else ''
+    more_en = ' Also spot the ones bigger than 1 (numerator bigger than the denominator).' if improper else ''
     return {
         'q_type': 'ordering',
         'prompt_fr': (f"Range ces fractions en ordre **décroissant** (de la plus grande à la plus petite)." if desc else
                       f"Range ces fractions en ordre **croissant**, comme sur une droite numérique."),
         'prompt_en': (f"Sort these fractions in **descending** order (largest to smallest)." if desc else
                       f"Sort these fractions in **ascending** order, as on a number line."),
-        'hint_fr': f"Même dénominateur ({d}) : compare seulement les numérateurs.{more_fr}",
-        'hint_en': f"Same denominator ({d}): compare only the numerators.{more_en}",
+        'hint_fr': ("Les dénominateurs ne sont pas les mêmes : écris les fractions avec un dénominateur commun "
+                    "(un multiple de tous les dénominateurs), ou compare-les à 1/2 et à 1." + more_fr),
+        'hint_en': ('The denominators are not the same: rewrite the fractions with a common denominator '
+                    '(a multiple of every denominator), or compare them with 1/2 and 1.' + more_en),
         'show_illustration': False, 'shape_data': [], 'choices': [], 'pairs': [],
-        'items': items, 'correct_answers': [i['label'] for i in items], 'time_limit': 40, 'points': 1,
-        'explanation_en': (' > ' if desc else ' < ').join(_frac(n, d) for n in ordered),
-        'explanation_fr': (' > ' if desc else ' < ').join(_frac(n, d) for n in ordered),
+        'items': items, 'correct_answers': [i['label'] for i in items], 'time_limit': 60, 'points': 1,
+        'explanation_en': '\n'.join(steps_en),
+        'explanation_fr': '\n'.join(steps_fr),
     }

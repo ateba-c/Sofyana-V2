@@ -4,6 +4,7 @@ Pre-computes every SVG coordinate so templates need zero arithmetic.
 Each render_shape() returns a dict consumed by partials/shape_canvas.html.
 """
 import math
+import re
 
 # ── colour palette (Disney-inspired: bold, saturated, kid-friendly) ────────────
 STROKES = ['#2563EB', '#EF4444', '#16A34A', '#D97706', '#9333EA', '#0891B2']
@@ -61,10 +62,10 @@ def _tick_path(ax, ay, bx, by, size=8):
 
 
 def _label(text, x, y, anchor='middle', size=13, bold=False,
-           color='#1E0A3C', transform=''):
+           color='#1E0A3C', transform='', halo='white'):
     return dict(text=str(text), x=round(x, 1), y=round(y, 1),
                 anchor=anchor, size=size, bold=bold,
-                color=color, transform=transform)
+                color=color, transform=transform, halo=halo)
 
 
 def _dashed(x1, y1, x2, y2):
@@ -228,6 +229,204 @@ def _render_fraction_expr(shape: dict, vw: float, vh: float,
 
 # ── public API ─────────────────────────────────────────────────────────────────
 
+# ── panels (illustrations.panels): 3 small figures per row → 2 larger ones per row ──
+
+_PANEL_LAB_H = 22          # must match illustrations.panels
+_PANEL_ROW_GAP = 14        # extra space under each letter so it cannot belong to the row below
+_NUM = re.compile(r'-?\d+(?:\.\d+)?')
+
+
+def _panel_grid(out):
+    """Recognise a canvas built by illustrations.panels(): returns (n, cols, cell_w, cell_h) or None.
+    Every letter label must sit exactly where panels() puts it."""
+    W, H = float(out['vw']), float(out['vh'])
+    bold = [(l['x'], l['y']) for l in out['labels'] if l.get('bold')]
+    if len(bold) < 3:
+        return None
+    for n in range(min(len(bold), 8), 2, -1):
+        for cols in range(3, n + 1):
+            rows = -(-n // cols)
+            cell_w, cell_h = W / cols, H / rows - _PANEL_LAB_H
+            if cell_h <= 20:
+                continue
+            ok = True
+            for i in range(n):
+                r, k = divmod(i, cols)
+                in_row = cols if r < rows - 1 else n - r * cols
+                x = k * cell_w + (cols - in_row) * cell_w / 2 + cell_w / 2
+                y = r * (cell_h + _PANEL_LAB_H) + cell_h + 14
+                if not any(abs(bx - x) < 0.11 and abs(by - y) < 0.11 for bx, by in bold):
+                    ok = False
+                    break
+            if ok:
+                return n, cols, cell_w, cell_h
+    return None
+
+
+def _anchor_of(m):
+    t = m.get('type')
+    try:
+        if t == 'rect':
+            return float(m['x']) + float(m['w']) / 2, float(m['y']) + float(m['h']) / 2
+        if t == 'line':
+            return (float(m['x1']) + float(m['x2'])) / 2, (float(m['y1']) + float(m['y2'])) / 2
+        if t == 'circle':
+            return float(m['cx']), float(m['cy'])
+        if t == 'dot':
+            return float(m['x']), float(m['y'])
+        if t == 'path':
+            nums = [float(v) for v in _NUM.findall(m.get('d', ''))]
+            if len(nums) >= 2:
+                return nums[0], nums[1]
+    except (KeyError, TypeError, ValueError):
+        return None
+    return None
+
+
+_PATH_TOK = re.compile(r'([MLQCSTAHVZmlqcstahvz])([^MLQCSTAHVZmlqcstahvz]*)')
+
+
+def _bbox_of(m):
+    """Bounding box (x0, y0, x1, y1) of a canvas mark, or None if it cannot be read."""
+    t = m.get('type')
+    try:
+        if t == 'rect':
+            x, y = float(m['x']), float(m['y'])
+            return x, y, x + float(m['w']), y + float(m['h'])
+        if t == 'line':
+            xs, ys = (float(m['x1']), float(m['x2'])), (float(m['y1']), float(m['y2']))
+            return min(xs), min(ys), max(xs), max(ys)
+        if t == 'circle':
+            r = float(m['r'])
+            return float(m['cx']) - r, float(m['cy']) - r, float(m['cx']) + r, float(m['cy']) + r
+        if t == 'dot':
+            r = float(m.get('r') or 4)
+            return float(m['x']) - r, float(m['y']) - r, float(m['x']) + r, float(m['y']) + r
+        if t == 'path':
+            pts = []
+            for cmd, args in _PATH_TOK.findall(m.get('d', '')):
+                nums = [float(v) for v in _NUM.findall(args)]
+                if cmd in 'MLQCST':
+                    pts += list(zip(nums[0::2], nums[1::2]))
+                elif cmd == 'A':
+                    for k in range(0, len(nums) - 6, 7):
+                        pts.append((nums[k + 5], nums[k + 6]))
+                elif cmd != 'Z':
+                    return None              # relative / H / V commands: not used by illustrations.py
+            if pts:
+                xs, ys = [p[0] for p in pts], [p[1] for p in pts]
+                return min(xs), min(ys), max(xs), max(ys)
+    except (KeyError, TypeError, ValueError):
+        return None
+    return None
+
+
+def _reflow_panels(out):
+    """A row of 3 (or more) choice figures is ~115 px each on a phone: too small to compare, and
+    a letter can look closer to the figure below it. Re-lay the cells 2 per row, each letter just
+    under its own figure and a clear gap before the next row. Render-time only (the stored
+    question is unchanged)."""
+    grid = _panel_grid(out)
+    if not grid:
+        return
+    n, cols, cw, ch = grid
+    rows = -(-n // cols)
+    pitch = ch + _PANEL_LAB_H
+
+    def old_cell(x, y):
+        r = int(y // pitch)
+        if r < 0 or r >= rows:
+            return None
+        in_row = cols if r < rows - 1 else n - r * cols
+        x_start = (cols - in_row) * cw / 2
+        k = int((x - x_start) // cw)
+        if k < 0 or k >= in_row:
+            return None
+        return r * cols + k
+
+    def old_x(i):
+        r, k = divmod(i, cols)
+        in_row = cols if r < rows - 1 else n - r * cols
+        return k * cw + (cols - in_row) * cw / 2
+
+    # letter label of each cell (exactly where panels() put it)
+    letter_of = {}
+    for j, l in enumerate(out['labels']):
+        if not l.get('bold'):
+            continue
+        for i in range(n):
+            r = i // cols
+            if (abs(float(l['x']) - (old_x(i) + cw / 2)) < 0.11
+                    and abs(float(l['y']) - (r * pitch + ch + 14)) < 0.11 and i not in letter_of.values()):
+                letter_of[j] = i
+                break
+    if len(letter_of) != n:
+        return
+
+    cell_m, cell_l, box = [], [], {i: None for i in range(n)}
+
+    def grow(i, bb):
+        b = box[i]
+        box[i] = bb if b is None else (min(b[0], bb[0]), min(b[1], bb[1]), max(b[2], bb[2]), max(b[3], bb[3]))
+
+    for m in out['marks']:
+        a, bb = _anchor_of(m), _bbox_of(m)
+        i = old_cell(*a) if a else None
+        if i is None or bb is None:
+            return                       # something spans the whole canvas: leave it as it is
+        cell_m.append(i)
+        grow(i, bb)
+    for j, l in enumerate(out['labels']):
+        i = letter_of.get(j)
+        if i is None:
+            i = old_cell(float(l['x']), float(l['y']) - 1)
+            if i is None:
+                return
+            sz = float(l.get('size') or 13)
+            grow(i, (float(l['x']) - sz, float(l['y']) - sz, float(l['x']) + sz, float(l['y']) + 3))
+        cell_l.append(i)
+    if any(b is None for b in box.values()):
+        return
+
+    new_cols = 2
+    new_rows = -(-n // new_cols)
+    # new slot width: the widest figure plus a margin (figures keep their relative sizes)
+    cw2 = max(b[2] - b[0] for b in box.values()) + 16
+    shifts, letter_y, slot_x, y = {}, {}, {}, 0.0
+    for r in range(new_rows):
+        idx = list(range(r * new_cols, min(n, (r + 1) * new_cols)))
+        oy = {i: (i // cols) * pitch for i in idx}            # each cell's old row origin
+        top = min(box[i][1] - oy[i] for i in idx)
+        bot = max(box[i][3] - oy[i] for i in idx)
+        for k, i in enumerate(idx):
+            in_row = len(idx)
+            sx = (k + 0.5) * cw2 + (new_cols - in_row) * cw2 / 2
+            slot_x[i] = sx
+            shifts[i] = (round(sx - (box[i][0] + box[i][2]) / 2, 1), round(y + 4 - top - oy[i], 1))
+            letter_y[i] = y + 4 + (bot - top) + 19
+        y = y + 4 + (bot - top) + 19 + 8 + _PANEL_ROW_GAP
+
+    marks = []
+    for m, i in zip(out['marks'], cell_m):
+        dx, dy = shifts[i]
+        marks.append(dict(m, tf=f'translate({dx} {dy})') if (dx or dy) else m)
+    labels = []
+    for j, (l, i) in enumerate(zip(out['labels'], cell_l)):
+        if j in letter_of:
+            l = dict(l, x=round(slot_x[i], 1), y=round(letter_y[i], 1))
+        else:
+            dx, dy = shifts[i]
+            if dx or dy:
+                l = dict(l, transform=(f'translate({dx} {dy}) ' + (l.get('transform') or '')).strip())
+        labels.append(l)
+    W2, H2 = round(new_cols * cw2, 1), round(y - _PANEL_ROW_GAP, 1)
+    # Display: at most 310 px wide; the largest figure about 160 px; the whole picture <= 680 px tall.
+    biggest = max(max(b[2] - b[0], b[3] - b[1]) for b in box.values())
+    disp_w = min(310, W2 * 160 / biggest, 680 * W2 / H2)
+    out.update(marks=marks, labels=labels, vw=W2, vh=H2,
+               max_h=int(disp_w * H2 / W2 / 1.5) + 1, css_w='max-w-sm')
+
+
 def render_shape(shape: dict, vw: float = 260, vh: float = 185,
                  pad: float = 32, color_idx: int = 0) -> dict:
     """
@@ -259,8 +458,9 @@ def render_shape(shape: dict, vw: float = 260, vh: float = 185,
         out['marks'] = list(shape.get('marks', []))
         out['labels'] = [_label(l.get('text', ''), l['x'], l['y'], l.get('anchor', 'middle'),
                                 l.get('size', 13), l.get('bold', False), l.get('color', '#1E0A3C'),
-                                l.get('transform', ''))
+                                l.get('transform', ''), l.get('halo', 'white'))
                          for l in shape.get('labels', [])]
+        _reflow_panels(out)
         return out
 
     # ── rectangle / square ──────────────────────────────────────────────────
@@ -507,35 +707,45 @@ def render_shape(shape: dict, vw: float = 260, vh: float = 185,
                 x1, y1 = P[i]; x2, y2 = P[(i + 1) % 4]
                 return _math.hypot(x2 - x1, y2 - y1)
 
-            def _ticks(i, n):
-                """n small tick marks across the middle of side i (equal-side notation)."""
+            both = kind in ('parallelogram', 'rhombus')      # ticks AND arrows on every side
+
+            def _side(i):
+                """Endpoints of side i, oriented so that opposite sides run the same way."""
                 x1, y1 = P[i]; x2, y2 = P[(i + 1) % 4]
+                if i >= 2:
+                    x1, y1, x2, y2 = x2, y2, x1, y1
+                return x1, y1, x2, y2
+
+            def _ticks(i, n):
+                """n tick marks across side i (equal-side notation). When the side also carries
+                parallel arrows, the ticks go at 30 % of the side and the arrows at 65 %."""
+                x1, y1, x2, y2 = _side(i)
                 ln = _len(i)
                 ux, uy = (x2 - x1) / ln, (y2 - y1) / ln       # along the side
                 px, py = -uy, ux                                # perpendicular
-                mx, my = (x1 + x2) / 2, (y1 + y2) / 2
+                f = 0.3 if both else 0.5
+                mx, my = x1 + (x2 - x1) * f, y1 + (y2 - y1) * f
                 for k in range(n):
-                    off = (k - (n - 1) / 2) * 5
+                    off = (k - (n - 1) / 2) * 6
                     bx, by = mx + ux * off, my + uy * off
-                    out['marks'].append(dict(type='path', sw=2,
-                        d=f"M {bx - px * 5:.1f},{by - py * 5:.1f} L {bx + px * 5:.1f},{by + py * 5:.1f}"))
+                    out['marks'].append(dict(type='path', sw=2.5,
+                        d=f"M {bx - px * 7:.1f},{by - py * 7:.1f} L {bx + px * 7:.1f},{by + py * 7:.1f}"))
 
             def _arrows(i, n):
-                """n chevrons on side i (parallel-side notation), drawn just past the midpoint."""
-                x1, y1 = P[i]; x2, y2 = P[(i + 1) % 4]
-                if i >= 2:                      # opposite sides run the other way round the
-                    x1, y1, x2, y2 = x2, y2, x1, y1   # polygon; flip so chevrons point the same way
+                """n chevrons on side i (parallel-side notation)."""
+                x1, y1, x2, y2 = _side(i)
                 ln = _len(i)
                 ux, uy = (x2 - x1) / ln, (y2 - y1) / ln
                 px, py = -uy, ux
-                mx, my = (x1 + x2) / 2, (y1 + y2) / 2
+                f = 0.65 if both else 0.5
+                mx, my = x1 + (x2 - x1) * f, y1 + (y2 - y1) * f
                 for k in range(n):
-                    off = 9 + k * 7
+                    off = (4 if both else 9) + k * 8
                     tx, ty = mx + ux * off, my + uy * off
-                    out['marks'].append(dict(type='path', sw=2,
-                        d=(f"M {tx - ux * 6 + px * 5:.1f},{ty - uy * 6 + py * 5:.1f} "
+                    out['marks'].append(dict(type='path', sw=2.5,
+                        d=(f"M {tx - ux * 7 + px * 6:.1f},{ty - uy * 7 + py * 6:.1f} "
                            f"L {tx:.1f},{ty:.1f} "
-                           f"L {tx - ux * 6 - px * 5:.1f},{ty - uy * 6 - py * 5:.1f}")))
+                           f"L {tx - ux * 7 - px * 6:.1f},{ty - uy * 7 - py * 6:.1f}")))
 
             def _right_angle(i):
                 """Small square at vertex i (between sides i-1 and i)."""
@@ -574,8 +784,18 @@ def render_shape(shape: dict, vw: float = 260, vh: float = 185,
     elif stype == 'angle':
         degrees = float(shape.get('degrees', 60))
         import math as _math
-        cx, cy = vw / 2, vh * 0.62           # vertex near bottom-centre
-        arm_len = min(avail_w, avail_h) * 0.55
+        # Long arms that fill the frame (≈ 180 px on a phone) so 85° and 95° can be told apart.
+        rad0 = _math.radians(degrees)
+        xs = [0, 1, _math.cos(rad0)]
+        ys = [0, 0, -_math.sin(rad0)]
+        if degrees > 180:                    # reflex: the arc dips below the first arm
+            ys.append(0.35)
+        bw, bh = max(xs) - min(xs), (max(ys) - min(ys)) or 0.3
+        m = 16
+        arm_len = min((vw - 2 * m) / bw, (vh - 2 * m) / bh) if bh > 0.3 else (vw - 2 * m) / bw
+        arm_len = min(arm_len, 200)
+        cx = vw / 2 - (min(xs) + max(xs)) / 2 * arm_len
+        cy = vh / 2 - (min(ys) + max(ys)) / 2 * arm_len
 
         # First ray: horizontal right
         x1, y1 = cx + arm_len, cy
@@ -584,11 +804,11 @@ def render_shape(shape: dict, vw: float = 260, vh: float = 185,
         x2 = cx + arm_len * _math.cos(rad)
         y2 = cy - arm_len * _math.sin(rad)
 
-        out['marks'].append(_solid_line(cx, cy, x1, y1))
-        out['marks'].append(_solid_line(cx, cy, x2, y2))
+        out['marks'].append(dict(_solid_line(cx, cy, x1, y1), sw='3.5', opacity='1'))
+        out['marks'].append(dict(_solid_line(cx, cy, x2, y2), sw='3.5', opacity='1'))
 
         # Arc from first ray to second ray
-        arc_r = arm_len * 0.32
+        arc_r = min(arm_len * 0.22, 34)
         # SVG arc: start and end points
         ax1 = cx + arc_r
         ay1 = cy
@@ -603,7 +823,7 @@ def render_shape(shape: dict, vw: float = 260, vh: float = 185,
 
         # Right-angle mark for 90°
         if abs(degrees - 90) < 2:
-            sq = arm_len * 0.13
+            sq = min(arm_len * 0.11, 20)
             out['marks'].append(dict(
                 type='path',
                 d=f"M {cx+sq:.1f},{cy:.1f} L {cx+sq:.1f},{cy-sq:.1f} L {cx:.1f},{cy-sq:.1f}",
@@ -800,24 +1020,30 @@ def render_shape(shape: dict, vw: float = 260, vh: float = 185,
         w_val = float(shape.get('w_val', 5))
         h_val = float(shape.get('h_val', 3))
         unit  = shape.get('unit', 'cm')
-        dw, dh = _norm_fit(w_val, h_val, avail_w - 10, avail_h - 28)
+        tw = f"{int(w_val)} {unit}"
+        th = f"{int(h_val)} {unit}"
+        fs = 15
+        side_m = len(th) * fs * 0.58 + 14            # room for the side labels
+        box_w, box_h = vw - 2 * side_m, vh - 2 * (fs + 12)
+        # keep thin rectangles readable: the drawn ratio is limited to 1:3.5
+        ratio = max(min(w_val / h_val if h_val else 1, 3.5), 1 / 3.5)
+        dw = min(box_w, box_h * ratio)
+        dh = dw / ratio
         x0, y0 = (vw - dw) / 2, (vh - dh) / 2
         x1, y1 = x0 + dw, y0 + dh
         cx_m, cy_m = (x0 + x1) / 2, (y0 + y1) / 2
         out['path'] = (f"M {x0:.1f},{y0:.1f} L {x1:.1f},{y0:.1f} "
                        f"L {x1:.1f},{y1:.1f} L {x0:.1f},{y1:.1f} Z")
-        tw = f"{int(w_val)} {unit}"
-        th = f"{int(h_val)} {unit}"
-        out['labels'].append(_label(tw, cx_m, y0 - 8,  anchor='middle', size=11, bold=True, color=stroke))
-        out['labels'].append(_label(tw, cx_m, y1 + 15, anchor='middle', size=11, bold=True, color=stroke))
-        out['labels'].append(_label(th, x0 - 10, cy_m + 4, anchor='end',   size=11, bold=True, color=stroke))
-        out['labels'].append(_label(th, x1 + 10, cy_m + 4, anchor='start', size=11, bold=True, color=stroke))
+        out['labels'].append(_label(tw, cx_m, y0 - 8,  anchor='middle', size=fs, bold=True, color=stroke))
+        out['labels'].append(_label(tw, cx_m, y1 + fs + 4, anchor='middle', size=fs, bold=True, color=stroke))
+        out['labels'].append(_label(th, x0 - 8, cy_m + 5, anchor='end',   size=fs, bold=True, color=stroke))
+        out['labels'].append(_label(th, x1 + 8, cy_m + 5, anchor='start', size=fs, bold=True, color=stroke))
 
     # ── labeled triangle (grade-3: perimeter with side labels) ───────────────
     elif stype == 'labeled_triangle':
         sides    = shape.get('sides', [5, 5, 5])
         unit     = shape.get('unit', 'cm')
-        s_vis    = min(avail_w, avail_h - 15) * 0.85
+        s_vis    = min(vw - 120, (vh - 44) / (math.sqrt(3) / 2))
         h_tri    = s_vis * math.sqrt(3) / 2
         cx, cy   = vw / 2, vh / 2 + 6
         p0 = (cx,            cy - h_tri * 2 / 3)
@@ -834,47 +1060,56 @@ def render_shape(shape: dict, vw: float = 260, vh: float = 185,
             mx_s, my_s = (a_pt[0] + b_pt[0]) / 2, (a_pt[1] + b_pt[1]) / 2
             dx_s, dy_s = mx_s - gx, my_s - gy
             length_s   = math.sqrt(dx_s * dx_s + dy_s * dy_s) or 1
-            off        = 17
-            lx_s = mx_s + off * dx_s / length_s
-            ly_s = my_s + off * dy_s / length_s
+            ux_s, uy_s = dx_s / length_s, dy_s / length_s
+            anchor_s = 'end' if ux_s < -0.4 else ('start' if ux_s > 0.4 else 'middle')
+            off        = 10 if anchor_s != 'middle' else 14
+            lx_s = mx_s + off * ux_s
+            ly_s = my_s + off * uy_s + (5 if anchor_s != 'middle' else (15 if uy_s > 0 else -4))
             out['labels'].append(_label(f"{sides[i]} {unit}", lx_s, ly_s,
-                                        anchor='middle', size=11, bold=True, color=stroke))
+                                        anchor=anchor_s, size=15, bold=True, color=stroke))
 
     # ── clock (grade-3: read analog time) ────────────────────────────────────
     elif stype == 'clock':
+        # A square viewBox hugging the dial, so the clock fills its frame and a title (A–E)
+        # sits right above its own clock. Single clock ≈ 200 px wide on a phone; in a grid of
+        # choices each clock fills its cell (≈ 160 px).
         hours   = int(shape.get('hours',   3))
         minutes = int(shape.get('minutes', 0))
-        r  = min(avail_w, avail_h) * 0.44
+        vw = vh = 200
+        r  = 92
         cx, cy = vw / 2, vh / 2
-        out['circle'] = dict(cx=round(cx, 1), cy=round(cy, 1), r=round(r, 1))
+        out.update(vw=vw, vh=vh, sw=4, max_h=140 if not out['title'] else 108)
+        out['circle'] = dict(cx=cx, cy=cy, r=r)
+
+        def _pt(rad, ang):
+            return round(cx + rad * math.cos(ang), 1), round(cy + rad * math.sin(ang), 1)
+
+        # 60 minute marks (thin), 12 hour marks (thick), numerals
+        for k in range(60):
+            if k % 5:
+                ang = math.radians(k * 6 - 90)
+                (x1, y1), (x2, y2) = _pt(r - 7, ang), _pt(r - 1, ang)
+                out['marks'].append(dict(type='line', x1=x1, y1=y1, x2=x2, y2=y2,
+                                         color='#475569', sw='1.3', opacity='1'))
         for i in range(1, 13):
             ang = math.radians(i * 30 - 90)
-            tk  = r * 0.13 if (i % 3 == 0) else r * 0.07
-            out['marks'].append(dict(type='line',
-                                     x1=round(cx + (r - tk) * math.cos(ang), 1),
-                                     y1=round(cy + (r - tk) * math.sin(ang), 1),
-                                     x2=round(cx + r * math.cos(ang), 1),
-                                     y2=round(cy + r * math.sin(ang), 1),
-                                     color=stroke))
-            nr = r - tk - r * 0.18
-            out['labels'].append(_label(str(i),
-                                        cx + nr * math.cos(ang),
-                                        cy + nr * math.sin(ang) + 3,
-                                        anchor='middle', size=max(7, int(r * 0.22)),
+            tk  = 14 if i % 3 == 0 else 11
+            (x1, y1), (x2, y2) = _pt(r - tk, ang), _pt(r - 1, ang)
+            out['marks'].append(dict(type='line', x1=x1, y1=y1, x2=x2, y2=y2,
+                                     color='#1E293B', sw='3.2', opacity='1'))
+            nx, ny = _pt(r - 31, ang)
+            out['labels'].append(_label(str(i), nx, ny + 7, anchor='middle', size=21,
                                         bold=True, color='#1C1018'))
+        # Hour hand: short, thick, dark. Minute hand: long, thinner, in the clock's colour.
         h_ang = math.radians((hours % 12 + minutes / 60) * 30 - 90)
-        out['marks'].append(dict(type='line',
-                                  x1=round(cx, 1), y1=round(cy, 1),
-                                  x2=round(cx + r * 0.55 * math.cos(h_ang), 1),
-                                  y2=round(cy + r * 0.55 * math.sin(h_ang), 1),
-                                  color=stroke))
+        hx, hy = _pt(r * 0.5, h_ang)
+        out['marks'].append(dict(type='line', x1=cx, y1=cy, x2=hx, y2=hy,
+                                 color='#1E293B', sw='9', opacity='1'))
         m_ang = math.radians(minutes * 6 - 90)
-        out['marks'].append(dict(type='line',
-                                  x1=round(cx, 1), y1=round(cy, 1),
-                                  x2=round(cx + r * 0.78 * math.cos(m_ang), 1),
-                                  y2=round(cy + r * 0.78 * math.sin(m_ang), 1),
-                                  color=stroke))
-        out['marks'].append(dict(type='dot', x=round(cx, 1), y=round(cy, 1)))
+        mx, my = _pt(r * 0.86, m_ang)
+        out['marks'].append(dict(type='line', x1=cx, y1=cy, x2=mx, y2=my,
+                                 color=stroke, sw='4.5', opacity='1'))
+        out['marks'].append(dict(type='dot', x=cx, y=cy, r='6', fill='#1E293B'))
 
     # ── bar chart (grade-3: read a bar chart) ─────────────────────────────────
     elif stype == 'bar_chart':
@@ -914,33 +1149,36 @@ def render_shape(shape: dict, vw: float = 260, vh: float = 185,
         px        = int(shape.get('px', 3))
         py        = int(shape.get('py', 2))
         grid_size = int(shape.get('grid_size', 6))
-        # Layout: origin bottom-left, axes with tick labels
-        margin    = 22
-        cell      = min((vw - margin - 10) / grid_size, (vh - margin - 10) / grid_size)
+        # Square plot that fills the frame (≈ 300 px on a phone); axis numbers >= 13 px.
+        vw = vh = 260
+        out.update(vw=vw, vh=vh, max_h=200)
+        margin    = 30
+        cell      = (vw - margin - 14) / grid_size
         ox        = margin                       # origin x in SVG
         oy        = vh - margin                  # origin y in SVG (y-axis flipped)
-        # Axis lines
-        out['marks'].append(dict(type='line', x1=ox, y1=oy, x2=ox + grid_size * cell, y2=oy, color='#374151'))
-        out['marks'].append(dict(type='line', x1=ox, y1=oy, x2=ox, y2=oy - grid_size * cell, color='#374151'))
-        # Grid lines + tick labels
+        fs        = 15 if grid_size <= 6 else 14
         for i in range(0, grid_size + 1):
-            gx_i = ox + i * cell
-            gy_i = oy - i * cell
-            # Vertical grid line
-            out['marks'].append(dict(type='line', x1=gx_i, y1=oy, x2=gx_i, y2=oy - grid_size * cell, color='#D1D5DB'))
-            # Horizontal grid line
-            out['marks'].append(dict(type='line', x1=ox, y1=gy_i, x2=ox + grid_size * cell, y2=gy_i, color='#D1D5DB'))
-            # X-axis label
-            out['labels'].append(_label(str(i), gx_i, oy + 12, anchor='middle', size=9, bold=True, color='#374151'))
-            # Y-axis label
+            gx_i = round(ox + i * cell, 1)
+            gy_i = round(oy - i * cell, 1)
+            out['marks'].append(dict(type='line', x1=gx_i, y1=oy, x2=gx_i, y2=round(oy - grid_size * cell, 1),
+                                     color='#CBD5E1', sw='1.2', opacity='1'))
+            out['marks'].append(dict(type='line', x1=ox, y1=gy_i, x2=round(ox + grid_size * cell, 1), y2=gy_i,
+                                     color='#CBD5E1', sw='1.2', opacity='1'))
+            out['labels'].append(_label(str(i), gx_i, oy + fs + 3, anchor='middle', size=fs, bold=True, color='#1F2937'))
             if i > 0:
-                out['labels'].append(_label(str(i), ox - 7, gy_i + 3, anchor='end', size=9, bold=True, color='#374151'))
-        # The point
-        svgx = ox + px * cell
-        svgy = oy - py * cell
-        out['marks'].append(dict(type='dot', x=round(svgx, 1), y=round(svgy, 1)))
-        # Label "A" above the dot
-        out['labels'].append(_label('A', svgx, svgy - 8, anchor='middle', size=11, bold=True, color=stroke))
+                out['labels'].append(_label(str(i), ox - 8, gy_i + fs * 0.35, anchor='end', size=fs, bold=True, color='#1F2937'))
+        out['marks'].append(dict(type='line', x1=ox, y1=oy, x2=round(ox + grid_size * cell, 1), y2=oy,
+                                 color='#1F2937', sw='2.5', opacity='1'))
+        out['marks'].append(dict(type='line', x1=ox, y1=oy, x2=ox, y2=round(oy - grid_size * cell, 1),
+                                 color='#1F2937', sw='2.5', opacity='1'))
+        # The point, its letter just above-right with a small white backing
+        svgx = round(ox + px * cell, 1)
+        svgy = round(oy - py * cell, 1)
+        out['marks'].append(dict(type='dot', x=svgx, y=svgy, r='6'))
+        right = px < grid_size
+        ly = svgy - 8 if py < grid_size else svgy + 21
+        out['labels'].append(_label('A', svgx + 9 if right else svgx - 9, ly,
+                                    anchor='start' if right else 'end', size=17, bold=True, color=stroke))
 
     # ── thermometer ─────────────────────────────────────────────────────────
     elif stype == 'thermometer':
@@ -949,15 +1187,17 @@ def render_shape(shape: dict, vw: float = 260, vh: float = 185,
         max_temp = shape.get('max_temp', 40)
         step     = shape.get('step', 5)
 
-        # Layout
-        tube_x   = vw / 2
-        tube_top = 30
-        tube_bot = vh - 50
+        # Layout: a tall tube (≈ 6 px or more between 2 °C marks on a phone), labels >= 13 px
+        vw, vh = 200, 390
+        out.update(vw=vw, vh=vh, max_h=260)
+        tube_x   = 72
+        tube_top = 22
+        tube_bot = vh - 52
         tube_h   = tube_bot - tube_top
         tube_r   = 8     # inner radius
-        bulb_r   = 18    # bulb radius
-        bulb_cy  = tube_bot + bulb_r - 4
-        label_x  = tube_x + tube_r + 22
+        bulb_r   = 19    # bulb radius
+        bulb_cy  = tube_bot + bulb_r - 2
+        label_x  = tube_x + tube_r + 6
 
         temp_range = max_temp - min_temp
         def _t2y(t):
@@ -1012,24 +1252,24 @@ def render_shape(shape: dict, vw: float = 260, vh: float = 185,
                     ty = _t2y(t)
                     out['lines'].append(dict(
                         x1=round(tube_x + tube_r, 1), y1=round(ty, 1),
-                        x2=round(tube_x + tube_r + 4, 1), y2=round(ty, 1),
-                        stroke='#6B7280', width=1,
+                        x2=round(tube_x + tube_r + 7, 1), y2=round(ty, 1),
+                        stroke='#475569', width=1.3,
                     ))
                 t += minor
         # Tick marks and labels
         t = min_temp
         while t <= max_temp:
             ty = _t2y(t)
-            tick_len = 12 if t % (step * 2) == 0 else 7
+            tick_len = 16 if t % (step * 2) == 0 else 11
             out['lines'].append(dict(
                 x1=round(tube_x + tube_r, 1), y1=round(ty, 1),
                 x2=round(tube_x + tube_r + tick_len, 1), y2=round(ty, 1),
-                stroke='#374151', width=1,
+                stroke='#1F2937', width=2,
             ))
             if t % (step * 2) == 0 or step >= 10:
                 out['labels'].append(_label(
-                    f"{t} °C".replace('-', '−'), label_x + tick_len - 2, ty + 4,
-                    anchor='start', size=11, bold=True, color='#374151',
+                    f"{t} °C".replace('-', '−'), label_x + 16 + 4, ty + 5,
+                    anchor='start', size=15, bold=True, color='#1F2937',
                 ))
             t += step
 
@@ -1043,66 +1283,75 @@ def render_shape(shape: dict, vw: float = 260, vh: float = 185,
         if nl_labels is not None:
             nl_labels = {int(v) for v in nl_labels}
 
-        margin_l = 40
-        margin_r = 40
-        line_y   = vh / 2
-        line_w   = vw - margin_l - margin_r
+        # Full-width line, numbers >= 13 px on a phone, the point sits ON the line at its tick.
         n_ticks  = round((nl_end - nl_start) / nl_step) + 1
+        def _txt(v):
+            return str(v).replace('-', '−')
+        shown = [nl_start + i * nl_step for i in range(n_ticks)
+                 if nl_labels is None or nl_start + i * nl_step in nl_labels]
+        longest = max([len(_txt(v)) for v in shown] or [1])
+        fsize = 14
+        margin_l = margin_r = max(16, longest * fsize * 0.3 + 4)
+        line_y   = vh / 2 + 4
+        line_w   = vw - margin_l - margin_r
         tick_gap = line_w / (n_ticks - 1) if n_ticks > 1 else line_w
+        # labels must not collide: shrink (never below 12) when consecutive labelled ticks are close
+        if nl_labels is None and n_ticks > 1:
+            while fsize > 12 and longest * fsize * 0.62 > tick_gap - 4:
+                fsize -= 1
 
-        # Main axis
         lx = margin_l
         rx = vw - margin_r
-        out['lines'].append(dict(x1=lx, y1=line_y, x2=rx, y2=line_y, stroke='#374151', width=2))
+        out['lines'].append(dict(x1=round(lx, 1), y1=line_y, x2=round(rx, 1), y2=line_y, stroke='#374151', width=2.5))
 
         for i in range(n_ticks):
             val = nl_start + i * nl_step
             x   = round(lx + i * tick_gap, 1)
             is_target = (val == nl_target)
-            tick_h = 12 if not is_target else 16
+            tick_h = 16
             out['lines'].append(dict(
                 x1=x, y1=round(line_y - tick_h / 2, 1),
                 x2=x, y2=round(line_y + tick_h / 2, 1),
-                stroke='#374151', width=2 if not is_target else 1,
+                stroke='#374151', width=2,
             ))
-            if nl_labels is None or val in nl_labels:
+            if (nl_labels is None or val in nl_labels) and not is_target:
                 out['labels'].append(_label(
-                    str(val), x, round(line_y + tick_h / 2 + 14, 1),
-                    anchor='middle', size=10, bold=is_target, color='#374151',
+                    _txt(val), x, round(line_y + tick_h / 2 + fsize + 2, 1),
+                    anchor='middle', size=fsize, bold=True, color='#1F2937',
                 ))
 
-        # Target dot + question mark
+        # Target: a dot ON the line at its tick, "?" above it
         if nl_target is not None:
             tx = round(lx + ((nl_target - nl_start) / nl_step) * tick_gap, 1)
-            out['marks'].append(dict(type='dot', x=tx, y=round(line_y - 18, 1)))
-            out['labels'].append(_label('?', tx, round(line_y - 28, 1),
-                                        anchor='middle', size=13, bold=True, color=stroke))
+            out['marks'].append(dict(type='dot', x=tx, y=round(line_y, 1), r='6.5'))
+            out['labels'].append(_label('?', tx, round(line_y - 15, 1),
+                                        anchor='middle', size=20, bold=True, color=stroke))
 
     # ── fraction_number_line (grade-6: units split into d equal parts) ───────
     elif stype == 'fraction_number_line':
         d      = max(1, int(shape.get('denominator', 4)))
         units  = max(1, int(shape.get('units', 1)))
         target = shape.get('target')            # numerator index of the "?" point, or None
-        margin_l, margin_r = 30, 30
-        line_y = vh / 2
+        margin_l, margin_r = 16, 16
+        line_y = vh / 2 + 4
         line_w = vw - margin_l - margin_r
         n_ticks = units * d + 1
         gap = line_w / (n_ticks - 1)
         lx = margin_l
-        out['lines'].append(dict(x1=lx, y1=line_y, x2=vw - margin_r, y2=line_y, stroke='#374151', width=2))
+        out['lines'].append(dict(x1=lx, y1=line_y, x2=vw - margin_r, y2=line_y, stroke='#374151', width=2.5))
         for i in range(n_ticks):
             x = round(lx + i * gap, 1)
             whole = (i % d == 0)
-            tick_h = 18 if whole else 9
+            tick_h = 24 if whole else 13
             out['lines'].append(dict(x1=x, y1=round(line_y - tick_h / 2, 1), x2=x, y2=round(line_y + tick_h / 2, 1),
-                                     stroke='#374151', width=2 if whole else 1.2))
+                                     stroke='#374151', width=2.5 if whole else 1.5))
             if whole:
-                out['labels'].append(_label(str(i // d), x, round(line_y + 24, 1),
-                                            anchor='middle', size=12, bold=True, color='#374151'))
+                out['labels'].append(_label(str(i // d), x, round(line_y + 31, 1),
+                                            anchor='middle', size=16, bold=True, color='#1F2937'))
         if target is not None:
             tx = round(lx + int(target) * gap, 1)
-            out['marks'].append(dict(type='dot', x=tx, y=round(line_y - 18, 1)))
-            out['labels'].append(_label('?', tx, round(line_y - 28, 1), anchor='middle', size=13, bold=True, color=stroke))
+            out['marks'].append(dict(type='dot', x=tx, y=round(line_y, 1), r='4.5'))
+            out['labels'].append(_label('?', tx, round(line_y - 16, 1), anchor='middle', size=20, bold=True, color=stroke))
 
     # ── pie_chart_multi ──────────────────────────────────────────────────────
     elif stype == 'pie_chart_multi':
@@ -1110,15 +1359,15 @@ def render_shape(shape: dict, vw: float = 260, vh: float = 185,
         proportions  = shape.get('proportions', [50, 50])
         highlight    = shape.get('highlight', None)   # category name to emphasise
 
-        cx_pie = vw / 2 - 20
+        cx_pie = 96
         cy_pie = vh / 2
-        r_pie  = min(vw, vh) * 0.34
+        r_pie  = 86
 
         total     = sum(proportions)
         angle_deg = -90.0   # start at top
         pie_fills = ['#2563EB', '#EF4444', '#16A34A', '#D97706', '#9333EA', '#0891B2']
-        legend_y0 = cy_pie - r_pie * 0.6
-        legend_x  = cx_pie + r_pie + 18
+        legend_y0 = cy_pie - (len(categories) - 1) * 15 + 5
+        legend_x  = cx_pie + r_pie + 16
 
         for idx, (cat, prop) in enumerate(zip(categories, proportions)):
             sweep = 360 * prop / total
@@ -1145,23 +1394,24 @@ def render_shape(shape: dict, vw: float = 260, vh: float = 185,
             ))
             # Percentage label inside slice
             mid_a = math.radians(angle_deg + sweep / 2)
-            lbl_x = cx_pie + r_pie * 0.62 * math.cos(mid_a)
-            lbl_y = cy_pie + r_pie * 0.62 * math.sin(mid_a)
+            lbl_r = 0.64 if sweep >= 40 else 0.74
+            lbl_x = cx_pie + r_pie * lbl_r * math.cos(mid_a)
+            lbl_y = cy_pie + r_pie * lbl_r * math.sin(mid_a)
             out['labels'].append(_label(
-                f"{prop}%", round(lbl_x, 1), round(lbl_y + 4, 1),
-                anchor='middle', size=10, bold=True, color='#fff',
+                f"{prop} %", round(lbl_x, 1), round(lbl_y + 5, 1),
+                anchor='middle', size=14 if sweep >= 30 else 12, bold=True, color='#0F172A',
             ))
             # Legend swatch + text
-            swatch_y = legend_y0 + idx * 22
+            swatch_y = legend_y0 + idx * 30
             out['marks'].append(dict(
                 type='rect',
-                x=round(legend_x, 1), y=round(swatch_y - 9, 1),
-                w=14, h=14,
+                x=round(legend_x, 1), y=round(swatch_y - 11, 1),
+                w=16, h=16, rx=3,
                 fill=fill_c, stroke='none',
             ))
             out['labels'].append(_label(
-                cat, legend_x + 18, swatch_y + 4,
-                anchor='start', size=10, bold=(cat == highlight), color='#1E293B',
+                cat, legend_x + 22, swatch_y + 3,
+                anchor='start', size=15, bold=True, color='#1E293B',
             ))
             angle_deg += sweep
 
