@@ -1,0 +1,57 @@
+{% comment %}
+Per-skill progress list.  Context: skills (quiz.progress.skill_summaries), lang,
+for_parent (bool: talk about "your child", no practise button), child_name.
+{% endcomment %}
+<div class="space-y-3">
+  {% for s in skills %}
+  <div class="rounded-[1.25rem] border p-4
+              {% if s.status == 'mastered' %}border-lime/40 bg-lime-light/40
+              {% elif s.mistake %}border-coral/30 bg-coral-light/30
+              {% else %}border-brand-light bg-white{% endif %}">
+    <div class="flex flex-wrap items-center gap-3">
+      <span class="text-xl shrink-0" aria-hidden="true">{{ s.icon }}</span>
+      <div class="flex-1 min-w-[10rem]">
+        <p class="font-black text-ink leading-tight">{{ s.label }}</p>
+        <p class="text-xs font-bold text-[var(--text-soft)]">
+          {% if s.status == 'mastered' %}🏆 {% if lang == 'fr' %}Maîtrisé{% else %}Mastered{% endif %}
+          {% elif s.status == 'new' %}🌱 {% if lang == 'fr' %}On commence{% else %}Just started{% endif %}
+          {% else %}📈 {% if lang == 'fr' %}En progrès{% else %}Getting there{% endif %}{% endif %}
+          · {% if lang == 'fr' %}dernières réponses : {{ s.recent_right }} juste{% if s.recent_right > 1 %}s{% endif %} sur {{ s.recent_total }}{% else %}last answers: {{ s.recent_right }} right out of {{ s.recent_total }}{% endif %}
+        </p>
+      </div>
+      <div class="flex gap-1" role="img"
+           aria-label="{% if lang == 'fr' %}{{ s.recent_right }} bonnes réponses sur {{ s.recent_total }}{% else %}{{ s.recent_right }} right out of {{ s.recent_total }}{% endif %}">
+        {% for ok in s.recent %}
+        <span class="w-2.5 h-2.5 rounded-full {% if ok %}bg-lime{% else %}bg-pink/60{% endif %}"></span>
+        {% endfor %}
+      </div>
+      {% if not for_parent %}
+      <a href="{% url 'quiz:practice_page' s.slug %}?lang={{ lang }}"
+         class="shrink-0 rounded-xl px-4 py-2 text-xs font-black transition
+                {% if s.status == 'mastered' %}bg-white border border-lime/50 text-lime-dark hover:bg-lime-light
+                {% else %}bg-brand text-white shadow-warm hover:bg-brand-dark{% endif %}">
+        {% if s.status == 'mastered' %}{% if lang == 'fr' %}Garder la forme{% else %}Keep it fresh{% endif %}
+        {% else %}{% if lang == 'fr' %}Retravailler →{% else %}Practise →{% endif %}{% endif %}
+      </a>
+      {% endif %}
+    </div>
+    {% if s.mistake %}
+    <div class="mt-3 rounded-xl bg-white/80 border border-coral/20 px-3 py-2 text-sm">
+      <p class="font-black text-coral">
+        {% if for_parent %}{% if lang == 'fr' %}Erreur qui revient ({{ s.mistake.count }} fois) :{% else %}Recurring mistake ({{ s.mistake.count }} times):{% endif %}
+        {% else %}{% if lang == 'fr' %}Ton erreur la plus fréquente ({{ s.mistake.count }} fois) :{% else %}Your most frequent mistake ({{ s.mistake.count }} times):{% endif %}{% endif %}
+        <span class="text-ink">{{ s.mistake.label }}</span>
+      </p>
+      {% if s.mistake.tip %}
+      <p class="mt-0.5 font-bold text-[var(--text-soft)]">💡 {{ s.mistake.tip }}</p>
+      {% endif %}
+    </div>
+    {% endif %}
+  </div>
+  {% empty %}
+  <p class="rounded-[1.25rem] bg-slate-50 p-4 text-sm font-bold text-slate-500">
+    {% if for_parent %}{% if lang == 'fr' %}Aucun exercice fait pour l'instant.{% else %}No practice yet.{% endif %}
+    {% else %}{% if lang == 'fr' %}Fais quelques exercices : tes compétences apparaîtront ici.{% else %}Do a few exercises: your skills will show up here.{% endif %}{% endif %}
+  </p>
+  {% endfor %}
+</div>

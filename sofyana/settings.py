@@ -116,6 +116,7 @@ MIDDLEWARE = [
     'django.middleware.common.CommonMiddleware',
     'django.middleware.csrf.CsrfViewMiddleware',
     'django.contrib.auth.middleware.AuthenticationMiddleware',
+    'quiz.middleware.ActivateUILanguage',
     'django.contrib.messages.middleware.MessageMiddleware',
     'django.middleware.clickjacking.XFrameOptionsMiddleware',
 ]
@@ -189,7 +190,8 @@ LANGUAGES = [
 
 LANGUAGE_CODE = 'en'
 
-TIME_ZONE = 'UTC'
+# Families are in Québec: dates, "today" and the daily log follow local time.
+TIME_ZONE = 'America/Toronto'
 
 USE_I18N = True
 LOCALE_PATHS = [BASE_DIR / 'locale']
@@ -209,3 +211,12 @@ MEDIA_ROOT = BASE_DIR / 'media'
 # https://docs.djangoproject.com/en/4.2/ref/settings/#default-auto-field
 
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
+
+# Shared by all gunicorn workers so the login / child-link throttle (quiz/throttle.py)
+# counts every attempt. Holds only throttle counters; nothing personal.
+CACHES = {
+    'default': {
+        'BACKEND': 'django.core.cache.backends.filebased.FileBasedCache',
+        'LOCATION': os.environ.get('SOFYANA_CACHE_DIR', str(BASE_DIR / '.cache')),
+    }
+}

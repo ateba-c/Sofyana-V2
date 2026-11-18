@@ -44,3 +44,6 @@ SUMMARY.md
 
 # Curriculum upgrade tracker is versioned on purpose
 !docs/curriculum/*.md
+
+# throttle cache (sofyana/settings.py CACHES)
+.cache/

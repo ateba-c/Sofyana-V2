@@ -1,4 +1,6 @@
-{% if tab == 'session' %}
+{% if tab == 'skills' %}
+  {% include 'partials/skill_progress.html' with for_parent=False %}
+{% elif tab == 'session' %}
   {% if interactions %}
   <div class="space-y-3">
     {% for i in interactions %}
@@ -15,7 +17,7 @@
           <div class="rounded-full px-3 py-1 text-xs font-black {% if i.is_correct %}bg-emerald-50 text-emerald-700{% else %}bg-rose-50 text-rose-700{% endif %}">
             {% if i.is_correct %}{% if lang == 'fr' %}Réussi{% else %}Correct{% endif %}{% else %}{% if lang == 'fr' %}À revoir{% else %}Review{% endif %}{% endif %}
           </div>
-          <p class="mt-2 text-xs font-bold text-slate-500">{{ i.created_at|date:"M j, H:i" }}</p>
+          <p class="mt-2 text-xs font-bold text-slate-500">{{ i.created_at|date:"j M, H:i" }}</p>
         </div>
       </div>
       {% if i.points_earned > 0 %}
@@ -100,7 +102,7 @@
           </div>
         </div>
         {% empty %}
-        <p class="rounded-[1.25rem] bg-slate-50 p-4 text-sm font-bold text-slate-500">{% if lang == 'fr' %}Aucun point faible net pour l instant.{% else %}No clear weak spot yet.{% endif %}</p>
+        <p class="rounded-[1.25rem] bg-slate-50 p-4 text-sm font-bold text-slate-500">{% if lang == 'fr' %}Aucun point faible net pour l'instant.{% else %}No clear weak spot yet.{% endif %}</p>
         {% endfor %}
       </div>
     </div>

@@ -17,7 +17,7 @@ from .taxonomy import topic_groups, topic_meta, skill_map, answer_type_for, avai
 from .answers import check_answer, infer_answer_type, input_spec
 from .diagnose import diagnose, prompt_numbers
 from .labels import resolve_lang, localize_problem
-from . import facts, throttle, widgets
+from . import facts, progress, throttle, widgets
 
 
 # ── Error-type human-readable labels (bilingual) ──────────────────────────────
@@ -82,6 +82,18 @@ ERROR_TYPE_LABELS = {
     'wrong_group':          {'en': 'Wrong digit group',        'fr': 'Mauvais groupe de chiffres'},
     'wrong_fact':           {'en': 'Incorrect number fact',    'fr': 'Calcul incorrect'},
     'left_to_right':        {'en': 'Left-to-right error',      'fr': 'Erreur gauche-droite'},
+    # Column arithmetic & diagnosed typed answers (quiz/diagnose.py, generators/column.py)
+    'forgot_carry':         {'en': 'Forgot to carry',          'fr': 'Retenue oubliée'},
+    'extra_carry':          {'en': 'Extra carry',              'fr': 'Retenue en trop'},
+    'smaller_from_larger':  {'en': 'Took the smaller digit from the larger', 'fr': 'Petit chiffre enlevé du grand'},
+    'forgot_borrow':        {'en': 'Forgot to take away the exchanged ten', 'fr': 'Dizaine échangée non enlevée'},
+    'used_addition':        {'en': 'Added instead of doing the operation asked', 'fr': 'Addition à la place de l’opération demandée'},
+    'used_subtraction':     {'en': 'Subtracted instead of doing the operation asked', 'fr': 'Soustraction à la place de l’opération demandée'},
+    'used_multiplication':  {'en': 'Multiplied instead of doing the operation asked', 'fr': 'Multiplication à la place de l’opération demandée'},
+    'copied_given':         {'en': 'Copied a number from the question', 'fr': 'Nombre recopié de l’énoncé'},
+    'place_value_shift':    {'en': '10, 100 or 1000 times off', 'fr': '10, 100 ou 1000 fois trop'},
+    'digits_swapped':       {'en': 'Digits swapped',           'fr': 'Chiffres inversés'},
+    'regrouping':           {'en': 'Carry / borrow slip',      'fr': 'Erreur de retenue ou d’emprunt'},
     # Misc
     'distractor':           {'en': 'Random error',             'fr': 'Erreur aléatoire'},
 }
@@ -199,6 +211,11 @@ RESOLUTION_UNLOCK_AT = 5   # correct answers at Hard that open the problem-solvi
 def _topic_label(topic_slug, lang='en'):
     meta = topic_meta().get(topic_slug, {})
     if not meta:
+        # Hidden skills (e.g. grades 1-2 behind SOFYANA_EARLY_GRADES) still have a name.
+        from .models import Skill
+        row = Skill.objects.filter(slug=topic_slug).values('name_en', 'name_fr').first()
+        if row:
+            return (row['name_fr'] or row['name_en']) if lang == 'fr' else row['name_en']
         return topic_slug
     return meta['name_fr'] if lang == 'fr' else meta['name_en']
 
@@ -946,8 +963,9 @@ def dashboard(request):
     from datetime import date, timedelta
 
     lang = resolve_lang(request)
-    tab = request.GET.get('tab', 'session')
+    tab = request.GET.get('tab', 'skills')
     tabs = [
+        ('skills', 'My skills', 'Mes compétences'),
         ('session', 'Activity', 'Activité'),
         ('trends', 'Weekly', 'Semaine'),
         ('insights', 'Strengths', 'Forces'),
@@ -970,7 +988,7 @@ def dashboard(request):
         'tab': tab,
         'tabs': tabs,
         'page_title': 'Progrès' if lang == 'fr' else 'Progress',
-        'page_subtitle': 'Ton parcours d apprentissage en maths et langage.' if lang == 'fr' else 'Your maths and language learning journey.',
+        'page_subtitle': "Ton parcours d'apprentissage en maths." if lang == 'fr' else 'Your maths learning journey.',
         'summary_cards': [
             {'label_en': 'Stars', 'label_fr': 'Étoiles', 'value': request.user.student.total_stars, 'tone': 'amber', 'icon': '⭐'},
             {'label_en': 'Solved', 'label_fr': 'Réponses', 'value': solved, 'tone': 'indigo', 'icon': '🎯'},
@@ -979,12 +997,15 @@ def dashboard(request):
         ],
     }
 
-    if tab == 'session':
+    if tab == 'skills':
+        ctx['skills'] = progress.skill_summaries(request.user, lang, error_label=_error_label)
+
+    elif tab == 'session':
         ctx['interactions'] = [
             {
                 'topic': _topic_label(item.topic, lang),
                 'group_icon': topic_meta().get(item.topic, {}).get('group_icon', '🧩'),
-                'level': item.level,
+                'level': LEVEL_NAMES.get(item.level, (item.level, item.level))[1 if lang == 'fr' else 0],
                 'is_correct': item.is_correct,
                 'points_earned': item.points_earned,
                 'created_at': item.created_at,
@@ -1488,6 +1509,7 @@ def parent_dashboard_view(request):
             'daily_log':      daily_log,
             'week_minutes':   week_minutes,
             'comparison':     comparison[:5],
+            'skills':         progress.skill_summaries(child_user, lang, error_label=_error_label, limit=6),
             'all_time_total': interactions.count(),
             'topic_acc':      topic_acc,
         })

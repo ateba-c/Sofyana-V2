@@ -254,15 +254,12 @@
           </div>
         </div>
 
-        <!-- Skills this week -->
-        {% if child.topics_week %}
+        <!-- Per-skill progress: status, recurring mistake, how to help -->
+        {% if child.skills %}
         <div>
-          <h3 class="text-xs font-extrabold uppercase tracking-[0.2em] text-[var(--text-soft)] mb-2">{% if lang == 'fr' %}Compétences pratiquées{% else %}Skills practiced{% endif %}</h3>
-          <div class="flex flex-wrap gap-2">
-            {% for topic in child.topics_week %}
-            <span class="rounded-full bg-brand-light px-3 py-1.5 text-xs font-black text-brand">{{ topic }}</span>
-            {% endfor %}
-          </div>
+          <h3 class="text-xs font-extrabold uppercase tracking-[0.2em] text-[var(--text-soft)] mb-1">{% if lang == 'fr' %}Où en est {{ child.username }}{% else %}Where {{ child.username }} stands{% endif %}</h3>
+          <p class="text-xs font-bold text-[var(--text-soft)] mb-3">{% if lang == 'fr' %}Les compétences qui ont besoin d'aide d'abord, avec l'erreur qui revient et comment aider.{% else %}Skills that need help first, with the recurring mistake and how to help.{% endif %}</p>
+          {% include 'partials/skill_progress.html' with skills=child.skills for_parent=True %}
         </div>
         {% endif %}
 
