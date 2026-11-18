@@ -54,7 +54,7 @@
           <span x-show="selected === {{ forloop.counter0 }}"
                 class="w-1.5 h-1.5 rounded-full bg-brand"></span>
         </span>
-        <span>{{ choice.label }}</span>
+        <span>{{ choice.label|md_bold }}</span>
       </button>
       {% endfor %}
       <input type="hidden" name="answer" :value="selected">
@@ -253,11 +253,12 @@
 
   <div class="space-y-2 mb-2">
     <template x-for="pair in pairs" :key="pair.left">
-      <div class="flex items-center gap-2">
-        <div class="flex-1 px-3 py-2 rounded-xl border border-brand-light bg-soft text-sm font-bold text-ink truncate"
+      <div class="flex flex-col gap-1 sm:flex-row sm:items-center sm:gap-2">
+        {# Full text, wrapped: a truncated « Prisme à base triangu… » cannot be matched. Stacked on phones. #}
+        <div class="sm:flex-1 px-3 py-2 rounded-xl border border-brand-light bg-soft text-sm font-bold text-ink break-words"
              x-text="pair.left"></div>
-        <span class="text-[var(--text-soft)] shrink-0 font-black">→</span>
-        <div class="flex-1">
+        <span class="hidden sm:inline text-[var(--text-soft)] shrink-0 font-black">→</span>
+        <div class="sm:flex-1">
           <select x-model="selections[pair.left]"
                   :disabled="submitted"
                   :class="{

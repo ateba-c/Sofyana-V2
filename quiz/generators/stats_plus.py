@@ -207,7 +207,7 @@ def g4_line_graph_gen(level='easy'):
 EMOJI_SETS = [
     [('🍎', 'pommes', 'apples'), ('🍌', 'bananes', 'bananas'), ('🍇', 'raisins', 'grapes'), ('🍓', 'fraises', 'strawberries')],
     [('🐶', 'chiens', 'dogs'), ('🐱', 'chats', 'cats'), ('🐰', 'lapins', 'rabbits'), ('🐟', 'poissons', 'fish')],
-    [('⚽', 'ballons de soccer', 'soccer balls'), ('🏀', 'ballons de basket', 'basketballs'), ('🎾', 'balles de tennis', 'tennis balls'), ('🏈', 'ballons de football', 'footballs')],
+    [('⚽', 'ballons de soccer', 'soccer balls'), ('🏀', 'ballons de basket', 'basketballs'), ('⚾', 'balles de baseball', 'baseballs'), ('🏈', 'ballons de football', 'footballs')],
 ]
 
 

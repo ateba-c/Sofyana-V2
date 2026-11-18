@@ -18,8 +18,8 @@
 
     <svg viewBox="0 0 {{ shape.vw }} {{ shape.vh }}"
          xmlns="http://www.w3.org/2000/svg"
-         class="{% if shape.type == 'expression' %}w-full max-w-xs{% elif shape.type == 'canvas' %}w-full {{ shape.css_w|default:'max-w-sm' }}{% elif count == 1 %}w-60 max-w-full{% elif count == 2 %}w-40{% else %}w-32{% endif %} h-auto"
-         style="overflow: visible; max-height: {% if shape.max_h %}{{ shape.max_h }}px{% elif count == 1 and shape.type != 'expression' %}170px{% else %}88px{% endif %}; filter: drop-shadow(0 4px 10px {{ shape.stroke }}44);">
+         class="{% if shape.type == 'expression' %}w-full max-w-xs{% elif shape.type == 'canvas' %}w-full {{ shape.css_w|default:'max-w-sm' }}{% elif count == 1 %}w-full max-w-md{% elif count == 2 %}w-48 max-w-[45%]{% else %}w-40 max-w-full{% endif %} h-auto"
+         style="overflow: visible; max-height: {% if shape.max_h %}{% widthratio shape.max_h 2 3 %}px{% elif count == 1 and shape.type != 'expression' %}260px{% else %}120px{% endif %}; filter: drop-shadow(0 4px 10px {{ shape.stroke }}44);">
 
       <defs>
         <filter id="shape-glow-{{ forloop.counter }}" x="-20%" y="-20%" width="140%" height="140%">

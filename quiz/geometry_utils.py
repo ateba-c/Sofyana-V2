@@ -211,7 +211,7 @@ def _render_fraction_expr(shape: dict, vw: float, vh: float,
             is_eq    = (text == '=')
             is_ans   = (text == '?')
             color    = (OP_COLORS[text] if is_op and not is_eq
-                        else 'rgba(255,255,255,0.30)' if is_eq
+                        else '#64748B' if is_eq
                         else stroke if is_ans
                         else '#1E0A3C')
             out['labels'].append(_label(
@@ -1172,6 +1172,8 @@ def render_shape(shape: dict, vw: float = 260, vh: float = 185,
         op2      = str(shape.get('op2', ''))
         result   = str(shape.get('result', '?'))
         fmt      = shape.get('format', 'horizontal')
+        if operator in ('÷', '/'):
+            fmt = 'horizontal'      # stacked like an addition, a division reads as « + » (visual review)
 
         OP_COLORS = {'+': '#22C55E', '−': '#EF4444', '-': '#EF4444',
                      '×': '#a78bfa', '*': '#a78bfa',
@@ -1186,7 +1188,7 @@ def render_shape(shape: dict, vw: float = 260, vh: float = 185,
                 (op1,      '#1E0A3C'),
                 (operator, op_color),
                 (op2,      '#1E0A3C'),
-                ('=',      'rgba(255,255,255,0.30)'),
+                ('=',      '#64748B'),   # was 30 % white: invisible on the pale card
                 (result,   stroke),
             ]
             widths = [max(len(t), 1) * cw for t, _ in parts]

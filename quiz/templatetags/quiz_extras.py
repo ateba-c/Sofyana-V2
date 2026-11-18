@@ -61,6 +61,13 @@ def md_bold(value):
         return value
     safe = _escape(str(value))
     result = _re.sub(r'\*\*(.+?)\*\*', r'<strong>\1</strong>', safe)
+    # Never break inside a quantity: « 10 000 », « 12 $ », « 6 h 53 », « 25 cm », « 3 °C ».
+    nb = ' '
+    result = _re.sub(r'(?<=\d) (?=\d{3}\b)', nb, result)
+    result = _re.sub(r'(?<=\d) (?=(?:\$|¢|%|h\b|min\b|s\b|°C|mm\b|cm\b|dm\b|km\b|m\b|g\b|kg\b|mg\b|mL\b|L\b))', nb, result)
+    result = _re.sub(r'(?<=\bh) (?=\d)', nb, result)
+    # Keep short bracketed terms on one line: « (9 × 10 000) » must not split into « (9 × » / « 10 000) ».
+    result = _re.sub(r'\([^()<>]{1,24}\)', lambda m: f'<span class="whitespace-nowrap">{m.group(0)}</span>', result)
     return mark_safe(result)
 
 

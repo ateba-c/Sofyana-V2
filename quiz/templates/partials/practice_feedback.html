@@ -60,7 +60,7 @@
             <span class="w-1.5 h-1.5 rounded-full bg-pink"></span>
           {% endif %}
         </span>
-        <span>{{ choice.label }}</span>
+        <span>{{ choice.label|md_bold }}</span>
         {% if choice.correct %}<span class="ml-auto text-xs font-black">✓</span>
         {% elif forloop.counter0 == answer_index %}<span class="ml-auto text-xs font-black">✗</span>{% endif %}
       </div>
