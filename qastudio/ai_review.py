@@ -100,7 +100,10 @@ def _shape_summary(shapes):
             text = _canvas_text(sh)
         else:
             slim = {k: v for k, v in sh.items() if k not in _SHAPE_DROP}
-            text = _NUM.sub(lambda x: str(round(float(x.group()), 1)), json.dumps(slim, ensure_ascii=False, default=str))
+            # Keep values exact (31.02 stays 31.02, 0.75 stays 0.75): rounding to 1 decimal made
+            # reviewers see "31.0 − 23.1" for 31.02 − 23.08 and report false mismatches.
+            text = _NUM.sub(lambda x: ('%.3f' % float(x.group())).rstrip('0').rstrip('.'),
+                            json.dumps(slim, ensure_ascii=False, default=str))
         out.append(text[:ILLUSTRATION_CAP] + ('…' if len(text) > ILLUSTRATION_CAP else ''))
     return out
 

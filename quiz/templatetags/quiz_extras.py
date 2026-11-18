@@ -31,8 +31,13 @@ def split_lines(value):
 
 @register.filter
 def to_json(value):
-    """Serialize a Python value to a JSON string safe for inline JavaScript."""
-    return mark_safe(_json.dumps(value))
+    """Serialize a Python value to a JSON string safe for inline JavaScript AND for a
+    single-quoted HTML attribute (x-data='...'): a French apostrophe (J'ai...) used to
+    end the attribute and break the widget. JavaScript decodes the escapes back."""
+    out = _json.dumps(value)
+    for ch, esc in (('&', r'\u0026'), ('<', r'\u003c'), ('>', r'\u003e'), ("'", r'\u0027')):
+        out = out.replace(ch, esc)
+    return mark_safe(out)
 
 
 @register.filter

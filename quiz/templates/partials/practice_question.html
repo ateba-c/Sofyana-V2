@@ -152,8 +152,16 @@
     {% if lang == 'fr' %}{% include 'partials/read_aloud.html' with text=question.prompt_fr %}{% else %}{% include 'partials/read_aloud.html' with text=question.prompt_en %}{% endif %}
   </div>
   <p class="text-xs text-[var(--text-soft)] mb-2 flex items-center gap-1 font-bold">
-    ⬆⬇ {% if lang == 'fr' %}Glissez pour réordonner{% else %}Drag to reorder{% endif %}
+    ⬆⬇ {% if lang == 'fr' %}Glisse pour réordonner{% else %}Drag to reorder{% endif %}
   </p>
+
+  {# Same illustrations as the multiple-choice view: the ribbons to order, the shapes to match… #}
+  {% include 'partials/data_table.html' with table=question.table bullets=question.bullets %}
+  {% if question.shape_data %}
+  <div class="rounded-xl border border-slate-200 bg-slate-50 p-2 mb-2">
+    {% shape_canvas question.shape_data lang %}
+  </div>
+  {% endif %}
 
   <div class="space-y-1.5 mb-2" @dragend="dragging = null">
     <template x-for="(item, idx) in items" :key="item.label">
@@ -234,6 +242,14 @@
     </p>
     {% if lang == 'fr' %}{% include 'partials/read_aloud.html' with text=question.prompt_fr %}{% else %}{% include 'partials/read_aloud.html' with text=question.prompt_en %}{% endif %}
   </div>
+
+  {# Same illustrations as the multiple-choice view: the ribbons to order, the shapes to match… #}
+  {% include 'partials/data_table.html' with table=question.table bullets=question.bullets %}
+  {% if question.shape_data %}
+  <div class="rounded-xl border border-slate-200 bg-slate-50 p-2 mb-2">
+    {% shape_canvas question.shape_data lang %}
+  </div>
+  {% endif %}
 
   <div class="space-y-2 mb-2">
     <template x-for="pair in pairs" :key="pair.left">
