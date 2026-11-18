@@ -58,8 +58,15 @@ class Command(BaseCommand):
                 continue
             # The exact sample (same seed): an older sample with the same content but another
             # seed would regenerate differently once the generator changes, and lose the approval.
-            sample = QuestionSample.objects.filter(skill=skill, fingerprint=fp, seed=int(v['seed']),
-                                                   level=v['level']).first()
+            sample = QuestionSample.objects.filter(skill=skill, seed=int(v['seed']), level=v['level']).first()
+            if sample is not None and sample.fingerprint != fp:
+                # Same seed, older content (the generator changed since): regenerate it in place,
+                # so the vote applies to exactly the question that was reviewed.
+                services.refresh(sample)
+                sample.refresh_from_db()
+                if sample.fingerprint != fp:
+                    stats['skipped_changed'] += 1
+                    continue
             if sample and sample.status != QuestionSample.UNREVIEWED and sample.reviewed_by_id and sample.reviewed_by_id != user.pk:
                 stats['already'] += 1              # a human already decided: never overwrite
                 continue
