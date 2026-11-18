@@ -56,7 +56,10 @@ class Command(BaseCommand):
                 stats['skipped_changed'] += 1
                 self.stdout.write(f"changed since review, skipped: {v['slug']} {v['level']} {v['seed']}")
                 continue
-            sample = QuestionSample.objects.filter(skill=skill, fingerprint=fp).first()
+            # The exact sample (same seed): an older sample with the same content but another
+            # seed would regenerate differently once the generator changes, and lose the approval.
+            sample = QuestionSample.objects.filter(skill=skill, fingerprint=fp, seed=int(v['seed']),
+                                                   level=v['level']).first()
             if sample and sample.status != QuestionSample.UNREVIEWED and sample.reviewed_by_id and sample.reviewed_by_id != user.pk:
                 stats['already'] += 1              # a human already decided: never overwrite
                 continue
