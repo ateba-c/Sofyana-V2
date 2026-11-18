@@ -75,6 +75,7 @@ def md_bold(value):
     # A number stays with the word it counts (« entre 3 amis »), and short products stay whole
     # (« 20 cm × 10 cm × 30 cm »).
     result = _re.sub(r'(?<=\d) (?=[^\W\d_])', nb, result)
+    result = _re.sub(r'(?<=\d</strong>) (?=[^\W\d_])', nb, result)     # « **6** amis »
     result = _re.sub(r' (×|÷) ', lambda m: nb + m.group(1) + nb, result)
     result = _re.sub(r'(?<=\s)([<>=≤≥]) ', lambda m: m.group(1) + nb, result)
     # Keep short bracketed terms on one line: « (9 × 10 000) » must not split into « (9 × » / « 10 000) ».

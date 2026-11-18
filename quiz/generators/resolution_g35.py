@@ -389,7 +389,8 @@ def volume_capacity(grade, kinds=('aquarium', 'litres', 'bottles')):
             f"{who} pours **{n}** bottles of **{ml} mL** into a **{big} L** jug. How many millilitres are missing to fill the jug?",
             left, [f'{n} × {ml} = {N(total_ml)} mL', f'{big} L = {N(big * 1000)} mL', f'{N(big * 1000)} − {N(total_ml)} = {N(left)}', f'{N(left)} mL'],
             [f'{n} × {ml} = {total_ml:,} mL', f'{big} L = {big * 1000:,} mL', f'{big * 1000:,} − {total_ml:,} = {left:,}', f'{left:,} mL'],
-            'Mets tout en millilitres (1 L = 1 000 mL), puis soustrais.', 'Put everything in millilitres (1 L = 1,000 mL), then subtract.')
+            f'Combien de millilitres contient la cruche pleine ? Et combien {who} en a-t-{sc.pronoun_fr(g)} déjà versé ?',
+            'How many millilitres does the full jug hold? And how many have already been poured?')
     return mass_story(grade)
 
 

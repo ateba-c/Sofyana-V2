@@ -540,7 +540,9 @@ def fair_share(grade):
             f"**{kids}** amis partagent également **{piz}** pizza{'s' if piz > 1 else ''}. Quelle fraction de pizza chacun reçoit-il ?",
             f"**{kids}** friends share **{piz}** pizza{'s' if piz > 1 else ''} equally. What fraction of a pizza does each one get?",
             _frac(fr), [f'{piz} ÷ {kids} = {piz}/{kids}', f'Chacun reçoit {_frac(fr)} de pizza'], [f'{piz} ÷ {kids} = {piz}/{kids}', f'Each one gets {_frac(fr)} of a pizza'],
-            'Partager a objets entre b personnes donne a/b à chacun.', 'Sharing a things among b people gives a/b to each.', 'fraction', _frac_answers(fr, f'{piz}/{kids}'))
+            f'Partage d’abord 1 seule pizza entre les {kids} amis : quelle part reçoit chacun ? Et avec {piz} pizza{"s" if piz > 1 else ""} ?',
+            f'First share just 1 pizza among the {kids} friends: what part does each get? And with {piz} pizza{"s" if piz > 1 else ""}?',
+            'fraction', _frac_answers(fr, f'{piz}/{kids}'))
     if variant == 'set':
         d = random.choice([3, 4, 5, 6])
         n = random.randint(1, d - 1)
@@ -550,7 +552,8 @@ def fair_share(grade):
             f"A class has **{tot}** students. **{n}/{d}** of the class bikes to school. How many students do **not** bike?",
             tot - tot * n // d, [f'{tot} ÷ {d} = {tot // d}', f'{n} × {tot // d} = {tot * n // d} à vélo', f'{tot} − {tot * n // d} = {tot - tot * n // d}', f'{tot - tot * n // d} élèves'],
             [f'{tot} ÷ {d} = {tot // d}', f'{n} × {tot // d} = {tot * n // d} bike', f'{tot} − {tot * n // d} = {tot - tot * n // d}', f'{tot - tot * n // d} students'],
-            'Trouve 1/d de la classe, puis n/d, puis le reste.', 'Find 1/d of the class, then n/d, then the rest.')
+            f'Combien d’élèves forment 1/{d} de la classe ? Combien viennent alors à vélo ? Et les autres ?',
+            f'How many students make 1/{d} of the class? How many bike, then? And the others?')
     a, b = random.sample([3, 4, 5, 6, 8], 2)
     p = random.randint(1, min(a, b) - 1)
     more = min(a, b)
