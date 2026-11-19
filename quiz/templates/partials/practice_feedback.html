@@ -121,6 +121,9 @@
           <span class="text-xs font-black shrink-0">✗</span>
         {% endif %}
       </div>
+      {% if not item.is_correct and item.why %}
+      <p class="-mt-1 px-4 text-xs font-bold text-pink-dark">💡 {{ item.why|md_bold }}</p>
+      {% endif %}
       {% endfor %}
     </div>
 

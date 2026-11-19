@@ -168,6 +168,14 @@ def localize_problem(q, lang):
     for p in q.get('pairs') or []:
         p['left'] = _pick(p, 'left', lang)
         p['right'] = _pick(p, 'right', lang)
+        if p.get('options'):                      # row-specific choices (answer + distractors)
+            if lang == 'en' and p.get('options_en'):
+                p['options'] = p['options_en']
+            p.pop('options_en', None)
+            # why: [None | [error_type, fr, en]] aligned with options → {option: [error_type, text]}
+            if isinstance(p.get('why'), list):
+                p['why'] = {o: [w[0], w[1] if lang == 'fr' else w[2]]
+                            for o, w in zip(p['options'], p['why']) if w}
     for it in q.get('items') or []:
         it['label'] = _pick(it, 'label', lang)
     # Text drawn inside illustrations (bar-chart labels, pie-chart categories, titles)

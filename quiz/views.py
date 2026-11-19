@@ -794,10 +794,15 @@ def practice_check(request, topic):
                     'right_correct':  p['right'],
                     'right_submitted': submitted.get(p['left'], ''),
                     'is_correct':     submitted.get(p['left']) == p['right'],
+                    # the reason for a known slip (row-specific options), and its error type
+                    'why':            ((p.get('why') or {}).get(submitted.get(p['left'], '')) or ['', ''])[1],
+                    'error_type':     ((p.get('why') or {}).get(submitted.get(p['left'], '')) or ['', ''])[0],
                 }
                 for p in q_data.get('pairs', [])
             ]
-        except (ValueError, TypeError):
+            if not error_type:
+                error_type = next((a['error_type'] for a in answer_data if not a['is_correct'] and a['error_type']), '')
+        except (ValueError, TypeError, AttributeError):
             answer_data = []
 
     # ── Star + interaction tracking ───────────────────────────────────────────

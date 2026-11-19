@@ -123,6 +123,42 @@ _MATCH_TEXT = {
 }
 
 
+def _row_options(value, result, ratio, to_smaller, from_u, to_u):
+    """The answer plus the three classic slips, all in the target unit, so the unit or the
+    digits never give the row away: decimal point off by a place, the number copied
+    unchanged, and the conversion done the wrong way round. Each slip carries the reason
+    shown to the child who picks it, and the error type used for progress tracking."""
+    big, small = (from_u, to_u) if to_smaller else (to_u, from_u)
+    k = _G(ratio)
+    shift_fr = (f'Pas tout à fait le bon décalage : 1 {big} = {k} {small}, donc on multiplie par {k}.' if to_smaller else
+                f'Pas tout à fait le bon décalage : 1 {big} = {k} {small}, donc on divise par {k}.')
+    shift_en = (f'The decimal point moved the wrong number of places: 1 {big} = {k} {small}, so multiply by {k}.' if to_smaller else
+                f'The decimal point moved the wrong number of places: 1 {big} = {k} {small}, so divide by {k}.')
+    same = ('place_value_shift',
+            f'Le nombre n’a pas changé, seulement l’unité. Or 1 {big} = {k} {small} : le nombre doit changer aussi.',
+            f'Only the unit changed, not the number. But 1 {big} = {k} {small}: the number must change too.')
+    way = ('wrong_conversion',
+           (f'Conversion à l’envers : les {small} sont plus petits, il en faut plus, donc le nombre devient plus grand (× {k}).' if to_smaller else
+            f'Conversion à l’envers : les {big} sont plus grands, il en faut moins, donc le nombre devient plus petit (÷ {k}).'),
+           (f'Converted the wrong way: {small} are smaller, so you need more of them and the number gets bigger (× {k}).' if to_smaller else
+            f'Converted the wrong way: {big} are bigger, so you need fewer of them and the number gets smaller (÷ {k}).'))
+    shift = ('place_value_shift', shift_fr, shift_en)
+    wrong_way = value / ratio if to_smaller else value * ratio
+    out, seen = [], {result}
+    for f, why in ((result / 10, shift), (result * 10, shift), (value, same), (wrong_way, way),
+                   (result * 100, shift), (result / 100, shift)):
+        if len(out) == 3 or f in seen or f <= 0:
+            continue
+        try:
+            out.append((_num(f), list(why)))
+        except ValueError:            # more than 3 decimals: not a slip a child would write
+            continue
+        seen.add(f)
+    opts = [(_num(result), None)] + out
+    random.shuffle(opts)
+    return ([f'{o[0]} {to_u}' for o, _ in opts], [f'{o[1]} {to_u}' for o, _ in opts], [w for _, w in opts])
+
+
 def _conversion_match(kind, level):
     table = _TABLES[kind]
     n = 3 if level == 'easy' else 4
@@ -147,6 +183,9 @@ def _conversion_match(kind, level):
             p['left_en'] = left[1]
         if right[1] != right[0]:
             p['right_en'] = right[1]
+        p['options'], options_en, p['why'] = _row_options(value, result, ratio, to_smaller, from_u, to_u)
+        if options_en != p['options']:
+            p['options_en'] = options_en
         pairs.append(p)
         op = '×' if to_smaller else '÷'
         lines_fr.append(f'{left[0]} = {right[0]} ({op} {_G(ratio)}, car 1 {big} = {_G(ratio)} {small})')

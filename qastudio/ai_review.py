@@ -139,7 +139,10 @@ def describe(sample, with_key):
             v['items_to_order'] = labels if with_key else _shuffled(labels, sample.code)
         if q.get('pairs'):
             v['left'] = [p['left'] for p in q['pairs']]
-            v['right_options'] = sorted({p['right'] for p in q['pairs']})
+            if any(p.get('options') for p in q['pairs']):
+                v['row_options'] = {p['left']: p.get('options') or [] for p in q['pairs']}
+            else:
+                v['right_options'] = sorted({p['right'] for p in q['pairs']})
         if q.get('q_type') == 'text_input':
             v['answer_format'] = (q.get('input') or {}).get('hint', '') or q.get('answer_type', '')
         if q.get('bars'):                 # tap-to-build bar chart: the child sets one height per category
