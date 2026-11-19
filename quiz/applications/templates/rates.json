@@ -1,0 +1,84 @@
+[
+  {
+    "id": "rat-bike-distance",
+    "title": "Same speed, different time (proportional reasoning)",
+    "schema": "rate",
+    "grades": [6],
+    "level": "medium",
+    "skills": ["g6-rate-problem", "multiply", "divide"],
+    "people": ["p1"],
+    "params": {"per": [8, 18], "h": [2, 4], "h2": [3, 7]},
+    "let": {"d": "per * h", "unit": "d / h", "d2": "unit * h2"},
+    "require": ["h2 != h", "h2 % h != 0"],
+    "answer": {"value": "d2", "type": "integer", "unit": {"fr": "km", "en": "km"}},
+    "story": {
+      "fr": "À vélo, {p1} parcourt {d} km en {h} heures, toujours à la même vitesse.",
+      "en": "On {p1.his} bike, {p1} rides {d} km in {h} hours, always at the same speed."
+    },
+    "question": {
+      "fr": "Combien de kilomètres parcourt-{p1.il} en {h2} heures ?",
+      "en": "How many kilometres does {p1.he} ride in {h2} hours?"
+    },
+    "hints": [
+      {"fr": "Combien de kilomètres {p1} fait-{p1.il} en une seule heure ? Et en {h2} heures ?",
+       "en": "How many kilometres does {p1} ride in just one hour? And in {h2} hours?"}
+    ],
+    "steps": [
+      {"fr": "En 1 heure : {d} ÷ {h} = {unit} km", "en": "In 1 hour: {d} ÷ {h} = {unit} km"},
+      {"fr": "En {h2} heures : {h2} × {unit} = {d2} km", "en": "In {h2} hours: {h2} × {unit} = {d2} km"}
+    ],
+    "mistakes": [
+      {"value": "d + h2 - h", "error_type": "additive_instead_of_proportional",
+       "fr": "Tu as ajouté la différence d’heures aux kilomètres. Chaque heure de plus ajoute {unit} km, pas 1 km.",
+       "en": "You added the difference in hours to the kilometres. Each extra hour adds {unit} km, not 1 km."},
+      {"value": "d * h2", "error_type": "forgot_unit_rate",
+       "fr": "{d} km, c’est pour {h} heures, pas pour une heure. Trouve d’abord la distance en 1 heure.",
+       "en": "{d} km is for {h} hours, not one hour. First find the distance in 1 hour."}
+    ]
+  },
+  {
+    "id": "pct-sale-price",
+    "title": "Sale price after a percent discount",
+    "schema": "percent-of",
+    "grades": [6],
+    "level": "hard",
+    "skills": ["g6-percent"],
+    "pick": {
+      "item": [
+        {"fr": {"un": "un jeu vidéo", "le": "le jeu"}, "en": {"un": "a video game", "le": "the game"}},
+        {"fr": {"un": "une paire de patins", "le": "la paire de patins"}, "en": {"un": "a pair of skates", "le": "the skates"}},
+        {"fr": {"un": "un chandail", "le": "le chandail"}, "en": {"un": "a sweater", "le": "the sweater"}},
+        {"fr": {"un": "un casque de vélo", "le": "le casque"}, "en": {"un": "a bike helmet", "le": "the helmet"}}
+      ]
+    },
+    "params": {"p": {"int": [20, 120], "step": 5, "kind": "money"}, "r": {"from": [10, 20, 25, 30, 50]}},
+    "let": {"off": "p * r / 100", "sale": "p - off"},
+    "require": ["off * 100 == floor(off * 100)"],
+    "kinds": {"off": "money"},
+    "answer": {"value": "sale", "type": "money", "unit": {"fr": "", "en": ""}},
+    "story": {
+      "fr": "En magasin, {item.un} coûte {p}. Cette semaine, il y a un rabais de {r} % sur ce prix.",
+      "en": "At the store, {item.un} costs {p}. This week, there is a {r}% discount on that price."
+    },
+    "question": {
+      "fr": "Combien coûte {item.le} avec le rabais ?",
+      "en": "How much does {item.le} cost with the discount?"
+    },
+    "hints": [
+      {"fr": "Combien vaut 10 % de {p} ? Combien d’argent le rabais de {r} % enlève-t-il, et que reste-t-il à payer ?",
+       "en": "What is 10% of {p}? How much money does the {r}% discount take off, and what is left to pay?"}
+    ],
+    "steps": [
+      {"fr": "Rabais : {r} % de {p} = {p} × {r} ÷ 100 = {off}", "en": "Discount: {r}% of {p} = {p} × {r} ÷ 100 = {off}"},
+      {"fr": "Prix en solde : {p} − {off} = {sale}", "en": "Sale price: {p} − {off} = {sale}"}
+    ],
+    "mistakes": [
+      {"value": "off", "error_type": "discount_not_price",
+       "fr": "{off}, c’est le montant du rabais. Le prix à payer, c’est le prix de départ moins ce rabais.",
+       "en": "{off} is the amount of the discount. The price to pay is the starting price minus that discount."},
+      {"value": "p - r", "error_type": "percent_as_dollars",
+       "fr": "Tu as enlevé {r} $. Mais {r} %, ce n’est pas {r} $ : c’est {r} $ sur chaque tranche de 100 $.",
+       "en": "You took off ${r}. But {r}% is not ${r}: it is ${r} for every $100."}
+    ]
+  }
+]

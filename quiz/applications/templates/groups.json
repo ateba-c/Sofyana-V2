@@ -1,0 +1,194 @@
+[
+  {
+    "id": "grp-boxes-total",
+    "title": "Several identical boxes: how many in all",
+    "schema": "equal-groups",
+    "grades": [3, 4],
+    "level": "easy",
+    "skills": ["multiply-context", "repeated-addition", "g4-times-tables"],
+    "people": ["p1"],
+    "pick": {
+      "item": [
+        {"fr": {"box": "boîte", "boxes": "boîtes", "chacun": "chacune", "s": "crayon", "p": "crayons", "dp": "de crayons"}, "en": {"box": "box", "boxes": "boxes", "s": "pencil", "p": "pencils"}},
+        {"fr": {"box": "sac", "boxes": "sacs", "chacun": "chacun", "s": "pomme", "p": "pommes", "dp": "de pommes"}, "en": {"box": "bag", "boxes": "bags", "s": "apple", "p": "apples"}},
+        {"fr": {"box": "paquet", "boxes": "paquets", "chacun": "chacun", "s": "carte", "p": "cartes", "dp": "de cartes"}, "en": {"box": "pack", "boxes": "packs", "s": "card", "p": "cards"}},
+        {"fr": {"box": "sachet", "boxes": "sachets", "chacun": "chacun", "s": "ballon", "p": "ballons", "dp": "de ballons"}, "en": {"box": "packet", "boxes": "packets", "s": "balloon", "p": "balloons"}}
+      ]
+    },
+    "params": {"k": [4, 9], "n": [3, 9]},
+    "let": {"total": "n * k"},
+    "require": ["n != k"],
+    "answer": {"value": "total", "type": "integer", "unit": {"fr": "{answer|item}", "en": "{answer|item}"}},
+    "story": {
+      "fr": "Chaque {item.box} contient {k#item}. {p1} achète {n} {item.boxes}.",
+      "en": "Each {item.box} holds {k#item}. {p1} buys {n} {item.boxes}."
+    },
+    "question": {
+      "fr": "Combien {item.dp} {p1} a-t-{p1.il} en tout ?",
+      "en": "How many {item.p} does {p1} have in all?"
+    },
+    "hints": [
+      {"fr": "Combien de groupes y a-t-il, et combien dans chaque groupe ? Quelle opération remplace {k} + {k} + {k}… ?",
+       "en": "How many groups are there, and how many in each group? Which operation replaces {k} + {k} + {k}…?"}
+    ],
+    "steps": [
+      {"fr": "{n} groupes de {k} : {n} × {k} = {total}", "en": "{n} groups of {k}: {n} × {k} = {total}"}
+    ],
+    "mistakes": [
+      {"value": "n + k", "error_type": "add_instead_of_multiply",
+       "fr": "Tu as additionné {n} et {k}. Mais il y a {n} {item.boxes} qui contiennent {item.chacun} {k} {item.p} : c’est {k} ajouté {n} fois.",
+       "en": "You added {n} and {k}. But there are {n} {item.boxes} each holding {k} {item.p}: that is {k} added {n} times."}
+    ]
+  },
+  {
+    "id": "grp-share-equal",
+    "title": "Sharing equally: how many each",
+    "schema": "equal-groups",
+    "grades": [3, 4],
+    "level": "easy",
+    "skills": ["division-sharing", "divide", "g4-missing-factor"],
+    "people": ["p1"],
+    "pick": {
+      "item": [
+        {"fr": {"s": "autocollant", "p": "autocollants", "dp": "d’autocollants"}, "en": {"s": "sticker", "p": "stickers"}},
+        {"fr": {"s": "bonbon", "p": "bonbons", "dp": "de bonbons"}, "en": {"s": "candy", "p": "candies"}},
+        {"fr": {"s": "bille", "p": "billes", "dp": "de billes"}, "en": {"s": "marble", "p": "marbles"}},
+        {"fr": {"s": "biscuit", "p": "biscuits", "dp": "de biscuits"}, "en": {"s": "cookie", "p": "cookies"}}
+      ]
+    },
+    "params": {"n": [3, 8], "k": [3, 12]},
+    "let": {"total": "n * k"},
+    "require": ["n != k"],
+    "answer": {"value": "total / n", "type": "integer", "unit": {"fr": "{answer|item}", "en": "{answer|item}"}},
+    "story": {
+      "fr": "{p1} partage {total#item} en parts égales entre {n} amis. Il ne reste rien.",
+      "en": "{p1} shares {total#item} equally among {n} friends. Nothing is left over."
+    },
+    "question": {
+      "fr": "Combien {item.dp} chaque ami reçoit-il ?",
+      "en": "How many {item.p} does each friend get?"
+    },
+    "hints": [
+      {"fr": "Si tu donnes un {item.s} à chaque ami, chacun son tour, combien de tours fais-tu ? Quel nombre multiplié par {n} donne {total} ?",
+       "en": "If you hand out one {item.s} to each friend in turn, how many rounds do you make? What number times {n} gives {total}?"}
+    ],
+    "steps": [
+      {"fr": "On partage {total} en {n} parts égales : {total} ÷ {n} = {answer}", "en": "Share {total} into {n} equal parts: {total} ÷ {n} = {answer}"},
+      {"fr": "Vérification : {n} × {answer} = {total}", "en": "Check: {n} × {answer} = {total}"}
+    ],
+    "mistakes": [
+      {"value": "total - n", "error_type": "subtract_instead_of_divide",
+       "fr": "Tu as enlevé {n}. Mais chaque ami reçoit plusieurs {item.p} : on partage {total} en {n} parts égales.",
+       "en": "You took away {n}. But each friend gets several {item.p}: we split {total} into {n} equal parts."},
+      {"value": "total * n", "error_type": "multiply_instead_of_divide",
+       "fr": "En partageant, chaque ami reçoit moins que le total ({total}). Ta réponse est plus grande : on divise, on ne multiplie pas.",
+       "en": "When you share, each friend gets less than the total ({total}). Your answer is bigger: divide, don’t multiply."}
+    ]
+  },
+  {
+    "id": "grp-buses-round-up",
+    "title": "Buses for a school trip (round the quotient up)",
+    "schema": "division-remainder",
+    "grades": [4, 5],
+    "level": "medium",
+    "skills": ["g4-division-remainder", "divide", "g4-grouping-problem"],
+    "params": {"n": [52, 230], "c": {"from": [24, 30, 36, 48]}},
+    "let": {"q": "floor(n / c)", "rem": "n % c", "buses": "ceil(n / c)"},
+    "require": ["n % c >= 3", "q >= 1", "buses <= 7"],
+    "answer": {"value": "buses", "type": "integer", "unit": {"fr": "autobus", "en": "{answer|bus|buses}"}},
+    "story": {
+      "fr": "{n} élèves partent en sortie scolaire. Chaque autobus peut transporter {c} élèves.",
+      "en": "{n} students are going on a school trip. Each bus can carry {c} students."
+    },
+    "question": {
+      "fr": "Combien d’autobus faut-il, au minimum, pour emmener tous les élèves ?",
+      "en": "What is the smallest number of buses needed to take all the students?"
+    },
+    "hints": [
+      {"fr": "Combien d’autobus peux-tu remplir complètement ? Et les élèves qui restent, où vont-ils ?",
+       "en": "How many buses can you fill completely? And the students who are left, where do they go?"}
+    ],
+    "steps": [
+      {"fr": "{n} ÷ {c} = {q} reste {rem}", "en": "{n} ÷ {c} = {q} remainder {rem}"},
+      {"fr": "{q} autobus sont pleins, mais il reste des élèves : il faut un autobus de plus, donc {buses}.",
+       "en": "{q} buses are full, but some students are left: one more bus is needed, so {buses}."}
+    ],
+    "mistakes": [
+      {"value": "q", "error_type": "remainder_ignored",
+       "fr": "Avec {q} autobus, il reste des élèves sur le trottoir ! Ceux qui restent ont aussi besoin d’un autobus.",
+       "en": "With {q} buses, some students are left on the sidewalk! The ones left over need a bus too."}
+    ]
+  },
+  {
+    "id": "grp-full-boxes",
+    "title": "Full egg cartons (round the quotient down)",
+    "schema": "division-remainder",
+    "grades": [4, 5],
+    "level": "medium",
+    "skills": ["g4-division-remainder", "divide"],
+    "people": ["p1"],
+    "params": {"n": [25, 99], "c": {"from": [6, 12]}},
+    "let": {"full": "floor(n / c)", "rest": "n % c"},
+    "require": ["rest >= 1", "full >= 2"],
+    "answer": {"value": "full", "type": "integer", "unit": {"fr": "{answer|boîte pleine|boîtes pleines}", "en": "{answer|full carton|full cartons}"}},
+    "story": {
+      "fr": "À la ferme, {p1} ramasse {n} œufs. Une boîte d’œufs se remplit avec {c} œufs.",
+      "en": "At the farm, {p1} collects {n} eggs. An egg carton is full with {c} eggs."
+    },
+    "question": {
+      "fr": "Combien de boîtes pleines {p1} peut-{p1.il} remplir ?",
+      "en": "How many full cartons can {p1} fill?"
+    },
+    "hints": [
+      {"fr": "Combien de fois {c} entre-t-il dans {n} ? Les œufs qui restent suffisent-ils pour remplir une autre boîte ?",
+       "en": "How many times does {c} go into {n}? Are the leftover eggs enough to fill another carton?"}
+    ],
+    "steps": [
+      {"fr": "{n} ÷ {c} = {full} reste {rest}", "en": "{n} ÷ {c} = {full} remainder {rest}"},
+      {"fr": "Les {rest} œufs qui restent ne remplissent pas une boîte : {full} boîtes pleines.",
+       "en": "The {rest} leftover eggs do not fill a carton: {full} full cartons."}
+    ],
+    "mistakes": [
+      {"value": "full + 1", "error_type": "rounded_up_instead_of_down",
+       "fr": "La dernière boîte ne serait pas pleine : il n’y a que {rest} œufs pour elle. On compte seulement les boîtes pleines.",
+       "en": "The last carton would not be full: there are only {rest} eggs for it. Only full cartons count."},
+      {"value": "rest", "error_type": "remainder_instead_of_quotient",
+       "fr": "{rest}, c’est le nombre d’œufs qui restent. La question demande le nombre de boîtes pleines.",
+       "en": "{rest} is the number of eggs left over. The question asks for the number of full cartons."}
+    ]
+  },
+  {
+    "id": "grp-cards-leftover",
+    "title": "Dealing cards: how many are left",
+    "schema": "division-remainder",
+    "grades": [4, 5],
+    "level": "medium",
+    "skills": ["g4-division-remainder", "divide"],
+    "params": {"n": [23, 60], "k": [3, 6]},
+    "let": {"each": "floor(n / k)", "rest": "n % k", "dealt": "n - rest"},
+    "require": ["rest >= 1", "each >= 4"],
+    "answer": {"value": "rest", "type": "integer", "unit": {"fr": "{answer|carte|cartes}", "en": "{answer|card|cards}"}},
+    "story": {
+      "fr": "On distribue {n} cartes à {k} joueurs. Chaque joueur reçoit le même nombre de cartes, le plus possible.",
+      "en": "{n} cards are dealt to {k} players. Every player gets the same number of cards, as many as possible."
+    },
+    "question": {
+      "fr": "Combien de cartes reste-t-il dans le paquet ?",
+      "en": "How many cards are left in the deck?"
+    },
+    "hints": [
+      {"fr": "Combien de cartes chaque joueur reçoit-il ? Combien de cartes ont alors été distribuées en tout ?",
+       "en": "How many cards does each player get? How many cards have been dealt in all, then?"}
+    ],
+    "steps": [
+      {"fr": "{n} ÷ {k} = {each} reste {rest}", "en": "{n} ÷ {k} = {each} remainder {rest}"},
+      {"fr": "Distribuées : {k} × {each} = {dealt} ; il reste {n} − {dealt} = {rest}",
+       "en": "Dealt: {k} × {each} = {dealt}; left: {n} − {dealt} = {rest}"}
+    ],
+    "mistakes": [
+      {"value": "each", "error_type": "quotient_instead_of_remainder",
+       "fr": "{each}, c’est le nombre de cartes de chaque joueur. La question demande ce qui reste dans le paquet.",
+       "en": "{each} is how many cards each player gets. The question asks what is left in the deck."}
+    ]
+  }
+]

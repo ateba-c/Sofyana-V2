@@ -756,3 +756,10 @@ TOPIC_GROUPS = [
 from .registry_plus import merge as _merge_plus
 _merge_plus(GENERATORS, SKILL_MAP, TOPIC_GROUPS)
 _add_resolution_level()   # the merged skills get their 4th level too (task F3)
+
+# ── Applications (2026-11): real-life word problems mixing a grade's skills, see quiz/applications ──
+from quiz.applications import GENERATORS as _APP_GENERATORS  # noqa: E402
+GENERATORS.update(_APP_GENERATORS)
+for _slug in _APP_GENERATORS:
+    SKILL_MAP.setdefault(_slug, {'prereq': None, 'next': None, 'mastery_next': None, 'downgrade': None,
+                                 'level_sequence': ['easy', 'medium', 'hard']})

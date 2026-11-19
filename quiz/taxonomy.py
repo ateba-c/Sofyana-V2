@@ -25,7 +25,9 @@ def invalidate(**kwargs):
 
 def _load():
     if 'groups' in _cache:
-        if not getattr(settings, 'QA_GATE_ENABLED', False) or time.time() - _cache['loaded_at'] < GATE_TTL:
+        # Applications appear once a story is approved in the Studio (maybe from another worker),
+        # so the lists are rebuilt every GATE_TTL seconds, like with the QA gate on.
+        if time.time() - _cache['loaded_at'] < GATE_TTL:
             return
         _cache.clear()
     _cache['loaded_at'] = time.time()
@@ -73,6 +75,13 @@ def _load():
     if not getattr(settings, 'SHOW_EARLY_GRADES', False):
         # D1: grades 1–2 are built but not shown yet (direct practice URLs still work)
         _cache['groups'] = [g for g in _cache['groups'] if not g.get('grade') or g['grade'] >= 3]
+
+    # Applications: listed only once a story template of that grade is live (always on, see quiz/applications)
+    from . import applications
+    _cache['groups'] = [dict(g, topics=[t for t in g['topics']
+                                        if not applications.is_app_skill(t['slug']) or applications.has_live(t['slug'])])
+                        for g in _cache['groups']]
+    _cache['groups'] = [g for g in _cache['groups'] if g['topics']]
 
     if getattr(settings, 'QA_GATE_ENABLED', False):
         # QA Studio gate: only skills certified by reviewers (or force-unlocked) are listed.

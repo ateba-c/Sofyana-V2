@@ -1,0 +1,138 @@
+[
+  {
+    "id": "frc-class-part",
+    "title": "A fraction of a class",
+    "schema": "fraction-of",
+    "grades": [5, 6],
+    "level": "easy",
+    "skills": ["g5-fraction-meanings", "fraction-collection"],
+    "pick": {
+      "act": [
+        {"fr": {"v": "jouent d’un instrument de musique", "q": "jouent d’un instrument", "neg": "ne jouent pas d’un instrument"}, "en": {"v": "play a musical instrument", "q": "play an instrument"}},
+        {"fr": {"v": "viennent à l’école à pied", "q": "viennent à pied", "neg": "ne viennent pas à pied"}, "en": {"v": "walk to school", "q": "walk to school"}},
+        {"fr": {"v": "ont un chien à la maison", "q": "ont un chien", "neg": "n’ont pas de chien"}, "en": {"v": "have a dog at home", "q": "have a dog"}},
+        {"fr": {"v": "mangent à la cafétéria le midi", "q": "mangent à la cafétéria", "neg": "ne mangent pas à la cafétéria"}, "en": {"v": "eat lunch in the cafeteria", "q": "eat in the cafeteria"}}
+      ]
+    },
+    "params": {"den": {"from": [2, 3, 4, 5, 6, 8]}, "num": [1, 7], "m": [3, 6]},
+    "let": {"fr": "num / den", "tot": "den * m", "part": "tot * fr"},
+    "require": ["num < den", "gcd(num, den) == 1", "tot >= 18", "tot <= 32"],
+    "kinds": {"fr": "fraction"},
+    "answer": {"value": "part", "type": "integer", "unit": {"fr": "{answer|élève|élèves}", "en": "{answer|student|students}"}},
+    "story": {
+      "fr": "Il y a {tot} élèves dans la classe. {fr:frac} des élèves {act.v}.",
+      "en": "There are {tot} students in the class. {fr:frac} of the students {act.v}."
+    },
+    "question": {
+      "fr": "Combien d’élèves {act.q} ?",
+      "en": "How many students {act.q}?"
+    },
+    "hints": [
+      {"fr": "Si on fait {den} groupes égaux avec les {tot} élèves, combien y a-t-il d’élèves dans chaque groupe ? Combien de ces groupes faut-il prendre ?",
+       "en": "If you make {den} equal groups with the {tot} students, how many students are in each group? How many of those groups do you take?"}
+    ],
+    "steps": [
+      {"fr": "1/{den} de la classe : {tot} ÷ {den} = {m} élèves", "en": "1/{den} of the class: {tot} ÷ {den} = {m} students"},
+      {"fr": "{fr:frac} de la classe : {num} × {m} = {part} élèves", "en": "{fr:frac} of the class: {num} × {m} = {part} students", "when": "num > 1"}
+    ],
+    "mistakes": [
+      {"value": "m", "error_type": "unit_fraction_only",
+       "fr": "{m} élèves, c’est seulement 1/{den} de la classe. Il en faut {num} parts comme celle-là.",
+       "en": "{m} students is only 1/{den} of the class. You need {num} parts like that."},
+      {"value": "tot - part", "error_type": "complement",
+       "fr": "C’est le nombre d’élèves qui {act.neg}. Relis la question.",
+       "en": "That is the number of students who don’t {act.q}. Read the question again."}
+    ]
+  },
+  {
+    "id": "frc-give-away-left",
+    "title": "Give away a fraction, how many are left",
+    "schema": "fraction-of",
+    "grades": [5, 6],
+    "level": "medium",
+    "skills": ["g5-fraction-meanings", "fraction-collection", "g6-whole-times-fraction"],
+    "people": ["p1", "p2"],
+    "pick": {
+      "item": [
+        {"fr": {"s": "bille", "p": "billes", "dp": "de billes"}, "en": {"s": "marble", "p": "marbles"}},
+        {"fr": {"s": "carte de hockey", "p": "cartes de hockey", "dp": "de cartes de hockey"}, "en": {"s": "hockey card", "p": "hockey cards"}},
+        {"fr": {"s": "autocollant", "p": "autocollants", "dp": "d’autocollants"}, "en": {"s": "sticker", "p": "stickers"}}
+      ]
+    },
+    "params": {"den": {"from": [3, 4, 5, 6, 8, 10]}, "num": [1, 9], "m": [3, 9]},
+    "let": {"fr": "num / den", "tot": "den * m", "given": "tot * fr", "left": "tot - given"},
+    "require": ["num < den", "num >= 2", "gcd(num, den) == 1", "tot <= 80"],
+    "kinds": {"fr": "fraction"},
+    "answer": {"value": "left", "type": "integer", "unit": {"fr": "{answer|item}", "en": "{answer|item}"}},
+    "story": {
+      "fr": "{p1} a {tot#item}. {p1.Il} en donne {fr:frac} à {p2}.",
+      "en": "{p1} has {tot#item}. {p1.He} gives {fr:frac} of them to {p2}."
+    },
+    "question": {
+      "fr": "Combien {item.dp} reste-t-il à {p1} ?",
+      "en": "How many {item.p} does {p1} have left?"
+    },
+    "hints": [
+      {"fr": "Combien {item.dp} y a-t-il dans 1/{den} de la collection ? Combien {p1} en donne-t-{p1.il}, puis combien en garde-t-{p1.il} ?",
+       "en": "How many {item.p} are in 1/{den} of the collection? How many does {p1} give away, and how many does {p1.he} keep?"}
+    ],
+    "steps": [
+      {"fr": "1/{den} de {tot} : {tot} ÷ {den} = {m}", "en": "1/{den} of {tot}: {tot} ÷ {den} = {m}"},
+      {"fr": "Donnés : {num} × {m} = {given}", "en": "Given away: {num} × {m} = {given}"},
+      {"fr": "Il reste : {tot} − {given} = {left}", "en": "Left: {tot} − {given} = {left}"}
+    ],
+    "mistakes": [
+      {"value": "given", "error_type": "part_given_not_left",
+       "fr": "{given}, c’est ce que {p1} donne à {p2}. La question demande ce qui reste à {p1}.",
+       "en": "{given} is what {p1} gives to {p2}. The question asks what {p1} has left."},
+      {"value": "tot - m", "error_type": "unit_fraction_only",
+       "fr": "Tu as enlevé 1/{den} seulement ({m}). {p1} en donne {num} parts de {m}.",
+       "en": "You only took away 1/{den} ({m}). {p1} gives away {num} parts of {m}."}
+    ]
+  },
+  {
+    "id": "frc-recipe-times",
+    "title": "Making a recipe several times (whole × fraction)",
+    "schema": "fraction-of",
+    "grades": [6],
+    "level": "medium",
+    "skills": ["g6-whole-times-fraction", "fraction-multiply"],
+    "people": ["p1"],
+    "pick": {
+      "ing": [
+        {"fr": {"s": "tasse de sucre", "p": "tasses de sucre"}, "en": {"s": "cup of sugar", "p": "cups of sugar"}},
+        {"fr": {"s": "tasse de lait", "p": "tasses de lait"}, "en": {"s": "cup of milk", "p": "cups of milk"}},
+        {"fr": {"s": "tasse de farine", "p": "tasses de farine"}, "en": {"s": "cup of flour", "p": "cups of flour"}}
+      ]
+    },
+    "params": {"den": {"from": [2, 3, 4, 8]}, "num": [1, 7], "n": [2, 6]},
+    "let": {"fr": "num / den", "need": "n * fr", "top": "n * num"},
+    "require": ["num < den", "gcd(num, den) == 1", "top > den"],
+    "kinds": {"fr": "fraction", "need": "fraction"},
+    "answer": {"value": "need", "type": "fraction", "unit": {"fr": "{answer|ing}", "en": "{answer|ing}"}},
+    "story": {
+      "fr": "Une recette de galettes demande {fr:frac} {ing.s}. Pour une fête, {p1} prépare la recette {n} fois.",
+      "en": "A cookie recipe calls for {fr:frac} {ing.s}. For a party, {p1} makes the recipe {n} times."
+    },
+    "question": {
+      "fr": "Quelle quantité lui faut-il en tout ?",
+      "en": "How much does {p1.he} need in all?"
+    },
+    "hints": [
+      {"fr": "Combien de fois prends-tu {fr:frac} ? Quand on additionne des fractions de même dénominateur, qu’est-ce qui change : le numérateur ou le dénominateur ?",
+       "en": "How many times do you take {fr:frac}? When you add fractions with the same denominator, what changes: the numerator or the denominator?"}
+    ],
+    "steps": [
+      {"fr": "{n} × {fr:frac} = {top}/{den}", "en": "{n} × {fr:frac} = {top}/{den}"},
+      {"fr": "{top}/{den} = {need:mixed}", "en": "{top}/{den} = {need:mixed}"}
+    ],
+    "mistakes": [
+      {"value": "fr", "error_type": "multiplied_both_terms",
+       "fr": "Tu as multiplié le numérateur et le dénominateur par {n} : la fraction reste la même ({fr:frac}). On multiplie seulement le numérateur.",
+       "en": "You multiplied both the numerator and the denominator by {n}: the fraction stays the same ({fr:frac}). Only multiply the numerator."},
+      {"value": "n + fr", "error_type": "added_instead_of_multiplied",
+       "fr": "Tu as ajouté {n} à la fraction. Préparer la recette {n} fois, c’est calculer {n} × {fr:frac}.",
+       "en": "You added {n} to the fraction. Making the recipe {n} times means working out {n} × {fr:frac}."}
+    ]
+  }
+]

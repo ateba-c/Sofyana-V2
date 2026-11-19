@@ -28,7 +28,8 @@ class Command(BaseCommand):
 
     def handle(self, *args, **opts):
         skills = {s.slug: s for s in Skill.objects.select_related('domain')}
-        slugs = opts['skill'] or sorted(GENERATORS)
+        # Applications are vetted by `manage.py apps_check` (template-level checks)
+        slugs = opts['skill'] or sorted(s for s in GENERATORS if not s.startswith('applications-'))
         hits = collections.defaultdict(lambda: {'n': 0, 'severity': 'warn', 'examples': []})
         total = 0
         for slug in slugs:

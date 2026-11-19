@@ -1,0 +1,125 @@
+[
+  {
+    "id": "cmp-collection-diff",
+    "title": "How many more in one collection than the other",
+    "schema": "compare",
+    "grades": [3, 4],
+    "level": "easy",
+    "skills": ["subtract", "word-problem", "g3-story-meaning"],
+    "people": ["p1", "p2"],
+    "pick": {
+      "item": [
+        {"fr": {"s": "carte de hockey", "p": "cartes de hockey", "dp": "de cartes de hockey"}, "en": {"s": "hockey card", "p": "hockey cards"}},
+        {"fr": {"s": "autocollant", "p": "autocollants", "dp": "d’autocollants"}, "en": {"s": "sticker", "p": "stickers"}},
+        {"fr": {"s": "bille", "p": "billes", "dp": "de billes"}, "en": {"s": "marble", "p": "marbles"}},
+        {"fr": {"s": "timbre", "p": "timbres", "dp": "de timbres"}, "en": {"s": "stamp", "p": "stamps"}},
+        {"fr": {"s": "coquillage", "p": "coquillages", "dp": "de coquillages"}, "en": {"s": "seashell", "p": "seashells"}}
+      ]
+    },
+    "params": {"a": [41, 96], "b": [12, 68]},
+    "let": {"diff": "a - b"},
+    "require": ["diff >= 6"],
+    "answer": {"value": "diff", "type": "integer", "unit": {"fr": "{answer|item}", "en": "{answer|item}"}},
+    "story": {
+      "fr": "{p1} a {a#item} dans sa collection. {p2} en a {b}.",
+      "en": "{p1} has {a#item} in {p1.his} collection. {p2} has {b}."
+    },
+    "question": {
+      "fr": "Combien {item.dp} {p1} a-t-{p1.il} de plus que {p2} ?",
+      "en": "How many more {item.p} does {p1} have than {p2}?"
+    },
+    "hints": [
+      {"fr": "Qui en a le plus ? Combien faut-il ajouter à {b} pour arriver à {a} ?",
+       "en": "Who has more? How many do you need to add to {b} to reach {a}?"}
+    ],
+    "steps": [
+      {"fr": "On cherche l’écart entre les deux collections : {a} − {b} = {diff}",
+       "en": "We want the gap between the two collections: {a} − {b} = {diff}"}
+    ],
+    "mistakes": [
+      {"value": "a + b", "error_type": "add_instead_of_compare",
+       "fr": "Tu as additionné les deux collections. La question demande combien {p1} en a de plus : c’est l’écart entre {a} et {b}.",
+       "en": "You added the two collections. The question asks how many more {p1} has: that is the gap between {a} and {b}."}
+    ]
+  },
+  {
+    "id": "cmp-more-than-trap",
+    "title": "« de plus que » where the answer is smaller (consistency trap)",
+    "schema": "compare",
+    "grades": [3, 4],
+    "level": "medium",
+    "skills": ["missing-subtrahend", "word-problem", "choose-operation"],
+    "people": ["p1", "p2"],
+    "pick": {
+      "item": [
+        {"fr": {"s": "bille", "p": "billes", "dp": "de billes"}, "en": {"s": "marble", "p": "marbles"}},
+        {"fr": {"s": "livre", "p": "livres", "dp": "de livres"}, "en": {"s": "book", "p": "books"}},
+        {"fr": {"s": "carte de hockey", "p": "cartes de hockey", "dp": "de cartes de hockey"}, "en": {"s": "hockey card", "p": "hockey cards"}},
+        {"fr": {"s": "point", "p": "points", "dp": "de points"}, "en": {"s": "point", "p": "points"}}
+      ]
+    },
+    "params": {"a": [35, 95], "d": [7, 29]},
+    "let": {"b": "a - d"},
+    "require": ["b >= 8", "d % 10 != 0"],
+    "answer": {"value": "b", "type": "integer", "unit": {"fr": "{answer|item}", "en": "{answer|item}"}},
+    "story": {
+      "fr": "{p1} a {d#item} de plus que {p2}. {p1} a {a#item}.",
+      "en": "{p1} has {d} more {item.p} than {p2}. {p1} has {a#item}."
+    },
+    "question": {
+      "fr": "Combien {item.dp} {p2} a-t-{p2.il} ?",
+      "en": "How many {item.p} does {p2} have?"
+    },
+    "hints": [
+      {"fr": "Qui en a le plus, {p1} ou {p2} ? Alors, {p2} en a-t-{p2.il} plus ou moins que {a} ?",
+       "en": "Who has more, {p1} or {p2}? So does {p2} have more or fewer than {a}?"}
+    ],
+    "steps": [
+      {"fr": "{p1} en a {d} de plus, donc {p2} en a {d} de moins que {p1}.",
+       "en": "{p1} has {d} more, so {p2} has {d} fewer than {p1}."},
+      {"fr": "{a} − {d} = {b}", "en": "{a} − {d} = {b}"}
+    ],
+    "mistakes": [
+      {"value": "a + d", "error_type": "keyword_more_means_add",
+       "fr": "Le mot « plus » ne veut pas dire d’additionner ici. C’est {p1} qui en a le plus : {p2} en a donc moins que {a}.",
+       "en": "The word “more” doesn’t mean add here. {p1} is the one with more, so {p2} has fewer than {a}."}
+    ]
+  },
+  {
+    "id": "cmp-pages-total",
+    "title": "Two readers: one read more, how many pages together",
+    "schema": "multi-step",
+    "grades": [4, 5],
+    "level": "hard",
+    "skills": ["add", "word-problem", "g5-expression-for-story"],
+    "people": ["p1", "p2"],
+    "params": {"a": [48, 185], "d": [12, 75]},
+    "let": {"b": "a + d", "total": "a + b"},
+    "require": ["d % 10 != 0"],
+    "answer": {"value": "total", "type": "integer", "unit": {"fr": "pages", "en": "pages"}},
+    "story": {
+      "fr": "Cette semaine, {p1} a lu {a} pages. {p2} a lu {d} pages de plus que {p1}.",
+      "en": "This week, {p1} read {a} pages. {p2} read {d} more pages than {p1}."
+    },
+    "question": {
+      "fr": "Combien de pages les deux amis ont-ils lues en tout ?",
+      "en": "How many pages did the two friends read altogether?"
+    },
+    "hints": [
+      {"fr": "Combien de pages {p2} a-t-{p2.il} lues ? Une fois que tu le sais, que fais-tu avec les pages de {p1} ?",
+       "en": "How many pages did {p2} read? Once you know that, what do you do with {p1}’s pages?"}
+    ],
+    "steps": [
+      {"fr": "Pages de {p2} : {a} + {d} = {b}", "en": "{p2}’s pages: {a} + {d} = {b}"},
+      {"fr": "En tout : {a} + {b} = {total}", "en": "Altogether: {a} + {b} = {total}"}
+    ],
+    "mistakes": [
+      {"value": "a + d", "error_type": "stopped_after_first_step",
+       "fr": "C’est le nombre de pages de {p2} seulement. La question demande les pages des deux amis ensemble.",
+       "en": "That is only {p2}’s pages. The question asks for both friends’ pages together."},
+      {"value": "a + a", "error_type": "ignored_comparison",
+       "fr": "Tu as compté que {p2} a lu autant de pages que {p1}. Mais {p2.il} en a lu {d} de plus : calcule d’abord ses pages.",
+       "en": "You counted {p2} as reading the same number of pages as {p1}. But {p2.he} read {d} more: work out {p2.his} pages first."}
+    ]
+  }
+]

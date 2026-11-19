@@ -57,6 +57,9 @@ def can_act(prof, sample):
 
 def ingest(skill, count, user=None):
     """Create ``count`` new samples for a skill, spread over its levels. Returns the new samples."""
+    from quiz import applications
+    if applications.is_app_skill(skill.slug):
+        return ingest_templates(skill, per_template=max(1, count), user=user)
     levels = sampling.levels_for(skill)
     known = set(QuestionSample.objects.filter(skill=skill).values_list('fingerprint', flat=True))
     created, attempts = [], 0
@@ -71,6 +74,34 @@ def ingest(skill, count, user=None):
         known.add(fp)
         created.append(_store(skill, level, seed, payload, fp, user))
     certification.cert_for(skill)
+    return created
+
+
+def ingest_templates(skill, per_template=3, template_ids=None, user=None):
+    """Applications: ``per_template`` new samples for every checked template of the skill's grade
+    (or only ``template_ids``). Each template is reviewed on its own samples (see
+    quiz.applications.live_ids), so every template gets the same number."""
+    from quiz import applications
+    grade = applications.SKILLS[skill.slug]
+    pool = applications.for_grade(grade)
+    if template_ids:
+        pool = [t for t in pool if t.id in set(template_ids)]
+    known = set(QuestionSample.objects.filter(skill=skill).values_list('fingerprint', flat=True))
+    created = []
+    for t in pool:
+        made, attempts = 0, 0
+        while made < per_template and attempts < per_template * 6:
+            attempts += 1
+            seed = sampling.new_seed()
+            payload = sampling.generate(skill.slug, t.level, seed, template=t.id)
+            fp = sampling.fingerprint(payload)
+            if fp in known:
+                continue
+            known.add(fp)
+            created.append(_store(skill, t.level, seed, payload, fp, user))
+            made += 1
+    certification.cert_for(skill)
+    applications.invalidate()
     return created
 
 
@@ -96,7 +127,8 @@ def refresh(sample):
     if sample.seed < 0:                   # a student report we could not reproduce: keep what the child saw
         return False
     try:
-        payload = sampling.generate(sample.skill.slug, sample.level, sample.seed)
+        payload = sampling.generate(sample.skill.slug, sample.level, sample.seed,
+                                    template=sampling.template_of(sample.payload))
     except KeyError:
         return False
     fp = sampling.fingerprint(payload)
@@ -171,6 +203,9 @@ def vote(sample, user, action, checklist=None, note=''):
     sample.reviewed_by, sample.reviewed_at = user, timezone.now()
     sample.save()
     AuditEntry.objects.create(sample=sample, user=user, action=action, note=note)
+    from quiz import applications
+    if applications.is_app_skill(sample.skill.slug):
+        applications.invalidate()          # a template may have just gone live (or been blocked)
     return certification.recompute(sample.skill)
 
 
@@ -231,7 +266,7 @@ def student_report(slug, level, seed, payload, user, reason, text=''):
     exact = None
     if seed is not None:
         try:
-            regenerated = sampling.generate(slug, level, int(seed))
+            regenerated = sampling.generate(slug, level, int(seed), template=sampling.template_of(payload))
             if _same_question(regenerated, payload):
                 exact = regenerated
         except Exception:

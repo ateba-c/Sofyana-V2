@@ -13,6 +13,7 @@ from django.utils import timezone
 from django.db.models import Sum
 from django.db.models import Count, Q
 from .models import QuizSet, Question, StudentSession, Student, ProblemInteraction, ParentProfile, ParentAssignment, AVATAR_SLUGS, AVATAR_EMOJIS
+from . import applications
 from .generators import GENERATORS, LEVEL_NAMES, generator_for
 from .taxonomy import topic_groups, topic_meta, skill_map, answer_type_for, available_grades
 from .answers import check_answer, infer_answer_type, input_spec
@@ -527,9 +528,13 @@ def scoreboard(request, quiz_id):
 # ---------- practice views ----------
 
 def _skill_locked(request, topic, lang):
-    """QA Studio gate: a skill that isn't certified yet shows a 'coming soon' page instead of questions."""
+    """QA Studio gate: a skill that isn't certified yet shows a 'coming soon' page instead of questions.
+    Applications have their own gate, always on: only stories a reviewer approved are served."""
     from qastudio.certification import is_skill_live
-    if is_skill_live(topic):
+    if applications.is_app_skill(topic):
+        if applications.has_live(topic):
+            return None
+    elif is_skill_live(topic):
         return None
     return render(request, 'quiz/skill_locked.html', {'lang': lang, 'topic_name': _topic_label(topic, lang)}, status=403)
 
@@ -645,8 +650,17 @@ def practice_next(request, topic):
     else:
         # Seeded, so the exact question can be regenerated later (student reports, QA).
         seed = _random.SystemRandom().randrange(1, 2 ** 31)
-        _random.seed(seed)
-        q = localize_problem(gen(level), lang)
+        if applications.is_app_skill(topic):
+            # pick the story first (unseeded), then draw it with the seed, so QA can redraw it from (template, seed)
+            try:
+                template = applications.pick_live(topic, level)
+            except applications.NoTemplate:
+                return render(request, 'quiz/skill_locked.html', {'lang': lang, 'topic_name': _topic_label(topic, lang)}, status=403)
+            _random.seed(seed)
+            q = localize_problem(gen(level, template=template), lang)
+        else:
+            _random.seed(seed)
+            q = localize_problem(gen(level), lang)
         q['seed'] = seed
     # Typed answer: explicit on the problem > editor-declared on the skill > inferred from the key.
     if q.get('q_type') == 'text_input':
@@ -762,8 +776,10 @@ def practice_check(request, topic):
 
     elif q_type == 'text_input' and not correct and answer:
         keys = q_data.get('correct_answers') or []
-        d = keys and diagnose(answer, keys[0],
-                              prompt_numbers(q_data.get(f'prompt_{lang}') or q_data.get('prompt_en', '')))
+        # a story template knows its classic mistakes exactly: check those before guessing
+        d = (applications.match_mistake(q_data, answer)
+             or (keys and diagnose(answer, keys[0],
+                                   prompt_numbers(q_data.get(f'prompt_{lang}') or q_data.get('prompt_en', '')))))
         if d:
             error_type = d['error_type']
             misconception_feedback = d[f'feedback_{lang}'] if lang == 'fr' else d['feedback_en']
@@ -819,7 +835,7 @@ def practice_check(request, topic):
         points_earned=stars_value if correct else 0,
         error_type=error_type,
         time_taken_seconds=time_taken,
-        item=q_data.get('fact', ''),
+        item=q_data.get('fact') or (q_data.get('template') or '')[:20],
     )
     for pa in ParentAssignment.objects.filter(student=request.user, topic_slug=topic, completed_at__isnull=True):
         pa.record_answer(correct, time_taken)

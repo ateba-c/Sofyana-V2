@@ -1,0 +1,137 @@
+[
+  {
+    "id": "mon-change-one",
+    "title": "Paying with a bill: the change",
+    "schema": "money-change",
+    "grades": [3, 4],
+    "level": "easy",
+    "skills": ["money-change", "subtract", "decimal-subtract"],
+    "people": ["p1"],
+    "pick": {
+      "item": [
+        {"fr": {"un": "un livre"}, "en": {"un": "a book"}},
+        {"fr": {"un": "un ballon"}, "en": {"un": "a ball"}},
+        {"fr": {"un": "une boîte de crayons"}, "en": {"un": "a box of pencils"}},
+        {"fr": {"un": "un casse-tête"}, "en": {"un": "a jigsaw puzzle"}},
+        {"fr": {"un": "une bande dessinée"}, "en": {"un": "a comic book"}}
+      ]
+    },
+    "params": {"price": {"money": [2.25, 9.75], "step": 0.25}, "bill": {"from": [10, 20], "kind": "money"}},
+    "let": {"change": "bill - price"},
+    "require": ["bill - price >= 0.5", "bill == 10 or price >= 6"],
+    "answer": {"value": "change", "type": "money", "unit": {"fr": "", "en": ""}},
+    "story": {
+      "fr": "{p1} achète {item.un} à {price}. {p1.Il} paie avec un billet de {bill}.",
+      "en": "{p1} buys {item.un} for {price}. {p1.He} pays with a {bill} bill."
+    },
+    "question": {
+      "fr": "Combien d’argent doit-on lui rendre ?",
+      "en": "How much change should {p1} get back?"
+    },
+    "hints": [
+      {"fr": "Combien faut-il ajouter à {price} pour arriver à {bill} ? Peux-tu d’abord aller jusqu’au dollar suivant ?",
+       "en": "How much do you add to {price} to get to {bill}? Can you first go up to the next whole dollar?"}
+    ],
+    "steps": [
+      {"fr": "Monnaie = billet − prix : {bill} − {price} = {change}", "en": "Change = bill − price: {bill} − {price} = {change}"}
+    ],
+    "mistakes": [
+      {"value": "bill + price", "error_type": "add_instead_of_subtract",
+       "fr": "Tu as additionné. La monnaie, c’est ce qui reste du billet une fois l’objet payé : on enlève le prix.",
+       "en": "You added. The change is what is left of the bill once the item is paid for: take the price away."}
+    ]
+  },
+  {
+    "id": "mon-several-items",
+    "title": "Buying several of the same item",
+    "schema": "rate",
+    "grades": [4, 5],
+    "level": "medium",
+    "skills": ["decimal-multiply", "g5-decimal-mult", "multiply-context"],
+    "people": ["p1"],
+    "pick": {
+      "item": [
+        {"fr": {"s": "cahier", "p": "cahiers", "chacun": "chacun"}, "en": {"s": "notebook", "p": "notebooks"}},
+        {"fr": {"s": "gomme à effacer", "p": "gommes à effacer", "chacun": "chacune"}, "en": {"s": "eraser", "p": "erasers"}},
+        {"fr": {"s": "jus", "p": "jus", "chacun": "chacun"}, "en": {"s": "juice box", "p": "juice boxes"}},
+        {"fr": {"s": "muffin", "p": "muffins", "chacun": "chacun"}, "en": {"s": "muffin", "p": "muffins"}}
+      ]
+    },
+    "params": {"n": [3, 8], "price": {"money": [0.75, 3.5], "step": 0.25}},
+    "let": {"total": "n * price"},
+    "require": ["price != floor(price)"],
+    "answer": {"value": "total", "type": "money", "unit": {"fr": "", "en": ""}},
+    "story": {
+      "fr": "{p1} achète {n#item} à {price} {item.chacun}.",
+      "en": "{p1} buys {n#item} at {price} each."
+    },
+    "question": {
+      "fr": "Combien paie-t-{p1.il} en tout ?",
+      "en": "How much does {p1.he} pay in all?"
+    },
+    "hints": [
+      {"fr": "Combien coûte un seul {item.s} ? Combien de fois faut-il payer ce prix ?",
+       "en": "How much does one {item.s} cost? How many times do you pay that price?"}
+    ],
+    "steps": [
+      {"fr": "{n} × {price} = {total}", "en": "{n} × {price} = {total}"}
+    ],
+    "mistakes": [
+      {"value": "n + price", "error_type": "add_instead_of_multiply",
+       "fr": "Tu as additionné le nombre d’objets et le prix. On paie {price} pour chacun des {n} : c’est une multiplication.",
+       "en": "You added the number of items and the price. You pay {price} for each of the {n}: that is a multiplication."}
+    ]
+  },
+  {
+    "id": "mon-shopping-change",
+    "title": "Two kinds of items, then the change",
+    "schema": "multi-step",
+    "grades": [5, 6],
+    "level": "hard",
+    "skills": ["g5-decimal-story", "decimal-multiply", "decimal-subtract", "money-change"],
+    "people": ["p1"],
+    "pick": {
+      "item": [
+        {"fr": {"s": "cahier", "p": "cahiers", "chacun": "chacun"}, "en": {"s": "notebook", "p": "notebooks"}},
+        {"fr": {"s": "crayon feutre", "p": "crayons feutres", "chacun": "chacun"}, "en": {"s": "marker", "p": "markers"}},
+        {"fr": {"s": "gomme à effacer", "p": "gommes à effacer", "chacun": "chacune"}, "en": {"s": "eraser", "p": "erasers"}}
+      ],
+      "other": [
+        {"fr": {"un": "un sac à dos"}, "en": {"un": "a backpack"}},
+        {"fr": {"un": "une boîte à lunch"}, "en": {"un": "a lunch box"}},
+        {"fr": {"un": "une calculatrice"}, "en": {"un": "a calculator"}}
+      ]
+    },
+    "params": {"n": [2, 5], "price": {"money": [1.25, 3.75], "step": 0.25}, "price2": {"money": [8.5, 24.95], "step": 0.05},
+               "bill": {"from": [20, 40, 50], "kind": "money"}},
+    "let": {"first": "n * price", "spent": "first + price2", "change": "bill - spent"},
+    "require": ["change >= 1", "change <= 25"],
+    "kinds": {"first": "money", "spent": "money"},
+    "answer": {"value": "change", "type": "money", "unit": {"fr": "", "en": ""}},
+    "story": {
+      "fr": "Pour la rentrée, {p1} achète {n#item} à {price} {item.chacun} et {other.un} à {price2}. {p1.Il} paie avec {bill}.",
+      "en": "For back to school, {p1} buys {n#item} at {price} each and {other.un} for {price2}. {p1.He} pays with {bill}."
+    },
+    "question": {
+      "fr": "Combien d’argent doit-on lui rendre ?",
+      "en": "How much change should {p1} get back?"
+    },
+    "hints": [
+      {"fr": "Combien coûtent les {n} {item.p} ensemble ? Combien {p1} dépense-t-{p1.il} en tout ? Que reste-t-il de {bill} ?",
+       "en": "How much do the {n} {item.p} cost together? How much does {p1} spend in all? What is left of {bill}?"}
+    ],
+    "steps": [
+      {"fr": "{item.p} : {n} × {price} = {first}", "en": "{item.p}: {n} × {price} = {first}"},
+      {"fr": "Total dépensé : {first} + {price2} = {spent}", "en": "Total spent: {first} + {price2} = {spent}"},
+      {"fr": "Monnaie : {bill} − {spent} = {change}", "en": "Change: {bill} − {spent} = {change}"}
+    ],
+    "mistakes": [
+      {"value": "spent", "error_type": "stopped_before_last_step",
+       "fr": "{spent}, c’est ce que {p1} dépense. La question demande la monnaie qu’on lui rend sur {bill}.",
+       "en": "{spent} is what {p1} spends. The question asks for the change from {bill}."},
+      {"value": "bill - price - price2", "error_type": "forgot_quantity",
+       "fr": "Tu as compté un seul {item.s}. {p1} en achète {n} : calcule d’abord {n} × {price}.",
+       "en": "You counted only one {item.s}. {p1} buys {n} of them: first work out {n} × {price}."}
+    ]
+  }
+]

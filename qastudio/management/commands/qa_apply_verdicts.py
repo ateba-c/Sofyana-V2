@@ -47,7 +47,7 @@ class Command(BaseCommand):
                 stats['skipped_unknown'] += 1
                 continue
             try:
-                payload = sampling.generate(v['slug'], v['level'], int(v['seed']))
+                payload = sampling.generate(v['slug'], v['level'], int(v['seed']), template=v.get('template'))
             except Exception:
                 stats['skipped_unknown'] += 1
                 continue

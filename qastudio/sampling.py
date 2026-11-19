@@ -33,16 +33,23 @@ def _jsonable(obj):
     return json.loads(json.dumps(obj, ensure_ascii=False, default=str))
 
 
-def generate(slug, level, seed):
+def generate(slug, level, seed, template=None):
+    """``template``: for an Applications skill, the story template the sample was drawn from.
+    It is part of the sample's identity, so adding or certifying other templates never
+    changes an existing sample."""
     gen = generator_for(slug, level) or GENERATORS.get(slug)
     if gen is None:
         raise KeyError(f'no generator for {slug}')
     state = random.getstate()
     try:
         random.seed(seed)
-        return _jsonable(gen(level))
+        return _jsonable(gen(level, template=template) if template else gen(level))
     finally:
         random.setstate(state)          # don't disturb anyone else's random stream
+
+
+def template_of(payload):
+    return (payload or {}).get('template') or None
 
 
 def fingerprint(payload):
