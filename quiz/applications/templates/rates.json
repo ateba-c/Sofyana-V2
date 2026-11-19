@@ -7,7 +7,7 @@
     "level": "medium",
     "skills": ["g6-rate-problem", "multiply", "divide"],
     "people": ["p1"],
-    "params": {"per": [8, 18], "h": [2, 4], "h2": [3, 7]},
+    "params": {"per": [8, 16], "h": [2, 4], "h2": [3, 5]},
     "let": {"d": "per * h", "unit": "d / h", "d2": "unit * h2"},
     "require": ["h2 != h", "h2 % h != 0"],
     "answer": {"value": "d2", "type": "integer", "unit": {"fr": "km", "en": "km"}},

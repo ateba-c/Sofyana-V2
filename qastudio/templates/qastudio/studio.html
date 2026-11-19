@@ -273,6 +273,36 @@
     </div>
   </div>
 
+  {# Applications: the story template behind this sample, its blind solve and its known mistakes #}
+  {% if app %}
+  <div class="rounded-xl border border-sky-200 bg-sky-50 p-3">
+    <div class="flex flex-wrap items-center justify-between gap-2">
+      <p class="text-xs font-black uppercase tracking-wider text-sky-800">📖 Histoire <span class="font-mono normal-case">{{ app.id }}</span></p>
+      <span class="chip {% if app.live %}bg-emerald-100 text-emerald-800{% else %}bg-white text-slate-600 ring-1 ring-slate-200{% endif %}"
+            title="Une histoire est montrée aux élèves quand {{ app.threshold }} de ses questions sont validées et aucune n'est rejetée ou signalée">
+        {% if app.live %}✓ en ligne{% else %}pas encore en ligne{% endif %} · {{ app.approved }}/{{ app.threshold }} validées{% if app.blocked %} · {{ app.blocked }} rejetée(s)/signalée(s){% endif %}</span>
+    </div>
+    <p class="mt-1 text-xs font-bold text-slate-700">{{ app.title }} — <span class="text-slate-500">{{ app.schema_label }} · {{ app.level }} · {{ app.grades|join:", " }}e année · compétences : {{ app.skills|join:", " }}</span></p>
+    {% if app.blind %}
+    <p class="mt-2 text-xs font-black {% if app.blind.verdict == 'clean' %}text-emerald-700{% elif app.blind.verdict == 'minor' %}text-amber-700{% else %}text-rose-700{% endif %}">
+      🧮 Résolution à l'aveugle (FR et EN, sans le corrigé) :
+      {% if app.blind.verdict == 'clean' %}concorde avec le corrigé.{% else %}{{ app.blind.summary }}{% endif %}</p>
+    {% if app.blind.solver.note %}<p class="text-[11px] font-bold text-slate-500">{{ app.blind.solver.note }}</p>{% endif %}
+    {% else %}
+    <p class="mt-2 text-xs font-bold text-slate-500">🧮 Pas encore résolue à l'aveugle.</p>
+    {% endif %}
+    {% if app.mistakes %}
+    <p class="mt-2 text-[11px] font-black uppercase tracking-wider text-slate-500">Erreurs prévues et ce que l'élève lira</p>
+    <ul class="mt-1 space-y-1">
+      {% for m in app.mistakes %}
+      <li class="text-xs font-bold text-slate-700"><span class="font-mono text-rose-700">{{ m.value }}</span> → {{ m.feedback_fr }}
+        <span class="block text-[11px] text-slate-500">EN : {{ m.feedback_en }}</span></li>
+      {% endfor %}
+    </ul>
+    {% endif %}
+  </div>
+  {% endif %}
+
   {# Automated lint findings #}
   {% if sample.lint %}
   <div class="rounded-xl border {% if sample.lint_errors %}border-rose-200 bg-rose-50{% else %}border-amber-200 bg-amber-50{% endif %} p-3">

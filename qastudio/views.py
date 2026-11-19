@@ -140,6 +140,7 @@ def studio(request, pk=None):
             'lint_by_criterion': {k: [f for f in sample.lint if f['criterion'] == k] for k, *_ in CRITERIA},
             'sample_qs': _qs(request, skill=request.GET.get('skill') or sample.skill.slug),
         })
+        ctx['app'] = services.application_info(sample)
         if ai_on:
             ai = ai_review.latest_review(sample)
             ctx.update({

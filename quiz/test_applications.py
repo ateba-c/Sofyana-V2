@@ -197,7 +197,7 @@ class LiveGateTests(TestCase):
 
     def test_ingest_pins_each_sample_to_its_template(self):
         samples = services.ingest_templates(self.skill, per_template=2)
-        ids = {t.id for t in applications.for_grade(3)}
+        ids = {t.id for t in applications.for_grade(3) if t.grades[0] == 3}
         self.assertEqual({s.payload['template'] for s in samples}, ids)
         for s in samples:                       # refresh regenerates the same problem from (template, seed)
             self.assertFalse(services.refresh(s))
@@ -244,3 +244,57 @@ class LiveGateTests(TestCase):
         s = services.student_report('applications-g3', 'easy', q['seed'], payload, self.kid, 'other')
         self.assertEqual(s.seed, q['seed'])
         self.assertEqual(s.payload['template'], 'cmp-collection-diff')
+
+
+class BlindSolveCommandTests(TestCase):
+    """apps_blind_pack exports only what the student sees; apps_blind_apply records the comparison."""
+
+    def test_pack_hides_the_key_and_apply_flags_a_disagreement(self):
+        import json
+        import os
+        import tempfile
+
+        from django.core.management import call_command
+
+        from qastudio.models import AIReview
+        applications.reload()
+        skill = Skill.objects.get(slug='applications-g3')
+        s = services.ingest_templates(skill, per_template=1, template_ids=['cmp-collection-diff'])[0]
+        with tempfile.TemporaryDirectory() as d:
+            pack, res = os.path.join(d, 'pack.json'), os.path.join(d, 'res.json')
+            call_command('apps_blind_pack', pack, stdout=open(os.devnull, 'w'))
+            items = json.load(open(pack, encoding='utf-8'))
+            self.assertEqual({i['id'] for i in items}, {f'{s.pk}:fr', f'{s.pk}:en'})
+            blob = json.dumps(items, ensure_ascii=False)
+            self.assertNotIn('Étape', blob)                       # no worked solution
+            self.assertNotIn('misconceptions', blob)
+            key = s.payload['correct_answers'][0]
+            json.dump([{'id': f'{s.pk}:fr', 'answer': key, 'confident': True, 'ambiguous': False},
+                       {'id': f'{s.pk}:en', 'answer': str(int(key) + 1), 'confident': True, 'ambiguous': False}],
+                      open(res, 'w', encoding='utf-8'))
+            call_command('apps_blind_apply', res, model='test', stdout=open(os.devnull, 'w'))
+            r = AIReview.objects.get(sample=s)
+            self.assertEqual(r.verdict, 'major')
+            self.assertEqual(r.solver['status'], 'mismatch')
+            self.assertEqual(r.fingerprint, s.fingerprint)
+            # already solved at this version: not exported again
+            call_command('apps_blind_pack', pack, stdout=open(os.devnull, 'w'))
+            self.assertEqual(json.load(open(pack, encoding='utf-8')), [])
+
+
+class StatsCommandTests(TestCase):
+    def test_flags_a_template_far_below_its_grade(self):
+        import io
+
+        from django.core.management import call_command
+        u = User.objects.create_user('k2', password='x')
+        for i in range(30):
+            ProblemInteraction.objects.create(user=u, topic='applications-g4', level='easy', is_correct=True, item='good-one')
+            ProblemInteraction.objects.create(user=u, topic='applications-g4', level='easy', is_correct=i < 3,
+                                              item='bad-one', error_type='' if i < 3 else 'remainder_ignored')
+        out = io.StringIO()
+        call_command('apps_stats', stdout=out)
+        lines = {l.split()[1] if l.strip().startswith('CHECK') else l.split()[0]: l for l in out.getvalue().splitlines() if 'attempts' in l and l.startswith('  ')}
+        self.assertIn('CHECK', lines['bad-one'])
+        self.assertNotIn('CHECK', lines['good-one'])
+        self.assertIn('remainder_ignored x27', lines['bad-one'])

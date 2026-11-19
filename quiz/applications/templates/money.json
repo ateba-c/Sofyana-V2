@@ -93,7 +93,7 @@
     "pick": {
       "item": [
         {"fr": {"s": "cahier", "p": "cahiers", "chacun": "chacun"}, "en": {"s": "notebook", "p": "notebooks"}},
-        {"fr": {"s": "crayon feutre", "p": "crayons feutres", "chacun": "chacun"}, "en": {"s": "marker", "p": "markers"}},
+        {"fr": {"s": "crayon-feutre", "p": "crayons-feutres", "chacun": "chacun"}, "en": {"s": "marker", "p": "markers"}},
         {"fr": {"s": "gomme à effacer", "p": "gommes à effacer", "chacun": "chacune"}, "en": {"s": "eraser", "p": "erasers"}}
       ],
       "other": [
@@ -102,15 +102,15 @@
         {"fr": {"un": "une calculatrice"}, "en": {"un": "a calculator"}}
       ]
     },
-    "params": {"n": [2, 5], "price": {"money": [1.25, 3.75], "step": 0.25}, "price2": {"money": [8.5, 24.95], "step": 0.05},
-               "bill": {"from": [20, 40, 50], "kind": "money"}},
+    "params": {"n": [2, 5], "price": {"money": [1.25, 3.75], "step": 0.25}, "price2": {"money": [14.95, 29.95], "step": 0.05},
+               "bill": {"from": [40, 50], "kind": "money"}},
     "let": {"first": "n * price", "spent": "first + price2", "change": "bill - spent"},
     "require": ["change >= 1", "change <= 25"],
     "kinds": {"first": "money", "spent": "money"},
     "answer": {"value": "change", "type": "money", "unit": {"fr": "", "en": ""}},
     "story": {
       "fr": "Pour la rentrée, {p1} achète {n#item} à {price} {item.chacun} et {other.un} à {price2}. {p1.Il} paie avec {bill}.",
-      "en": "For back to school, {p1} buys {n#item} at {price} each and {other.un} for {price2}. {p1.He} pays with {bill}."
+      "en": "To get ready for school, {p1} buys {n#item} at {price} each and {other.un} for {price2}. {p1.He} pays with {bill}."
     },
     "question": {
       "fr": "Combien d’argent doit-on lui rendre ?",

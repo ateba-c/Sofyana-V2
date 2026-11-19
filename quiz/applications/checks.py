@@ -258,7 +258,7 @@ def sample_check(t, n=300, seed=1):
             found.append(_f('warn', 'variety', f'only {len(prompts)} different problems in {n} draws'))
         for err, c in collide.items():
             if c > n * 0.5:
-                found.append(_f('warn', 'mistakes', f'mistake « {err} » gives the right answer (so is skipped) in {c}/{n} draws'))
+                found.append(_f('warn', 'mistakes', f'mistake « {err} » is skipped in {c}/{n} draws (same value as the answer or as an earlier mistake)'))
         for msg, c in lint_errors.most_common(5):
             found.append(_f('error', 'lint', f'{msg} ({c}×)'))
     finally:

@@ -78,14 +78,15 @@ def ingest(skill, count, user=None):
 
 
 def ingest_templates(skill, per_template=3, template_ids=None, user=None):
-    """Applications: ``per_template`` new samples for every checked template of the skill's grade
-    (or only ``template_ids``). Each template is reviewed on its own samples (see
-    quiz.applications.live_ids), so every template gets the same number."""
+    """Applications: ``per_template`` new samples for every checked template whose *home* grade
+    (its first grade) is the skill's grade, or only ``template_ids``. A template is reviewed once,
+    on its own samples, and its approval counts for every grade it serves (quiz.applications.live_ids)."""
     from quiz import applications
     grade = applications.SKILLS[skill.slug]
-    pool = applications.for_grade(grade)
     if template_ids:
-        pool = [t for t in pool if t.id in set(template_ids)]
+        pool = [t for t in applications.for_grade(grade) if t.id in set(template_ids)]
+    else:
+        pool = [t for t in applications.for_grade(grade) if t.grades[0] == grade]
     known = set(QuestionSample.objects.filter(skill=skill).values_list('fingerprint', flat=True))
     created = []
     for t in pool:
@@ -417,4 +418,36 @@ def export_item(sample, lang='fr'):
              'timestamp': a.created_at.isoformat(), 'action': a.action, 'note': a.note}
             for a in sample.audit.all()
         ],
+    }
+
+
+# ── Applications ──────────────────────────────────────────────────────────────
+
+def application_info(sample):
+    """What a reviewer needs to judge a story sample: its template, live status, blind solve, mistakes."""
+    from quiz import applications
+    from quiz.applications import engine
+
+    from .models import AIReview
+    tid = (sample.payload or {}).get('template')
+    if not applications.is_app_skill(sample.skill.slug) or not tid:
+        return None
+    t = applications.templates().get(tid)
+    rows = QuestionSample.objects.filter(skill__slug__in=list(applications.SKILLS), stale=False,
+                                         payload__template=tid).values_list('status', flat=True)
+    approved = sum(1 for s in rows if s == QuestionSample.APPROVED)
+    blocked = sum(1 for s in rows if s in (QuestionSample.REJECTED, QuestionSample.FLAGGED))
+    blind = (AIReview.objects.filter(sample=sample, fingerprint=sample.fingerprint, model__startswith='blind:')
+             .order_by('-created_at', '-id').first())
+    return {
+        'id': tid,
+        'title': t.title if t else '(modèle supprimé)',
+        'schema_label': engine.SCHEMAS.get(t.schema, t.schema) if t else '',
+        'level': t.level if t else sample.level,
+        'grades': t.grades if t else [],
+        'skills': t.skills if t else [],
+        'approved': approved, 'blocked': blocked, 'threshold': applications.threshold(),
+        'live': tid in applications.live_ids(),
+        'mistakes': sample.payload.get('misconceptions') or [],
+        'blind': blind,
     }

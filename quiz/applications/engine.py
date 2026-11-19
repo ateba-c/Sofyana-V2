@@ -38,20 +38,20 @@ ANSWER_TYPES = ('integer', 'decimal', 'money', 'fraction')
 # Problem structures (the classic word-problem classification). A template names one;
 # it is what ties a story to the maths it practises.
 SCHEMAS = {
-    'join':              'Add to: start + change = result (unknown in any position)',
-    'separate':          'Take from: start − change = result (unknown in any position)',
-    'part-whole':        'Two parts make a whole',
-    'compare':           'Compare two quantities: difference, bigger or smaller unknown',
-    'equal-groups':      'n groups of k: product, group size (sharing) or number of groups (grouping)',
-    'division-remainder': 'Division where the remainder must be interpreted (round up, round down, leftover)',
-    'times-as-many':     'Multiplicative comparison: k times as many / as much',
-    'rate':              'Unit price or unit rate: per item, per hour, per km',
-    'money-change':      'Paying and getting change back',
-    'fraction-of':       'A fraction of a quantity',
-    'percent-of':        'A percentage of a quantity',
-    'measure':           'Lengths, masses, capacities, durations in context (with conversions)',
-    'area-perimeter':    'Area or perimeter of a real object',
-    'multi-step':        'Two or more of the above chained',
+    'join':              'Ajout : départ + ajout = résultat (inconnue à n’importe quelle place)',
+    'separate':          'Retrait : départ − retrait = résultat (inconnue à n’importe quelle place)',
+    'part-whole':        'Partie-tout : deux parties forment un tout',
+    'compare':           'Comparaison : écart, plus grand ou plus petit inconnu',
+    'equal-groups':      'Groupes égaux : produit, partage (taille des groupes) ou groupement (nombre de groupes)',
+    'division-remainder': 'Division avec reste à interpréter (arrondir au-dessus, au-dessous, ce qui reste)',
+    'times-as-many':     'Comparaison multiplicative : k fois plus',
+    'rate':              'Taux ou prix unitaire : par objet, par heure, par km',
+    'money-change':      'Payer et rendre la monnaie',
+    'fraction-of':       'Fraction d’une quantité',
+    'percent-of':        'Pourcentage d’une quantité',
+    'measure':           'Mesures en contexte (longueurs, masses, capacités, durées, conversions)',
+    'area-perimeter':    'Aire ou périmètre d’un objet réel',
+    'multi-step':        'Plusieurs étapes enchaînées',
 }
 
 _SLOT = re.compile(r'\{([^{}]+)\}')

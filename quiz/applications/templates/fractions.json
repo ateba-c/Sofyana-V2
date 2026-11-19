@@ -100,23 +100,23 @@
     "people": ["p1"],
     "pick": {
       "ing": [
-        {"fr": {"s": "tasse de sucre", "p": "tasses de sucre"}, "en": {"s": "cup of sugar", "p": "cups of sugar"}},
-        {"fr": {"s": "tasse de lait", "p": "tasses de lait"}, "en": {"s": "cup of milk", "p": "cups of milk"}},
-        {"fr": {"s": "tasse de farine", "p": "tasses de farine"}, "en": {"s": "cup of flour", "p": "cups of flour"}}
+        {"fr": {"s": "tasse de sucre", "p": "tasses de sucre", "q": "Combien de tasses de sucre"}, "en": {"s": "cup of sugar", "p": "cups of sugar", "q": "How many cups of sugar"}},
+        {"fr": {"s": "tasse de lait", "p": "tasses de lait", "q": "Combien de tasses de lait"}, "en": {"s": "cup of milk", "p": "cups of milk", "q": "How many cups of milk"}},
+        {"fr": {"s": "tasse de pépites de chocolat", "p": "tasses de pépites de chocolat", "q": "Combien de tasses de pépites de chocolat"}, "en": {"s": "cup of chocolate chips", "p": "cups of chocolate chips", "q": "How many cups of chocolate chips"}}
       ]
     },
-    "params": {"den": {"from": [2, 3, 4, 8]}, "num": [1, 7], "n": [2, 6]},
+    "params": {"den": {"from": [2, 3, 4]}, "num": [1, 3], "n": [2, 6]},
     "let": {"fr": "num / den", "need": "n * fr", "top": "n * num"},
     "require": ["num < den", "gcd(num, den) == 1", "top > den"],
     "kinds": {"fr": "fraction", "need": "fraction"},
     "answer": {"value": "need", "type": "fraction", "unit": {"fr": "{answer|ing}", "en": "{answer|ing}"}},
     "story": {
-      "fr": "Une recette de galettes demande {fr:frac} {ing.s}. Pour une fête, {p1} prépare la recette {n} fois.",
+      "fr": "Une recette de biscuits demande {fr:frac} de {ing.s}. Pour une fête, {p1} prépare la recette {n} fois.",
       "en": "A cookie recipe calls for {fr:frac} {ing.s}. For a party, {p1} makes the recipe {n} times."
     },
     "question": {
-      "fr": "Quelle quantité lui faut-il en tout ?",
-      "en": "How much does {p1.he} need in all?"
+      "fr": "{ing.q} lui faut-il en tout ?",
+      "en": "{ing.q} does {p1.he} need in all?"
     },
     "hints": [
       {"fr": "Combien de fois prends-tu {fr:frac} ? Quand on additionne des fractions de même dénominateur, qu’est-ce qui change : le numérateur ou le dénominateur ?",
