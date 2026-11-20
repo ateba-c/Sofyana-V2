@@ -268,9 +268,9 @@
     "people": ["p1", "p2"],
     "pick": {
       "food": [
-        {"fr": {"of": "d’une pizza", "de": "de la pizza"}, "en": {"of": "of a pizza", "de": "of the pizza"}},
-        {"fr": {"of": "d’un gâteau", "de": "du gâteau"}, "en": {"of": "of a cake", "de": "of the cake"}},
-        {"fr": {"of": "d’une tarte aux pommes", "de": "de la tarte"}, "en": {"of": "of an apple pie", "de": "of the pie"}}
+        {"fr": {"un": "une pizza", "de": "de la pizza"}, "en": {"un": "a pizza", "de": "of the pizza"}},
+        {"fr": {"un": "un gâteau", "de": "du gâteau"}, "en": {"un": "a cake", "de": "of the cake"}},
+        {"fr": {"un": "une tarte aux pommes", "de": "de la tarte"}, "en": {"un": "an apple pie", "de": "of the pie"}}
       ]
     },
     "params": {"b": {"from": [2, 3, 4, 5, 6, 8, 10, 12]}, "d": {"from": [2, 3, 4, 5, 6, 8, 10, 12]}, "a": [1, 11], "c": [1, 11]},
@@ -281,8 +281,8 @@
     "kinds": {"f1": "fraction", "f2": "fraction", "eaten": "fraction", "left": "fraction"},
     "answer": {"value": "left", "type": "fraction", "unit": {"fr": "{food.de}", "en": "{food.de}"}},
     "story": {
-      "fr": "{p1} mange {f1:frac} {food.of}. {p2} en mange {f2:frac}.",
-      "en": "{p1} eats {f1:frac} {food.of}. {p2} eats {f2:frac} of it."
+      "fr": "{p1} et {p2} partagent {food.un}. {p1} mange {f1:frac} {food.de} et {p2} mange {f2:frac} {food.de}.",
+      "en": "{p1} and {p2} share {food.un}. {p1} eats {f1:frac} {food.de} and {p2} eats {f2:frac} {food.de}."
     },
     "question": {
       "fr": "Quelle fraction {food.de} reste-t-il ?",

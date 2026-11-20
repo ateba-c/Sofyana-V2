@@ -46,7 +46,7 @@
     "pick": {
       "item": [
         {"fr": {"un": "un jeu vidéo", "le": "le jeu"}, "en": {"un": "a video game", "le": "the game"}},
-        {"fr": {"un": "une paire de patins", "le": "la paire de patins"}, "en": {"un": "a pair of skates", "le": "the skates"}},
+        {"fr": {"un": "une paire de patins", "le": "la paire de patins"}, "en": {"un": "a pair of skates", "le": "the pair of skates"}},
         {"fr": {"un": "un chandail", "le": "le chandail"}, "en": {"un": "a sweater", "le": "the sweater"}},
         {"fr": {"un": "un casque de vélo", "le": "le casque"}, "en": {"un": "a bike helmet", "le": "the helmet"}}
       ]
