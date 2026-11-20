@@ -325,15 +325,32 @@ def index(request):
 
     is_guest = not request.user.is_authenticated
     template = 'quiz/index_landing.html' if is_guest else 'quiz/index.html'
+    topic_groups_ = _topic_card_groups(student, grade_filter=grade_filter)
+
+    # slug -> {name_fr, name_en, icon, grade, accuracy…}: one lookup instead of template loops
+    lookup = {t['slug']: {**t, 'icon': g['icon'], 'grade': g.get('grade')}
+              for g in _topic_card_groups(student) for t in g['topics']}
+    for a in parent_assignments:
+        a.topic_info = lookup.get(a.topic_slug)
+    recent_cards = [lookup[s] for s in recent_topics if s in lookup]
+
+    # The home panel's tabs: homework, the whole catalogue of the chosen grade, recent skills.
+    open_assignments = sum(1 for a in parent_assignments if not a.completed_at)
+    tab = request.GET.get('tab')
+    if tab not in ('parent', 'all', 'recent') or (tab == 'parent' and not parent_assignments):
+        tab = 'parent' if open_assignments else 'all'
     return render(request, template, {
         'quizsets':           quizsets,
         'lang':               lang,
-        'topic_groups':       _topic_card_groups(student, grade_filter=grade_filter),
-        'all_topic_groups':   _topic_card_groups(student),   # unfiltered, for sidebar lookups
+        'topic_groups':       topic_groups_,
+        'skill_count':        sum(len(g['topics']) for g in topic_groups_),
         'recent_count':       recent_count,
         'is_guest':           is_guest,
         'parent_assignments': parent_assignments,
+        'open_assignments':   open_assignments,
         'recent_topics':      recent_topics,
+        'recent_cards':       recent_cards,
+        'home_tab':           tab,
         'student_level':      level,
         'grade_filter':       grade_filter,
         'available_grades':   available_grades(),
