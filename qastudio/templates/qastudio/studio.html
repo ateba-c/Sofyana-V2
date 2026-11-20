@@ -279,8 +279,8 @@
     <div class="flex flex-wrap items-center justify-between gap-2">
       <p class="text-xs font-black uppercase tracking-wider text-sky-800">📖 Histoire <span class="font-mono normal-case">{{ app.id }}</span></p>
       <span class="chip {% if app.live %}bg-emerald-100 text-emerald-800{% else %}bg-white text-slate-600 ring-1 ring-slate-200{% endif %}"
-            title="Une histoire est montrée aux élèves quand {{ app.threshold }} de ses questions sont validées et aucune n'est rejetée ou signalée">
-        {% if app.live %}✓ en ligne{% else %}pas encore en ligne{% endif %} · {{ app.approved }}/{{ app.threshold }} validées{% if app.blocked %} · {{ app.blocked }} rejetée(s)/signalée(s){% endif %}</span>
+            title="Une histoire est montrée aux élèves quand {{ app.threshold }} de ses questions passent (validées par vous{% if app.ai_approval %} ou résolues à l'aveugle sans problème par l'IA{% endif %}) et qu'aucune n'est rejetée, signalée ou contredite par la résolution à l'aveugle. Rejeter une question met l'histoire hors ligne.">
+        {% if app.live %}✓ en ligne{% else %}pas encore en ligne{% endif %} · {{ app.approved }} validée(s){% if app.ai_approval %} + {{ app.ai_clean }} IA{% endif %} / {{ app.threshold }}{% if app.blocked %} · bloquée{% endif %}</span>
     </div>
     <p class="mt-1 text-xs font-bold text-slate-700">{{ app.title }} — <span class="text-slate-500">{{ app.schema_label }} · {{ app.level }} · {{ app.grades|join:", " }}e année · compétences : {{ app.skills|join:", " }}</span></p>
     {% if app.blind %}

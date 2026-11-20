@@ -222,6 +222,50 @@ class LiveGateTests(TestCase):
         self.assertFalse(applications.has_live('applications-g3'))
         self.assertTrue(samples)
 
+    def _blind(self, sample, verdict):
+        from qastudio.models import AIReview
+        AIReview.objects.create(sample=sample, fingerprint=sample.fingerprint, model='blind:test',
+                                verdict=verdict, criteria={}, solver={})
+        applications.invalidate()
+        taxonomy.invalidate()
+
+    def test_clean_blind_solves_put_a_template_live(self):
+        samples = services.ingest_templates(self.skill, per_template=applications.threshold(),
+                                            template_ids=['cmp-collection-diff'])
+        for s in samples[:-1]:
+            self._blind(s, 'clean')
+        self.assertFalse(applications.has_live('applications-g3'))
+        self._blind(samples[-1], 'clean')
+        self.assertTrue(applications.has_live('applications-g3'))
+        self.assertTrue(self._listed())
+        with self.settings(APPLICATIONS_AI_APPROVAL=False):
+            applications.invalidate()
+            self.assertFalse(applications.has_live('applications-g3'))
+
+    def test_a_major_blind_solve_or_a_human_rejection_blocks(self):
+        samples = services.ingest_templates(self.skill, per_template=applications.threshold() + 1,
+                                            template_ids=['cmp-collection-diff'])
+        for s in samples[:-1]:
+            self._blind(s, 'clean')
+        self.assertTrue(applications.has_live('applications-g3'))
+        self._blind(samples[-1], 'major')
+        self.assertFalse(applications.has_live('applications-g3'))
+        self._blind(samples[-1], 'clean')       # a later clean solve of the same text replaces it
+        self.assertTrue(applications.has_live('applications-g3'))
+        services.vote(samples[0], self.master, services.REJECT, note='ambiguous')
+        applications.invalidate()
+        self.assertFalse(applications.has_live('applications-g3'))
+
+    def test_a_blind_solve_of_an_older_text_does_not_count(self):
+        samples = services.ingest_templates(self.skill, per_template=applications.threshold(),
+                                            template_ids=['cmp-collection-diff'])
+        for s in samples:
+            self._blind(s, 'clean')
+        samples[0].fingerprint = 'changed'
+        samples[0].save()
+        applications.invalidate()
+        self.assertFalse(applications.has_live('applications-g3'))
+
     def test_known_mistake_gets_the_template_feedback_and_template_is_recorded(self):
         self._approve('cmp-collection-diff')
         self.client.get('/practice/applications-g3/next/?lang=fr&level=easy')

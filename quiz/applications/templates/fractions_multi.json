@@ -1,0 +1,313 @@
+[
+  {
+    "id": "frc-two-gifts-same",
+    "title": "Two gifts, same denominator: how many are left",
+    "schema": "fraction-of",
+    "grades": [5, 6],
+    "level": "medium",
+    "skills": ["g5-fraction-meanings", "fraction-collection", "fraction-add"],
+    "people": ["p1", "p2", "p3"],
+    "pick": {
+      "item": [
+        {"fr": {"s": "bille", "p": "billes", "dp": "de billes"}, "en": {"s": "marble", "p": "marbles"}},
+        {"fr": {"s": "carte de hockey", "p": "cartes de hockey", "dp": "de cartes de hockey"}, "en": {"s": "hockey card", "p": "hockey cards"}},
+        {"fr": {"s": "autocollant", "p": "autocollants", "dp": "d’autocollants"}, "en": {"s": "sticker", "p": "stickers"}}
+      ]
+    },
+    "params": {"b": {"from": [5, 6, 8, 10, 12]}, "a": [1, 11], "c": [1, 11], "m": [2, 8]},
+    "let": {"f1": "a / b", "f2": "c / b", "tot": "b * m", "g1": "tot * f1", "g2": "tot * f2", "out": "g1 + g2", "left": "tot - out"},
+    "require": ["a != c", "a + c < b", "gcd(a, b) == 1", "gcd(c, b) == 1", "tot >= 15", "tot <= 96"],
+    "kinds": {"f1": "fraction", "f2": "fraction"},
+    "answer": {"value": "left", "type": "integer", "unit": {"fr": "{answer|item}", "en": "{answer|item}"}},
+    "story": {
+      "fr": "{p1} a {tot#item}. {p1.Il} en donne {f1:frac} à {p2} et {f2:frac} à {p3}.",
+      "en": "{p1} has {tot#item}. {p1.He} gives {f1:frac} of them to {p2} and {f2:frac} of them to {p3}."
+    },
+    "question": {
+      "fr": "Combien {item.dp} reste-t-il à {p1} ?",
+      "en": "How many {item.p} does {p1} have left?"
+    },
+    "hints": [
+      {"fr": "Combien {item.dp} y a-t-il dans 1/{b} de la collection ? Combien {p1} en donne-t-{p1.il} à {p2}, puis à {p3} ?",
+       "en": "How many {item.p} are in 1/{b} of the collection? How many does {p1} give to {p2}, and to {p3}?"}
+    ],
+    "steps": [
+      {"fr": "1/{b} de {tot} : {tot} ÷ {b} = {m}", "en": "1/{b} of {tot}: {tot} ÷ {b} = {m}"},
+      {"fr": "À {p2} : {a} × {m} = {g1} ; à {p3} : {c} × {m} = {g2}", "en": "To {p2}: {a} × {m} = {g1}; to {p3}: {c} × {m} = {g2}"},
+      {"fr": "Donnés en tout : {g1} + {g2} = {out}", "en": "Given away in all: {g1} + {g2} = {out}"},
+      {"fr": "Il reste : {tot} − {out} = {left}", "en": "Left: {tot} − {out} = {left}"}
+    ],
+    "mistakes": [
+      {"value": "out", "error_type": "part_given_not_left",
+       "fr": "{out}, c’est ce que {p1} donne en tout. La question demande ce qui lui reste.",
+       "en": "{out} is how many {p1} gives away in all. The question asks how many are left."},
+      {"value": "tot - g1", "error_type": "forgot_second_part",
+       "fr": "Tu as oublié ce que {p1} donne à {p3} ({f2:frac} de la collection).",
+       "en": "You forgot what {p1} gives to {p3} ({f2:frac} of the collection)."},
+      {"value": "tot - g2", "error_type": "forgot_second_part",
+       "fr": "Tu as oublié ce que {p1} donne à {p2} ({f1:frac} de la collection).",
+       "en": "You forgot what {p1} gives to {p2} ({f1:frac} of the collection)."}
+    ]
+  },
+  {
+    "id": "frc-two-gifts",
+    "title": "Two gifts, different fractions of the same collection: how many are left",
+    "schema": "fraction-of",
+    "grades": [5, 6],
+    "level": "hard",
+    "skills": ["g5-fraction-meanings", "fraction-collection", "fraction-add"],
+    "people": ["p1", "p2", "p3"],
+    "pick": {
+      "item": [
+        {"fr": {"s": "bille", "p": "billes", "dp": "de billes"}, "en": {"s": "marble", "p": "marbles"}},
+        {"fr": {"s": "carte de hockey", "p": "cartes de hockey", "dp": "de cartes de hockey"}, "en": {"s": "hockey card", "p": "hockey cards"}},
+        {"fr": {"s": "autocollant", "p": "autocollants", "dp": "d’autocollants"}, "en": {"s": "sticker", "p": "stickers"}}
+      ]
+    },
+    "params": {"b": {"from": [2, 3, 4, 5, 6, 8, 10]}, "d": {"from": [2, 3, 4, 5, 6, 8, 10]}, "a": [1, 9], "c": [1, 9], "m": [1, 6]},
+    "let": {"f1": "a / b", "f2": "c / d", "tot": "lcm(b, d) * m", "u1": "tot / b", "u2": "tot / d",
+            "g1": "tot * f1", "g2": "tot * f2", "out": "g1 + g2", "left": "tot - out"},
+    "require": ["a < b", "c < d", "b != d", "a != c", "gcd(a, b) == 1", "gcd(c, d) == 1",
+                "left >= 1", "tot >= 12", "tot <= 120"],
+    "kinds": {"f1": "fraction", "f2": "fraction"},
+    "answer": {"value": "left", "type": "integer", "unit": {"fr": "{answer|item}", "en": "{answer|item}"}},
+    "story": {
+      "fr": "{p1} a {tot#item}. {p1.Il} en donne {f1:frac} à {p2} et {f2:frac} à {p3}.",
+      "en": "{p1} has {tot#item}. {p1.He} gives {f1:frac} of them to {p2} and {f2:frac} of them to {p3}."
+    },
+    "question": {
+      "fr": "Combien {item.dp} reste-t-il à {p1} ?",
+      "en": "How many {item.p} does {p1} have left?"
+    },
+    "hints": [
+      {"fr": "Les deux fractions sont des parts de toute la collection de {tot}. Combien {item.dp} {p1} donne-t-{p1.il} à {p2} ? Et à {p3} ?",
+       "en": "Both fractions are parts of the whole collection of {tot}. How many {item.p} does {p1} give to {p2}? And to {p3}?"}
+    ],
+    "steps": [
+      {"fr": "À {p2} : {tot} ÷ {b} = {u1}", "en": "To {p2}: {tot} ÷ {b} = {u1}", "when": "a == 1"},
+      {"fr": "À {p2} : {tot} ÷ {b} = {u1}, puis {a} × {u1} = {g1}", "en": "To {p2}: {tot} ÷ {b} = {u1}, then {a} × {u1} = {g1}", "when": "a > 1"},
+      {"fr": "À {p3} : {tot} ÷ {d} = {u2}", "en": "To {p3}: {tot} ÷ {d} = {u2}", "when": "c == 1"},
+      {"fr": "À {p3} : {tot} ÷ {d} = {u2}, puis {c} × {u2} = {g2}", "en": "To {p3}: {tot} ÷ {d} = {u2}, then {c} × {u2} = {g2}", "when": "c > 1"},
+      {"fr": "Donnés en tout : {g1} + {g2} = {out}", "en": "Given away in all: {g1} + {g2} = {out}"},
+      {"fr": "Il reste : {tot} − {out} = {left}", "en": "Left: {tot} − {out} = {left}"}
+    ],
+    "mistakes": [
+      {"value": "out", "error_type": "part_given_not_left",
+       "fr": "{out}, c’est ce que {p1} donne en tout. La question demande ce qui lui reste.",
+       "en": "{out} is how many {p1} gives away in all. The question asks how many are left."},
+      {"value": "tot - g1", "error_type": "forgot_second_part",
+       "fr": "Tu as oublié ce que {p1} donne à {p3} ({f2:frac} de {tot}).",
+       "en": "You forgot what {p1} gives to {p3} ({f2:frac} of {tot})."},
+      {"value": "tot - g2", "error_type": "forgot_second_part",
+       "fr": "Tu as oublié ce que {p1} donne à {p2} ({f1:frac} de {tot}).",
+       "en": "You forgot what {p1} gives to {p2} ({f1:frac} of {tot})."}
+    ]
+  },
+  {
+    "id": "frc-part-of-rest",
+    "title": "A fraction, then a fraction of what is left",
+    "schema": "multi-step",
+    "grades": [6],
+    "level": "hard",
+    "skills": ["fraction-collection", "g6-whole-times-fraction"],
+    "people": ["p1", "p2", "p3"],
+    "pick": {
+      "item": [
+        {"fr": {"s": "bille", "p": "billes", "dp": "de billes"}, "en": {"s": "marble", "p": "marbles"}},
+        {"fr": {"s": "carte de hockey", "p": "cartes de hockey", "dp": "de cartes de hockey"}, "en": {"s": "hockey card", "p": "hockey cards"}},
+        {"fr": {"s": "autocollant", "p": "autocollants", "dp": "d’autocollants"}, "en": {"s": "sticker", "p": "stickers"}}
+      ]
+    },
+    "params": {"b": {"from": [2, 3, 4, 5, 6, 8]}, "d": {"from": [2, 3, 4, 5, 6, 8]}, "a": [1, 7], "c": [1, 7], "k": [2, 30]},
+    "let": {"f1": "a / b", "f2": "c / d", "tot": "b * k", "g1": "tot * f1", "rest": "tot - g1",
+            "u2": "rest / d", "g2": "rest * f2", "left": "rest - g2", "wrong": "tot * f2"},
+    "require": ["a < b", "c < d", "b != d", "a != c", "gcd(a, b) == 1", "gcd(c, d) == 1",
+                "rest % d == 0", "tot % d == 0", "left >= 1", "tot >= 12", "tot <= 100"],
+    "kinds": {"f1": "fraction", "f2": "fraction"},
+    "answer": {"value": "left", "type": "integer", "unit": {"fr": "{answer|item}", "en": "{answer|item}"}},
+    "story": {
+      "fr": "{p1} a {tot#item}. {p1.Il} en donne {f1:frac} à {p2}. Ensuite, {p1.il} donne à {p3} {f2:frac} des {item.p} qui lui restent.",
+      "en": "{p1} has {tot#item}. {p1.He} gives {f1:frac} of them to {p2}. Then {p1.he} gives {p3} {f2:frac} of the {item.p} {p1.he} still has."
+    },
+    "question": {
+      "fr": "Combien {item.dp} {p1} a-t-{p1.il} à la fin ?",
+      "en": "How many {item.p} does {p1} have at the end?"
+    },
+    "hints": [
+      {"fr": "Combien {item.dp} {p1} donne-t-{p1.il} à {p2}, et combien lui en reste-t-il ?",
+       "en": "How many {item.p} does {p1} give to {p2}, and how many are left?"},
+      {"fr": "La deuxième fraction est une part de ce qui reste, pas de toute la collection : de quel nombre prends-tu {f2:frac} ?",
+       "en": "The second fraction is a part of what is left, not of the whole collection: which number do you take {f2:frac} of?"}
+    ],
+    "steps": [
+      {"fr": "À {p2} : {tot} ÷ {b} = {g1}", "en": "To {p2}: {tot} ÷ {b} = {g1}", "when": "a == 1"},
+      {"fr": "À {p2} : {tot} ÷ {b} = {k}, puis {a} × {k} = {g1}", "en": "To {p2}: {tot} ÷ {b} = {k}, then {a} × {k} = {g1}", "when": "a > 1"},
+      {"fr": "Il en reste : {tot} − {g1} = {rest}", "en": "Still has: {tot} − {g1} = {rest}"},
+      {"fr": "À {p3} : {rest} ÷ {d} = {g2}", "en": "To {p3}: {rest} ÷ {d} = {g2}", "when": "c == 1"},
+      {"fr": "À {p3} : {rest} ÷ {d} = {u2}, puis {c} × {u2} = {g2}", "en": "To {p3}: {rest} ÷ {d} = {u2}, then {c} × {u2} = {g2}", "when": "c > 1"},
+      {"fr": "À la fin : {rest} − {g2} = {left}", "en": "At the end: {rest} − {g2} = {left}"}
+    ],
+    "mistakes": [
+      {"value": "rest", "error_type": "forgot_second_part",
+       "fr": "{rest}, c’est ce qui reste après le cadeau à {p2}. Il faut encore enlever ce que {p1} donne à {p3}.",
+       "en": "{rest} is what is left after the gift to {p2}. You still have to take away what {p1} gives to {p3}."},
+      {"value": "rest - wrong if wrong == floor(wrong) else -1", "error_type": "fraction_of_whole_not_rest",
+       "fr": "Tu as pris {f2:frac} de toute la collection ({tot}). {p1} donne {f2:frac} de ce qui lui reste, c’est-à-dire de {rest}.",
+       "en": "You took {f2:frac} of the whole collection ({tot}). {p1} gives {f2:frac} of what is left, that is of {rest}."},
+      {"value": "g2", "error_type": "part_given_not_left",
+       "fr": "{g2}, c’est ce que {p1} donne à {p3}. La question demande ce qui reste à {p1} à la fin.",
+       "en": "{g2} is what {p1} gives to {p3}. The question asks what {p1} has at the end."}
+    ]
+  },
+  {
+    "id": "frc-two-collections",
+    "title": "A fraction of one collection and a different fraction of another",
+    "schema": "multi-step",
+    "grades": [5, 6],
+    "level": "hard",
+    "skills": ["fraction-collection", "g6-whole-times-fraction"],
+    "people": ["p1"],
+    "pick": {
+      "set": [
+        {"fr": {"a": "pommes", "b": "poires", "v": "utilise", "ctx": "pour faire une salade de fruits", "q": "Combien de fruits", "qv": "utilise-t", "u": "fruits"},
+         "en": {"a": "apples", "b": "pears", "v": "uses", "ctx": "to make a fruit salad", "q": "How many pieces of fruit", "qv": "use", "u": "pieces of fruit"}},
+        {"fr": {"a": "muffins", "b": "biscuits", "v": "vend", "ctx": "à la vente de pâtisseries de l’école", "q": "Combien de muffins et de biscuits", "qv": "vend", "u": "muffins et biscuits"},
+         "en": {"a": "muffins", "b": "cookies", "v": "sells", "ctx": "at the school bake sale", "q": "How many muffins and cookies", "qv": "sell", "u": "muffins and cookies"}},
+        {"fr": {"a": "livres", "b": "bandes dessinées", "v": "donne", "ctx": "à la bibliothèque de l’école", "q": "Combien de livres et de bandes dessinées", "qv": "donne-t", "u": "livres et bandes dessinées"},
+         "en": {"a": "books", "b": "comic books", "v": "gives", "ctx": "to the school library", "q": "How many books and comic books", "qv": "give", "u": "books and comic books"}}
+      ]
+    },
+    "params": {"b": {"from": [2, 3, 4, 5, 6, 8, 10]}, "d": {"from": [2, 3, 4, 5, 6, 8, 10]}, "a": [1, 9], "c": [1, 9],
+               "k1": [2, 10], "k2": [2, 10]},
+    "let": {"f1": "a / b", "f2": "c / d", "x": "b * k1", "y": "d * k2", "g1": "x * f1", "g2": "y * f2", "used": "g1 + g2"},
+    "require": ["a < b", "c < d", "b != d", "a != c", "gcd(a, b) == 1", "gcd(c, d) == 1",
+                "x >= 6", "x <= 60", "y >= 6", "y <= 60", "x != y"],
+    "kinds": {"f1": "fraction", "f2": "fraction"},
+    "answer": {"value": "used", "type": "integer", "unit": {"fr": "{set.u}", "en": "{set.u}"}},
+    "story": {
+      "fr": "{p1} a {x} {set.a} et {y} {set.b}. {p1.Il} {set.v} {f1:frac} des {set.a} et {f2:frac} des {set.b} {set.ctx}.",
+      "en": "{p1} has {x} {set.a} and {y} {set.b}. {p1.He} {set.v} {f1:frac} of the {set.a} and {f2:frac} of the {set.b} {set.ctx}."
+    },
+    "question": {
+      "fr": "{set.q} {p1} {set.qv}-{p1.il} en tout ?",
+      "en": "{set.q} does {p1} {set.qv} in all?"
+    },
+    "hints": [
+      {"fr": "Chaque fraction parle de sa propre collection. Combien de {set.a} cela fait-il ? Et combien de {set.b} ?",
+       "en": "Each fraction is about its own collection. How many {set.a} is that? And how many {set.b}?"}
+    ],
+    "steps": [
+      {"fr": "{f1:frac} de {x} : {x} ÷ {b} = {g1}", "en": "{f1:frac} of {x}: {x} ÷ {b} = {g1}", "when": "a == 1"},
+      {"fr": "{f1:frac} de {x} : {x} ÷ {b} = {k1}, puis {a} × {k1} = {g1}", "en": "{f1:frac} of {x}: {x} ÷ {b} = {k1}, then {a} × {k1} = {g1}", "when": "a > 1"},
+      {"fr": "{f2:frac} de {y} : {y} ÷ {d} = {g2}", "en": "{f2:frac} of {y}: {y} ÷ {d} = {g2}", "when": "c == 1"},
+      {"fr": "{f2:frac} de {y} : {y} ÷ {d} = {k2}, puis {c} × {k2} = {g2}", "en": "{f2:frac} of {y}: {y} ÷ {d} = {k2}, then {c} × {k2} = {g2}", "when": "c > 1"},
+      {"fr": "En tout : {g1} + {g2} = {used}", "en": "In all: {g1} + {g2} = {used}"}
+    ],
+    "mistakes": [
+      {"value": "x + y", "error_type": "ignored_fractions",
+       "fr": "{x} + {y}, c’est tout ce que {p1} a. {p1.Il} n’en {set.v} qu’une partie : {f1:frac} des {set.a} et {f2:frac} des {set.b}.",
+       "en": "{x} + {y} is everything {p1} has. {p1.He} only {set.v} part of it: {f1:frac} of the {set.a} and {f2:frac} of the {set.b}."},
+      {"value": "x + y - used", "error_type": "complement",
+       "fr": "C’est ce qu’il reste à {p1}. La question demande combien {p1.il} en {set.v}.",
+       "en": "That is what {p1} has left. The question asks how many {p1.he} {set.v}."}
+    ]
+  },
+  {
+    "id": "frc-pizza-slices",
+    "title": "Slices of one pizza: fraction left (same denominator)",
+    "schema": "part-whole",
+    "grades": [5, 6],
+    "level": "medium",
+    "skills": ["g5-fraction-meanings", "fraction-add", "fraction-subtract"],
+    "people": ["p1", "p2"],
+    "pick": {
+      "food": [
+        {"fr": {"un": "Une pizza", "cut": "coupée", "de": "de la pizza"}, "en": {"un": "A pizza", "de": "of the pizza"}},
+        {"fr": {"un": "Un gâteau", "cut": "coupé", "de": "du gâteau"}, "en": {"un": "A cake", "de": "of the cake"}},
+        {"fr": {"un": "Une tarte aux pommes", "cut": "coupée", "de": "de la tarte"}, "en": {"un": "An apple pie", "de": "of the pie"}}
+      ]
+    },
+    "params": {"b": {"from": [6, 8, 10, 12]}, "a": [1, 6], "c": [1, 6]},
+    "let": {"en_": "a + c", "rn": "b - a - c", "eaten": "en_ / b", "left": "rn / b"},
+    "require": ["a != c", "rn >= 1"],
+    "kinds": {"eaten": "fraction", "left": "fraction"},
+    "answer": {"value": "left", "type": "fraction", "unit": {"fr": "{food.de}", "en": "{food.de}"}},
+    "story": {
+      "fr": "{food.un} est {food.cut} en {b} parts égales. {p1} en mange {a} et {p2} en mange {c}.",
+      "en": "{food.un} is cut into {b} equal slices. {p1} eats {a} of them and {p2} eats {c}."
+    },
+    "question": {
+      "fr": "Quelle fraction {food.de} reste-t-il ?",
+      "en": "What fraction {food.de} is left?"
+    },
+    "hints": [
+      {"fr": "Combien de parts ont été mangées en tout ? Combien de parts reste-t-il sur {b} ?",
+       "en": "How many slices were eaten in all? How many slices out of {b} are left?"}
+    ],
+    "steps": [
+      {"fr": "Parts mangées : {a} + {c} = {en_}", "en": "Slices eaten: {a} + {c} = {en_}"},
+      {"fr": "Parts qui restent : {b} − {en_} = {rn}, donc {rn}/{b}", "en": "Slices left: {b} − {en_} = {rn}, so {rn}/{b}"},
+      {"fr": "{rn}/{b} = {left:frac}", "en": "{rn}/{b} = {left:frac}", "when": "gcd(rn, b) > 1"}
+    ],
+    "mistakes": [
+      {"value": "eaten", "error_type": "part_given_not_left",
+       "fr": "C’est la fraction qui a été mangée. La question demande ce qui reste.",
+       "en": "That is the fraction that was eaten. The question asks what is left."},
+      {"value": "rn / (2 * b)", "error_type": "added_denominators",
+       "fr": "Le tout compte {b} parts égales : le dénominateur reste {b}, il ne double pas.",
+       "en": "The whole has {b} equal slices: the denominator stays {b}, it does not double."}
+    ]
+  },
+  {
+    "id": "frc-pizza-unlike",
+    "title": "Two fractions of one whole with different denominators: fraction left",
+    "schema": "part-whole",
+    "grades": [6],
+    "level": "hard",
+    "skills": ["fraction-add", "fraction-subtract"],
+    "people": ["p1", "p2"],
+    "pick": {
+      "food": [
+        {"fr": {"of": "d’une pizza", "de": "de la pizza"}, "en": {"of": "of a pizza", "de": "of the pizza"}},
+        {"fr": {"of": "d’un gâteau", "de": "du gâteau"}, "en": {"of": "of a cake", "de": "of the cake"}},
+        {"fr": {"of": "d’une tarte aux pommes", "de": "de la tarte"}, "en": {"of": "of an apple pie", "de": "of the pie"}}
+      ]
+    },
+    "params": {"b": {"from": [2, 3, 4, 5, 6, 8, 10, 12]}, "d": {"from": [2, 3, 4, 5, 6, 8, 10, 12]}, "a": [1, 11], "c": [1, 11]},
+    "let": {"f1": "a / b", "f2": "c / d", "L": "lcm(b, d)", "e1": "a * L / b", "e2": "c * L / d",
+            "en_": "e1 + e2", "rn": "L - en_", "eaten": "f1 + f2", "left": "1 - eaten"},
+    "require": ["a < b", "c < d", "b != d", "a != c", "gcd(a, b) == 1", "gcd(c, d) == 1",
+                "b % d == 0 or d % b == 0", "rn >= 1"],
+    "kinds": {"f1": "fraction", "f2": "fraction", "eaten": "fraction", "left": "fraction"},
+    "answer": {"value": "left", "type": "fraction", "unit": {"fr": "{food.de}", "en": "{food.de}"}},
+    "story": {
+      "fr": "{p1} mange {f1:frac} {food.of}. {p2} en mange {f2:frac}.",
+      "en": "{p1} eats {f1:frac} {food.of}. {p2} eats {f2:frac} of it."
+    },
+    "question": {
+      "fr": "Quelle fraction {food.de} reste-t-il ?",
+      "en": "What fraction {food.de} is left?"
+    },
+    "hints": [
+      {"fr": "Quel dénominateur peut servir pour {f1:frac} et pour {f2:frac} ?",
+       "en": "Which denominator works for both {f1:frac} and {f2:frac}?"},
+      {"fr": "Le tout, c’est {L}/{L}. Combien de ces parts ont été mangées, et combien en reste-t-il ?",
+       "en": "The whole is {L}/{L}. How many of those parts were eaten, and how many are left?"}
+    ],
+    "steps": [
+      {"fr": "Même dénominateur : {f1:frac} = {e1}/{L}", "en": "Same denominator: {f1:frac} = {e1}/{L}", "when": "b < L"},
+      {"fr": "Même dénominateur : {f2:frac} = {e2}/{L}", "en": "Same denominator: {f2:frac} = {e2}/{L}", "when": "d < L"},
+      {"fr": "Mangé : {e1}/{L} + {e2}/{L} = {en_}/{L}", "en": "Eaten: {e1}/{L} + {e2}/{L} = {en_}/{L}"},
+      {"fr": "Il reste : {L}/{L} − {en_}/{L} = {rn}/{L}", "en": "Left: {L}/{L} − {en_}/{L} = {rn}/{L}"},
+      {"fr": "{rn}/{L} = {left:frac}", "en": "{rn}/{L} = {left:frac}", "when": "gcd(rn, L) > 1"}
+    ],
+    "mistakes": [
+      {"value": "eaten", "error_type": "part_given_not_left",
+       "fr": "C’est la fraction qui a été mangée. La question demande ce qui reste.",
+       "en": "That is the fraction that was eaten. The question asks what is left."},
+      {"value": "1 - (a + c) / (b + d)", "error_type": "added_tops_and_bottoms",
+       "fr": "On n’additionne pas les dénominateurs. Écris d’abord les deux fractions avec le même dénominateur ({L}).",
+       "en": "Denominators are not added. First write both fractions with the same denominator ({L})."}
+    ]
+  }
+]

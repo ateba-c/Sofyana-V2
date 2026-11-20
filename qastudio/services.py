@@ -433,10 +433,7 @@ def application_info(sample):
     if not applications.is_app_skill(sample.skill.slug) or not tid:
         return None
     t = applications.templates().get(tid)
-    rows = QuestionSample.objects.filter(skill__slug__in=list(applications.SKILLS), stale=False,
-                                         payload__template=tid).values_list('status', flat=True)
-    approved = sum(1 for s in rows if s == QuestionSample.APPROVED)
-    blocked = sum(1 for s in rows if s in (QuestionSample.REJECTED, QuestionSample.FLAGGED))
+    st = applications.template_status().get(tid, {'human': 0, 'ai': 0, 'blocked': False})
     blind = (AIReview.objects.filter(sample=sample, fingerprint=sample.fingerprint, model__startswith='blind:')
              .order_by('-created_at', '-id').first())
     return {
@@ -446,7 +443,8 @@ def application_info(sample):
         'level': t.level if t else sample.level,
         'grades': t.grades if t else [],
         'skills': t.skills if t else [],
-        'approved': approved, 'blocked': blocked, 'threshold': applications.threshold(),
+        'approved': st['human'], 'ai_clean': st['ai'], 'blocked': st['blocked'],
+        'ai_approval': applications.ai_approval(), 'threshold': applications.threshold(),
         'live': tid in applications.live_ids(),
         'mistakes': sample.payload.get('misconceptions') or [],
         'blind': blind,

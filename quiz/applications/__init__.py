@@ -8,8 +8,11 @@ mistake feedback are all computed (see ``engine.py``).
 
 A template reaches students only when it is **live**:
   1. it passes the static checks (``checks.static_check``) — re-checked at load;
-  2. a human approved at least ``APPLICATIONS_TEMPLATE_THRESHOLD`` of its samples
-     in the QA Studio, and none of its current samples is rejected or flagged.
+  2. at least ``APPLICATIONS_TEMPLATE_THRESHOLD`` of its samples *pass*: approved by a human
+     in the QA Studio, or (``APPLICATIONS_AI_APPROVAL``, on by default) solved blind in French
+     and English with a clean result at the sample's current fingerprint;
+  3. none of its samples is blocked: rejected or flagged by a human, or a current blind solve
+     that disagrees with the key or calls the text ambiguous ("major").
 This gate does not depend on ``QA_GATE_ENABLED``: unreviewed stories are never served.
 """
 import random
@@ -91,30 +94,50 @@ def threshold():
     return getattr(settings, 'APPLICATIONS_TEMPLATE_THRESHOLD', 3)
 
 
+def ai_approval():
+    return getattr(settings, 'APPLICATIONS_AI_APPROVAL', True)
+
+
 def live_ids():
     now = time.time()
     if now - _live_cache['at'] < LIVE_TTL:
         return _live_cache['ids']
     ids = frozenset()
     try:
-        from qastudio.models import QuestionSample
-        approved, blocked = {}, set()
-        rows = QuestionSample.objects.filter(skill__slug__in=list(SKILLS), stale=False) \
-            .values_list('payload', 'status')
-        for payload, status in rows:
-            tid = (payload or {}).get('template')
-            if not tid:
-                continue
-            if status == QuestionSample.APPROVED:
-                approved[tid] = approved.get(tid, 0) + 1
-            elif status in (QuestionSample.REJECTED, QuestionSample.FLAGGED):
-                blocked.add(tid)
-        ids = frozenset(tid for tid, n in approved.items()
-                        if n >= threshold() and tid not in blocked and tid in valid_ids())
+        ids = frozenset(tid for tid, st in template_status().items() if st['live'])
     except Exception:              # tables missing (fresh checkout): nothing is live
         ids = frozenset()
     _live_cache.update(at=now, ids=ids)
     return ids
+
+
+def template_status():
+    """{template id: {'human': n approved, 'ai': n clean blind solves, 'blocked': bool, 'live': bool}}."""
+    from qastudio.models import AIReview, QuestionSample
+    from qastudio.management.commands.apps_blind_pack import BLIND_MODEL_PREFIX
+    rows = list(QuestionSample.objects.filter(skill__slug__in=list(SKILLS))
+                .values_list('pk', 'payload', 'status', 'stale', 'fingerprint'))
+    blind = {}                     # sample pk -> verdict of its latest blind review at the current fingerprint
+    fps = {pk: fp for pk, _, _, _, fp in rows}
+    for pk, fp, verdict in AIReview.objects.filter(sample_id__in=list(fps), model__startswith=BLIND_MODEL_PREFIX)             .order_by('created_at', 'id').values_list('sample_id', 'fingerprint', 'verdict'):
+        if fp == fps[pk]:
+            blind[pk] = verdict
+    out = {}
+    for pk, payload, status, stale, _ in rows:
+        tid = (payload or {}).get('template')
+        if not tid:
+            continue
+        st = out.setdefault(tid, {'human': 0, 'ai': 0, 'blocked': False, 'live': False})
+        if status in (QuestionSample.REJECTED, QuestionSample.FLAGGED) or blind.get(pk) == AIReview.MAJOR:
+            st['blocked'] = True
+        elif status == QuestionSample.APPROVED and not stale:
+            st['human'] += 1
+        elif blind.get(pk) == AIReview.CLEAN:
+            st['ai'] += 1
+    for tid, st in out.items():
+        passed = st['human'] + (st['ai'] if ai_approval() else 0)
+        st['live'] = passed >= threshold() and not st['blocked'] and tid in valid_ids()
+    return out
 
 
 def invalidate():
