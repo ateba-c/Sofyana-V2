@@ -286,25 +286,8 @@
             <h3 class="text-xs font-extrabold uppercase tracking-[0.2em] text-[var(--text-soft)]">{% if lang == 'fr' %}Journal quotidien{% else %}Daily journal{% endif %}</h3>
             <button @click="open = !open" class="text-xs font-black text-brand" x-text="open ? '{% if lang == 'fr' %}Réduire{% else %}Show less{% endif %}' : '{% if lang == 'fr' %}14 jours{% else %}14 days{% endif %}'"></button>
           </div>
-          <div class="space-y-1.5">
-            {% for day in child.daily_log %}
-            <div class="flex items-center gap-3 rounded-xl bg-white border border-brand-light/50 px-3 py-2" {% if forloop.counter > 3 %}x-show="open" x-cloak{% endif %}>
-              <div class="w-16 shrink-0">
-                <div class="text-xs font-black text-ink">{{ day.date|date:"D j" }}</div>
-                <div class="text-[10px] font-bold text-[var(--text-soft)]">{{ day.date|date:"M" }}</div>
-              </div>
-              <div class="flex flex-wrap gap-1.5 text-[10px] font-extrabold shrink-0">
-                <span class="rounded-full bg-brand-light px-2 py-0.5 text-brand">{{ day.total }} Q</span>
-                <span class="rounded-full {% if day.pct >= 70 %}bg-lime-light text-lime-dark{% else %}bg-pink-light text-pink{% endif %} px-2 py-0.5">{{ day.pct }}%</span>
-                <span class="rounded-full bg-amber-light px-2 py-0.5 text-amber-800">{{ day.minutes }} min</span>
-                <span class="rounded-full bg-coral-light px-2 py-0.5 text-coral-dark">⭐ {{ day.stars }}</span>
-              </div>
-              <div class="min-w-0 flex-1 text-[11px] font-bold text-[var(--text-soft)] truncate">
-                {% for t in day.topics %}{{ t }}{% if not forloop.last %} · {% endif %}{% endfor %}
-              </div>
-            </div>
-            {% endfor %}
-          </div>
+          <p class="text-xs font-bold text-[var(--text-soft)] mb-2">{% if lang == 'fr' %}Touchez un jour pour revoir ses questions et ses réponses.{% else %}Tap a day to review the questions and answers.{% endif %}</p>
+          {% include 'partials/daily_journal.html' with daily_log=child.daily_log day_url_base=child.day_url_base collapse=3 %}
         </div>
         {% endif %}
 

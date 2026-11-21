@@ -1,0 +1,114 @@
+{% load quiz_extras %}
+{# The answered question, frozen: used by the practice feedback and by the day review. #}
+  <!-- Question card (answered/frozen state) -->
+  <div class="card-glass rounded-2xl p-3 sm:p-4">
+
+    <!-- Prompt -->
+    <p class="text-base font-extrabold leading-snug mb-2 text-ink">
+      {% if lang == 'fr' %}{{ question.prompt_fr|md_bold }}{% else %}{{ question.prompt_en|md_bold }}{% endif %}
+    </p>
+
+    <!-- Shape canvas -->
+    {% include 'partials/data_table.html' with table=question.table bullets=question.bullets %}
+    {% if question.shape_data %}
+    <div class="rounded-xl bg-slate-50 border border-slate-200 p-2 mb-2">
+      {% shape_canvas question.shape_data lang %}
+    </div>
+    {% endif %}
+
+    <!-- Frozen answer display — type-specific -->
+
+    {% if question.q_type == 'multiple_choice' %}
+    <div class="space-y-1.5">
+      {% for choice in question.choices %}
+      <div class="w-full text-left px-4 py-2.5 rounded-xl border font-bold text-sm flex items-center gap-3
+                  {% if choice.correct %}border-lime/50 bg-lime-light text-lime-dark
+                  {% elif forloop.counter0 == answer_index %}border-pink/40 bg-pink-light text-pink-dark
+                  {% else %}border-brand-light bg-white text-[var(--text-soft)]{% endif %}">
+        <span class="w-4 h-4 rounded-full border-2 flex items-center justify-center shrink-0
+                     {% if choice.correct %}border-lime
+                     {% elif forloop.counter0 == answer_index %}border-pink
+                     {% else %}border-brand-light{% endif %}">
+          {% if choice.correct %}
+            <span class="w-1.5 h-1.5 rounded-full bg-lime"></span>
+          {% elif forloop.counter0 == answer_index %}
+            <span class="w-1.5 h-1.5 rounded-full bg-pink"></span>
+          {% endif %}
+        </span>
+        <span>{{ choice.label|md_bold }}</span>
+        {% if choice.correct %}<span class="ml-auto text-xs font-black">✓</span>
+        {% elif forloop.counter0 == answer_index %}<span class="ml-auto text-xs font-black">✗</span>{% endif %}
+      </div>
+      {% endfor %}
+    </div>
+
+    {% elif question.q_type == 'text_input' %}
+    <div class="px-4 py-3 rounded-xl border font-mono text-sm font-bold
+                {% if correct %}border-lime/50 bg-lime-light text-lime-dark
+                {% else %}border-pink/40 bg-pink-light text-pink-dark{% endif %}">
+      {% if who %}{{ who }} :{% elif lang == 'fr' %}Ta réponse :{% else %}Your answer:{% endif %} {{ answer }} {{ correct|yesno:"✓,✗" }}
+    </div>
+    {% if not correct and question.correct_answers %}
+    <div class="mt-1.5 px-4 py-3 rounded-xl border border-lime/50 bg-lime-light text-lime-dark font-mono text-sm font-bold">
+      {% if lang == 'fr' %}Bonne réponse :{% else %}Right answer:{% endif %} {{ question.correct_answers.0 }} ✓
+    </div>
+    {% endif %}
+
+    {% elif question.q_type == 'ordering' or question.q_type == 'sorting' %}
+    <div class="space-y-2">
+      {% for item in answer_data %}
+      <div class="flex items-center gap-3 px-4 py-3 rounded-xl border font-bold text-sm
+                  {% if item.is_correct %}border-lime/50 bg-lime-light text-lime-dark
+                  {% else %}border-pink/40 bg-pink-light text-pink-dark{% endif %}">
+        <span class="w-6 h-6 rounded-full flex items-center justify-center text-xs font-black shrink-0
+                     {% if item.is_correct %}bg-lime text-white
+                     {% else %}bg-pink text-white{% endif %}">
+          {{ item.submitted_pos }}
+        </span>
+        <span class="flex-1">{{ item.label }}</span>
+        {% if item.is_correct %}
+          <span class="text-xs font-black">✓</span>
+        {% else %}
+          <span class="text-xs font-bold text-[var(--text-soft)] shrink-0">
+            {% if lang == 'fr' %}devait être #{{ item.correct_pos }}{% else %}should be #{{ item.correct_pos }}{% endif %}
+          </span>
+          <span class="text-xs font-black">✗</span>
+        {% endif %}
+      </div>
+      {% endfor %}
+    </div>
+
+    {% elif question.q_type == 'mix_match' %}
+    <div class="space-y-2">
+      {% for item in answer_data %}
+      <div class="flex items-center gap-3 px-4 py-3 rounded-xl border text-sm font-bold
+                  {% if item.is_correct %}border-lime/50 bg-lime-light text-lime-dark
+                  {% else %}border-pink/40 bg-pink-light text-pink-dark{% endif %}">
+        <span class="font-extrabold shrink-0 text-ink">{{ item.left }}</span>
+        <span class="text-[var(--text-soft)] shrink-0">→</span>
+        <span class="flex-1">{{ item.right_submitted }}</span>
+        {% if item.is_correct %}
+          <span class="text-xs font-black shrink-0">✓</span>
+        {% else %}
+          <span class="text-xs font-bold text-[var(--text-soft)] shrink-0">
+            ✓ {{ item.right_correct }}
+          </span>
+          <span class="text-xs font-black shrink-0">✗</span>
+        {% endif %}
+      </div>
+      {% if not item.is_correct and item.why %}
+      <p class="-mt-1 px-4 text-xs font-bold text-pink-dark">💡 {{ item.why|md_bold }}</p>
+      {% endif %}
+      {% endfor %}
+    </div>
+
+    {% elif widget_shape %}
+    <p class="text-xs font-bold text-[var(--text-soft)] mb-1">
+      {% if lang == 'fr' %}En vert : la bonne réponse{% if not correct %} · en rouge : {% if who %}sa réponse{% else %}ta réponse{% endif %}{% endif %}{% else %}Green: the right answer{% if not correct %} · red: {% if who %}their answer{% else %}your answer{% endif %}{% endif %}{% endif %}
+    </p>
+    <div class="rounded-xl bg-white border border-slate-200 p-2">
+      {% shape_canvas widget_shape lang %}
+    </div>
+    {% endif %}
+
+  </div><!-- /question card -->

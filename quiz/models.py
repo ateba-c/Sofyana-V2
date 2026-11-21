@@ -133,6 +133,8 @@ class ProblemInteraction(models.Model):
                              help_text='Misconception category for wrong answers')
     item               = models.CharField(max_length=20, blank=True, default='',
                              help_text='The basic fact answered, for fact-fluency skills (e.g. "7×8"); see quiz/facts.py')
+    review             = models.JSONField(null=True, blank=True, default=None,
+                             help_text='The question as shown and the answer given, for the day review (quiz/activity.py)')
     created_at         = models.DateTimeField(auto_now_add=True, db_index=True)
 
     class Meta:

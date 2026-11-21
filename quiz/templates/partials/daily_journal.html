@@ -1,0 +1,23 @@
+{# One row per day with answers, each a link to the day review. Needs daily_log, day_url_base; collapse = rows shown before "show more" (needs x-data open). #}
+<div class="space-y-1.5">
+  {% for day in daily_log %}
+  <a href="{{ day_url_base }}{{ day.date|date:'Y-m-d' }}/?lang={{ lang }}"
+     class="flex items-center gap-3 rounded-xl bg-white border border-brand-light/50 px-3 py-2 hover:border-brand hover:shadow-card transition"
+     {% if collapse and forloop.counter > collapse %}x-show="open" x-cloak{% endif %}>
+    <div class="w-16 shrink-0">
+      <div class="text-xs font-black text-ink">{{ day.date|date:"D j" }}</div>
+      <div class="text-[10px] font-bold text-[var(--text-soft)]">{{ day.date|date:"M" }}</div>
+    </div>
+    <div class="flex flex-wrap gap-1.5 text-[10px] font-extrabold shrink-0">
+      <span class="rounded-full bg-brand-light px-2 py-0.5 text-brand">{{ day.total }} Q</span>
+      <span class="rounded-full {% if day.pct >= 70 %}bg-lime-light text-lime-dark{% else %}bg-pink-light text-pink{% endif %} px-2 py-0.5">{{ day.pct }}%</span>
+      <span class="rounded-full bg-amber-light px-2 py-0.5 text-amber-800">{{ day.minutes }} min</span>
+      <span class="rounded-full bg-coral-light px-2 py-0.5 text-coral-dark">⭐ {{ day.stars }}</span>
+    </div>
+    <div class="min-w-0 flex-1 text-[11px] font-bold text-[var(--text-soft)] truncate hidden sm:block">
+      {% for t in day.topics %}{{ t }}{% if not forloop.last %} · {% endif %}{% endfor %}
+    </div>
+    <span class="ml-auto shrink-0 text-brand font-black">›</span>
+  </a>
+  {% endfor %}
+</div>

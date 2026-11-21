@@ -65,10 +65,11 @@ class FeedbackPageTests(TestCase):
         self.assertNotIn('setTimeout(function () { htmx.trigger(area', html)
         it = ProblemInteraction.objects.get()
         self.assertEqual(it.error_type, 'used_addition')
-        # The typed answer itself is not stored anywhere on the attempt.
+        # The typed answer is kept only in the day review snapshot (quiz/activity.py), nowhere else.
         text_fields = [f.name for f in ProblemInteraction._meta.get_fields()
-                       if f.get_internal_type() in ('CharField', 'TextField', 'JSONField')]
+                       if f.get_internal_type() in ('CharField', 'TextField', 'JSONField') and f.name != 'review']
         self.assertNotIn('73', ' '.join(str(getattr(it, f)) for f in text_fields))
+        self.assertEqual(it.review['answer'], '73')
 
     def test_right_answer_offers_why_and_auto_advances(self):
         self._serve(self._typed())

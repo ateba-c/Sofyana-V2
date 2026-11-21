@@ -19,7 +19,7 @@ from .taxonomy import topic_groups, topic_meta, skill_map, answer_type_for, avai
 from .answers import check_answer, infer_answer_type, input_spec
 from .diagnose import diagnose, prompt_numbers
 from .labels import resolve_lang, localize_problem
-from . import facts, progress, throttle, widgets
+from . import activity, facts, progress, throttle, widgets
 
 
 # ── Error-type human-readable labels (bilingual) ──────────────────────────────
@@ -846,6 +846,9 @@ def practice_check(request, topic):
     served_at = q_data.get('served_at')
     # Seconds spent on this question, capped so a forgotten tab doesn't count as an hour.
     time_taken = int(min(MAX_QUESTION_SECONDS, max(0, _time.time() - served_at))) if served_at else 0
+    # homework time counts the feedback reading too, like the journal (quiz/activity.py)
+    spent = activity.seconds_since_last(request.user) or time_taken
+    widget_shape = [widgets.feedback_shape(q_data, answer, lang)] if q_type in ('build_bars', 'place_point') else None
     ProblemInteraction.objects.create(
         user=request.user, topic=topic, level=level,
         is_correct=correct,
@@ -853,9 +856,10 @@ def practice_check(request, topic):
         error_type=error_type,
         time_taken_seconds=time_taken,
         item=q_data.get('fact') or (q_data.get('template') or '')[:20],
+        review=_review_snapshot(q_data, lang, answer, answer_index, answer_data, widget_shape, misconception_feedback),
     )
     for pa in ParentAssignment.objects.filter(student=request.user, topic_slug=topic, completed_at__isnull=True):
-        pa.record_answer(correct, time_taken)
+        pa.record_answer(correct, spent)
     resolution_just_unlocked = False
     if correct and level == 'hard' and 'resolution' in (skill_map().get(topic, {}).get('level_sequence') or []):
         hard_correct = ProblemInteraction.objects.filter(user=request.user, topic=topic, level='hard', is_correct=True).count()
@@ -942,13 +946,77 @@ def practice_check(request, topic):
         'suggested_level_name':  LEVEL_NAMES.get(suggested_level, (suggested_level, suggested_level))[1 if lang == 'fr' else 0],
         'level_name':            LEVEL_NAMES.get(level, (level, level))[1 if lang == 'fr' else 0],
         'suggested_topic':       suggested_topic,
-        'widget_shape':          [widgets.feedback_shape(q_data, answer, lang)] if q_type in ('build_bars', 'place_point') else None,
+        'widget_shape':          widget_shape,
         'facts_to_review':       [facts.label(k) for k in facts.weak_facts(request.user, topic)[:8]]
                                  if topic in facts.FACT_SKILLS else [],
     })
 
 
+def _parse_day(day):
+    from datetime import date
+    try:
+        return date.fromisoformat(day)
+    except ValueError:
+        from django.http import Http404
+        raise Http404
+
+
+def _day_page(request, child, day, back_url, is_parent):
+    lang = resolve_lang(request)
+    d = _parse_day(day)
+    detail = activity.day_detail(child, d, lang, _topic_label)
+    from datetime import timedelta
+    return render(request, 'quiz/day_review.html', {
+        'lang': lang, 'child': child, 'is_parent': is_parent, 'detail': detail,
+        'back_url': back_url,
+        'prev_day': (d - timedelta(days=1)).isoformat(),
+        'next_day': (d + timedelta(days=1)).isoformat() if d < timezone.localdate() else '',
+        'page_title': (f'Journée de {child.username}' if lang == 'fr' else f"{child.username}'s day") if is_parent
+                      else ('Ma journée' if lang == 'fr' else 'My day'),
+    })
+
+
+@login_required
+def my_day_view(request, day):
+    return _day_page(request, request.user, day, '/progress/?tab=session', False)
+
+
+@login_required
+def child_day_view(request, child_id, day):
+    try:
+        parent = request.user.parent_profile
+    except Exception:
+        return redirect('quiz:index')
+    child = get_object_or_404(parent.children, pk=child_id)
+    return _day_page(request, child, day, '/parent/', True)
+
+
+@login_required
+def answer_review_view(request, pk):
+    """One saved answer, for its own child or that child's parent."""
+    p = get_object_or_404(ProblemInteraction, pk=pk, review__isnull=False)
+    if p.user_id != request.user.pk and not ParentProfile.objects.filter(user=request.user, children=p.user_id).exists():
+        from django.http import Http404
+        raise Http404
+    lang = resolve_lang(request)
+    return render(request, 'partials/answer_review.html', {
+        'r': p.review, 'is_correct': p.is_correct, 'explanation': activity.explanation(p.review),
+        'who': '' if p.user_id == request.user.pk else
+               (f'Réponse de {p.user.username}' if lang == 'fr' else f"{p.user.username}'s answer"),
+    })
+
+
 # ---------- helpers ----------
+
+REVIEW_DROP = ('served_at', 'seed', 'input', 'fact', 'hint_en', 'hint_fr')
+
+
+def _review_snapshot(q_data, lang, answer, answer_index, answer_data, widget_shape, feedback):
+    """What the day review needs to show this answer again exactly as the child saw it."""
+    q = {k: v for k, v in q_data.items() if k not in REVIEW_DROP}
+    return {'q': q, 'lang': lang, 'answer': answer[:500], 'answer_index': answer_index,
+            'answer_data': answer_data, 'widget_shape': widget_shape, 'feedback': feedback}
+
 
 def _check_practice(q_data, answer):
     qt = q_data.get('q_type')
@@ -1042,7 +1110,7 @@ def dashboard(request):
     tab = request.GET.get('tab', 'skills')
     tabs = [
         ('skills', 'My skills', 'Mes compétences'),
-        ('session', 'Activity', 'Activité'),
+        ('session', 'My days', 'Mes journées'),
         ('trends', 'Weekly', 'Semaine'),
         ('insights', 'Strengths', 'Forces'),
         ('misconceptions', 'Mistakes', 'Erreurs'),
@@ -1077,20 +1145,11 @@ def dashboard(request):
         ctx['skills'] = progress.skill_summaries(request.user, lang, error_label=_error_label)
 
     elif tab == 'session':
-        ctx['interactions'] = [
-            {
-                'topic': _topic_label(item.topic, lang),
-                'group_icon': topic_meta().get(item.topic, {}).get('group_icon', '🧩'),
-                'level': LEVEL_NAMES.get(item.level, (item.level, item.level))[1 if lang == 'fr' else 0],
-                'is_correct': item.is_correct,
-                'points_earned': item.points_earned,
-                'created_at': item.created_at,
-            }
-            for item in interactions_qs[:18]
-        ]
+        ctx['daily_log'] = activity.daily_log(request.user, lang, _topic_label, days=30)
+        ctx['day_url_base'] = '/progress/day/'
 
     elif tab == 'trends':
-        today = date.today()
+        today = timezone.localdate()
         days = [today - timedelta(days=i) for i in range(6, -1, -1)]
         qs = (
             interactions_qs
@@ -1486,7 +1545,7 @@ def parent_dashboard_view(request):
         return redirect('quiz:index')
 
     children_data = []
-    today = date.today()
+    today = timezone.localdate()
     week_start = today - timedelta(days=today.weekday())  # Monday
 
     for child_user in parent.children.select_related('student').all():
@@ -1506,31 +1565,11 @@ def parent_dashboard_view(request):
         topic_labels = [_topic_label(t, lang) for t in topics_week[:5]]
 
         # Daily activity: 7-day bars + a 14-day journal (questions, accuracy, minutes, skills)
-        days_14 = [today - timedelta(days=i) for i in range(13, -1, -1)]
-        day_qs = (interactions.filter(created_at__date__gte=days_14[0])
-                  .values('created_at__date')
-                  .annotate(total=Count('id'), correct=Count('id', filter=Q(is_correct=True)),
-                            stars=Sum('points_earned'), seconds=Sum('time_taken_seconds')))
-        by_date = {r['created_at__date']: r for r in day_qs}
-        topics_by_date = {}
-        for r in (interactions.filter(created_at__date__gte=days_14[0])
-                  .values('created_at__date', 'topic').annotate(n=Count('id')).order_by('-n')):
-            topics_by_date.setdefault(r['created_at__date'], []).append(_topic_label(r['topic'], lang))
-        daily_bars, daily_log = [], []
-        for d in days_14:
-            row = by_date.get(d, {'total': 0, 'correct': 0, 'stars': 0, 'seconds': 0})
-            t = row['total']
-            entry = {'date': d, 'total': t, 'correct': row['correct'],
-                     'pct': round(row['correct']/t*100) if t else 0,
-                     'stars': row['stars'] or 0,
-                     'minutes': round((row['seconds'] or 0) / 60),
-                     'topics': topics_by_date.get(d, [])[:4]}
-            if d >= days_14[7]:
-                daily_bars.append(entry)
-            if t:
-                daily_log.append(entry)
-        daily_log.reverse()
-        week_minutes = round((week_interactions.aggregate(s=Sum('time_taken_seconds'))['s'] or 0) / 60)
+        daily_log = activity.daily_log(child_user, lang, _topic_label, days=14)
+        by_day = {e['date']: e for e in daily_log}
+        daily_bars = [by_day.get(today - timedelta(days=i), {'date': today - timedelta(days=i), 'total': 0})
+                      for i in range(6, -1, -1)]
+        week_minutes = sum(activity.minutes_by_day(child_user, week_start).values())
 
         # Per-topic accuracy for this child
         topic_acc = {}
@@ -1583,6 +1622,7 @@ def parent_dashboard_view(request):
             'topics_week':    topic_labels,
             'daily_bars':     daily_bars,
             'daily_log':      daily_log,
+            'day_url_base':   f'/parent/child/{child_user.pk}/day/',
             'week_minutes':   week_minutes,
             'comparison':     comparison[:5],
             'skills':         progress.skill_summaries(child_user, lang, error_label=_error_label, limit=6),

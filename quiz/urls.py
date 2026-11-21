@@ -21,6 +21,9 @@ urlpatterns = [
     path('search/run/',                                views.search_run,             name='search_run'),
     path('progress/',                                  views.dashboard,              name='progress'),
     path('dashboard/',                                 views.dashboard,              name='dashboard'),
+    path('progress/day/<str:day>/',                    views.my_day_view,            name='my_day'),
+    path('parent/child/<int:child_id>/day/<str:day>/', views.child_day_view,         name='child_day'),
+    path('progress/answer/<int:pk>/',                  views.answer_review_view,     name='answer_review'),
     path('prizes/',                                    views.prizes_view,            name='prizes'),
     path('profile/',                                   views.profile_view,           name='profile'),
     # Parent / guardian routes
