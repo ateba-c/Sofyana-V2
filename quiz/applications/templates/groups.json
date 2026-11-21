@@ -188,7 +188,13 @@
     "mistakes": [
       {"value": "each", "error_type": "quotient_instead_of_remainder",
        "fr": "{each}, c’est le nombre de cartes de chaque joueur. La question demande ce qui reste dans le paquet.",
-       "en": "{each} is how many cards each player gets. The question asks what is left in the deck."}
+       "en": "{each} is how many cards each player gets. The question asks what is left in the deck."},
+      {"value": "n - k * (each - 1)", "error_type": "remainder_not_smallest",
+       "fr": "Il resterait {k} cartes ou plus : c’est assez pour en donner encore une à chacun des {k} joueurs. Chacun en reçoit le plus possible, {each} cartes ({k} × {each} = {dealt}).",
+       "en": "That leaves {k} cards or more: enough to give each of the {k} players one more card. Each player gets as many as possible, {each} cards ({k} × {each} = {dealt})."},
+      {"value": "n - k * (each - 2) if each > 2 else -1", "error_type": "remainder_not_smallest",
+       "fr": "Il resterait plus de {k} cartes : on peut encore faire au moins un tour de distribution. Chacun en reçoit le plus possible, {each} cartes ({k} × {each} = {dealt}).",
+       "en": "That leaves more than {k} cards: you can still deal at least one more round. Each player gets as many as possible, {each} cards ({k} × {each} = {dealt})."}
     ]
   }
 ]
