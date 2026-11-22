@@ -100,12 +100,17 @@ def explanation(review):
     return q.get('explanation_fr' if review.get('lang') == 'fr' else 'explanation_en') or q.get('explanation_en') or ''
 
 
+def _reviewable(p):
+    """Competition answers open once the competition is closed."""
+    return not p.entry_id or p.entry.competition.status() == 'closed'
+
+
 def day_detail(user, day, lang, topic_label):
     """The answers of one day, grouped into sittings and, inside a sitting, into runs of the same skill."""
     from .models import ProblemInteraction
     start, end = _day_bounds(day)
     items = list(ProblemInteraction.objects.filter(user=user, created_at__gte=start - timedelta(seconds=SESSION_GAP),
-                                                   created_at__lt=end).order_by('created_at'))
+                                                   created_at__lt=end).select_related('entry__competition').order_by('created_at'))
     secs = active_seconds([(p.created_at, p.time_taken_seconds) for p in items])
     sittings, prev = [], None
     for p, s in zip(items, secs):
@@ -124,7 +129,8 @@ def day_detail(user, day, lang, topic_label):
         run = cur['runs'][-1]
         run['answers'].append({'id': p.pk, 'at': timezone.localtime(p.created_at), 'level': p.level,
                                'is_correct': p.is_correct, 'seconds': p.time_taken_seconds,
-                               'stars': p.points_earned, 'review': bool(p.review), 'preview': _preview(p.review)})
+                               'stars': p.points_earned, 'review': bool(p.review) and _reviewable(p), 'preview': _preview(p.review),
+                               'competition': p.entry.competition if p.entry_id else None})
         run['correct'] += p.is_correct
         prev = p.created_at
     for s in sittings:

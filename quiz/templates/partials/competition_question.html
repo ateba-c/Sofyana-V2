@@ -1,0 +1,23 @@
+{# One competition question: progress, the practice question card (posting to the competition), skip. #}
+<div id="comp-area" class="space-y-2" hx-vals='{"slot": "{{ question.slot }}"}'>
+  <div class="flex items-center justify-between gap-2 px-1">
+    <p class="text-sm font-black text-ink">{% if lang == 'fr' %}Question{% else %}Question{% endif %} {{ number }} / {{ total }}</p>
+    <span class="rounded-full {% if question.points >= 4 %}bg-pink-light text-pink-dark{% elif question.points == 3 %}bg-coral-light text-coral-dark{% elif question.points == 2 %}bg-amber-light text-amber-800{% else %}bg-lime-light text-lime-dark{% endif %} px-3 py-1 text-xs font-black">
+      {% if question.points >= 4 %}🧩 {% if lang == 'fr' %}Problème{% else %}Problem{% endif %}{% elif question.points == 3 %}{% if lang == 'fr' %}Difficile{% else %}Hard{% endif %}{% elif question.points == 2 %}{% if lang == 'fr' %}Moyen{% else %}Medium{% endif %}{% else %}{% if lang == 'fr' %}Facile{% else %}Easy{% endif %}{% endif %}
+      · {{ question.points }} pt{{ question.points|pluralize }}
+    </span>
+  </div>
+  <div class="h-2 overflow-hidden rounded-full bg-brand-light">
+    <div class="h-full rounded-full bg-brand" style="width: {% widthratio number|add:-1 total 100 %}%"></div>
+  </div>
+
+  {% include 'partials/practice_question.html' %}
+
+  <div class="flex justify-end px-1">
+    <button type="button" class="text-xs font-black text-slate-400 hover:text-brand"
+            hx-post="{{ post_url }}" hx-vals='{"skip": "1", "lang": "{{ lang }}"}' hx-target="#comp-area" hx-swap="outerHTML"
+            hx-headers='{"X-CSRFToken": "{{ csrf_token }}"}'>
+      {% if lang == 'fr' %}Passer cette question ›{% else %}Skip this question ›{% endif %}
+    </button>
+  </div>
+</div>

@@ -100,8 +100,8 @@
 {% endif %}
 
   <form id="pq-form"
-        hx-post="{% url 'quiz:practice_check' topic %}"
-        hx-target="#practice-area" hx-swap="outerHTML"
+        hx-post="{% if post_url %}{{ post_url }}{% else %}{% url 'quiz:practice_check' topic %}{% endif %}"
+        hx-target="{{ hx_target|default:'#practice-area' }}" hx-swap="outerHTML"
         hx-include="[name='csrfmiddlewaretoken'],[name='lang'],[name='level'],[name='answer']">
     {% csrf_token %}
     <input type="hidden" name="lang"  value="{{ lang }}">

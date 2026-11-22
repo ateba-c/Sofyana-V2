@@ -112,3 +112,58 @@ class ProblemInteractionAdmin(admin.ModelAdmin):
     list_display  = ['user', 'topic', 'level', 'is_correct', 'points_earned', 'created_at']
     list_filter   = ['topic', 'level', 'is_correct']
     readonly_fields = ['created_at']
+
+
+# ── Competitions (quiz/competitions.py) ──────────────────────────────────────
+
+from .models import Competition, CompetitionEntry  # noqa: E402
+
+
+@admin.register(Competition)
+class CompetitionAdmin(admin.ModelAdmin):
+    """Set the date and save: hours, length, questions and prizes have defaults."""
+    list_display = ['date', '__str__', 'state', 'opens_at_time', 'closes_at_time', 'entry_count', 'published']
+    list_editable = ['published']
+    fieldsets = [
+        (None, {'fields': ['date', 'published']}),
+        ('Optional', {'classes': ['collapse'], 'fields': [
+            'title_fr', 'title_en', 'opens_at_time', 'closes_at_time', 'duration_minutes', 'questions', 'grades', 'prizes']}),
+    ]
+
+    @admin.display(description='Status')
+    def state(self, obj):
+        return obj.status()
+
+    @admin.display(description='Entries')
+    def entry_count(self, obj):
+        return obj.entries.count()
+
+    def view_on_site(self, obj):
+        return f'/competitions/{obj.pk}/'
+
+
+@admin.register(CompetitionEntry)
+class CompetitionEntryAdmin(admin.ModelAdmin):
+    """Results, ranked like the leaderboard (score, then time). Tick 'disqualified' to remove an entry.
+    'Prize eligible' = linked to a parent account with a confirmed email (the prize goes to that email)."""
+    list_display = ['competition', 'grade', 'user', 'score', 'correct', 'next_slot', 'minutes', 'prize_eligible', 'parent_email', 'disqualified']
+    list_editable = ['disqualified']
+    list_filter = ['competition', 'grade', 'disqualified']
+    search_fields = ['user__username']
+    ordering = ['competition', 'grade', '-score', 'last_answer_at']
+    readonly_fields = ['competition', 'user', 'grade', 'started_at', 'deadline', 'finished_at', 'last_answer_at',
+                       'next_slot', 'score', 'correct']
+
+    @admin.display(description='Min')
+    def minutes(self, obj):
+        return round(obj.seconds_used / 60)
+
+    @admin.display(description='Prize eligible', boolean=True)
+    def prize_eligible(self, obj):
+        from .competitions import prize_eligible
+        return prize_eligible(obj.user)
+
+    @admin.display(description='Parent email')
+    def parent_email(self, obj):
+        p = obj.user.parents.filter(email_verified_at__isnull=False).select_related('user').first()
+        return p.user.email if p else '—'

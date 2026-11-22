@@ -33,6 +33,9 @@
       *, *::before, *::after { animation-duration: 0.01ms !important; }
     }
   </style>
+  {# Alpine: the public competition pages (countdown, leaderboard tabs) use it. #}
+  <script defer src="{% static 'quiz/vendor/alpine-3.17.5.min.js' %}"></script>
+  <style>[x-cloak]{display:none!important}</style>
   {# Tailwind last, like the old CDN script that injected its styles at the end of <head>. #}
   <link rel="stylesheet" href="{% static 'quiz/css/tw-landing.css' %}">
 </head>
@@ -47,6 +50,7 @@
       </a>
       <!-- Right: lang + CTA -->
       <div class="flex items-center gap-2">
+        <a href="{% url 'quiz:competitions' %}?lang={{ cur_lang }}" class="hidden rounded-xl px-3 py-2.5 text-sm font-black text-brand hover:bg-brand-light sm:inline-block">🏆 {% if cur_lang == 'fr' %}Compétitions{% else %}Competitions{% endif %}</a>
         <div class="flex rounded-xl p-0.5" style="border:1px solid #FED7AA;background:white">
           <a href="?lang=en" class="rounded-[0.55rem] px-3 py-1.5 text-xs font-black transition {% if cur_lang == 'en' %}bg-brand text-white{% else %}text-brand/60 hover:text-brand{% endif %}">EN</a>
           <a href="?lang=fr" class="rounded-[0.55rem] px-3 py-1.5 text-xs font-black transition {% if cur_lang == 'fr' %}bg-brand text-white{% else %}text-brand/60 hover:text-brand{% endif %}">FR</a>

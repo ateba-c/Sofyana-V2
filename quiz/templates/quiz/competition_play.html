@@ -1,0 +1,36 @@
+{% extends 'quiz/base.html' %}
+{% block title %}{{ title }} — Sofyana{% endblock %}
+
+{% block content %}
+<div class="mx-auto max-w-3xl space-y-3" x-data="compClock('{{ deadline_iso }}')" x-init="tick()">
+  <div class="sticky top-2 z-20 flex items-center justify-between gap-3 rounded-2xl bg-ink px-4 py-3 text-white shadow-soft">
+    <div class="min-w-0">
+      <p class="truncate text-xs font-extrabold uppercase tracking-[0.18em] text-white/70">🏆 {{ title }} · {{ entry.grade }}{% if lang == 'fr' %}e année{% else %}th grade{% endif %}</p>
+    </div>
+    <div class="shrink-0 rounded-xl px-3 py-1 font-display text-2xl font-extrabold tabular-nums" :class="left < 300 ? 'bg-coral animate-pulse' : 'bg-white/15'">
+      ⏱ <span x-text="label">--:--</span>
+    </div>
+  </div>
+
+  <div id="comp-area" hx-get="{% url 'quiz:competition_question' comp.pk %}?lang={{ lang }}" hx-trigger="load" hx-swap="outerHTML">
+    <div class="card-glass animate-pulse rounded-[2rem] p-6"><div class="h-7 w-3/4 rounded-full bg-brand-light/60"></div></div>
+  </div>
+</div>
+<script>
+function compClock(iso) {
+  return {
+    end: new Date(iso).getTime(), left: 0, label: '--:--', done: false,
+    tick() {
+      this.left = Math.max(0, Math.floor((this.end - Date.now()) / 1000));
+      const m = Math.floor(this.left / 60), s = this.left % 60;
+      this.label = m + ':' + String(s).padStart(2, '0');
+      if (this.left === 0) {
+        if (!this.done) { this.done = true; htmx.ajax('GET', '{% url "quiz:competition_question" comp.pk %}?lang={{ lang }}', {target: '#comp-area', swap: 'outerHTML'}); }
+        return;
+      }
+      setTimeout(() => this.tick(), 1000);
+    }
+  };
+}
+</script>
+{% endblock %}

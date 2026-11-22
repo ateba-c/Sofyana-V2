@@ -19,7 +19,7 @@ from .taxonomy import topic_groups, topic_meta, skill_map, answer_type_for, avai
 from .answers import check_answer, infer_answer_type, input_spec
 from .diagnose import diagnose, prompt_numbers
 from .labels import resolve_lang, localize_problem
-from . import activity, facts, progress, throttle, widgets
+from . import activity, competitions, facts, progress, throttle, widgets
 
 
 # ── Error-type human-readable labels (bilingual) ──────────────────────────────
@@ -351,6 +351,7 @@ def index(request):
         'recent_topics':      recent_topics,
         'recent_cards':       recent_cards,
         'home_tab':           tab,
+        'competition':        competitions.current(),
         'student_level':      level,
         'grade_filter':       grade_filter,
         'available_grades':   available_grades(),
@@ -801,42 +802,10 @@ def practice_check(request, topic):
             error_type = d['error_type']
             misconception_feedback = d[f'feedback_{lang}'] if lang == 'fr' else d['feedback_en']
 
-    elif q_type in ('ordering', 'sorting'):
-        try:
-            submitted_labels = json.loads(answer) if answer else []
-            label_to_order   = {item['label']: item['order']
-                                 for item in q_data.get('items', [])}
-            answer_data = [
-                {
-                    'label':        label,
-                    'submitted_pos': i + 1,
-                    'correct_pos':  label_to_order.get(label, 0),
-                    'is_correct':   label_to_order.get(label, 0) == i + 1,
-                }
-                for i, label in enumerate(submitted_labels)
-            ]
-        except (ValueError, TypeError):
-            answer_data = []
-
-    elif q_type == 'mix_match':
-        try:
-            submitted = json.loads(answer) if answer else {}
-            answer_data = [
-                {
-                    'left':           p['left'],
-                    'right_correct':  p['right'],
-                    'right_submitted': submitted.get(p['left'], ''),
-                    'is_correct':     submitted.get(p['left']) == p['right'],
-                    # the reason for a known slip (row-specific options), and its error type
-                    'why':            ((p.get('why') or {}).get(submitted.get(p['left'], '')) or ['', ''])[1],
-                    'error_type':     ((p.get('why') or {}).get(submitted.get(p['left'], '')) or ['', ''])[0],
-                }
-                for p in q_data.get('pairs', [])
-            ]
-            if not error_type:
-                error_type = next((a['error_type'] for a in answer_data if not a['is_correct'] and a['error_type']), '')
-        except (ValueError, TypeError, AttributeError):
-            answer_data = []
+    elif q_type in ('ordering', 'sorting', 'mix_match'):
+        answer_data = _answer_data(q_data, answer)
+        if q_type == 'mix_match' and not error_type:
+            error_type = next((a['error_type'] for a in answer_data if not a['is_correct'] and a['error_type']), '')
 
     # ── Star + interaction tracking ───────────────────────────────────────────
     LEVEL_STARS  = {'easy': 1, 'medium': 2, 'hard': 3}
@@ -998,6 +967,9 @@ def answer_review_view(request, pk):
     if p.user_id != request.user.pk and not ParentProfile.objects.filter(user=request.user, children=p.user_id).exists():
         from django.http import Http404
         raise Http404
+    if p.entry_id and p.entry.competition.status() != 'closed':     # no right answers while others compete
+        from django.http import Http404
+        raise Http404
     lang = resolve_lang(request)
     return render(request, 'partials/answer_review.html', {
         'r': p.review, 'is_correct': p.is_correct, 'explanation': activity.explanation(p.review),
@@ -1007,6 +979,32 @@ def answer_review_view(request, pk):
 
 
 # ---------- helpers ----------
+
+def _answer_data(q_data, answer):
+    """Row by row result of an ordering / sorting / mix_match answer, for the answered card."""
+    q_type = q_data.get('q_type')
+    try:
+        if q_type in ('ordering', 'sorting'):
+            submitted_labels = json.loads(answer) if answer else []
+            label_to_order = {item['label']: item['order'] for item in q_data.get('items', [])}
+            return [{'label': label, 'submitted_pos': i + 1, 'correct_pos': label_to_order.get(label, 0),
+                     'is_correct': label_to_order.get(label, 0) == i + 1}
+                    for i, label in enumerate(submitted_labels)]
+        if q_type == 'mix_match':
+            submitted = json.loads(answer) if answer else {}
+            rows = []
+            for p in q_data.get('pairs', []):
+                why = (p.get('why') or {}).get(submitted.get(p['left'], '')) or ['', '']
+                rows.append({'left': p['left'], 'right_correct': p['right'],
+                             'right_submitted': submitted.get(p['left'], ''),
+                             'is_correct': submitted.get(p['left']) == p['right'],
+                             # the reason for a known slip (row-specific options), and its error type
+                             'why': why[1], 'error_type': why[0]})
+            return rows
+    except (ValueError, TypeError, AttributeError, KeyError):
+        return []
+    return None
+
 
 REVIEW_DROP = ('served_at', 'seed', 'input', 'fact', 'hint_en', 'hint_fr')
 
@@ -1044,7 +1042,7 @@ def _check_practice(q_data, answer):
                 submitted.get(p['left']) == p['right']
                 for p in q_data.get('pairs', [])
             )
-        except (ValueError, TypeError):
+        except (ValueError, TypeError, AttributeError):   # e.g. "1" instead of a JSON object
             return False
     return False
 
@@ -1678,6 +1676,7 @@ def parent_dashboard_view(request):
 
     return render(request, 'quiz/parent_dashboard.html', {
         'lang':             lang,
+        'competition':      competitions.current(),
         'children_data':    children_data,
         'child_assignments': child_assignments,
         'all_topics':       all_topics,

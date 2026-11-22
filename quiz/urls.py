@@ -1,5 +1,5 @@
 from django.urls import path
-from . import views
+from . import competition_views as cv, views
 
 app_name = 'quiz'
 
@@ -24,6 +24,13 @@ urlpatterns = [
     path('progress/day/<str:day>/',                    views.my_day_view,            name='my_day'),
     path('parent/child/<int:child_id>/day/<str:day>/', views.child_day_view,         name='child_day'),
     path('progress/answer/<int:pk>/',                  views.answer_review_view,     name='answer_review'),
+    path('competitions/',                              cv.announcements,             name='competitions'),
+    path('competitions/<int:pk>/',                     cv.competition_page,          name='competition'),
+    path('competitions/<int:pk>/start/',               cv.competition_start,         name='competition_start'),
+    path('competitions/<int:pk>/play/',                cv.competition_play,          name='competition_play'),
+    path('competitions/<int:pk>/question/',            cv.competition_question,      name='competition_question'),
+    path('competitions/<int:pk>/answer/',              cv.competition_answer,        name='competition_answer'),
+    path('competitions/<int:pk>/review/',              cv.competition_review,        name='competition_review'),
     path('prizes/',                                    views.prizes_view,            name='prizes'),
     path('profile/',                                   views.profile_view,           name='profile'),
     # Parent / guardian routes

@@ -1,0 +1,129 @@
+{# The competition to announce: date, hours, prizes, rules, start button. Needs the _comp_ctx context. #}
+<section class="overflow-hidden rounded-[2rem] bg-white shadow-card">
+  <div class="bg-gradient-to-br from-amber-400 via-orange-500 to-pink-500 p-5 text-white sm:p-7">
+    <div class="flex flex-wrap items-center gap-2">
+      {% if status == 'open' %}
+      <span class="inline-flex items-center gap-1.5 rounded-full bg-white px-3 py-1 text-xs font-black text-coral"><span class="h-2 w-2 animate-pulse rounded-full bg-coral"></span>{% if lang == 'fr' %}EN COURS{% else %}LIVE NOW{% endif %}</span>
+      {% elif status == 'upcoming' %}
+      <span class="rounded-full bg-white/25 px-3 py-1 text-xs font-black">{% if lang == 'fr' %}PROCHAINE COMPÉTITION{% else %}NEXT COMPETITION{% endif %}</span>
+      {% else %}
+      <span class="rounded-full bg-white/25 px-3 py-1 text-xs font-black">{% if lang == 'fr' %}TERMINÉE{% else %}FINISHED{% endif %}</span>
+      {% endif %}
+      <span class="rounded-full bg-white/25 px-3 py-1 text-xs font-black">{% if lang == 'fr' %}Tous les niveaux{% else %}All grades{% endif %} · {% for g in comp.grade_list %}{{ g }}{% if lang == 'fr' %}e{% else %}{% if g == 3 %}rd{% else %}th{% endif %}{% endif %}{% if not forloop.last %}, {% endif %}{% endfor %}</span>
+    </div>
+    <h2 class="mt-3 font-display text-3xl font-extrabold leading-tight sm:text-4xl">🏆 {{ title }}</h2>
+    <p class="mt-1 text-base font-extrabold text-white/90">
+      {{ comp.date|date:"l j F Y" }} · {{ comp.opens_at_time|time:"H:i" }}–{{ comp.closes_at_time|time:"H:i" }}
+      <span class="text-sm font-bold text-white/75">({% if lang == 'fr' %}heure de Montréal / Toronto{% else %}Montreal / Toronto time{% endif %})</span>
+    </p>
+
+    {% if status != 'closed' %}
+    <div class="mt-4 flex flex-wrap items-end gap-3" x-data="countdown('{% if status == 'open' %}{{ closes_iso }}{% else %}{{ opens_iso }}{% endif %}')" x-init="tick()">
+      <p class="w-full text-xs font-extrabold uppercase tracking-[0.2em] text-white/80">{% if status == 'open' %}{% if lang == 'fr' %}Ferme dans{% else %}Closes in{% endif %}{% else %}{% if lang == 'fr' %}Commence dans{% else %}Starts in{% endif %}{% endif %}</p>
+      <template x-for="part in parts" :key="part[1]">
+        <div class="min-w-[4rem] rounded-2xl bg-white/20 px-3 py-2 text-center">
+          <div class="font-display text-3xl font-extrabold" x-text="part[0]"></div>
+          <div class="text-[10px] font-extrabold uppercase tracking-wide text-white/80" x-text="part[1]"></div>
+        </div>
+      </template>
+    </div>
+    {% endif %}
+  </div>
+
+  <div class="grid gap-5 p-5 sm:p-7 md:grid-cols-2">
+    <div>
+      <h3 class="text-xs font-extrabold uppercase tracking-[0.2em] text-[var(--text-soft)]">🎁 {% if lang == 'fr' %}Prix pour chaque niveau{% else %}Prizes for every grade{% endif %}</h3>
+      <div class="mt-3 space-y-2">
+        {% for p in prizes %}
+        <div class="flex items-center gap-3 rounded-2xl {% if forloop.first %}bg-amber-light{% elif forloop.counter == 2 %}bg-slate-100{% else %}bg-orange-50{% endif %} px-4 py-2.5">
+          <span class="text-2xl">{% if forloop.first %}🥇{% elif forloop.counter == 2 %}🥈{% elif forloop.counter == 3 %}🥉{% else %}🎖️{% endif %}</span>
+          <span class="flex-1 text-sm font-black text-ink">{% if lang == 'fr' %}{{ forloop.counter }}{% if forloop.first %}re{% else %}e{% endif %} place{% else %}{{ forloop.counter }}{% if forloop.first %}st{% elif forloop.counter == 2 %}nd{% elif forloop.counter == 3 %}rd{% else %}th{% endif %} place{% endif %}</span>
+          <span class="font-display text-2xl font-extrabold text-brand">{{ p }} $</span>
+        </div>
+        {% endfor %}
+      </div>
+      <p class="mt-2 text-xs font-bold text-[var(--text-soft)]">{% if lang == 'fr' %}{{ prize_total }} $ de prix par niveau, en cartes-cadeaux envoyées au parent.{% else %}${{ prize_total }} of prizes per grade, as gift cards sent to the parent.{% endif %}</p>
+    </div>
+
+    <div>
+      <h3 class="text-xs font-extrabold uppercase tracking-[0.2em] text-[var(--text-soft)]">📋 {% if lang == 'fr' %}Comment ça marche{% else %}How it works{% endif %}</h3>
+      <ul class="mt-3 space-y-2 text-sm font-bold text-slate-700">
+        {% if lang == 'fr' %}
+        <li>⏱ Une seule partie de <strong>{{ comp.duration_minutes }} minutes</strong>, à commencer quand tu veux entre {{ comp.opens_at_time|time:"H:i" }} et {{ comp.closes_at_time|time:"H:i" }}. Une fois lancé, le chrono ne s'arrête plus.</li>
+        <li>🧮 {{ comp.questions }} questions de ton niveau : faciles, moyennes, difficiles et des problèmes, de plus en plus dures.</li>
+        <li>⭐ Facile 1 point, moyenne 2, difficile 3, problème 4. Pas d'indice, pas de retour en arrière, mais tu peux passer une question.</li>
+        <li>🎲 Chaque enfant a ses propres nombres : les mêmes sortes de questions, mais pas les mêmes réponses.</li>
+        <li>🥇 Classement par niveau. À égalité, le plus rapide gagne. Seul ton pseudo apparaît.</li>
+        <li>✅ Les corrections s'ouvrent à la fin de la compétition.</li>
+        {% else %}
+        <li>⏱ One sitting of <strong>{{ comp.duration_minutes }} minutes</strong>, started whenever you like between {{ comp.opens_at_time|time:"H:i" }} and {{ comp.closes_at_time|time:"H:i" }}. Once started, the clock keeps running.</li>
+        <li>🧮 {{ comp.questions }} questions of your grade: easy, medium, hard and word problems, getting harder.</li>
+        <li>⭐ Easy 1 point, medium 2, hard 3, problem 4. No hints, no going back, but you can skip a question.</li>
+        <li>🎲 Every child gets their own numbers: the same kinds of questions, not the same answers.</li>
+        <li>🥇 One leaderboard per grade. Ties go to the fastest. Only your username is shown.</li>
+        <li>✅ Corrections open when the competition ends.</li>
+        {% endif %}
+      </ul>
+    </div>
+  </div>
+
+  <div class="border-t border-slate-100 p-5 sm:p-7">
+    {% if entry %}
+      {% if entry_over %}
+      <div class="flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-lime-light px-4 py-3">
+        <p class="text-sm font-black text-lime-dark">✅ {% if lang == 'fr' %}Tu as terminé : {{ entry.score }} points ({{ entry.correct }} bonnes réponses){% else %}You're done: {{ entry.score }} points ({{ entry.correct }} right answers){% endif %}</p>
+        {% if status == 'closed' %}<a href="{% url 'quiz:competition_review' comp.pk %}?lang={{ lang }}" class="rounded-xl bg-lime-dark px-4 py-2 text-sm font-black text-white">{% if lang == 'fr' %}Voir mes corrections{% else %}See my corrections{% endif %}</a>
+        {% else %}<span class="text-xs font-bold text-lime-dark">{% if lang == 'fr' %}Corrections à {{ comp.closes_at_time|time:"H:i" }}{% else %}Corrections at {{ comp.closes_at_time|time:"H:i" }}{% endif %}</span>{% endif %}
+      </div>
+      {% else %}
+      <a href="{% url 'quiz:competition_play' comp.pk %}?lang={{ lang }}" class="block rounded-2xl bg-brand px-6 py-4 text-center text-lg font-black text-white shadow-warm hover:bg-brand-dark">▶ {% if lang == 'fr' %}Reprendre ma partie{% else %}Back to my sitting{% endif %}</a>
+      {% endif %}
+      {% if eligible == False and status != 'closed' %}
+      <p class="mt-2 text-xs font-bold text-amber-800">⚠️ {% if lang == 'fr' %}Pour recevoir un prix, ton compte doit être relié à un compte parent avec un courriel confirmé.{% else %}To receive a prize, your account must be linked to a parent account with a confirmed email.{% endif %}</p>
+      {% endif %}
+    {% elif status == 'open' %}
+      {% if is_student %}
+      <form method="post" action="{% url 'quiz:competition_start' comp.pk %}?lang={{ lang }}" x-data="{ sure: false }">
+        {% csrf_token %}
+        {% if not my_grade %}
+        <label class="mb-3 block text-sm font-black text-ink">{% if lang == 'fr' %}Ton niveau :{% else %}Your grade:{% endif %}
+          <select name="grade" class="ml-2 rounded-xl border border-brand-light px-3 py-2">{% for g in comp.grade_list %}<option value="{{ g }}">{{ g }}{% if lang == 'fr' %}e année{% else %}th grade{% endif %}</option>{% endfor %}</select>
+        </label>
+        {% endif %}
+        <button type="button" x-show="!sure" @click="sure = true" class="w-full rounded-2xl bg-brand px-6 py-4 text-lg font-black text-white shadow-warm hover:bg-brand-dark">🏁 {% if lang == 'fr' %}Je participe !{% else %}I'm in!{% endif %}</button>
+        <div x-show="sure" x-cloak class="rounded-2xl border-2 border-brand bg-brand-light p-4">
+          <p class="text-sm font-black text-ink">{% if lang == 'fr' %}Prêt ? Le chrono de {{ comp.duration_minutes }} minutes démarre dès que tu cliques, et il ne s'arrête plus. Installe-toi au calme avec un crayon et une feuille.{% else %}Ready? The {{ comp.duration_minutes }}-minute clock starts as soon as you click and won't stop. Sit somewhere quiet with a pencil and paper.{% endif %}</p>
+          <div class="mt-3 flex gap-2">
+            <button type="submit" class="flex-1 rounded-xl bg-brand px-4 py-3 font-black text-white">{% if lang == 'fr' %}C'est parti ! ⏱{% else %}Go! ⏱{% endif %}</button>
+            <button type="button" @click="sure = false" class="rounded-xl border border-brand-light bg-white px-4 py-3 font-black text-brand">{% if lang == 'fr' %}Plus tard{% else %}Later{% endif %}</button>
+          </div>
+        </div>
+      </form>
+      {% elif user.is_authenticated %}
+      <p class="text-sm font-bold text-slate-600">👀 {% if lang == 'fr' %}La compétition est ouverte aux comptes enfants. Suivez le classement ici.{% else %}The competition is for child accounts. Follow the leaderboard here.{% endif %}</p>
+      {% else %}
+      <a href="{% url 'quiz:login' %}?lang={{ lang }}&next=/competitions/{{ comp.pk }}/" class="block rounded-2xl bg-brand px-6 py-4 text-center text-lg font-black text-white shadow-warm">{% if lang == 'fr' %}Connecte-toi pour participer{% else %}Log in to take part{% endif %}</a>
+      {% endif %}
+    {% elif status == 'upcoming' %}
+      <p class="text-center text-sm font-black text-brand">📅 {% if lang == 'fr' %}Tous les élèves inscrits peuvent participer, c'est gratuit. Reviens le {{ comp.date|date:"j F" }} !{% else %}Every registered student can take part, for free. Come back on {{ comp.date|date:"F j" }}!{% endif %}
+      {% if not user.is_authenticated %}<a href="{% url 'quiz:register' %}?lang={{ lang }}" class="underline">{% if lang == 'fr' %}Créer un compte{% else %}Create an account{% endif %}</a>{% endif %}</p>
+    {% else %}
+      <p class="text-center text-sm font-bold text-slate-500">{% if lang == 'fr' %}Cette compétition est terminée. Bravo à tous les participants !{% else %}This competition is over. Well done to everyone who took part!{% endif %}</p>
+    {% endif %}
+  </div>
+</section>
+<script>
+function countdown(iso) {
+  return {
+    parts: [], target: new Date(iso).getTime(),
+    tick() {
+      const fr = '{{ lang }}' === 'fr';
+      const s = Math.max(0, Math.floor((this.target - Date.now()) / 1000));
+      const d = Math.floor(s / 86400), h = Math.floor(s % 86400 / 3600), m = Math.floor(s % 3600 / 60), sec = s % 60;
+      this.parts = (d ? [[d, fr ? 'jours' : 'days']] : []).concat([[h, fr ? 'h' : 'h'], [m, 'min'], [sec, fr ? 's' : 's']]);
+      if (s === 0) { setTimeout(() => location.reload(), 1500); return; }
+      setTimeout(() => this.tick(), 1000);
+    }
+  };
+}
+</script>

@@ -1,0 +1,31 @@
+{% extends 'quiz/base.html' %}
+{% block title %}{{ title }} — Sofyana{% endblock %}
+
+{% block content %}
+<div class="mx-auto max-w-3xl space-y-4">
+  <a href="{% url 'quiz:competition' comp.pk %}?lang={{ lang }}" class="inline-block text-sm font-black text-brand">‹ {{ title }}</a>
+  <section class="card-solid rounded-[2rem] p-5 sm:p-6">
+    <h1 class="font-display text-2xl font-extrabold text-ink">{% if lang == 'fr' %}Mes corrections{% else %}My corrections{% endif %}</h1>
+    <p class="mt-1 text-sm font-bold text-slate-500">{{ entry.score }}{% if max_score %} / {{ max_score }}{% endif %} pts · {{ entry.correct }} {% if lang == 'fr' %}bonnes réponses sur{% else %}right out of{% endif %} {{ answers|length }}</p>
+  </section>
+  <div class="space-y-1.5">
+    {% for a in answers %}
+    <div x-data="{ open: false }" class="rounded-xl border bg-white {% if a.is_correct %}border-lime/40{% else %}border-pink/40{% endif %}">
+      <button type="button" @click="open = !open; htmx.trigger('#rv-{{ a.id }}', 'reveal-{{ a.id }}')" class="flex w-full items-center gap-2 px-3 py-2 text-left">
+        <span class="w-7 shrink-0 text-xs font-black text-slate-400">{{ a.slot }}.</span>
+        <span class="shrink-0">{% if a.is_correct %}✅{% elif a.skipped %}⏭️{% else %}❌{% endif %}</span>
+        <span class="min-w-0 flex-1 truncate text-sm font-bold text-slate-700">{{ a.preview }}</span>
+        <span class="shrink-0 text-xs font-black {% if a.points %}text-brand{% else %}text-slate-300{% endif %}">+{{ a.points }}</span>
+        <span class="shrink-0 font-black text-brand" x-text="open ? '▾' : '▸'">▸</span>
+      </button>
+      <div x-show="open" x-cloak id="rv-{{ a.id }}" class="space-y-2 border-t border-slate-100 p-2 sm:p-3"
+           hx-get="{% url 'quiz:answer_review' a.id %}" hx-trigger="reveal-{{ a.id }} once" hx-swap="innerHTML">
+        <p class="text-xs font-bold text-slate-400">…</p>
+      </div>
+    </div>
+    {% empty %}
+    <p class="rounded-2xl bg-white p-6 text-center text-sm font-bold text-slate-500">{% if lang == 'fr' %}Aucune réponse.{% else %}No answers.{% endif %}</p>
+    {% endfor %}
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,10 @@
+{% extends base_template %}
+{% block title %}{{ title }} — Sofyana{% endblock %}
+
+{% block content %}
+<div class="mx-auto max-w-4xl space-y-5">
+  <a href="{% url 'quiz:competitions' %}?lang={{ lang }}" class="inline-block text-sm font-black text-brand">‹ {% if lang == 'fr' %}Toutes les compétitions{% else %}All competitions{% endif %}</a>
+  {% include 'partials/competition_card.html' %}
+  {% include 'partials/competition_boards.html' %}
+</div>
+{% endblock %}

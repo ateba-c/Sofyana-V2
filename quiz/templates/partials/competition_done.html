@@ -1,0 +1,13 @@
+{# End of a sitting (all questions answered or time up). #}
+<div id="comp-area" class="card-glass animate-pop rounded-[2rem] p-6 text-center sm:p-8">
+  <div class="text-6xl">🎉</div>
+  <h2 class="mt-3 font-display text-3xl font-extrabold text-ink">{% if lang == 'fr' %}Bravo, c'est terminé !{% else %}Well done, you're finished!{% endif %}</h2>
+  <p class="mt-1 text-sm font-bold text-slate-500">{% if entry.next_slot >= total %}{% if lang == 'fr' %}Tu as répondu à toutes les questions.{% else %}You answered every question.{% endif %}{% else %}{% if lang == 'fr' %}Le temps est écoulé.{% else %}Time is up.{% endif %}{% endif %}</p>
+  <div class="mx-auto mt-5 grid max-w-md grid-cols-3 gap-2">
+    <div class="rounded-2xl bg-brand-light p-3"><div class="font-display text-3xl font-extrabold text-brand">{{ entry.score }}</div><div class="text-[10px] font-extrabold uppercase text-brand/70">{% if lang == 'fr' %}points{% else %}points{% endif %}{% if max_score %} / {{ max_score }}{% endif %}</div></div>
+    <div class="rounded-2xl bg-lime-light p-3"><div class="font-display text-3xl font-extrabold text-lime-dark">{{ entry.correct }}</div><div class="text-[10px] font-extrabold uppercase text-lime-dark/70">{% if lang == 'fr' %}bonnes réponses{% else %}right answers{% endif %}</div></div>
+    <div class="rounded-2xl bg-amber-light p-3"><div class="font-display text-3xl font-extrabold text-amber-800">{% if rank %}{{ rank }}<span class="text-base">/{{ count }}</span>{% else %}—{% endif %}</div><div class="text-[10px] font-extrabold uppercase text-amber-800/70">{% if lang == 'fr' %}rang pour l'instant{% else %}rank so far{% endif %}</div></div>
+  </div>
+  <p class="mt-4 text-sm font-bold text-slate-600">{% if lang == 'fr' %}Le classement final et tes corrections seront prêts à {{ comp.closes_at_time|time:"H:i" }}. Tu as gagné {{ entry.score }} ⭐ !{% else %}The final leaderboard and your corrections will be ready at {{ comp.closes_at_time|time:"H:i" }}. You earned {{ entry.score }} ⭐!{% endif %}</p>
+  <a href="{% url 'quiz:competition' comp.pk %}?lang={{ lang }}" class="mt-5 inline-block rounded-2xl bg-brand px-6 py-3 font-black text-white shadow-warm">{% if lang == 'fr' %}Voir le classement{% else %}See the leaderboard{% endif %}</a>
+</div>

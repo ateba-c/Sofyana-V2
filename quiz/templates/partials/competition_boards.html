@@ -1,0 +1,36 @@
+{# Leaderboards, one tab per grade. Needs boards, open_grade, status, lang; usernames (pseudos) only. #}
+<section class="rounded-[2rem] bg-white p-5 shadow-card sm:p-7" x-data="{ g: {{ open_grade|default:'null' }} }">
+  <div class="flex flex-wrap items-center justify-between gap-3">
+    <h2 class="font-display text-2xl font-extrabold text-ink">🏅 {% if lang == 'fr' %}Classement{% else %}Leaderboard{% endif %}
+      {% if status == 'open' %}<span class="ml-1 align-middle text-xs font-black text-coral">● {% if lang == 'fr' %}en direct{% else %}live{% endif %}</span>{% endif %}</h2>
+    <div class="flex flex-wrap gap-1.5">
+      {% for b in boards %}
+      <button type="button" @click="g = {{ b.grade }}" :class="g === {{ b.grade }} ? 'bg-brand text-white' : 'bg-brand-light text-brand'"
+              class="rounded-full px-3 py-1.5 text-xs font-black">{{ b.grade }}{% if lang == 'fr' %}e{% else %}{% if b.grade == 3 %}rd{% else %}th{% endif %}{% endif %} <span class="opacity-70">· {{ b.count }}</span></button>
+      {% endfor %}
+    </div>
+  </div>
+  {% for b in boards %}
+  <div x-show="g === {{ b.grade }}" {% if b.grade != open_grade %}x-cloak{% endif %} class="mt-4">
+    {% if b.rows %}
+    <ol class="space-y-1.5">
+      {% for r in b.rows %}
+      <li class="flex items-center gap-3 rounded-2xl px-3 py-2 {% if r.user_id == user.pk %}bg-brand-light ring-2 ring-brand/40{% elif r.rank <= 3 %}bg-amber-light/60{% else %}bg-slate-50{% endif %}">
+        <span class="w-8 text-center font-display text-xl font-extrabold text-brand">{% if r.rank == 1 %}🥇{% elif r.rank == 2 %}🥈{% elif r.rank == 3 %}🥉{% else %}{{ r.rank }}{% endif %}</span>
+        <span class="text-xl">{{ r.avatar }}</span>
+        <span class="min-w-0 flex-1 truncate text-sm font-black text-ink">{{ r.username }}</span>
+        <span class="hidden text-xs font-bold text-slate-500 sm:inline">{{ r.correct }}/{{ r.answered }} ✓ · {{ r.minutes }} min</span>
+        <span class="font-display text-xl font-extrabold text-brand">{{ r.score }}<span class="text-xs font-black text-slate-400">{% if b.max_score %}/{{ b.max_score }}{% endif %} pts</span></span>
+      </li>
+      {% endfor %}
+    </ol>
+    {% if b.mine %}
+    <p class="mt-2 rounded-2xl bg-brand-light px-3 py-2 text-sm font-black text-brand">{% if lang == 'fr' %}Toi : {{ b.mine.rank }}e sur {{ b.count }} · {{ b.mine.score }} pts{% else %}You: #{{ b.mine.rank }} of {{ b.count }} · {{ b.mine.score }} pts{% endif %}</p>
+    {% endif %}
+    {% else %}
+    <p class="rounded-2xl bg-slate-50 px-4 py-6 text-center text-sm font-bold text-slate-500">{% if status == 'upcoming' %}{% if lang == 'fr' %}Le classement apparaîtra ici pendant la compétition.{% else %}The leaderboard will show here during the competition.{% endif %}{% else %}{% if lang == 'fr' %}Personne pour l'instant… sois le premier !{% else %}Nobody yet… be the first!{% endif %}{% endif %}</p>
+    {% endif %}
+  </div>
+  {% endfor %}
+  <p class="mt-4 text-[11px] font-bold text-slate-400">{% if lang == 'fr' %}Seuls les pseudos sont affichés. À égalité de points, le moins de temps passe devant.{% else %}Only usernames are shown. On equal points, less time ranks first.{% endif %}</p>
+</section>
