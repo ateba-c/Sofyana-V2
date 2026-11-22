@@ -2,7 +2,9 @@
 Maths competitions.
 
 The admin creates a Competition with a date (Django admin); the rest has defaults:
-open 09:00–20:00 Toronto time, one 60-minute sitting per child, 40 questions, prizes [50, 30, 20] $ per grade.
+open 09:00–20:00 Toronto time (days=2: until Sunday 20:00), one 60-minute sitting per child,
+40 questions. Open to every account, anywhere. No cash prizes: a leaderboard per grade, and the
+top 5 of each grade get a free month (quiz/plans.py), given from the admin after checking.
 
 Fairness
 - Every child of a grade answers the same *paper*: slot by slot, the same skill at the same level
@@ -165,7 +167,7 @@ def _fallback(grade, seed):
 
 def start(comp, user, grade):
     """The child's entry, created on first start. Raises Closed outside opening hours."""
-    from .models import CompetitionEntry
+    from .models import CompetitionEntry, CompetitionSignup
     from datetime import timedelta
     now = timezone.now()
     entry = CompetitionEntry.objects.filter(competition=comp, user=user).first()
@@ -177,6 +179,7 @@ def start(comp, user, grade):
     entry, _ = CompetitionEntry.objects.get_or_create(
         competition=comp, user=user,
         defaults={'grade': grade, 'deadline': min(now + timedelta(minutes=comp.duration_minutes), comp.closes_at)})
+    CompetitionSignup.objects.get_or_create(competition=comp, user=user)
     return entry
 
 
@@ -228,7 +231,8 @@ def leaderboard(comp, grade, limit=LEADERBOARD_SIZE):
         student = getattr(e.user, 'student', None)
         out.append({'rank': i + 1, 'username': e.user.username, 'avatar': student.avatar_emoji() if student else '🧒',
                     'score': e.score, 'correct': e.correct, 'answered': e.next_slot,
-                    'minutes': round(e.seconds_used / 60), 'user_id': e.user_id})
+                    'minutes': round(e.seconds_used / 60), 'user_id': e.user_id,
+                    'winner': i < comp.winners and e.score > 0})
     return out[:limit] if limit else out
 
 
@@ -237,16 +241,59 @@ def max_score(comp, grade):
     return sum(s['points'] for s in bp) if bp else None
 
 
-def prize_eligible(user):
-    """Prizes go to a parent: the child must be linked to a parent account with a verified email."""
-    return user.parents.filter(email_verified_at__isnull=False).exists()
+def signup(comp, user):
+    """Signs a child up ahead of the competition. False when it is already closed."""
+    from .models import CompetitionSignup
+    if comp.status() == 'closed':
+        return False
+    CompetitionSignup.objects.get_or_create(competition=comp, user=user)
+    return True
+
+
+def signup_count(comp):
+    """Children signed up or already competing."""
+    from .models import CompetitionEntry, CompetitionSignup
+    users = set(CompetitionSignup.objects.filter(competition=comp).values_list('user_id', flat=True))
+    users |= set(CompetitionEntry.objects.filter(competition=comp).values_list('user_id', flat=True))
+    return len(users)
+
+
+def winners(comp, grade):
+    """The rows of the leaderboard that win the free month: top `comp.winners`, at least 1 point."""
+    return [r for r in leaderboard(comp, grade, limit=comp.winners) if r['score'] > 0]
+
+
+def give_rewards(comp):
+    """Free month for the winners of every grade, once the competition is closed. Safe to run
+    again after a disqualification: entries already rewarded are skipped. Returns the usernames."""
+    from .models import CompetitionEntry, Student
+    from .plans import give_free_month
+    if comp.status() != 'closed':
+        return []
+    done = []
+    for g in comp.grade_list():
+        for r in winners(comp, g):
+            with transaction.atomic():
+                e = CompetitionEntry.objects.select_for_update().get(competition=comp, user_id=r['user_id'])
+                if e.rewarded:
+                    continue
+                student = Student.objects.filter(user_id=r['user_id']).first()
+                if student:
+                    give_free_month(student)
+                e.rewarded = True
+                e.save(update_fields=['rewarded'])
+                done.append(r['username'])
+    comp.rewards_given_at = timezone.now()
+    comp.save(update_fields=['rewards_given_at'])
+    return done
 
 
 def current():
     """The competition to announce: the one open now, else the next one, else None."""
+    from datetime import timedelta
     from .models import Competition
     today = timezone.localdate()
-    for c in Competition.objects.filter(published=True, date__gte=today).order_by('date'):
+    for c in Competition.objects.filter(published=True, date__gte=today - timedelta(days=7)).order_by('date'):
         if c.status() != 'closed':
             return c
     return None

@@ -52,6 +52,10 @@ _load_dotenv(BASE_DIR / '.env')
 # database but stay hidden from the grade picker, home page and search until this is turned on.
 SHOW_EARLY_GRADES = os.environ.get('SOFYANA_EARLY_GRADES', '0') == '1'
 
+# Free tier (quiz/plans.py): practice questions a child can answer per day. 0 = unlimited (default,
+# until the premium subscription exists). Competition winners get a free month without the limit.
+FREE_DAILY_QUESTIONS = int(os.environ.get('SOFYANA_FREE_DAILY_QUESTIONS', '0'))
+
 # QA Studio (/qa/): a skill is certified once it has QA_DEFAULT_THRESHOLD approved samples.
 # With SOFYANA_QA_GATE=1 students only see certified skills (off by default so turning
 # the Studio on doesn't hide the whole catalogue before anything is reviewed).

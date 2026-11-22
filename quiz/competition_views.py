@@ -7,7 +7,7 @@ from django.views.decorators.http import require_POST
 
 from . import competitions as cmp
 from .labels import resolve_lang
-from .models import Competition, CompetitionEntry, ProblemInteraction
+from .models import Competition, CompetitionEntry, CompetitionSignup, ProblemInteraction
 
 
 def _base(request):
@@ -41,9 +41,9 @@ def _comp_ctx(request, comp, lang):
         'entry_over': entry and cmp.is_over(entry),
         'boards': boards, 'open_grade': entry.grade if entry else (grade if grade in comp.grade_list() else comp.grade_list()[0] if comp.grade_list() else None),
         'my_grade': grade, 'is_student': bool(me and hasattr(me, 'student') and not hasattr(me, 'parent_profile')),
-        'prizes': comp.prize_list(), 'prize_total': sum(comp.prize_list()),
+        'signed_up': bool(entry) or bool(me and CompetitionSignup.objects.filter(competition=comp, user=me).exists()),
+        'signup_count': cmp.signup_count(comp),
         'opens_iso': comp.opens_at.isoformat(), 'closes_iso': comp.closes_at.isoformat(),
-        'eligible': cmp.prize_eligible(me) if entry else None,
     }
 
 
@@ -68,12 +68,27 @@ def competition_page(request, pk):
     return render(request, 'quiz/competition.html', ctx)
 
 
+def _can_compete(user):
+    return hasattr(user, 'student') and not hasattr(user, 'parent_profile')
+
+
+@login_required
+@require_POST
+def competition_signup(request, pk):
+    lang = resolve_lang(request)
+    comp = get_object_or_404(Competition, pk=pk, published=True)
+    if not _can_compete(request.user):
+        raise Http404
+    cmp.signup(comp, request.user)
+    return redirect(f'/competitions/{pk}/?lang={lang}')
+
+
 @login_required
 @require_POST
 def competition_start(request, pk):
     lang = resolve_lang(request)
     comp = get_object_or_404(Competition, pk=pk, published=True)
-    if not hasattr(request.user, 'student') or hasattr(request.user, 'parent_profile'):
+    if not _can_compete(request.user):
         raise Http404
     grade = _student_grade(request.user)
     if grade is None:

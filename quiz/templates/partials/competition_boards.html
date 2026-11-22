@@ -18,7 +18,7 @@
       <li class="flex items-center gap-3 rounded-2xl px-3 py-2 {% if r.user_id == user.pk %}bg-brand-light ring-2 ring-brand/40{% elif r.rank <= 3 %}bg-amber-light/60{% else %}bg-slate-50{% endif %}">
         <span class="w-8 text-center font-display text-xl font-extrabold text-brand">{% if r.rank == 1 %}🥇{% elif r.rank == 2 %}🥈{% elif r.rank == 3 %}🥉{% else %}{{ r.rank }}{% endif %}</span>
         <span class="text-xl">{{ r.avatar }}</span>
-        <span class="min-w-0 flex-1 truncate text-sm font-black text-ink">{{ r.username }}</span>
+        <span class="min-w-0 flex-1 truncate text-sm font-black text-ink">{{ r.username }}{% if r.winner %} <span title="{% if lang == 'fr' %}1 mois gratuit{% else %}1 free month{% endif %}">🎁</span>{% endif %}</span>
         <span class="hidden text-xs font-bold text-slate-500 sm:inline">{{ r.correct }}/{{ r.answered }} ✓ · {{ r.minutes }} min</span>
         <span class="font-display text-xl font-extrabold text-brand">{{ r.score }}<span class="text-xs font-black text-slate-400">{% if b.max_score %}/{{ b.max_score }}{% endif %} pts</span></span>
       </li>
@@ -32,5 +32,5 @@
     {% endif %}
   </div>
   {% endfor %}
-  <p class="mt-4 text-[11px] font-bold text-slate-400">{% if lang == 'fr' %}Seuls les pseudos sont affichés. À égalité de points, le moins de temps passe devant.{% else %}Only usernames are shown. On equal points, less time ranks first.{% endif %}</p>
+  <p class="mt-4 text-[11px] font-bold text-slate-400">{% if lang == 'fr' %}Seuls les pseudos sont affichés. À égalité de points, le moins de temps passe devant. 🎁 = 1 mois gratuit (top {{ comp.winners }}).{% else %}Only usernames are shown. On equal points, less time ranks first. 🎁 = 1 free month (top {{ comp.winners }}).{% endif %}</p>
 </section>

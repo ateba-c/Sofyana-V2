@@ -1,0 +1,11 @@
+{# Free tier used up for today (quiz/plans.py). Replaces #practice-area. Needs lang, limit, competition. #}
+<div id="practice-area" class="card-glass space-y-4 rounded-[2rem] p-6 text-center sm:p-8 animate-slide-up">
+  <div class="text-5xl">🌙</div>
+  <h2 class="font-display text-2xl font-extrabold text-ink">{% if lang == 'fr' %}Bravo, tu as fait tes {{ limit }} questions du jour !{% else %}Well done, you did your {{ limit }} questions for today!{% endif %}</h2>
+  <p class="text-sm font-bold text-slate-600">{% if lang == 'fr' %}Tes {{ limit }} prochaines questions gratuites t'attendent demain. Tu peux les choisir dans n'importe quelle matière.{% else %}Your next {{ limit }} free questions are waiting for you tomorrow, on any topic you like.{% endif %}</p>
+  {% if competition %}
+  <div class="text-left">{% include 'partials/competition_banner.html' %}</div>
+  <p class="text-xs font-bold text-slate-500">{% if lang == 'fr' %}Les questions de la compétition ne comptent pas dans la limite, et le top {{ competition.winners }} de chaque niveau gagne un mois illimité.{% else %}Competition questions don't count towards the limit, and the top {{ competition.winners }} of each grade win an unlimited month.{% endif %}</p>
+  {% endif %}
+  <a href="{% url 'quiz:index' %}?lang={{ lang }}" class="inline-block rounded-2xl bg-brand px-6 py-3 font-black text-white shadow-warm">{% if lang == 'fr' %}Retour à l'accueil{% else %}Back home{% endif %}</a>
+</div>

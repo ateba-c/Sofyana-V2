@@ -177,6 +177,11 @@ def register_view(request):
             )
             Student.objects.create(user=user, grade=_parse_grade(form.cleaned_data.get('grade')))
             auth_login(request, user)
+            from django.utils.http import url_has_allowed_host_and_scheme
+            next_url = request.POST.get('next') or request.GET.get('next')
+            if next_url and url_has_allowed_host_and_scheme(next_url, allowed_hosts={request.get_host()},
+                                                            require_https=request.is_secure()):
+                return redirect(next_url)
             return redirect('quiz:index')
     else:
         form = RegisterForm()
@@ -653,6 +658,10 @@ def practice_next(request, topic):
     if locked:
         return locked
     level = request.GET.get('level', 'medium')
+    from . import plans, competitions
+    if plans.questions_left(request.user) == 0:      # free tier used up for today (quiz/plans.py)
+        return render(request, 'partials/daily_limit.html', {
+            'lang': lang, 'limit': plans.daily_limit(), 'competition': competitions.current()})
     # Student dismissed a suggestion — snooze it for 5 more questions
     if request.GET.get('snooze') == '1':
         key = f'ps_{topic}'
@@ -890,7 +899,9 @@ def practice_check(request, topic):
     _updated_student = Student.objects.filter(user=request.user).values('total_stars').first()
     total_stars_now  = _updated_student['total_stars'] if _updated_student else 0
     from qastudio.services import REPORT_REASONS
+    from . import plans
     return render(request, 'partials/practice_feedback.html', {
+        'free_left':             plans.questions_left(request.user),
         'report_reasons':        [(k, v[0] if lang == 'fr' else v[1]) for k, v in REPORT_REASONS.items()],
         'correct':               correct,
         'streak':                stats['streak'],

@@ -26,6 +26,7 @@ urlpatterns = [
     path('progress/answer/<int:pk>/',                  views.answer_review_view,     name='answer_review'),
     path('competitions/',                              cv.announcements,             name='competitions'),
     path('competitions/<int:pk>/',                     cv.competition_page,          name='competition'),
+    path('competitions/<int:pk>/signup/',              cv.competition_signup,        name='competition_signup'),
     path('competitions/<int:pk>/start/',               cv.competition_start,         name='competition_start'),
     path('competitions/<int:pk>/play/',                cv.competition_play,          name='competition_play'),
     path('competitions/<int:pk>/question/',            cv.competition_question,      name='competition_question'),

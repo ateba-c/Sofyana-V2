@@ -103,7 +103,7 @@ class StudentSessionAdmin(admin.ModelAdmin):
 
 @admin.register(Student)
 class StudentAdmin(admin.ModelAdmin):
-    list_display  = ['user', 'avatar_slug', 'total_stars', 'created_at']
+    list_display  = ['user', 'avatar_slug', 'total_stars', 'free_until', 'created_at']
     readonly_fields = ['skill_ratings', 'created_at']
 
 
@@ -116,23 +116,36 @@ class ProblemInteractionAdmin(admin.ModelAdmin):
 
 # ── Competitions (quiz/competitions.py) ──────────────────────────────────────
 
-from .models import Competition, CompetitionEntry  # noqa: E402
+import datetime  # noqa: E402
+
+from django.contrib import messages  # noqa: E402
+
+from .models import Competition, CompetitionEntry, CompetitionSignup  # noqa: E402
 
 
 @admin.register(Competition)
 class CompetitionAdmin(admin.ModelAdmin):
-    """Set the date and save: hours, length, questions and prizes have defaults."""
-    list_display = ['date', '__str__', 'state', 'opens_at_time', 'closes_at_time', 'entry_count', 'published']
+    """Set the date and save: hours, length, questions and winners have defaults.
+    Actions: repeat a competition on the next 4 weekends; give the free month to the winners
+    (after the competition closed and suspicious entries were disqualified)."""
+    list_display = ['date', '__str__', 'state', 'days', 'opens_at_time', 'closes_at_time', 'signups', 'entry_count',
+                    'rewards_given_at', 'published']
     list_editable = ['published']
+    actions = ['repeat_weekends', 'give_rewards']
     fieldsets = [
-        (None, {'fields': ['date', 'published']}),
+        (None, {'fields': ['date', 'days', 'published']}),
         ('Optional', {'classes': ['collapse'], 'fields': [
-            'title_fr', 'title_en', 'opens_at_time', 'closes_at_time', 'duration_minutes', 'questions', 'grades', 'prizes']}),
+            'title_fr', 'title_en', 'opens_at_time', 'closes_at_time', 'duration_minutes', 'questions', 'grades', 'winners']}),
     ]
 
     @admin.display(description='Status')
     def state(self, obj):
         return obj.status()
+
+    @admin.display(description='Signed up')
+    def signups(self, obj):
+        from .competitions import signup_count
+        return signup_count(obj)
 
     @admin.display(description='Entries')
     def entry_count(self, obj):
@@ -141,29 +154,51 @@ class CompetitionAdmin(admin.ModelAdmin):
     def view_on_site(self, obj):
         return f'/competitions/{obj.pk}/'
 
+    @admin.action(description='Repeat on the next 4 weekends (same settings, Saturdays)')
+    def repeat_weekends(self, request, queryset):
+        made = []
+        for comp in queryset:
+            day = comp.date + datetime.timedelta(days=(5 - comp.date.weekday()) % 7 or 7)
+            for _ in range(4):
+                if not Competition.objects.filter(date=day).exists():
+                    Competition.objects.create(
+                        date=day, days=comp.days, opens_at_time=comp.opens_at_time, closes_at_time=comp.closes_at_time,
+                        duration_minutes=comp.duration_minutes, questions=comp.questions, grades=comp.grades,
+                        winners=comp.winners, published=comp.published)
+                    made.append(day.isoformat())
+                day += datetime.timedelta(days=7)
+        messages.info(request, f'Created: {", ".join(made)}' if made else 'Those weekends already have a competition.')
+
+    @admin.action(description='Give the free month to the winners (closed competitions)')
+    def give_rewards(self, request, queryset):
+        from .competitions import give_rewards
+        for comp in queryset:
+            if comp.status() != 'closed':
+                messages.warning(request, f'{comp}: not closed yet.')
+                continue
+            names = give_rewards(comp)
+            messages.info(request, f'{comp}: free month for {", ".join(names) or "nobody new"}.')
+
 
 @admin.register(CompetitionEntry)
 class CompetitionEntryAdmin(admin.ModelAdmin):
-    """Results, ranked like the leaderboard (score, then time). Tick 'disqualified' to remove an entry.
-    'Prize eligible' = linked to a parent account with a confirmed email (the prize goes to that email)."""
-    list_display = ['competition', 'grade', 'user', 'score', 'correct', 'next_slot', 'minutes', 'prize_eligible', 'parent_email', 'disqualified']
+    """Results, ranked like the leaderboard (score, then time). Tick 'disqualified' to remove an entry
+    (before giving the rewards)."""
+    list_display = ['competition', 'grade', 'user', 'score', 'correct', 'next_slot', 'minutes', 'rewarded', 'disqualified']
     list_editable = ['disqualified']
-    list_filter = ['competition', 'grade', 'disqualified']
+    list_filter = ['competition', 'grade', 'disqualified', 'rewarded']
     search_fields = ['user__username']
     ordering = ['competition', 'grade', '-score', 'last_answer_at']
     readonly_fields = ['competition', 'user', 'grade', 'started_at', 'deadline', 'finished_at', 'last_answer_at',
-                       'next_slot', 'score', 'correct']
+                       'next_slot', 'score', 'correct', 'rewarded']
 
     @admin.display(description='Min')
     def minutes(self, obj):
         return round(obj.seconds_used / 60)
 
-    @admin.display(description='Prize eligible', boolean=True)
-    def prize_eligible(self, obj):
-        from .competitions import prize_eligible
-        return prize_eligible(obj.user)
 
-    @admin.display(description='Parent email')
-    def parent_email(self, obj):
-        p = obj.user.parents.filter(email_verified_at__isnull=False).select_related('user').first()
-        return p.user.email if p else '—'
+@admin.register(CompetitionSignup)
+class CompetitionSignupAdmin(admin.ModelAdmin):
+    list_display = ['competition', 'user', 'created_at']
+    list_filter = ['competition']
+    search_fields = ['user__username']

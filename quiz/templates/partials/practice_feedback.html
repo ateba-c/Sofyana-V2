@@ -12,6 +12,9 @@
      hx-trigger="next-question"
      hx-target="#practice-area"
      hx-swap="outerHTML">
+  {% if free_left is not None %}
+  <p class="rounded-full bg-brand-light px-3 py-1 text-center text-xs font-black text-brand">{% if free_left %}{% if lang == 'fr' %}🎟️ Encore {{ free_left }} question{{ free_left|pluralize }} gratuite{{ free_left|pluralize }} aujourd'hui{% else %}🎟️ {{ free_left }} free question{{ free_left|pluralize }} left today{% endif %}{% else %}{% if lang == 'fr' %}🎟️ C'était ta dernière question gratuite d'aujourd'hui. À demain !{% else %}🎟️ That was your last free question today. See you tomorrow!{% endif %}{% endif %}</p>
+  {% endif %}
 
   {% if resolution_just_unlocked %}
   <div class="rounded-2xl border-2 border-amber bg-amber-light px-4 py-3 flex flex-wrap items-center justify-between gap-3 animate-pop">

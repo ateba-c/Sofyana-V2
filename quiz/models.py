@@ -115,6 +115,8 @@ class Student(models.Model):
     grade         = models.PositiveSmallIntegerField(null=True, blank=True,
                         help_text='School grade the child is in; the home page opens on it by default.')
     created_at    = models.DateTimeField(auto_now_add=True)
+    free_until    = models.DateField(null=True, blank=True,
+                        help_text='Free access until this day included (competition reward). See quiz/plans.py.')
 
     def avatar_emoji(self):
         return AVATAR_EMOJIS.get(self.avatar_slug, '🚀')
@@ -320,21 +322,23 @@ class SearchQuery(models.Model):
 # ── Competitions (quiz/competitions.py) ───────────────────────────────────────
 
 class Competition(models.Model):
-    """A maths competition day. The admin sets the date; everything else has a default.
+    """A maths competition. The admin sets the date; everything else has a default.
 
     Each child gets one sitting of `duration_minutes`, started whenever they like between
-    opens and closes on that date. Same paper structure for every child of a grade
+    opens (on `date`) and closes (on the last of `days`). No cash prizes: a leaderboard, and the
+    top `winners` of each grade get a free month. Same paper structure for every child of a grade
     (same skills and levels, slot by slot), different numbers for each child."""
     date             = models.DateField(help_text='Competition day')
     title_fr         = models.CharField(max_length=120, blank=True, help_text='Empty: « Compétition du <date> »')
     title_en         = models.CharField(max_length=120, blank=True)
     opens_at_time    = models.TimeField(default=datetime.time(9, 0), help_text='Children can start from this time (Toronto time)')
     closes_at_time   = models.TimeField(default=datetime.time(20, 0), help_text='Last moment to answer')
+    days             = models.PositiveSmallIntegerField(default=1, help_text='2 = the whole weekend (closes on the second day)')
     duration_minutes = models.PositiveSmallIntegerField(default=60)
     questions        = models.PositiveSmallIntegerField(default=40, help_text='Questions per paper')
     grades           = models.JSONField(default=list, blank=True, help_text='Empty: every grade')
-    prizes           = models.JSONField(default=list, blank=True,
-                         help_text='Dollars per rank, same for every grade, e.g. [50, 30, 20]')
+    winners          = models.PositiveSmallIntegerField(default=5, help_text='Top N of each grade get a free month')
+    rewards_given_at = models.DateTimeField(null=True, blank=True, editable=False)
     published        = models.BooleanField(default=True, help_text='Shown on the announcements page')
     blueprint        = models.JSONField(default=dict, blank=True, editable=False,
                          help_text='{grade: [slot, ...]} built on the first entry of that grade')
@@ -355,18 +359,22 @@ class Competition(models.Model):
         return (f'Compétition du {self.date.day} {formats.date_format(self.date, "F Y")}' if lang == 'fr'
                 else f'Competition — {self.date:%B} {self.date.day}, {self.date.year}')
 
-    def _at(self, t):
+    def _at(self, day, t):
         from datetime import datetime
         from django.utils import timezone
-        return timezone.make_aware(datetime.combine(self.date, t))
+        return timezone.make_aware(datetime.combine(day, t))
+
+    @property
+    def end_date(self):
+        return self.date + datetime.timedelta(days=max(1, self.days) - 1)
 
     @property
     def opens_at(self):
-        return self._at(self.opens_at_time)
+        return self._at(self.date, self.opens_at_time)
 
     @property
     def closes_at(self):
-        return self._at(self.closes_at_time)
+        return self._at(self.end_date, self.closes_at_time)
 
     def status(self, now=None):
         from django.utils import timezone
@@ -376,9 +384,6 @@ class Competition(models.Model):
     def grade_list(self):
         from .taxonomy import available_grades
         return [g for g in available_grades() if not self.grades or g in self.grades]
-
-    def prize_list(self):
-        return self.prizes if self.prizes else [50, 30, 20]
 
 
 class CompetitionEntry(models.Model):
@@ -393,7 +398,8 @@ class CompetitionEntry(models.Model):
     next_slot     = models.PositiveSmallIntegerField(default=0)
     score         = models.PositiveSmallIntegerField(default=0)
     correct       = models.PositiveSmallIntegerField(default=0)
-    disqualified  = models.BooleanField(default=False, help_text='Hidden from the leaderboard and not eligible for prizes')
+    disqualified  = models.BooleanField(default=False, help_text='Hidden from the leaderboard, no reward')
+    rewarded      = models.BooleanField(default=False, editable=False, help_text='Got the free month')
 
     class Meta:
         unique_together = [('competition', 'user')]
@@ -406,3 +412,16 @@ class CompetitionEntry(models.Model):
     def seconds_used(self):
         end = self.last_answer_at or self.started_at
         return max(0, int((end - self.started_at).total_seconds()))
+
+
+class CompetitionSignup(models.Model):
+    """A child who signed up ahead of a competition (starting it signs up too)."""
+    competition = models.ForeignKey(Competition, on_delete=models.CASCADE, related_name='signups')
+    user        = models.ForeignKey(User, on_delete=models.CASCADE, related_name='competition_signups')
+    created_at  = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        unique_together = [('competition', 'user')]
+
+    def __str__(self):
+        return f'{self.user.username} · {self.competition}'

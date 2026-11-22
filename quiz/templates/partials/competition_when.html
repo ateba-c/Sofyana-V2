@@ -1,0 +1,1 @@
+{# When a competition runs (pass c=the competition): one day or several. #}{% if c.days > 1 %}{{ c.date|date:"l j F" }} {{ c.opens_at_time|time:"H:i" }} → {{ c.end_date|date:"l j F" }} {{ c.closes_at_time|time:"H:i" }}{% else %}{{ c.date|date:"l j F Y" }} · {{ c.opens_at_time|time:"H:i" }}–{{ c.closes_at_time|time:"H:i" }}{% endif %}

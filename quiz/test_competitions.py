@@ -146,15 +146,19 @@ class LeaderboardTests(TestCase):
         self.client.login(username='alpha', password='abcd')
         self.assertContains(self.client.get('/?lang=fr'), f'/competitions/{self.comp.pk}/')
 
-    def test_prize_eligibility_needs_a_confirmed_parent(self):
-        kid = self.kids[0]
-        self.assertFalse(cmp.prize_eligible(kid))
-        parent = ParentProfile.objects.create(user=User.objects.create_user('mom', email='m@example.com'))
-        parent.children.add(kid)
-        self.assertFalse(cmp.prize_eligible(kid))
-        parent.email_verified_at = timezone.now()
-        parent.save()
-        self.assertTrue(cmp.prize_eligible(kid))
+    def test_free_month_for_the_winners_once_closed(self):
+        self.assertEqual(cmp.give_rewards(self.comp), [])            # still open: nothing
+        Competition.objects.filter(pk=self.comp.pk).update(date=timezone.localdate() - timedelta(days=1), winners=2)
+        self.comp.refresh_from_db()
+        CompetitionEntry.objects.filter(user__username='charlie').update(disqualified=True)
+        self.assertEqual(sorted(cmp.give_rewards(self.comp)), ['alpha', 'bravo'])
+        bravo = Student.objects.get(user__username='bravo')
+        self.assertEqual(bravo.free_until, timezone.localdate() + timedelta(days=29))
+        self.assertIsNone(Student.objects.get(user__username='charlie').free_until)
+        self.assertEqual(cmp.give_rewards(self.comp), [])            # again: no double month
+        r = self.client.get(f'/competitions/{self.comp.pk}/?lang=fr')
+        self.assertContains(r, '1 mois gratuit')
+        self.assertNotContains(r, ' $')
 
 
 class CorrectionsTests(TestCase):
@@ -182,3 +186,99 @@ class MalformedAnswerTests(TestCase):
         q = {'q_type': 'mix_match', 'pairs': [{'left': 'a', 'right': 'b'}]}
         self.assertFalse(_check_practice(q, '1'))
         self.assertTrue(_check_practice(q, '{"a": "b"}'))
+
+
+class SignupTests(TestCase):
+    def setUp(self):
+        self.comp = Competition.objects.create(date=timezone.localdate() + timedelta(days=3))
+        self.kid = _kid('kid')
+
+    def test_child_signs_up_before_the_day(self):
+        self.client.login(username='kid', password='abcd')
+        self.assertContains(self.client.get(f'/competitions/{self.comp.pk}/?lang=fr'), "Je m'inscris")
+        self.client.post(f'/competitions/{self.comp.pk}/signup/?lang=fr')
+        self.assertEqual(cmp.signup_count(self.comp), 1)
+        r = self.client.get(f'/competitions/{self.comp.pk}/?lang=fr')
+        self.assertContains(r, 'Tu es inscrit')
+        self.assertContains(r, '1 inscrit')
+
+    def test_visitor_creates_an_account_and_comes_back(self):
+        r = self.client.get(f'/competitions/{self.comp.pk}/?lang=fr')
+        self.assertContains(r, f'next=/competitions/{self.comp.pk}/')
+        r = self.client.post(f'/register/?lang=fr&next=/competitions/{self.comp.pk}/',
+                             {'username': 'newkid', 'password1': 'Xyzzy-12345', 'password2': 'Xyzzy-12345', 'grade': '4',
+                              'next': f'/competitions/{self.comp.pk}/'})
+        self.assertRedirects(r, f'/competitions/{self.comp.pk}/', fetch_redirect_response=False)
+        r = self.client.post(f'/register/', {'username': 'other', 'password1': 'Xyzzy-12345', 'password2': 'Xyzzy-12345',
+                                             'grade': '4', 'next': 'https://evil.example/'})
+        self.assertRedirects(r, '/', fetch_redirect_response=False)
+
+    def test_starting_signs_up_too(self):
+        comp = _open_comp()
+        cmp.start(comp, self.kid, 4)
+        self.assertEqual(cmp.signup_count(comp), 1)
+
+
+class WeekendTests(TestCase):
+    def test_a_two_day_competition_stays_open_on_the_second_day(self):
+        comp = Competition.objects.create(date=timezone.localdate() - timedelta(days=1), days=2,
+                                          closes_at_time=datetime.time(23, 59, 59))
+        self.assertEqual(comp.status(), 'open')
+        self.assertEqual(cmp.current(), comp)
+        e = cmp.start(comp, _kid('kid'), 4)
+        self.assertLessEqual(e.deadline, comp.closes_at)
+
+    def test_admin_repeats_a_competition_on_the_next_weekends(self):
+        from django.contrib.admin.sites import site
+        from django.test import RequestFactory
+        from django.contrib.messages.storage.fallback import FallbackStorage
+        saturday = datetime.date(2026, 11, 28)
+        comp = Competition.objects.create(date=saturday, days=2, winners=5)
+        req = RequestFactory().post('/')
+        req.session, req._messages = {}, None
+        req._messages = FallbackStorage(req)
+        site._registry[Competition].repeat_weekends(req, Competition.objects.filter(pk=comp.pk))
+        dates = list(Competition.objects.exclude(pk=comp.pk).order_by('date').values_list('date', flat=True))
+        self.assertEqual(dates, [saturday + timedelta(days=7 * i) for i in range(1, 5)])
+        self.assertTrue(all(c.days == 2 for c in Competition.objects.all()))
+
+
+class DailyLimitTests(TestCase):
+    """Free tier: off by default; with a limit, practice stops after N answers a day."""
+    def setUp(self):
+        self.kid = _kid('kid')
+        self.client.login(username='kid', password='abcd')
+        from .generators import GENERATORS
+        self.topic = next(iter(GENERATORS))
+
+    def _answer(self, n):
+        for _ in range(n):
+            ProblemInteraction.objects.create(user=self.kid, topic=self.topic, level='easy', is_correct=True)
+
+    def test_no_limit_by_default(self):
+        from . import plans
+        self._answer(50)
+        self.assertIsNone(plans.questions_left(self.kid))
+
+    def test_limit_counts_practice_not_competitions(self):
+        from django.test import override_settings
+        from . import plans
+        with override_settings(FREE_DAILY_QUESTIONS=5):
+            self._answer(4)
+            comp = _open_comp()
+            e = cmp.start(comp, self.kid, 4)
+            ProblemInteraction.objects.create(user=self.kid, topic=self.topic, level='easy', is_correct=True, entry=e, slot=0)
+            self.assertEqual(plans.questions_left(self.kid), 1)
+            self._answer(1)
+            self.assertEqual(plans.questions_left(self.kid), 0)
+            r = self.client.get(f'/practice/{self.topic}/next/?lang=fr')
+            self.assertContains(r, 'tes 5 questions du jour')
+            # a free month lifts the limit
+            plans.give_free_month(self.kid.student)
+            self.assertIsNone(plans.questions_left(self.kid))
+
+    def test_free_month_extends_a_running_one(self):
+        from . import plans
+        st = self.kid.student
+        first = plans.give_free_month(st)
+        self.assertEqual(plans.give_free_month(st), first + timedelta(days=30))

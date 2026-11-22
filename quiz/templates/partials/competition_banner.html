@@ -5,9 +5,9 @@
   <span class="text-3xl">🏆</span>
   <span class="min-w-0 flex-1">
     <span class="block text-xs font-extrabold uppercase tracking-[0.2em] text-white/85">{% if st == 'open' %}{% if lang == 'fr' %}● Compétition en cours{% else %}● Competition live now{% endif %}{% else %}{% if lang == 'fr' %}Prochaine compétition{% else %}Next competition{% endif %}{% endif %}</span>
-    <span class="block font-display text-xl font-extrabold leading-tight">{{ competition.date|date:"l j F" }} · {{ competition.opens_at_time|time:"H:i" }}–{{ competition.closes_at_time|time:"H:i" }}</span>
-    <span class="block text-sm font-bold text-white/90">{% if lang == 'fr' %}1 heure de maths, un classement par niveau, jusqu'à {{ competition.prize_list.0 }} $ à gagner.{% else %}1 hour of maths, a leaderboard per grade, up to ${{ competition.prize_list.0 }} to win.{% endif %}</span>
+    <span class="block font-display text-xl font-extrabold leading-tight">{% include 'partials/competition_when.html' with c=competition %}</span>
+    <span class="block text-sm font-bold text-white/90">{% if lang == 'fr' %}1 heure de maths, un classement par niveau, et 1 mois gratuit pour le top {{ competition.winners }}.{% else %}1 hour of maths, a leaderboard per grade, and a free month for the top {{ competition.winners }}.{% endif %}</span>
   </span>
-  <span class="rounded-xl bg-white px-4 py-2 text-sm font-black text-brand">{% if st == 'open' %}{% if lang == 'fr' %}Participer →{% else %}Take part →{% endif %}{% else %}{% if lang == 'fr' %}En savoir plus →{% else %}Learn more →{% endif %}{% endif %}</span>
+  <span class="rounded-xl bg-white px-4 py-2 text-sm font-black text-brand">{% if st == 'open' %}{% if lang == 'fr' %}Participer →{% else %}Take part →{% endif %}{% else %}{% if lang == 'fr' %}Je m'inscris →{% else %}Sign me up →{% endif %}{% endif %}</span>
 </a>
 {% endwith %}{% endif %}
