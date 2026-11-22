@@ -110,7 +110,7 @@
             <p class="mb-2 text-[10px] font-extrabold uppercase tracking-[0.18em] text-[var(--text-soft)]">{{ group.icon }} {% if lang == 'fr' %}{{ group.name_fr }}{% else %}{{ group.name_en }}{% endif %}</p>
             <div class="grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-2 gap-1.5">
               {% for t in group.topics %}
-              <a href="{% url 'quiz:practice_page' t.slug %}?lang={{ lang }}&level={{ level }}"
+              <a href="{% url 'quiz:practice_page' t.slug %}?lang={{ lang }}"
                  class="flex items-center justify-between rounded-[0.85rem] px-3 py-3 min-h-[44px] text-xs font-black transition
                         {% if t.slug == topic %}bg-brand text-white shadow-warm{% else %}bg-white/70 text-ink hover:bg-brand-light border border-slate-100{% endif %}">
                 <span class="min-w-0 truncate leading-tight">{% if lang == 'fr' %}{{ t.name_fr }}{% else %}{{ t.name_en }}{% endif %}</span>
@@ -164,7 +164,7 @@
         {% if parent_assignments %}
         <div class="space-y-1.5">
           {% for pa in parent_assignments %}
-          <a href="{% url 'quiz:practice_page' pa.slug %}?lang={{ lang }}&level={{ level }}"
+          <a href="{% url 'quiz:practice_page' pa.slug %}?lang={{ lang }}"
              class="flex items-center justify-between rounded-[0.85rem] px-3 py-2 min-h-[44px] text-xs font-black transition
                     {% if pa.slug == topic %}bg-amber text-white shadow-warm{% else %}bg-amber-50 text-amber-800 hover:bg-amber-100 border border-amber-200{% endif %}">
             <span class="min-w-0 truncate">{% if lang == 'fr' %}{{ pa.name_fr }}{% else %}{{ pa.name_en }}{% endif %}</span>
@@ -189,7 +189,7 @@
         {% if recommendations %}
         <div class="space-y-1.5">
           {% for rec in recommendations %}
-          <a href="{% url 'quiz:practice_page' rec.slug %}?lang={{ lang }}&level={{ level }}"
+          <a href="{% url 'quiz:practice_page' rec.slug %}?lang={{ lang }}"
              class="flex items-center gap-2 rounded-[0.85rem] px-3 py-2.5 min-h-[44px] text-xs font-black transition bg-white/70 text-ink hover:bg-brand-light border border-slate-100 group">
             <span class="text-sm shrink-0">{{ rec.icon }}</span>
             <div class="min-w-0">

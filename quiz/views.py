@@ -19,7 +19,7 @@ from .taxonomy import topic_groups, topic_meta, skill_map, answer_type_for, avai
 from .answers import check_answer, infer_answer_type, input_spec
 from .diagnose import diagnose, prompt_numbers
 from .labels import resolve_lang, localize_problem
-from . import activity, competitions, facts, progress, throttle, widgets
+from . import activity, competitions, facts, progress, recommend, throttle, widgets
 
 
 # ── Error-type human-readable labels (bilingual) ──────────────────────────────
@@ -338,6 +338,9 @@ def index(request):
     for a in parent_assignments:
         a.topic_info = lookup.get(a.topic_slug)
     recent_cards = [lookup[s] for s in recent_topics if s in lookup]
+    recommended = recommend.recommendations(request.user, student, lookup) if student else []
+    for r in recommended:
+        r['level_name'] = LEVEL_NAMES.get(r['level'], (r['level'], r['level']))[1 if lang == 'fr' else 0]
 
     # The home panel's tabs: homework, the whole catalogue of the chosen grade, recent skills.
     open_assignments = sum(1 for a in parent_assignments if not a.completed_at)
@@ -355,6 +358,7 @@ def index(request):
         'open_assignments':   open_assignments,
         'recent_topics':      recent_topics,
         'recent_cards':       recent_cards,
+        'recommended':        recommended,
         'home_tab':           tab,
         'competition':        competitions.current(),
         'student_level':      level,
@@ -571,7 +575,8 @@ def practice_page(request, topic):
     locked = _skill_locked(request, topic, lang)
     if locked:
         return locked
-    level = request.GET.get('level', 'medium')
+    # no level asked: open at the child's own level on this skill (quiz/recommend.py)
+    level = request.GET.get('level') or recommend.level_for(request.user, topic)
     level_seq = skill_map().get(topic, {}).get('level_sequence') or ['easy', 'medium', 'hard']
     if level not in level_seq:
         level = 'medium' if 'medium' in level_seq else level_seq[0]
@@ -877,7 +882,9 @@ def practice_check(request, topic):
         stats['snooze'] = snooze - 1
         request.session[key] = stats
     else:
-        if correct and stats['streak'] >= 5:
+        # too easy: 4 right in a row, or 85 % right over 6+ questions at this level
+        too_easy = stats['streak'] >= 4 or (stats['level_total'] >= 6 and stats['level_correct'] >= .85 * stats['level_total'])
+        if correct and too_easy:
             idx = level_seq.index(level) if level in level_seq else -1
             if idx < len(level_seq) - 1:
                 suggested_action = 'level_up'

@@ -1,0 +1,33 @@
+{# Home: skills picked for the child (quiz/recommend.py), so they can start without an assignment. Needs recommended, lang. #}
+{% if recommended %}
+<section class="card-solid rounded-[2rem] p-4 sm:p-5">
+  <div class="mb-3 flex items-baseline justify-between gap-2">
+    <h2 class="font-display text-xl font-extrabold text-ink sm:text-2xl">✨ {% if lang == 'fr' %}Recommandé pour toi{% else %}Picked for you{% endif %}</h2>
+    <span class="text-xs font-bold text-[var(--text-soft)]">{% if lang == 'fr' %}Choisi d'après tes réponses{% else %}Based on your answers{% endif %}</span>
+  </div>
+  <div class="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+    {% for r in recommended %}
+    <a href="{% url 'quiz:practice_page' r.slug %}?lang={{ lang }}&level={{ r.level }}"
+       class="group flex flex-col gap-2 rounded-2xl border-2 p-4 transition hover:-translate-y-0.5 hover:shadow-warm
+              {% if r.reason == 'level_up' %}border-amber bg-amber-light/60{% elif r.reason == 'review' %}border-coral-light bg-coral-light/30{% elif r.reason == 'next' %}border-lime/40 bg-lime-light/50{% else %}border-brand-light bg-white{% endif %}">
+      <span class="text-xs font-black uppercase tracking-wide
+                   {% if r.reason == 'level_up' %}text-amber-800{% elif r.reason == 'review' %}text-coral{% elif r.reason == 'next' %}text-lime-dark{% else %}text-brand{% endif %}">
+        {% if r.reason == 'level_up' %}🚀 {% if lang == 'fr' %}Trop facile ? Monte d'un niveau{% else %}Too easy? Level up{% endif %}
+        {% elif r.reason == 'next' %}➡️ {% if lang == 'fr' %}Prochaine étape{% else %}Next step{% endif %}
+        {% elif r.reason == 'continue' %}🔁 {% if lang == 'fr' %}Continue sur ta lancée{% else %}Keep it going{% endif %}
+        {% elif r.reason == 'review' %}💪 {% if lang == 'fr' %}À consolider{% else %}Let's strengthen this{% endif %}
+        {% else %}🌱 {% if lang == 'fr' %}Nouveau pour toi{% else %}New for you{% endif %}{% endif %}
+      </span>
+      <span class="flex items-center gap-2">
+        <span class="text-2xl">{{ r.info.icon }}</span>
+        <span class="text-sm font-black leading-tight text-ink">{% if lang == 'fr' %}{{ r.info.name_fr }}{% else %}{{ r.info.name_en }}{% endif %}</span>
+      </span>
+      <span class="mt-auto flex items-center justify-between">
+        <span class="rounded-full bg-white px-2 py-0.5 text-[11px] font-black text-slate-600 ring-1 ring-slate-200">{{ r.level_name }}</span>
+        <span class="text-sm font-black text-brand group-hover:translate-x-0.5 transition">{% if lang == 'fr' %}C'est parti →{% else %}Go →{% endif %}</span>
+      </span>
+    </a>
+    {% endfor %}
+  </div>
+</section>
+{% endif %}
