@@ -15,9 +15,9 @@
         </h1>
         <p class="mt-2 text-sm font-bold text-slate-600 sm:text-base">
           {% if parent_profile %}
-            {% if lang == 'fr' %}Décrivez l'exercice vu en classe ou dans le devoir, ou prenez-le en photo. On retrouve la compétence et vous l'assignez à votre enfant en un clic.{% else %}Describe the exercise from class or homework, or snap a photo. We find the matching skill and you assign it to your child in one click.{% endif %}
+            {% if lang == 'fr' %}Décrivez l'exercice vu en classe ou dans le devoir, ou prenez-le en photo, ou importez une image ou un document. On retrouve la compétence et vous l'assignez à votre enfant en un clic.{% else %}Describe the exercise from class or homework, or snap a photo or upload a file. We find the matching skill and you assign it to your child in one click.{% endif %}
           {% else %}
-            {% if lang == 'fr' %}Explique avec tes mots l'exercice que tu as vu, ou prends-le en photo. On te trouve les bons entraînements !{% else %}Explain in your own words the exercise you saw, or snap a photo. We'll find the right practice for you!{% endif %}
+            {% if lang == 'fr' %}Explique avec tes mots l'exercice que tu as vu, ou prends-le en photo, ou importe une image ou un document. On te trouve les bons entraînements !{% else %}Explain in your own words the exercise you saw, or snap a photo or upload a file. We'll find the right practice for you!{% endif %}
           {% endif %}
         </p>
       </div>
@@ -26,10 +26,12 @@
     <form id="ai-search-form" class="mt-6 space-y-4"
           hx-post="{% url 'quiz:search_run' %}" hx-target="#search-results" hx-swap="innerHTML"
           hx-encoding="multipart/form-data" hx-indicator="#search-spinner"
-          x-data="{ q: '', file: null, preview: null,
+          x-data="{ q: '', file: null, preview: null, fname: '',
                     pick(e) { const f = e.target.files[0]; this.file = f || null;
-                              this.preview = f ? URL.createObjectURL(f) : null; },
-                    clear() { this.file = null; this.preview = null; $refs.photo.value = ''; },
+                              const other = e.target === $refs.photo ? $refs.doc : $refs.photo; other.value = '';
+                              this.fname = f ? f.name : '';
+                              this.preview = f && f.type.startsWith('image/') ? URL.createObjectURL(f) : null; },
+                    clear() { this.file = null; this.preview = null; this.fname = ''; $refs.photo.value = ''; $refs.doc.value = ''; },
                     get ready() { return this.q.trim().length >= 3 || this.file; } }">
       {% csrf_token %}
       <input type="hidden" name="lang" value="{{ lang }}">
@@ -41,13 +43,20 @@
         <div class="flex flex-wrap items-center gap-2 px-2 pb-1">
           <label class="inline-flex cursor-pointer items-center gap-2 rounded-xl bg-brand-light px-3 py-2 text-xs font-black text-brand hover:bg-brand/20 transition min-h-[40px]">
             <span>📷</span>
-            <span>{% if lang == 'fr' %}Photo du devoir{% else %}Homework photo{% endif %}</span>
-            <span class="block text-[10px] font-bold opacity-70">{% if lang == 'fr' %}Sans nom ni visage — la photo n'est pas conservée{% else %}No names or faces — the photo is not stored{% endif %}</span>
+            <span>{% if lang == 'fr' %}Prendre une photo{% else %}Take a photo{% endif %}</span>
             <input type="file" name="photo" accept="image/*" capture="environment" class="hidden" x-ref="photo" @change="pick">
           </label>
-          <template x-if="preview">
-            <div class="flex items-center gap-2">
-              <img :src="preview" alt="" class="h-10 w-10 rounded-lg object-cover border border-brand-light">
+          <label class="inline-flex cursor-pointer items-center gap-2 rounded-xl bg-brand-light px-3 py-2 text-xs font-black text-brand hover:bg-brand/20 transition min-h-[40px]">
+            <span>📎</span>
+            <span>{% if lang == 'fr' %}Importer une image ou un document{% else %}Upload an image or document{% endif %}</span>
+            <input type="file" name="doc" accept="image/*,application/pdf,.pdf,.docx,application/vnd.openxmlformats-officedocument.wordprocessingml.document,.txt,text/plain"
+                   class="hidden" x-ref="doc" @change="pick">
+          </label>
+          <template x-if="file">
+            <div class="flex min-w-0 items-center gap-2">
+              <template x-if="preview"><img :src="preview" alt="" class="h-10 w-10 rounded-lg object-cover border border-brand-light"></template>
+              <template x-if="!preview"><span class="flex h-10 w-10 items-center justify-center rounded-lg border border-brand-light bg-white text-xl">📄</span></template>
+              <span class="max-w-[10rem] truncate text-xs font-bold text-slate-600" x-text="fname"></span>
               <button type="button" @click="clear()" class="text-xs font-black text-coral hover:underline">✕ {% if lang == 'fr' %}Retirer{% else %}Remove{% endif %}</button>
             </div>
           </template>
@@ -58,6 +67,7 @@
           </button>
         </div>
       </div>
+      <p class="px-1 text-[11px] font-bold text-[var(--text-soft)]">{% if lang == 'fr' %}Image, PDF ou document Word (max 10 Mo). Sans nom ni visage : le fichier est lu puis effacé, il n'est pas conservé.{% else %}Image, PDF or Word document (max 10 MB). No names or faces: the file is read then discarded, never stored.{% endif %}</p>
       <div id="search-spinner" class="htmx-indicator flex items-center gap-2 text-sm font-bold text-brand">
         <span class="inline-block h-4 w-4 animate-spin rounded-full border-2 border-brand border-t-transparent"></span>
         {% if lang == 'fr' %}Je cherche…{% else %}Searching…{% endif %}

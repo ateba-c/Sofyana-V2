@@ -1886,8 +1886,6 @@ SEARCH_EXAMPLES = {
     'en': ['the missing number in 12 + ___ = 20', 'fractions with pizzas',
            'reading the time on a clock', 'how many sides does the shape have', 'rounding to the nearest hundred'],
 }
-SEARCH_IMAGE_MAX_BYTES = 6 * 1024 * 1024
-SEARCH_IMAGE_TYPES = {'image/jpeg', 'image/png', 'image/webp', 'image/gif'}
 
 
 def _search_context(request, lang):
@@ -1916,29 +1914,36 @@ def search_run(request):
     query = request.POST.get('q', '').strip()[:600]
     ctx   = _search_context(request, lang)
 
-    image = None
-    photo = request.FILES.get('photo')
-    if photo:
-        ctype = (photo.content_type or '').lower()
-        if ctype not in SEARCH_IMAGE_TYPES:
-            ctx['error'] = ('Format d\'image non pris en charge (JPEG, PNG ou WebP).' if lang == 'fr'
-                            else 'Unsupported image format (use JPEG, PNG or WebP).')
+    from .ai.upload import UploadError, read_upload
+    image, doc_text = None, ''
+    upload = request.FILES.get('photo') or request.FILES.get('doc')
+    if upload:
+        try:
+            doc_text, image = read_upload(upload)
+        except UploadError as e:
+            fr = lang == 'fr'
+            ctx['error'] = {
+                'type': ('Format non pris en charge : une image (JPEG, PNG, WebP), un PDF ou un document Word.' if fr
+                         else 'Unsupported file: use an image (JPEG, PNG, WebP), a PDF or a Word document.'),
+                'size': 'Le fichier est trop gros (max 10 Mo).' if fr else 'The file is too large (max 10 MB).',
+                'empty': ("Je n'arrive pas à lire ce document. Essaie une photo de l'exercice." if fr
+                          else "I can't read this document. Try a photo of the exercise."),
+            }[e.code]
             return render(request, 'partials/search_results.html', ctx)
-        if photo.size > SEARCH_IMAGE_MAX_BYTES:
-            ctx['error'] = ('La photo est trop grande (max 6 Mo).' if lang == 'fr'
-                            else 'The photo is too large (max 6 MB).')
-            return render(request, 'partials/search_results.html', ctx)
-        image = (base64.b64encode(photo.read()).decode('ascii'), ctype)
 
-    if not query and not image:
-        ctx['error'] = ('Décris l\'exercice ou ajoute une photo.' if lang == 'fr'
+    if not query and not image and not doc_text:
+        ctx['error'] = ("Décris l'exercice ou ajoute une photo." if lang == 'fr'
                         else 'Describe the exercise or add a photo.')
         return render(request, 'partials/search_results.html', ctx)
+
+    if doc_text:
+        label = 'Texte du document' if lang == 'fr' else 'Document text'
+        query = f'{query}\n\n{label} : {doc_text}' if query else doc_text
 
     results, engine = search_skills(query, lang, image=image)
 
     SearchQuery.objects.create(
-        user=request.user, lang=lang, query=query, has_image=bool(image),
+        user=request.user, lang=lang, query=query[:2000], has_image=bool(image or upload),
         engine=engine, results=results,
     )
 

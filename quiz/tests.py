@@ -253,7 +253,54 @@ class SearchViewTests(TestCase):
         self.c.login(username='kid', password='pw1234')
         r = self.c.post('/search/run/', {'lang': 'fr', 'q': ''})
         self.assertContains(r, 'ajoute une photo')
-        bad = SimpleUploadedFile('x.txt', b'hello', content_type='text/plain')
-        r = self.c.post('/search/run/', {'lang': 'en', 'q': '', 'photo': bad})
-        self.assertContains(r, 'Unsupported image')
+        bad = SimpleUploadedFile('x.zip', b'PK hello', content_type='application/zip')
+        r = self.c.post('/search/run/', {'lang': 'en', 'q': '', 'doc': bad})
+        self.assertContains(r, 'Unsupported file')
+        big = SimpleUploadedFile('x.png', b'0' * (10 * 1024 * 1024 + 1), content_type='image/png')
+        r = self.c.post('/search/run/', {'lang': 'en', 'q': '', 'doc': big})
+        self.assertContains(r, 'too large')
         self.assertEqual(SearchQuery.objects.count(), 0)
+
+    def test_uploaded_documents_are_read(self):
+        """Gallery images go to the model; PDF, Word and text files are searched by their text."""
+        import io, zipfile
+        from django.core.files.uploadedfile import SimpleUploadedFile
+        self.c.login(username='kid', password='pw1234')
+        # a PDF with real text
+        r = self.c.post('/search/run/', {'lang': 'fr', 'q': '', 'doc': SimpleUploadedFile(
+            'devoir.pdf', _pdf_with_text('Trouve le nombre manquant dans une addition'), content_type='application/pdf')})
+        self.assertContains(r, '/practice/missing-addend/')
+        # a Word document
+        buf = io.BytesIO()
+        with zipfile.ZipFile(buf, 'w') as z:
+            z.writestr('word/document.xml', '<w:document><w:body><w:p><w:r><w:t>nombre manquant addition</w:t></w:r></w:p></w:body></w:document>')
+        r = self.c.post('/search/run/', {'lang': 'fr', 'q': '', 'doc': SimpleUploadedFile(
+            'devoir.docx', buf.getvalue(), content_type='application/vnd.openxmlformats-officedocument.wordprocessingml.document')})
+        self.assertContains(r, '/practice/missing-addend/')
+        # an image from the gallery reaches the search as an image
+        with mock.patch('quiz.ai.search.search_skills', return_value=([], 'llm')) as ss:
+            self.c.post('/search/run/', {'lang': 'fr', 'q': '', 'doc': SimpleUploadedFile('p.png', b'fake png', content_type='image/png')})
+        self.assertEqual(ss.call_args.kwargs['image'][1], 'image/png')
+        # an unreadable PDF
+        r = self.c.post('/search/run/', {'lang': 'fr', 'q': '', 'doc': SimpleUploadedFile('x.pdf', b'%PDF-1.4 junk', content_type='application/pdf')})
+        self.assertContains(r, 'lire ce document')
+        self.assertTrue(all(sq.has_image for sq in SearchQuery.objects.all()))
+
+
+def _pdf_with_text(text):
+    """A one-page PDF whose text pypdf can extract."""
+    stream = f'BT /F1 12 Tf 50 750 Td ({text}) Tj ET'.encode('latin-1')
+    objs = [b'<< /Type /Catalog /Pages 2 0 R >>',
+            b'<< /Type /Pages /Kids [3 0 R] /Count 1 >>',
+            b'<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Contents 4 0 R /Resources << /Font << /F1 5 0 R >> >> >>',
+            b'<< /Length ' + str(len(stream)).encode() + b' >>\nstream\n' + stream + b'\nendstream',
+            b'<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>']
+    out, offsets = b'%PDF-1.4\n', []
+    for i, o in enumerate(objs, 1):
+        offsets.append(len(out))
+        out += f'{i} 0 obj\n'.encode() + o + b'\nendobj\n'
+    xref = len(out)
+    out += f'xref\n0 {len(objs) + 1}\n0000000000 65535 f \n'.encode()
+    out += b''.join(f'{off:010d} 00000 n \n'.encode() for off in offsets)
+    out += f'trailer << /Size {len(objs) + 1} /Root 1 0 R >>\nstartxref\n{xref}\n%%EOF'.encode()
+    return out

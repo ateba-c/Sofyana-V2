@@ -115,7 +115,8 @@ def llm_search(query, lang='fr', image=None, limit=MAX_RESULTS):
         text = ("Voici une photo d'un exercice. Trouve les habiletés correspondantes."
                 if lang == 'fr' else 'Here is a photo of an exercise. Find the matching skills.')
     content.append({'type': 'text', 'text': f'Description: {text}'})
-    reply = llm.complete_json(system, content, max_tokens=800, temperature=0.1)
+    # room for the model's reasoning on a photo before the JSON answer
+    reply = llm.complete_json(system, content, max_tokens=2500, temperature=0.1)
     results = reply.get('results', []) if isinstance(reply, dict) else reply
     valid = topic_meta()
     out, seen = [], set()
