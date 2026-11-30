@@ -228,32 +228,7 @@
 
       <div class="p-5 sm:p-6 space-y-5">
 
-        <!-- This week stats -->
-        <div>
-          <h3 class="text-xs font-extrabold uppercase tracking-[0.2em] text-[var(--text-soft)] mb-3">{% if lang == 'fr' %}Cette semaine{% else %}This week{% endif %}</h3>
-          <div class="grid grid-cols-2 gap-3 sm:grid-cols-5">
-            <div class="rounded-[1.25rem] bg-amber-light/70 p-4 text-center">
-              <div class="text-2xl font-black text-amber-800">{{ child.week_minutes }}</div>
-              <div class="text-[10px] font-extrabold uppercase tracking-wide text-amber-800/70 mt-1">⏱ {% if lang == 'fr' %}Minutes{% else %}Minutes{% endif %}</div>
-            </div>
-            <div class="rounded-[1.25rem] bg-brand-light/70 p-4 text-center">
-              <div class="text-2xl font-black text-brand">{{ child.week_total }}</div>
-              <div class="text-[10px] font-extrabold uppercase tracking-wide text-brand/70 mt-1">{% if lang == 'fr' %}Questions{% else %}Questions{% endif %}</div>
-            </div>
-            <div class="rounded-[1.25rem] bg-lime-light/70 p-4 text-center">
-              <div class="text-2xl font-black text-lime-dark">{{ child.week_accuracy }}%</div>
-              <div class="text-[10px] font-extrabold uppercase tracking-wide text-lime-dark/70 mt-1">{% if lang == 'fr' %}Précision{% else %}Accuracy{% endif %}</div>
-            </div>
-            <div class="rounded-[1.25rem] bg-coral-light/70 p-4 text-center">
-              <div class="text-2xl font-black text-coral">{{ child.stars_week }}</div>
-              <div class="text-[10px] font-extrabold uppercase tracking-wide text-coral/70 mt-1">⭐ {% if lang == 'fr' %}Étoiles{% else %}Stars{% endif %}</div>
-            </div>
-            <div class="rounded-[1.25rem] bg-pink-light/70 p-4 text-center">
-              <div class="text-2xl font-black text-pink">{{ child.active_days }}/7</div>
-              <div class="text-[10px] font-extrabold uppercase tracking-wide text-pink/70 mt-1">{% if lang == 'fr' %}Jours actifs{% else %}Active days{% endif %}</div>
-            </div>
-          </div>
-        </div>
+        {% include 'partials/week_stats.html' with w=child %}
 
         <!-- Per-skill progress: status, recurring mistake, how to help -->
         {% if child.skills %}
@@ -264,33 +239,8 @@
         </div>
         {% endif %}
 
-        <!-- 7-day activity bars -->
-        {% if child.daily_bars %}
-        <div>
-          <h3 class="text-xs font-extrabold uppercase tracking-[0.2em] text-[var(--text-soft)] mb-3">{% if lang == 'fr' %}Activité des 7 derniers jours{% else %}Last 7 days activity{% endif %}</h3>
-          <div class="flex items-end gap-1.5 h-20">
-            {% for bar in child.daily_bars %}
-            <div class="flex-1 flex flex-col items-center gap-1">
-              <div class="w-full rounded-t-lg transition-all"
-                   style="height: {% if bar.total > 0 %}{% widthratio bar.total 30 100 %}%{% else %}4px{% endif %}; min-height:4px; background: {% if bar.total > 0 %}linear-gradient(180deg, #F97316, #F59E0B){% else %}#FED7AA{% endif %}"></div>
-              <span class="text-[9px] font-bold text-[var(--text-soft)]">{{ bar.date|date:"D"|slice:":1" }}</span>
-            </div>
-            {% endfor %}
-          </div>
-        </div>
-        {% endif %}
 
-        <!-- Daily journal (last 14 days) -->
-        {% if child.daily_log %}
-        <div x-data="{ open: false }">
-          <div class="flex items-center justify-between mb-2">
-            <h3 class="text-xs font-extrabold uppercase tracking-[0.2em] text-[var(--text-soft)]">{% if lang == 'fr' %}Journal quotidien{% else %}Daily journal{% endif %}</h3>
-            <button @click="open = !open" class="text-xs font-black text-brand" x-text="open ? '{% if lang == 'fr' %}Réduire{% else %}Show less{% endif %}' : '{% if lang == 'fr' %}14 jours{% else %}14 days{% endif %}'"></button>
-          </div>
-          <p class="text-xs font-bold text-[var(--text-soft)] mb-2">{% if lang == 'fr' %}Touchez un jour pour revoir ses questions et ses réponses.{% else %}Tap a day to review the questions and answers.{% endif %}</p>
-          {% include 'partials/daily_journal.html' with daily_log=child.daily_log day_url_base=child.day_url_base collapse=3 %}
-        </div>
-        {% endif %}
+        {% include 'partials/week_days.html' with w=child day_url_base=child.day_url_base %}
 
         <!-- Global comparison -->
         {% if child.comparison %}

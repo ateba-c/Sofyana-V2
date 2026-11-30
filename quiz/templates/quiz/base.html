@@ -18,9 +18,9 @@
          @click="menuOpen = false"></div>
 
     <!-- Sidebar -->
-    <aside class="fixed inset-y-0 left-0 z-50 w-[272px] max-w-[88vw] border-r border-slate-200 bg-white shadow-card transition-transform duration-200 lg:static lg:translate-x-0"
+    <aside class="fixed inset-y-0 left-0 z-50 w-[272px] max-w-[88vw] border-r border-slate-200 bg-white shadow-card transition-transform duration-200 lg:sticky lg:top-0 lg:h-screen lg:translate-x-0"
            :class="menuOpen ? 'translate-x-0' : '-translate-x-full lg:translate-x-0'">
-      <div class="flex h-full flex-col bg-[var(--sidebar-bg)] p-5">
+      <div class="flex h-full flex-col overflow-y-auto overscroll-contain bg-[var(--sidebar-bg)] p-5">
 
         <!-- Logo -->
         <div class="mb-4 flex items-center justify-between">

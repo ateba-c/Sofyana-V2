@@ -39,7 +39,7 @@ class SkillSummaryTests(TestCase):
         for _ in range(3):
             self._log('subtract', False, 'smaller_from_larger')
         self.client.login(username='kid', password='pw-123456')
-        html = self.client.get('/progress/?lang=fr').content.decode()
+        html = self.client.get('/progress/?lang=fr&tab=skills').content.decode()
         self.assertIn('Mes compétences', html)
         self.assertIn('Retravailler', html)
         self.client.logout()
@@ -49,3 +49,27 @@ class SkillSummaryTests(TestCase):
         html = self.client.get('/parent/?lang=fr').content.decode()
         self.assertIn('Où en est kid', html)
         self.assertIn('Erreur qui revient', html)
+
+    def test_child_sees_the_same_week_and_days_as_the_parent(self):
+        for ok in (True, True, False):
+            self._log('add', ok)
+        self.client.login(username='kid', password='pw-123456')
+        html = self.client.get('/progress/?lang=fr').content.decode()     # My days is the default tab
+        for text in ('Cette semaine', 'Jours actifs', 'Activité des 7 derniers jours', 'Journal quotidien',
+                     '67%', 'tes questions', '/progress/day/'):
+            self.assertIn(text, html)
+        self.client.logout()
+        mom = User.objects.create_user('mom', password='pw-123456', email='m@example.invalid')
+        ParentProfile.objects.create(user=mom).children.add(self.kid)
+        self.client.login(username='mom', password='pw-123456')
+        html = self.client.get('/parent/?lang=fr').content.decode()
+        for text in ('Cette semaine', 'Jours actifs', 'Activité des 7 derniers jours', 'Journal quotidien',
+                     '67%', f'/parent/child/{self.kid.pk}/day/'):
+            self.assertIn(text, html)
+
+    def test_logout_is_reachable_from_the_profile_and_works(self):
+        self.client.login(username='kid', password='pw-123456')
+        html = self.client.get('/profile/?lang=fr').content.decode()
+        self.assertGreaterEqual(html.count('href="/logout/"'), 2)      # sidebar + profile button
+        self.client.get('/logout/')
+        self.assertNotIn('_auth_user_id', self.client.session)

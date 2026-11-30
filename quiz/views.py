@@ -1123,10 +1123,10 @@ def dashboard(request):
     from datetime import date, timedelta
 
     lang = resolve_lang(request)
-    tab = request.GET.get('tab', 'skills')
+    tab = request.GET.get('tab', 'session')
     tabs = [
-        ('skills', 'My skills', 'Mes compétences'),
         ('session', 'My days', 'Mes journées'),
+        ('skills', 'My skills', 'Mes compétences'),
         ('trends', 'Weekly', 'Semaine'),
         ('insights', 'Strengths', 'Forces'),
         ('misconceptions', 'Mistakes', 'Erreurs'),
@@ -1161,7 +1161,9 @@ def dashboard(request):
         ctx['skills'] = progress.skill_summaries(request.user, lang, error_label=_error_label)
 
     elif tab == 'session':
-        ctx['daily_log'] = activity.daily_log(request.user, lang, _topic_label, days=30)
+        # the same view a parent gets for this child: this week, 7-day bars, then the journal
+        ctx['week'] = activity.week_activity(request.user, lang, _topic_label, days=30)
+        ctx['daily_log'] = ctx['week']['daily_log']
         ctx['day_url_base'] = '/progress/day/'
 
     elif tab == 'trends':
@@ -1566,26 +1568,15 @@ def parent_dashboard_view(request):
 
     for child_user in parent.children.select_related('student').all():
         interactions = ProblemInteraction.objects.filter(user=child_user)
-        week_interactions = interactions.filter(created_at__date__gte=week_start)
-        total_week = week_interactions.count()
-        correct_week = week_interactions.filter(is_correct=True).count()
-        stars_week = week_interactions.aggregate(s=Sum('points_earned'))['s'] or 0
-
-        # Days active this week
-        active_days = week_interactions.values('created_at__date').distinct().count()
+        # This week + 7-day bars + 14-day journal; the child sees the same on Progress → My days
+        week = activity.week_activity(child_user, lang, _topic_label, days=14)
 
         # Topics practiced this week
         topics_week = list(
-            week_interactions.order_by().values('topic').distinct().values_list('topic', flat=True)
+            interactions.filter(created_at__date__gte=week_start)
+            .order_by().values('topic').distinct().values_list('topic', flat=True)
         )
         topic_labels = [_topic_label(t, lang) for t in topics_week[:5]]
-
-        # Daily activity: 7-day bars + a 14-day journal (questions, accuracy, minutes, skills)
-        daily_log = activity.daily_log(child_user, lang, _topic_label, days=14)
-        by_day = {e['date']: e for e in daily_log}
-        daily_bars = [by_day.get(today - timedelta(days=i), {'date': today - timedelta(days=i), 'total': 0})
-                      for i in range(6, -1, -1)]
-        week_minutes = sum(activity.minutes_by_day(child_user, week_start).values())
 
         # Per-topic accuracy for this child
         topic_acc = {}
@@ -1625,21 +1616,14 @@ def parent_dashboard_view(request):
             child_grade = None
 
         children_data.append({
+            **week,
             'username':       child_user.username,
             'user_id':        child_user.pk,
             'grade':          child_grade,
             'avatar':         avatar,
             'total_stars':    total_stars,
-            'week_total':     total_week,
-            'week_correct':   correct_week,
-            'week_accuracy':  round(correct_week/total_week*100) if total_week else 0,
-            'stars_week':     stars_week,
-            'active_days':    active_days,
             'topics_week':    topic_labels,
-            'daily_bars':     daily_bars,
-            'daily_log':      daily_log,
             'day_url_base':   f'/parent/child/{child_user.pk}/day/',
-            'week_minutes':   week_minutes,
             'comparison':     comparison[:5],
             'skills':         progress.skill_summaries(child_user, lang, error_label=_error_label, limit=6),
             'all_time_total': interactions.count(),

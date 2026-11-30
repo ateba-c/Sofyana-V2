@@ -98,6 +98,17 @@
     </form>
   </section>
 </div>
+  <!-- Log out -->
+  <section class="mb-4 rounded-[2rem] border border-slate-200 bg-white/70 p-5">
+    <div class="flex flex-wrap items-center justify-between gap-3">
+      <div>
+        <h2 class="text-sm font-black text-ink">{% if lang == 'fr' %}Se déconnecter{% else %}Log out{% endif %}</h2>
+        <p class="text-xs font-bold text-slate-600 mt-0.5">{% if lang == 'fr' %}Pour laisser quelqu'un d'autre se connecter sur cet appareil.{% else %}So someone else can log in on this device.{% endif %}</p>
+      </div>
+      <a href="{% url 'quiz:logout' %}" class="rounded-xl bg-brand px-4 py-2.5 text-xs font-black text-white shadow-card hover:bg-brand-dark transition">↩️ {% if lang == 'fr' %}Déconnexion{% else %}Log out{% endif %}</a>
+    </div>
+  </section>
+
   <!-- Delete account -->
   <section class="rounded-[2rem] border border-slate-200 bg-white/70 p-5" x-data="{ open: false }">
     <div class="flex flex-wrap items-center justify-between gap-3">

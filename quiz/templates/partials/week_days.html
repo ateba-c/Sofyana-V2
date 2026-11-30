@@ -1,0 +1,28 @@
+{# 7-day bars + daily journal. Needs w (activity.week_activity), day_url_base; mine = the child looking at their own days. Shared by the parent dashboard and Progress → My days. #}
+{% if w.daily_bars %}
+<div>
+  <h3 class="text-xs font-extrabold uppercase tracking-[0.2em] text-[var(--text-soft)] mb-3">{% if lang == 'fr' %}Activité des 7 derniers jours{% else %}Last 7 days activity{% endif %}</h3>
+  <div class="flex items-end gap-1.5 h-20">
+    {% for bar in w.daily_bars %}
+    <div class="flex-1 flex flex-col items-center gap-1">
+      <div class="w-full rounded-t-lg transition-all"
+           style="height: {% if bar.total > 0 %}{% widthratio bar.total 30 100 %}%{% else %}4px{% endif %}; min-height:4px; background: {% if bar.total > 0 %}linear-gradient(180deg, #F97316, #F59E0B){% else %}#FED7AA{% endif %}"></div>
+      <span class="text-[9px] font-bold text-[var(--text-soft)]">{{ bar.date|date:"D"|slice:":1" }}</span>
+    </div>
+    {% endfor %}
+  </div>
+</div>
+{% endif %}
+
+{% if w.daily_log %}
+<div x-data="{ open: false }">
+  <div class="flex items-center justify-between mb-2">
+    <h3 class="text-xs font-extrabold uppercase tracking-[0.2em] text-[var(--text-soft)]">{% if lang == 'fr' %}Journal quotidien{% else %}Daily journal{% endif %}</h3>
+    {% if w.daily_log|length > 3 %}
+    <button @click="open = !open" class="text-xs font-black text-brand" x-text="open ? '{% if lang == 'fr' %}Réduire{% else %}Show less{% endif %}' : '{% if lang == 'fr' %}Tout voir ({{ w.daily_log|length }} jours){% else %}Show all ({{ w.daily_log|length }} days){% endif %}'"></button>
+    {% endif %}
+  </div>
+  <p class="text-xs font-bold text-[var(--text-soft)] mb-2">{% if mine %}{% if lang == 'fr' %}Touche un jour pour revoir tes questions et tes réponses.{% else %}Tap a day to look back at your questions and answers.{% endif %}{% else %}{% if lang == 'fr' %}Touchez un jour pour revoir ses questions et ses réponses.{% else %}Tap a day to review the questions and answers.{% endif %}{% endif %}</p>
+  {% include 'partials/daily_journal.html' with daily_log=w.daily_log day_url_base=day_url_base collapse=3 %}
+</div>
+{% endif %}

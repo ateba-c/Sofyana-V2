@@ -1,11 +1,13 @@
 {% if tab == 'skills' %}
   {% include 'partials/skill_progress.html' with for_parent=False %}
 {% elif tab == 'session' %}
-  {% if daily_log %}
-  <p class="mb-3 text-sm font-bold text-slate-500">{% if lang == 'fr' %}Touche un jour pour revoir tes questions et tes réponses.{% else %}Tap a day to look back at your questions and answers.{% endif %}</p>
-  {% include 'partials/daily_journal.html' %}
-  {% else %}
-  <div class="rounded-[1.75rem] bg-white p-10 text-center shadow-card">
+  {# the same view the parent dashboard gives for this child #}
+  <div class="space-y-5">
+    {% include 'partials/week_stats.html' with w=week %}
+    {% include 'partials/week_days.html' with w=week mine=True %}
+  </div>
+  {% if not daily_log %}
+  <div class="mt-5 rounded-[1.75rem] bg-white p-10 text-center shadow-card">
     <div class="text-5xl">📚</div>
     <p class="mt-4 text-base font-black text-slate-700">{% if lang == 'fr' %}Aucune activité pour le moment.{% else %}No activity yet.{% endif %}</p>
   </div>

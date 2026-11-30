@@ -1,0 +1,26 @@
+{# This week's totals. Needs w (activity.week_activity). Shared by the parent dashboard and the child's Progress → My days. #}
+<div>
+  <h3 class="text-xs font-extrabold uppercase tracking-[0.2em] text-[var(--text-soft)] mb-3">{% if lang == 'fr' %}Cette semaine{% else %}This week{% endif %}</h3>
+  <div class="grid grid-cols-2 gap-3 sm:grid-cols-5">
+    <div class="rounded-[1.25rem] bg-amber-light/70 p-4 text-center">
+      <div class="text-2xl font-black text-amber-800">{{ w.week_minutes }}</div>
+      <div class="text-[10px] font-extrabold uppercase tracking-wide text-amber-800/70 mt-1">⏱ {% if lang == 'fr' %}Minutes{% else %}Minutes{% endif %}</div>
+    </div>
+    <div class="rounded-[1.25rem] bg-brand-light/70 p-4 text-center">
+      <div class="text-2xl font-black text-brand">{{ w.week_total }}</div>
+      <div class="text-[10px] font-extrabold uppercase tracking-wide text-brand/70 mt-1">{% if lang == 'fr' %}Questions{% else %}Questions{% endif %}</div>
+    </div>
+    <div class="rounded-[1.25rem] bg-lime-light/70 p-4 text-center">
+      <div class="text-2xl font-black text-lime-dark">{{ w.week_accuracy }}%</div>
+      <div class="text-[10px] font-extrabold uppercase tracking-wide text-lime-dark/70 mt-1">{% if lang == 'fr' %}Précision{% else %}Accuracy{% endif %}</div>
+    </div>
+    <div class="rounded-[1.25rem] bg-coral-light/70 p-4 text-center">
+      <div class="text-2xl font-black text-coral">{{ w.stars_week }}</div>
+      <div class="text-[10px] font-extrabold uppercase tracking-wide text-coral/70 mt-1">⭐ {% if lang == 'fr' %}Étoiles{% else %}Stars{% endif %}</div>
+    </div>
+    <div class="rounded-[1.25rem] bg-pink-light/70 p-4 text-center">
+      <div class="text-2xl font-black text-pink">{{ w.active_days }}/7</div>
+      <div class="text-[10px] font-extrabold uppercase tracking-wide text-pink/70 mt-1">{% if lang == 'fr' %}Jours actifs{% else %}Active days{% endif %}</div>
+    </div>
+  </div>
+</div>

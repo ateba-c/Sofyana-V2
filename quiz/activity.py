@@ -83,6 +83,30 @@ def daily_log(user, lang, topic_label, days=14):
     return out
 
 
+def week_activity(user, lang, topic_label, days=14):
+    """What the parent dashboard shows for a child, and the child sees on their own Progress page:
+    this week's totals (Monday on), 7-day bars and the daily journal."""
+    from .models import ProblemInteraction
+    today = timezone.localdate()
+    week_start = today - timedelta(days=today.weekday())
+    week = ProblemInteraction.objects.filter(user=user, created_at__date__gte=week_start)
+    agg = week.aggregate(total=Count('id'), correct=Count('id', filter=Q(is_correct=True)),
+                         stars=Sum('points_earned'))
+    log = daily_log(user, lang, topic_label, days=days)
+    by_day = {e['date']: e for e in log}
+    return {
+        'week_minutes': sum(minutes_by_day(user, week_start).values()),
+        'week_total': agg['total'],
+        'week_correct': agg['correct'],
+        'week_accuracy': round(agg['correct'] / agg['total'] * 100) if agg['total'] else 0,
+        'stars_week': agg['stars'] or 0,
+        'active_days': week.values('created_at__date').distinct().count(),
+        'daily_bars': [by_day.get(today - timedelta(days=i), {'date': today - timedelta(days=i), 'total': 0})
+                       for i in range(6, -1, -1)],
+        'daily_log': log,
+    }
+
+
 def _preview(review, n=90):
     """First words of the question, plain text, for the collapsed row."""
     if not review:
