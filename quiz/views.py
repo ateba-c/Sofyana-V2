@@ -12,14 +12,14 @@ from django.views.decorators.http import require_POST
 from django.utils import timezone
 from django.db.models import Sum
 from django.db.models import Count, Q
-from .models import QuizSet, Question, StudentSession, Student, ProblemInteraction, ParentProfile, ParentAssignment, AVATAR_SLUGS, AVATAR_EMOJIS
+from .models import QuizSet, Question, StudentSession, Student, ProblemInteraction, ParentProfile, ParentAssignment, ParentLinkRequest, AVATAR_SLUGS, AVATAR_EMOJIS
 from . import applications
 from .generators import GENERATORS, LEVEL_NAMES, generator_for
 from .taxonomy import topic_groups, topic_meta, skill_map, answer_type_for, available_grades
 from .answers import check_answer, infer_answer_type, input_spec
 from .diagnose import diagnose, prompt_numbers
 from .labels import resolve_lang, localize_problem
-from . import activity, competitions, facts, progress, recommend, throttle, widgets
+from . import accounts, activity, competitions, facts, progress, recommend, throttle, widgets
 
 
 # ── Error-type human-readable labels (bilingual) ──────────────────────────────
@@ -151,10 +151,17 @@ class RegisterForm(forms.Form):
     password2 = forms.CharField(widget=forms.PasswordInput, min_length=4)
     grade     = forms.CharField(required=False)
 
+    def __init__(self, *args, lang='en', **kwargs):
+        super().__init__(*args, **kwargs)
+        self.lang = lang
+
     def clean_username(self):
-        u = self.cleaned_data['username']
-        if User.objects.filter(username__iexact=u).exists():
-            raise forms.ValidationError('Username already taken.')
+        u = self.cleaned_data['username'].strip()
+        if accounts.username_clash(u):
+            # also refuses look-alikes ("Léa B" vs "lea-b"): see quiz/accounts.py
+            raise forms.ValidationError("Ce nom est déjà pris ou ressemble trop à un compte existant. Choisis-en un autre."
+                                        if self.lang == 'fr' else
+                                        'This name is taken or too close to an existing account. Pick another one.')
         return u
 
     def clean(self):
@@ -169,7 +176,7 @@ class RegisterForm(forms.Form):
 def register_view(request):
     lang = resolve_lang(request)
     if request.method == 'POST':
-        form = RegisterForm(request.POST)
+        form = RegisterForm(request.POST, lang=lang)
         if form.is_valid():
             user = User.objects.create_user(
                 username=form.cleaned_data['username'],
@@ -184,7 +191,7 @@ def register_view(request):
                 return redirect(next_url)
             return redirect('quiz:index')
     else:
-        form = RegisterForm()
+        form = RegisterForm(lang=lang)
     return render(request, 'quiz/register.html', {'form': form, 'lang': lang,
                                                   'available_grades': available_grades()})
 
@@ -1320,6 +1327,7 @@ def profile_view(request):
         'solved_count': interactions.count(),
         'accuracy_pct': round(interactions.filter(is_correct=True).count() / interactions.count() * 100) if interactions.exists() else 0,
         'available_grades': available_grades(),
+        'followed_by': list(request.user.parents.values_list('user__username', flat=True)),
     })
 
 
@@ -1348,10 +1356,17 @@ class ParentRegisterForm(forms.Form):
             raise forms.ValidationError('A parent account already uses this email.')
         return e
 
+    def __init__(self, *args, lang='en', **kwargs):
+        super().__init__(*args, **kwargs)
+        self.lang = lang
+
     def clean_username(self):
-        u = self.cleaned_data['username']
-        if User.objects.filter(username__iexact=u).exists():
-            raise forms.ValidationError('Username already taken.')
+        u = self.cleaned_data['username'].strip()
+        if accounts.username_clash(u):
+            # also refuses look-alikes ("Léa B" vs "lea-b"): see quiz/accounts.py
+            raise forms.ValidationError("Ce nom est déjà pris ou ressemble trop à un compte existant. Choisis-en un autre."
+                                        if self.lang == 'fr' else
+                                        'This name is taken or too close to an existing account. Pick another one.')
         return u
 
     def clean(self):
@@ -1364,7 +1379,7 @@ class ParentRegisterForm(forms.Form):
 def parent_register_view(request):
     lang = resolve_lang(request)
     if request.method == 'POST':
-        form = ParentRegisterForm(request.POST)
+        form = ParentRegisterForm(request.POST, lang=lang)
         if form.is_valid():
             user = User.objects.create_user(
                 username=form.cleaned_data['username'],
@@ -1377,7 +1392,7 @@ def parent_register_view(request):
             from django.urls import reverse
             return redirect(f"{reverse('quiz:parent_dashboard')}?lang={lang}")
     else:
-        form = ParentRegisterForm()
+        form = ParentRegisterForm(lang=lang)
     return render(request, 'quiz/parent_register.html', {'form': form, 'lang': lang})
 
 
@@ -1634,26 +1649,27 @@ def parent_dashboard_view(request):
     link_error = ''
     link_success = ''
     if request.method == 'POST':
-        # Linking an existing child account needs that account's password: a username
-        # alone must never give a stranger access to a child's data or password reset.
-        child_username = request.POST.get('child_username', '').strip()
-        child_password = request.POST.get('child_password', '')
+        # Linking an existing child account needs that account's password; a child who already has a parent
+        # only gets a request that parent must approve (quiz/accounts.py).
         fr = lang == 'fr'
-        if throttle.blocked('link', child_username):
-            messages.error(request, "Trop d'essais. Réessayez dans 15 minutes." if fr
-                           else 'Too many attempts. Try again in 15 minutes.')
-            return redirect(f'/parent/?lang={lang}')
-        match = User.objects.filter(username__iexact=child_username).first()
-        child_user = match and authenticate(request, username=match.username, password=child_password)
-        if child_user and hasattr(child_user, 'student') and not hasattr(child_user, 'parent_profile'):
-            throttle.reset('link', child_username)
-            parent.children.add(child_user)
-            messages.success(request, f'Compte de {child_user.username} lié.' if fr else f'Linked to {child_user.username}.')
-        else:
-            throttle.fail('link', child_username)
+        outcome, child = accounts.link_child(request, parent, request.POST.get('child_username', '').strip(),
+                                             request.POST.get('child_password', ''))
+        name = child.username if child else ''
+        text = {
+            accounts.BLOCKED: ("Trop d'essais. Réessayez dans 15 minutes.", 'Too many attempts. Try again in 15 minutes.'),
             # Same message whether the username exists or not: no account discovery.
-            messages.error(request, "Nom d'utilisateur ou mot de passe de l'enfant incorrect." if fr
-                           else "Child's username or password is incorrect.")
+            accounts.BAD: ("Nom d'utilisateur ou mot de passe de l'enfant incorrect.", "Child's username or password is incorrect."),
+            accounts.LINKED: (f'Compte de {name} lié.', f'Linked to {name}.'),
+            accounts.ALREADY: (f'{name} est déjà lié à votre compte.', f'{name} is already linked to you.'),
+            accounts.REQUESTED: (f"{name} est déjà suivi par un autre parent. Nous lui avons demandé son accord : {name} apparaîtra ici dès qu'il aura accepté.",
+                                 f'{name} already has a parent on Sofyana. We asked them to approve: {name} will show up here as soon as they accept.'),
+            accounts.PENDING: (f"Votre demande pour {name} attend encore l'accord de l'autre parent.",
+                               f"Your request for {name} is still waiting for the other parent's approval."),
+            accounts.REFUSED: (f"L'autre parent de {name} a refusé votre demande. Parlez-en avec lui directement.",
+                               f"{name}'s other parent refused your request. Please talk to them directly."),
+        }[outcome]
+        ok = outcome in (accounts.LINKED, accounts.ALREADY, accounts.REQUESTED, accounts.PENDING)
+        (messages.success if ok else messages.error)(request, text[0] if fr else text[1])
         return redirect(f'/parent/?lang={lang}')
 
     # Per-child assignments, skill picker (child's grade first) and suggestions
@@ -1685,6 +1701,12 @@ def parent_dashboard_view(request):
         'topic_groups':     topic_groups(),
         'available_grades': available_grades(),
         'link_error':       request.GET.get('link_error', ''),
+        'link_requests_in':  ParentLinkRequest.objects.filter(approved__isnull=True, child__parents=parent)
+                                 .exclude(parent=parent).select_related('parent__user', 'child').distinct(),
+        'link_requests_out': ParentLinkRequest.objects.filter(parent=parent).filter(
+                                 Q(approved__isnull=True) | Q(approved=False, decided_at__gte=timezone.now() - timezone.timedelta(days=accounts.REFUSED_COOLDOWN_DAYS)))
+                                 .select_related('child'),
+        'add_mode':          request.GET.get('add', ''),
         'link_success':     request.GET.get('link_success', ''),
     })
 
@@ -1764,9 +1786,15 @@ def parent_create_child_view(request):
     if len(username) < 2:
         messages.error(request, "Le nom d'utilisateur doit avoir au moins 2 caractères." if fr else 'Username must be at least 2 characters.')
         return redirect(f'/parent/?lang={lang}')
-    if User.objects.filter(username__iexact=username).exists():
-        messages.error(request, "Ce nom d'utilisateur est déjà pris." if fr else 'That username is already taken.')
-        return redirect(f'/parent/?lang={lang}')
+    if accounts.username_clash(username):
+        # Taken, or only differs by spaces / dashes / capitals / accents: maybe the child's own account.
+        messages.error(request, ("Ce nom est déjà pris ou ressemble trop à un compte existant. Si votre enfant a déjà un compte, "
+                                 "liez-le avec son nom d'utilisateur et son mot de passe (Ajouter un enfant → Il a déjà un compte). "
+                                 "Sinon, choisissez un autre nom." if fr else
+                                 "This name is taken or too close to an existing account. If your child already has an account, "
+                                 "link it with their username and password (Add child → They already have one). "
+                                 "Otherwise pick another name."))
+        return redirect(f'/parent/?lang={lang}&add=link')
     if len(password) < 4:
         messages.error(request, 'Le mot de passe doit avoir au moins 4 caractères.' if fr else 'Password must be at least 4 characters.')
         return redirect(f'/parent/?lang={lang}')
@@ -1781,6 +1809,29 @@ def parent_create_child_view(request):
     parent.children.add(user)
     messages.success(request, (f"Compte de {username} créé et lié à votre profil." if fr
                                else f"{username}'s account was created and linked to you."))
+    return redirect(f'/parent/?lang={lang}')
+
+
+@require_POST
+@login_required
+def parent_link_decide_view(request, pk):
+    """A parent already linked to the child approves or refuses another adult's request."""
+    lang = resolve_lang(request)
+    fr = lang == 'fr'
+    try:
+        parent = request.user.parent_profile
+    except Exception:
+        return redirect('quiz:index')
+    approve = request.POST.get('decision') == 'approve'
+    req = accounts.decide(parent, pk, approve)
+    if req is None:
+        messages.error(request, 'Cette demande a déjà été traitée.' if fr else 'This request was already handled.')
+    elif approve:
+        messages.success(request, (f'{req.parent.user.username} suit maintenant les progrès de {req.child.username}.' if fr
+                                   else f'{req.parent.user.username} now follows {req.child.username}.'))
+    else:
+        messages.success(request, (f'Demande refusée. Si vous ne connaissez pas {req.parent.user.username}, changez le mot de passe de {req.child.username} (🔑 Réinitialiser).' if fr
+                                   else f"Request refused. If you don't know {req.parent.user.username}, change {req.child.username}'s password (🔑 Reset password)."))
     return redirect(f'/parent/?lang={lang}')
 
 
@@ -1834,18 +1885,18 @@ def parent_reset_child_password_view(request):
     # Verify the child belongs to this parent
     child_user = parent.children.filter(username__iexact=child_username).first()
     if not child_user:
-        messages.error(request, 'Child not found or not linked to your account.')
+        messages.error(request, "Cet enfant n'est pas lié à votre compte." if lang == 'fr' else 'Child not found or not linked to your account.')
         return redirect(f'/parent/?lang={lang}')
     if len(new_password) < 4:
-        messages.error(request, 'Password must be at least 4 characters.')
+        messages.error(request, 'Le mot de passe doit avoir au moins 4 caractères.' if lang == 'fr' else 'Password must be at least 4 characters.')
         return redirect(f'/parent/?lang={lang}')
     if new_password != confirm:
-        messages.error(request, 'Passwords do not match.')
+        messages.error(request, 'Les mots de passe ne correspondent pas.' if lang == 'fr' else 'Passwords do not match.')
         return redirect(f'/parent/?lang={lang}')
 
     child_user.set_password(new_password)
     child_user.save()
-    messages.success(request, f"Password for {child_user.username} has been reset.")
+    messages.success(request, f"Mot de passe de {child_user.username} changé." if lang == 'fr' else f"Password for {child_user.username} has been reset.")
     return redirect(f'/parent/?lang={lang}')
 
 

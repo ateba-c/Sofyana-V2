@@ -168,6 +168,24 @@ class ParentProfile(models.Model):
         return f'Parent: {self.user.username}'
 
 
+class ParentLinkRequest(models.Model):
+    """An adult who knows a child's password asks to follow a child who already has a parent (quiz/accounts.py).
+    Nothing is shared until a parent already linked approves it."""
+    parent     = models.ForeignKey(ParentProfile, on_delete=models.CASCADE, related_name='link_requests')
+    child      = models.ForeignKey(User, on_delete=models.CASCADE, related_name='parent_link_requests')
+    created_at = models.DateTimeField(auto_now_add=True)
+    approved   = models.BooleanField(null=True, blank=True, help_text='None while waiting')
+    decided_at = models.DateTimeField(null=True, blank=True)
+    decided_by = models.ForeignKey(User, null=True, blank=True, on_delete=models.SET_NULL, related_name='+')
+
+    class Meta:
+        ordering = ['-created_at']
+
+    def __str__(self):
+        state = 'pending' if self.approved is None else ('approved' if self.approved else 'refused')
+        return f'{self.parent.user.username} → {self.child.username} ({state})'
+
+
 class ParentAssignment(models.Model):
     """A skill topic assigned by a parent to a specific child student.
 

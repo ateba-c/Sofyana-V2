@@ -4,7 +4,7 @@
 
 {% block content %}
 <div class="mx-auto max-w-6xl space-y-6"
-     x-data="{ addChildOpen: false, resetPasswordOpen: false }"
+     x-data="{ addChildOpen: {% if add_mode %}true{% else %}false{% endif %}, resetPasswordOpen: false }"
      @open-add-child.window="addChildOpen = true"
      @open-reset-password.window="resetPasswordOpen = true">
   {% include 'partials/competition_banner.html' %}
@@ -52,6 +52,31 @@
   </div>
   {% endfor %}
 
+  {% for r in link_requests_in %}
+  <div class="rounded-2xl border-2 border-amber/50 bg-amber-light px-5 py-4">
+    <p class="text-sm font-black text-ink">
+      🔔 {% if lang == 'fr' %}<strong>{{ r.parent.user.username }}</strong>{% if r.parent.user.email %} ({{ r.parent.user.email }}){% endif %} demande à suivre les progrès de <strong>{{ r.child.username }}</strong>.{% else %}<strong>{{ r.parent.user.username }}</strong>{% if r.parent.user.email %} ({{ r.parent.user.email }}){% endif %} asks to follow <strong>{{ r.child.username }}</strong>'s progress.{% endif %}
+    </p>
+    <p class="mt-1 text-xs font-bold text-[var(--text-soft)]">
+      {% if lang == 'fr' %}Cette personne a saisi le nom d'utilisateur et le mot de passe de {{ r.child.username }} le {{ r.created_at|date:"j M, H:i" }}. Acceptez seulement si vous la connaissez (autre parent, tuteur). Elle verrait alors les réponses de {{ r.child.username }} et pourrait lui donner des devoirs.{% else %}This person entered {{ r.child.username }}'s username and password on {{ r.created_at|date:"j M, H:i" }}. Only approve if you know them (other parent, guardian). They would then see {{ r.child.username }}'s answers and could set homework.{% endif %}
+    </p>
+    <div class="mt-3 flex flex-wrap gap-2">
+      <form method="post" action="{% url 'quiz:parent_link_decide' r.pk %}?lang={{ lang }}">{% csrf_token %}
+        <button name="decision" value="approve" class="rounded-xl bg-gradient-to-r from-teal to-lime px-4 py-2 text-xs font-black text-white shadow-card hover:opacity-90 transition">✅ {% if lang == 'fr' %}Accepter{% else %}Approve{% endif %}</button>
+      </form>
+      <form method="post" action="{% url 'quiz:parent_link_decide' r.pk %}?lang={{ lang }}">{% csrf_token %}
+        <button name="decision" value="refuse" class="rounded-xl bg-white border border-pink/40 px-4 py-2 text-xs font-black text-pink hover:bg-pink-light transition">✕ {% if lang == 'fr' %}Refuser{% else %}Refuse{% endif %}</button>
+      </form>
+    </div>
+  </div>
+  {% endfor %}
+  {% for r in link_requests_out %}
+  <div class="rounded-2xl border border-slate-200 bg-white px-5 py-3 text-sm font-bold text-[var(--text-soft)]">
+    {% if r.approved is None %}⏳ {% if lang == 'fr' %}Demande pour <strong>{{ r.child.username }}</strong> envoyée : l'autre parent de {{ r.child.username }} doit l'accepter.{% else %}Request for <strong>{{ r.child.username }}</strong> sent: {{ r.child.username }}'s other parent must approve it.{% endif %}
+    {% else %}✕ {% if lang == 'fr' %}L'autre parent de <strong>{{ r.child.username }}</strong> a refusé votre demande.{% else %}<strong>{{ r.child.username }}</strong>'s other parent refused your request.{% endif %}{% endif %}
+  </div>
+  {% endfor %}
+
   {% if not parent_profile.email_verified %}
   <div class="rounded-2xl bg-amber-light border border-amber/40 px-5 py-4 text-sm font-bold text-amber-800 flex flex-wrap items-center justify-between gap-3">
     <div>
@@ -83,21 +108,34 @@
         </h2>
         <button @click="addChildOpen = false" class="rounded-xl bg-soft px-3 py-2 text-sm font-black text-[var(--text-soft)] hover:bg-brand-light transition">✕</button>
       </div>
-      <div x-data="{ mode: 'create' }">
-        <div class="mb-4 grid grid-cols-2 gap-1 rounded-xl bg-soft p-1 text-xs font-black">
-          <button type="button" @click="mode = 'create'" :class="mode === 'create' ? 'bg-white shadow-card text-brand' : 'text-[var(--text-soft)]'" class="rounded-lg py-2 transition">
-            {% if lang == 'fr' %}Créer un compte{% else %}Create account{% endif %}
+      <div x-data="{ mode: '{% if add_mode == 'link' or add_mode == 'create' %}{{ add_mode }}{% else %}ask{% endif %}' }" @open-add-child.window="mode = 'ask'">
+        <!-- First: does the child already use Sofyana? Creating a second account would hide their work. -->
+        <div x-show="mode === 'ask'" class="space-y-3">
+          <p class="text-sm font-black text-ink">
+            {% if lang == 'fr' %}Votre enfant a-t-il déjà un compte Sofyana ?{% else %}Does your child already have a Sofyana account?{% endif %}
+          </p>
+          <p class="text-xs font-bold text-[var(--text-soft)]">
+            {% if lang == 'fr' %}Créé par lui-même, à l'école ou par un autre parent. Si oui, liez-le : vous verrez tout ce qu'il a déjà fait. Un nouveau compte partirait de zéro.{% else %}Made by themselves, at school or by another parent. If so, link it: you will see everything they have done. A new account would start from zero.{% endif %}
+          </p>
+          <button type="button" @click="mode = 'link'"
+                  class="w-full rounded-xl bg-gradient-to-r from-teal to-lime py-3 text-sm font-black text-white shadow-card hover:opacity-90 transition">
+            {% if lang == 'fr' %}Oui, lier son compte{% else %}Yes, link their account{% endif %}
           </button>
-          <button type="button" @click="mode = 'link'" :class="mode === 'link' ? 'bg-white shadow-card text-brand' : 'text-[var(--text-soft)]'" class="rounded-lg py-2 transition">
-            {% if lang == 'fr' %}Lier un compte existant{% else %}Link existing account{% endif %}
+          <button type="button" @click="mode = 'create'"
+                  class="w-full rounded-xl bg-white border-2 border-teal-light py-3 text-sm font-black text-teal-dark hover:bg-teal-light transition">
+            {% if lang == 'fr' %}Non, créer son compte{% else %}No, create their account{% endif %}
           </button>
         </div>
+        <button type="button" x-show="mode !== 'ask'" x-cloak @click="mode = 'ask'"
+                class="mb-3 text-xs font-black text-[var(--text-soft)] hover:text-brand transition">
+          ← {% if lang == 'fr' %}Retour{% else %}Back{% endif %}
+        </button>
 
         <!-- Create a child account (linked to this parent automatically) -->
-        <form x-show="mode === 'create'" method="post" action="{% url 'quiz:parent_create_child' %}?lang={{ lang }}" class="space-y-3">
+        <form x-show="mode === 'create'" x-cloak method="post" action="{% url 'quiz:parent_create_child' %}?lang={{ lang }}" class="space-y-3">
           {% csrf_token %}
           <p class="text-sm font-bold text-[var(--text-soft)]">
-            {% if lang == 'fr' %}Le compte sera lié à votre profil automatiquement.{% else %}The account will be linked to you automatically.{% endif %}
+            {% if lang == 'fr' %}Un nouveau compte, lié à votre profil automatiquement. Votre enfant devra se connecter avec ce nom-là.{% else %}A new account, linked to you automatically. Your child will need to log in with this name.{% endif %}
           </p>
           <input type="text" name="child_username" required minlength="2"
                  class="w-full bg-white border-2 border-teal-light rounded-xl px-4 py-3 text-ink placeholder-slate-400 focus:outline-none focus:border-teal focus:ring-2 focus:ring-teal/20 text-sm font-bold"
@@ -123,7 +161,7 @@
         <form x-show="mode === 'link'" x-cloak method="post" class="space-y-3">
           {% csrf_token %}
           <p class="text-sm font-bold text-[var(--text-soft)]">
-            {% if lang == 'fr' %}Votre enfant a déjà un compte ? Entrez son nom d'utilisateur et son mot de passe Sofyana (il peut le taper lui-même). Le mot de passe protège son compte : personne ne peut le lier sans lui.{% else %}Your child already has an account? Enter their Sofyana username and password (they can type it themselves). The password protects their account: nobody can link it without them.{% endif %}
+            {% if lang == 'fr' %}Entrez le nom d'utilisateur et le mot de passe Sofyana de votre enfant (il peut les taper lui-même). Le mot de passe protège son compte : personne ne peut le lier sans lui. Si un autre parent suit déjà cet enfant, il devra accepter votre demande.{% else %}Enter your child's Sofyana username and password (they can type them in). The password protects their account: nobody can link it without it. If another parent already follows this child, they will need to approve your request.{% endif %}
           </p>
           <input type="text" name="child_username" required autocomplete="off"
                  class="w-full bg-white border-2 border-teal-light rounded-xl px-4 py-3 text-ink placeholder-slate-400 focus:outline-none focus:border-teal focus:ring-2 focus:ring-teal/20 text-sm font-bold"

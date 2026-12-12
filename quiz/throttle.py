@@ -15,8 +15,8 @@ def _key(action, username):
     return f'throttle:{action}:{(username or "").strip().lower()}'
 
 
-def blocked(action, username):
-    return cache.get(_key(action, username), 0) >= LIMIT
+def blocked(action, username, limit=LIMIT):
+    return cache.get(_key(action, username), 0) >= limit
 
 
 def fail(action, username):

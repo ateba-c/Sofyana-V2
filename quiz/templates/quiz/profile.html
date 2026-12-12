@@ -66,6 +66,24 @@
     </div>
   </section>
 
+  <!-- Adults who follow my progress (quiz/accounts.py) -->
+  <section class="card-solid rounded-[2rem] p-5 sm:p-7">
+    <h2 class="font-display text-2xl font-extrabold text-ink">👨‍👩‍👧 {% if lang == 'fr' %}Qui suit mes progrès{% else %}Who follows my progress{% endif %}</h2>
+    {% if followed_by %}
+    <p class="mt-2 text-sm font-bold text-[var(--text-soft)]">
+      {% if lang == 'fr' %}Ces comptes parents voient tes réponses et peuvent te donner des devoirs :{% else %}These parent accounts see your answers and can give you homework:{% endif %}
+      {% for name in followed_by %}<strong class="text-ink">{{ name }}</strong>{% if not forloop.last %}, {% endif %}{% endfor %}.
+    </p>
+    <p class="mt-2 text-xs font-bold text-[var(--text-soft)]">
+      {% if lang == 'fr' %}Tu ne connais pas l'un d'eux ? Dis-le tout de suite à un adulte de confiance, et ne donne jamais ton mot de passe.{% else %}Don't know one of them? Tell a trusted adult right away, and never share your password.{% endif %}
+    </p>
+    {% else %}
+    <p class="mt-2 text-sm font-bold text-[var(--text-soft)]">
+      {% if lang == 'fr' %}Personne pour l'instant. Ton parent peut suivre tes progrès : il crée un compte parent, puis « Ajouter un enfant » → « Oui, lier son compte » avec ton nom d'utilisateur et ton mot de passe.{% else %}Nobody yet. Your parent can follow your progress: they create a parent account, then "Add child" → "Yes, link their account" with your username and password.{% endif %}
+    </p>
+    {% endif %}
+  </section>
+
   <section class="card-glass rounded-[2rem] p-5 sm:p-7">
     <div class="mb-5 flex items-center justify-between gap-3">
       <div>

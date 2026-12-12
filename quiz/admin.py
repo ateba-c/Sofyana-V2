@@ -202,3 +202,13 @@ class CompetitionSignupAdmin(admin.ModelAdmin):
     list_display = ['competition', 'user', 'created_at']
     list_filter = ['competition']
     search_fields = ['user__username']
+
+
+from .models import ParentLinkRequest
+
+
+@admin.register(ParentLinkRequest)
+class ParentLinkRequestAdmin(admin.ModelAdmin):
+    list_display = ('parent', 'child', 'created_at', 'approved', 'decided_by', 'decided_at')
+    list_filter = ('approved',)
+    raw_id_fields = ('parent', 'child', 'decided_by')

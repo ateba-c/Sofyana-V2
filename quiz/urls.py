@@ -49,6 +49,7 @@ urlpatterns = [
     path('parent/register/',                           views.parent_register_view,   name='parent_register'),
     path('parent/assign/',                             views.assign_topic_view,      name='assign_topic'),
     path('parent/create-child/',                      views.parent_create_child_view, name='parent_create_child'),
+    path('parent/link-request/<int:pk>/',             views.parent_link_decide_view, name='parent_link_decide'),
     path('parent/set-child-grade/',                   views.parent_set_child_grade_view, name='parent_set_child_grade'),
     path('parent/unassign/',                           views.unassign_topic_view,    name='unassign_topic'),
     path('parent/reset-child-password/',               views.parent_reset_child_password_view, name='parent_reset_child_password'),
