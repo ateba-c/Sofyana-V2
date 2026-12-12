@@ -48,12 +48,19 @@ class TranslateLabelTests(SimpleTestCase):
         for slug, gen in GENERATORS.items():
             for level in ('easy', 'medium', 'hard'):
                 for _ in range(15):
-                    q_en = localize_problem(gen(level), 'en')
-                    for lab in _labels(q_en):
-                        self.assertIsNone(FRENCH_WORDS.search(lab), f'{slug}/{level} EN label still French: {lab!r}')
-                    q_fr = localize_problem(gen(level), 'fr')
-                    for lab in _labels(q_fr):
-                        self.assertIsNone(ENGLISH_ONLY.search(lab), f'{slug}/{level} FR label in English: {lab!r}')
+                    raw = gen(level)
+                    q_en = localize_problem(copy.deepcopy(raw), 'en')
+                    q_fr = localize_problem(copy.deepcopy(raw), 'fr')
+                    if raw.get('content_lang') == 'fr':
+                        # French-subject stimulus & choices stay French even in EN UI (Decision 2)
+                        self.assertEqual(_labels(q_en), _labels(q_fr), f'{slug}/{level} French labels altered in EN UI')
+                        for lab in _labels(q_en):
+                            self.assertIsNone(ENGLISH_ONLY.search(lab), f'{slug}/{level} French label in English: {lab!r}')
+                    else:
+                        for lab in _labels(q_en):
+                            self.assertIsNone(FRENCH_WORDS.search(lab), f'{slug}/{level} EN label still French: {lab!r}')
+                        for lab in _labels(q_fr):
+                            self.assertIsNone(ENGLISH_ONLY.search(lab), f'{slug}/{level} FR label in English: {lab!r}')
                     # localized mix_match / ordering keys stay consistent with what is displayed
                     if q_en.get('q_type') == 'mix_match':
                         self.assertEqual(q_en['correct_answers'], [p['right'] for p in q_en['pairs']])
