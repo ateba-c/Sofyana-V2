@@ -172,7 +172,8 @@
       const row = el('form', 'ms-row');
       const money = cp.answer_type === 'money';
       const inp = el('input', 'ms-input'); inp.type = 'text'; inp.autocomplete = 'off';
-      inp.inputMode = cp.answer_type === 'fraction' ? 'text' : 'decimal';
+      inp.inputMode = ['fraction', 'clock_time', 'duration'].includes(cp.answer_type) ? 'text' : 'decimal';
+      if (cp.placeholder) inp.placeholder = cp.placeholder;
       inp.setAttribute('aria-label', cp.ask.replace(/\*\*/g, ''));
       if (money && !fr) row.appendChild(el('span', 'ms-unit', '$'));
       row.appendChild(inp);

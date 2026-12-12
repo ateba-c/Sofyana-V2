@@ -100,6 +100,15 @@ def solution_leaves(t, shown):
     return used, hidden
 
 
+def _time_problem(kind, v):
+    """A clock time must be whole minutes within the day (no midnight crossing); a duration, positive whole minutes."""
+    if kind == 'clock_time' and (v.denominator != 1 or not 0 <= v < 24 * 60):
+        return f'time {v} min is not a time of the same day'
+    if kind == 'duration' and (v.denominator != 1 or v <= 0):
+        return f'duration {v} min is not a positive whole number of minutes'
+    return ''
+
+
 def static_check(t):
     if t.is_mission:
         return mission_static_check(t)
@@ -185,7 +194,7 @@ def static_check(t):
             found.append(_f('error', 'one-question', f'{lang}: the question must be one sentence ending in « ? »'))
         if '?' in s:
             found.append(_f('error', 'one-question', f'{lang}: the story itself asks a question'))
-        if t.answer.get('type') != 'money' and not (t.answer.get('unit') or {}).get(lang):
+        if t.answer.get('type') not in ('money',) + engine.TIME_TYPES and not (t.answer.get('unit') or {}).get(lang):
             found.append(_f('error', 'unit', f'{lang}: say what the answer counts (answer.unit)'))
 
     # hints are questions; steps reach the answer; mistakes exist
@@ -241,6 +250,8 @@ def sample_check(t, n=300, seed=1):
                 found.append(_f('error', 'answer-type', f'money answer {float(a)} has more than 2 decimals')); break
             if kind == 'decimal' and _decimals(a) > 3:
                 found.append(_f('error', 'answer-type', f'decimal answer {float(a)} has more than 3 decimals')); break
+            if bad := _time_problem(kind, a):
+                found.append(_f('error', 'answer-type', f'answer {bad}')); break
             if not t.signed:
                 neg = [k for k in list(t.let) + ['__answer__'] if d.env[k] < 0]
                 if neg:
@@ -455,7 +466,7 @@ def mission_static_check(t):
         if kind == 'number':
             if c.get('answer_type', 'integer') not in engine.ANSWER_TYPES:
                 found.append(_f('error', 'answer', f'{where}: answer_type must be one of {engine.ANSWER_TYPES}'))
-            if c.get('answer_type') != 'money':
+            if c.get('answer_type') not in ('money',) + engine.TIME_TYPES:
                 for lang in ('fr', 'en'):
                     if not (c.get('unit') or {}).get(lang):
                         found.append(_f('error', 'unit', f'{where}.{lang}: say what the answer counts ("unit")'))
@@ -518,6 +529,8 @@ def mission_sample_check(t, n=300, seed=1):
                         found.append(_f('error', 'answer-type', f"{cp['id']}: money {float(v)} has more than 2 decimals")); stop = True
                     elif kind == 'decimal' and _decimals(v) > 3:
                         found.append(_f('error', 'answer-type', f"{cp['id']}: {float(v)} has more than 3 decimals")); stop = True
+                    elif bad := _time_problem(kind, v):
+                        found.append(_f('error', 'answer-type', f"{cp['id']}: {bad}")); stop = True
                     elif v < 0 and not t.signed:
                         found.append(_f('error', 'negative', f"{cp['id']}: negative answer {v}")); stop = True
                     kept = {m['error_type'] for m in cp['misconceptions']}

@@ -227,14 +227,15 @@ def serve(slug, level):
 def match_mistake(q, answer):
     """If a typed answer is one of the template's known mistakes, the diagnosis for it
     (same shape as quiz.diagnose: error_type, feedback_fr, feedback_en)."""
-    from quiz.answers import parse_number
+    from quiz.answers import parse_clock_time, parse_duration, parse_number
     if not q.get('misconceptions'):
         return None
-    given = parse_number(answer)
+    parse = {'clock_time': parse_clock_time, 'duration': parse_duration}.get(q.get('answer_type'), parse_number)
+    given = parse(answer)
     if given is None:
         return None
     for m in q['misconceptions']:
-        if parse_number(m.get('value')) == given:
+        if parse(m.get('value')) == given:
             return {'error_type': m.get('error_type', 'application'),
                     'feedback_fr': m.get('feedback_fr', ''), 'feedback_en': m.get('feedback_en', '')}
     return None

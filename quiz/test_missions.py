@@ -270,3 +270,61 @@ class HomeCardTests(TestCase):
         self.client.login(username='kid6', password='pw-123456')
         r = self.client.get('/?lang=fr')
         self.assertContains(r, '/missions/?lang=fr&grade=6')
+
+
+class ClockTimeTests(SimpleTestCase):
+    """Times of day are minutes after midnight; durations are minutes."""
+
+    def test_formats(self):
+        self.assertEqual(engine.fmt_clock(825, 'fr'), '13 h 45')
+        self.assertEqual(engine.fmt_clock(480, 'fr'), '8 h')
+        self.assertEqual(engine.fmt_clock(825, 'en'), '1:45 p.m.')
+        self.assertEqual(engine.fmt_clock(720, 'en'), '12:00 p.m.')
+        self.assertEqual(engine.fmt_clock(5, 'en'), '12:05 a.m.')
+        self.assertEqual(engine.fmt_duration(85), '1 h 25 min')
+        self.assertEqual(engine.fmt_duration(45), '45 min')
+        self.assertEqual(engine.fmt_duration(120), '2 h')
+
+    def test_time_param(self):
+        random.seed(3)
+        for _ in range(50):
+            v = engine.draw_param({'time': ['8:00', '10:30'], 'step': 5})
+            self.assertTrue(480 <= v <= 630 and v % 5 == 0)
+
+    def _cp(self, kind, v):
+        from fractions import Fraction
+        _, answers = engine.answer_strings(None, Fraction(v), kind)
+        return {'type': 'number', 'answer_type': kind, 'correct_answers': answers}
+
+    def test_grade_clock(self):
+        cp = self._cp('clock_time', 825)
+        for ok in ('13:45', '13 h 45', '13h45', '1:45 pm', '1:45 p.m.', '1 h 45', '1:45'):
+            self.assertTrue(missions.grade(cp, ok)[0], ok)
+        for bad in ('1:45 am', '13:40', '12:45', '825'):
+            self.assertFalse(missions.grade(cp, bad)[0], bad)
+        morning = self._cp('clock_time', 480)
+        self.assertTrue(missions.grade(morning, '8 h')[0])
+        self.assertFalse(missions.grade(morning, '8:00 pm')[0])
+        self.assertFalse(missions.grade(morning, '20:00')[0])
+
+    def test_grade_duration(self):
+        cp = self._cp('duration', 85)
+        for ok in ('85', '85 min', '1 h 25 min', '1h25', '1:25'):
+            self.assertTrue(missions.grade(cp, ok)[0], ok)
+        self.assertFalse(missions.grade(cp, '80 min')[0])
+
+    def test_swim_mission(self):
+        t = engine.load_dir()['m4-swim-lesson']
+        self.assertEqual([f for f in checks.check(t, n=60) if f['level'] == 'error'], [])
+        random.seed(5)
+        q = missions.build(t)
+        away = q['checkpoints'][-1]
+        self.assertEqual(away['answer_type'], 'duration')
+        self.assertEqual(q['answer_type'], 'duration')
+        pub = missions.public(q, 'fr')
+        self.assertEqual(pub['checkpoints'][0]['placeholder'], '16 h 05')
+        self.assertNotIn('correct_answers', json.dumps(pub))
+        # the "an hour is 100 minutes" subtraction is diagnosed when it differs from the answer
+        cp = q['checkpoints'][-1]
+        for m in cp['misconceptions']:
+            self.assertEqual(missions.grade(cp, m['value'])[1]['error_type'], m['error_type'])

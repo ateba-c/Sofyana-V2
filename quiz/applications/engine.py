@@ -16,6 +16,9 @@ with each other — the failure mode of hand-written story generators.
 Slots in text
     {a}            a number, formatted for the language (bold in story/question)
     {a:$}          money: « 3,50 $ » / "$3.50"      {a:frac} 3/4    {a:d1} one decimal
+    {a:time}       a time of day (minutes after midnight): « 13 h 45 » / "1:45 p.m."
+    {a:dur}        a duration in minutes: « 1 h 25 min » / "1 h 25 min"
+                   (params {"time": ["8:00", "15:30"], "step": 5} are times; "kinds" marks lets)
     {a#item}       number + the noun agreed with it: « 12 cartes » / "12 cards"
     {a|word|words} only the agreed word (no number)
     {item.s} {item.p} {item.x}   a field of a picked word set, in the text's language
@@ -33,7 +36,8 @@ from . import expr
 
 TEMPLATE_DIR = Path(__file__).with_name('templates')
 LEVELS = ('easy', 'medium', 'hard')
-ANSWER_TYPES = ('integer', 'decimal', 'money', 'fraction')
+ANSWER_TYPES = ('integer', 'decimal', 'money', 'fraction', 'clock_time', 'duration')
+TIME_TYPES = ('clock_time', 'duration')
 
 # Problem structures (the classic word-problem classification). A template names one;
 # it is what ties a story to the maths it practises.
@@ -68,6 +72,7 @@ ENOUGH_ANSWERS = ('a', 'b', 'both', 'none')
 
 _SLOT = re.compile(r'\{([^{}]+)\}')
 _MARK = re.compile('\x01([^\x02]*)\x02([^\x03]*)\x03')
+_NBSP = '\u00a0'
 _NNBSP = ' '
 
 
@@ -170,9 +175,19 @@ def draw_param(spec):
     if 'decimal' in spec:
         lo, hi = spec['decimal']
         return _frange(lo, hi, spec.get('step', '0.1'))
+    if 'time' in spec:                                # clock times are minutes after midnight
+        lo, hi = (_minutes(v) for v in spec['time'])
+        step = spec.get('step', 5)
+        return Fraction(lo + step * random.randint(0, (hi - lo) // step))
     if 'from' in spec:
         return Fraction(str(random.choice(spec['from'])))
     raise TemplateError(f'unknown parameter spec {spec}')
+
+
+def _minutes(hhmm):
+    """'13:45' → 825"""
+    h, _, m = str(hhmm).partition(':')
+    return int(h) * 60 + int(m or 0)
 
 
 def param_kind(spec):
@@ -180,6 +195,8 @@ def param_kind(spec):
         for k in ('money', 'decimal'):
             if k in spec:
                 return k
+        if 'time' in spec:
+            return 'clock_time'
         if spec.get('kind'):
             return spec['kind']
     return 'number'
@@ -262,6 +279,22 @@ def fmt_money(x, lang, whole_short=True):
     return f'{s}{_NNBSP}$' if lang == 'fr' else f'${s}'
 
 
+def fmt_clock(x, lang):
+    """825 → « 13 h 45 » / "1:45 p.m."; 480 → « 8 h » / "8:00 a.m."; 720 → « 12 h » / "12:00 p.m." (noon)."""
+    m = int(Fraction(x)) % (24 * 60)
+    h, mm = divmod(m, 60)
+    if lang == 'fr':
+        return f'{h}{_NBSP}h' + (f'{_NBSP}{mm:02d}' if mm else '')
+    return f'{(h - 1) % 12 + 1}:{mm:02d}{_NBSP}{"a.m." if h < 12 else "p.m."}'
+
+
+def fmt_duration(x, lang=None):
+    """85 → « 1 h 25 min », 45 → « 45 min », 120 → « 2 h » (same in both languages)."""
+    h, mm = divmod(int(Fraction(x)), 60)
+    parts = ([f'{h}{_NBSP}h'] if h else []) + ([f'{mm}{_NBSP}min'] if mm or not h else [])
+    return ' '.join(parts)
+
+
 def fmt_fraction(x):
     x = Fraction(x)
     return str(x.numerator) if x.denominator == 1 else f'{x.numerator}/{x.denominator}'
@@ -301,13 +334,18 @@ class Renderer:
         if name in t.params:
             return param_kind(t.params[name])
         if name == t.answer.get('value') or name == '__answer__':
-            return {'money': 'money', 'decimal': 'decimal'}.get(t.answer.get('type'), 'number')
+            return {'money': 'money', 'decimal': 'decimal', 'clock_time': 'clock_time',
+                    'duration': 'duration'}.get(t.answer.get('type'), 'number')
         return (t.data.get('kinds') or {}).get(name, 'number')
 
     def number(self, name, fmt=''):
         x = self.d.env[name]
         if fmt == '$' or (not fmt and self.value_kind(name) == 'money'):
             return fmt_money(x, self.lang)
+        if fmt == 'time' or (not fmt and self.value_kind(name) == 'clock_time'):
+            return fmt_clock(x, self.lang)
+        if fmt == 'dur' or (not fmt and self.value_kind(name) == 'duration'):
+            return fmt_duration(x, self.lang)
         if fmt == 'frac':
             return fmt_fraction(x)
         if fmt == 'mixed':
@@ -390,10 +428,28 @@ def answer_strings(t, x, kind=None):
         return 'money', [f'{fr}{_NNBSP}$', fr, en]
     if kind == 'fraction':
         return 'fraction', [fmt_fraction(x)]
+    if kind == 'clock_time':
+        # 24-hour and 12-hour readings (a bare afternoon « 1:45 » is read as p.m. by missions.grade)
+        h, mm = divmod(int(x) % 1440, 60)
+        return 'clock_time', [f'{h}:{mm:02d}', fmt_clock(x, 'fr'), fmt_clock(x, 'en')]
+    if kind == 'duration':
+        return 'duration', [fmt_duration(x), f'{int(x)} min']
     if kind == 'decimal':
         fr, en = fmt_number(x, 'fr'), fmt_number(x, 'en')
         return 'decimal', [fr] + ([en] if en != fr else [])
     return 'integer', [fmt_number(x, 'en').replace(_NNBSP, '')]
+
+
+def value_key(kind, v):
+    """A value as stored for matching mistakes (parsed back by quiz.answers for its type)."""
+    if kind == 'fraction':
+        return fmt_fraction(v)
+    if kind == 'clock_time':
+        h, mm = divmod(int(v) % 1440, 60)
+        return f'{h}:{mm:02d}'
+    if kind == 'duration':
+        return f'{int(v)} min'
+    return fmt_number(v, 'en').replace(_NNBSP, '')
 
 
 def build(t, d=None):
@@ -410,7 +466,7 @@ def build(t, d=None):
         word = 'Étape' if lang == 'fr' else 'Step'
         sep = ' : ' if lang == 'fr' else ': '
         lines = [f'{word} {i + 1}{sep}{s}' for i, s in enumerate(steps)]
-        lines.append(('Réponse : ' if lang == 'fr' else 'Answer: ') + (f'{ans} {unit}'.strip() if t.answer.get('type') != 'money' else ans))
+        lines.append(('Réponse : ' if lang == 'fr' else 'Answer: ') + (f'{ans} {unit}'.strip() if t.answer.get('type') not in ('money',) + TIME_TYPES else ans))
         out[f'prompt_{lang}'] = f'{story} {question}'.strip()
         out[f'hint_{lang}'] = ' '.join(r.render(h.get(lang)) for h in t.text_list('hints') if r.visible(h))
         out[f'explanation_{lang}'] = '\n'.join(lines)
@@ -427,7 +483,7 @@ def build(t, d=None):
             continue                                  # never "diagnose" the right answer
         seen.add(v)
         mistakes.append({
-            'value': fmt_fraction(v) if t.answer.get('type') == 'fraction' else fmt_number(v, 'en').replace(_NNBSP, ''),
+            'value': value_key(t.answer.get('type'), v),
             'error_type': m.get('error_type', 'application'),
             'feedback_fr': Renderer(d, 'fr').render(m.get('fr')),
             'feedback_en': Renderer(d, 'en').render(m.get('en')),

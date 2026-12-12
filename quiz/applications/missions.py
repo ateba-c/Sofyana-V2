@@ -38,9 +38,7 @@ def story_parts(marked):
 
 
 def _fmt_value(kind, v):
-    if kind == 'fraction':
-        return engine.fmt_fraction(v)
-    return engine.fmt_number(v, 'en').replace(engine._NNBSP, '')
+    return engine.value_key(kind, v)
 
 
 def needed_numbers(t):
@@ -82,7 +80,10 @@ def build(t, d=None):
             for lang, r in rs.items():
                 cp[f'unit_{lang}'] = r.render((c.get('unit') or {}).get(lang, ''))
                 cp[f'value_{lang}'] = (engine.fmt_money(v, lang, whole_short=False) if atype == 'money'
-                                       else engine.fmt_fraction(v) if atype == 'fraction' else engine.fmt_number(v, lang))
+                                       else engine.fmt_fraction(v) if atype == 'fraction'
+                                       else engine.fmt_clock(v, lang) if atype == 'clock_time'
+                                       else engine.fmt_duration(v) if atype == 'duration'
+                                       else engine.fmt_number(v, lang))
             seen, mistakes = {v}, []
             for m in c.get('mistakes') or []:
                 try:
@@ -142,6 +143,8 @@ def grade(cp, answer):
     if cp['type'] == 'number':
         if check_answer(str(answer), cp.get('correct_answers') or [], cp.get('answer_type')):
             return True, None
+        if cp.get('answer_type') == 'clock_time' and _afternoon(str(answer), cp.get('correct_answers') or []):
+            return True, None
         from . import match_mistake
         return False, match_mistake(cp, str(answer))
     try:
@@ -156,6 +159,18 @@ def grade(cp, answer):
     return False, None
 
 
+def _afternoon(answer, correct):
+    """« 1:45 » / « 1 h 45 » typed without a.m./p.m. for 13 h 45: the 12-hour reading of an afternoon time."""
+    import re
+    from quiz.answers import parse_clock_time
+    if re.search(r'[ap]\.?\s*m', answer, re.I):
+        return False
+    got = parse_clock_time(answer)
+    if got is None or not 60 <= got < 13 * 60:
+        return False
+    return any(parse_clock_time(c) == got + 12 * 60 for c in correct)
+
+
 def public(q, lang):
     """What the browser receives: never the answers, never which option is right."""
     cps = []
@@ -164,6 +179,9 @@ def public(q, lang):
         if c['type'] == 'number':
             p['unit'] = c.get(f'unit_{lang}', '')
             p['answer_type'] = c.get('answer_type')
+            if c.get('answer_type') in engine.TIME_TYPES:   # how to type a time: « 13 h 45 » / "1 h 25 min"
+                from quiz.answers import input_spec
+                p['placeholder'] = input_spec(c['answer_type'], lang)['placeholder']
         else:
             p['choices'] = [o[f'label_{lang}'] for o in c['choices']]
         if c['type'] == 'enough':
@@ -177,7 +195,7 @@ def public(q, lang):
 def revealed(c, lang):
     """The right answer of a checkpoint as the child reads it after solving (or after the last try)."""
     if c['type'] == 'number':
-        unit = '' if c.get('answer_type') == 'money' else c.get(f'unit_{lang}', '')
+        unit = '' if c.get('answer_type') in ('money',) + engine.TIME_TYPES else c.get(f'unit_{lang}', '')
         return f"{c[f'value_{lang}']} {unit}".strip()
     right = next((o for o in c['choices'] if o.get('correct')), None)
     return right[f'label_{lang}'] if right else ''

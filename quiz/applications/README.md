@@ -78,3 +78,17 @@ per draw; exactly one right option; QA linter per checkpoint. QA samples live on
 `apps_blind_pack` exports every checkpoint and solvers answer them all (`"answers": [...]`); one wrong step
 blocks the template. Children open missions from the 🧭 pill on a concept page or the Missions hub
 (`quiz/mission_views.py`).
+
+### Times of day and durations
+
+A time of day is a number of **minutes after midnight**; a duration is a number of minutes. So `require`,
+`let` and mistakes use ordinary arithmetic (`leave + ride`, `home - leave`, `floor(t / 60)`, `t % 60`).
+
+- Parameter: `"leave": {"time": ["8:00", "10:30"], "step": 5}` draws a time; a duration parameter is an
+  ordinary number with `"kind": "duration"` (`{"from": [45, 60, 90], "kind": "duration"}`).
+- Results: name their kind in `"kinds": {"arrive": "clock_time", "away": "duration"}` so slots format
+  them; or force a format in a slot: `{x:time}` → « 13 h 45 » / "1:45 p.m.", `{x:dur}` → « 1 h 25 min ».
+- Checkpoint answers: `"answer_type": "clock_time"` (accepts 13:45, 13 h 45, 1:45 pm, and a bare 1:45 for
+  an afternoon time) or `"duration"` (accepts 85, 85 min, 1 h 25 min, 1:25). No `unit` needed.
+- `apps_check` refuses a time outside the same day and a duration that is not a positive whole number of
+  minutes. Reference mission: `m4-swim-lesson` (`missions_g4_core.json`).
