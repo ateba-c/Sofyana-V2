@@ -259,3 +259,14 @@ class EngineFixTests(SimpleTestCase):
     def test_no_elision_before_y(self):
         self.assertEqual(engine.elide('le vélo de Yara et celui de Emma', ['Yara', 'Emma']),
                          'le vélo de Yara et celui d’Emma')
+
+
+@mock.patch('quiz.applications.live_ids', _live_all)
+class HomeCardTests(TestCase):
+    def test_home_shows_missions_for_the_childs_grade(self):
+        applications.reload()
+        u = User.objects.create_user('kid6', password='pw-123456')
+        Student.objects.create(user=u, grade=6)
+        self.client.login(username='kid6', password='pw-123456')
+        r = self.client.get('/?lang=fr')
+        self.assertContains(r, '/missions/?lang=fr&grade=6')

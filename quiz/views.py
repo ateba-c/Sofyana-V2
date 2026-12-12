@@ -350,6 +350,10 @@ def index(request):
     for r in recommended:
         r['level_name'] = LEVEL_NAMES.get(r['level'], (r['level'], r['level']))[1 if lang == 'fr' else 0]
 
+    # Missions card: the child's grade (or the grade being browsed), once a mission of it is live
+    mission_grade = next((g for g in (student and student.grade, grade_filter)
+                          if g in applications.MISSION_GRADES and applications.live_missions(grade=g)), None)
+
     # The home panel's tabs: homework, the whole catalogue of the chosen grade, recent skills.
     open_assignments = sum(1 for a in parent_assignments if not a.completed_at)
     tab = request.GET.get('tab')
@@ -367,6 +371,7 @@ def index(request):
         'recent_topics':      recent_topics,
         'recent_cards':       recent_cards,
         'recommended':        recommended,
+        'mission_grade':      mission_grade,
         'home_tab':           tab,
         'competition':        competitions.current(),
         'student_level':      level,

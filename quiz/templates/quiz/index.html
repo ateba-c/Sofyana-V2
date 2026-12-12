@@ -54,7 +54,20 @@
     </div>
   </section>
 
+  {% if mission_grade %}
+  <a href="{% url 'quiz:missions' %}?lang={{ lang }}&grade={{ mission_grade }}"
+     style="display:flex;align-items:center;gap:.9rem;border-radius:1.6rem;padding:1rem 1.2rem;color:#fff;background:linear-gradient(135deg,#0F766E,#14B8A6 60%,#5EEAD4);box-shadow:0 12px 28px rgba(13,148,136,.25)">
+    <span style="font-size:2.2rem;line-height:1">🧭</span>
+    <span style="min-width:0">
+      <b style="display:block;font-size:1.15rem;font-weight:900">{% if lang == 'fr' %}Missions : de vrais problèmes à résoudre{% else %}Missions: real problems to solve{% endif %}</b>
+      <span style="display:block;font-weight:700;opacity:.92;font-size:.9rem">{% if lang == 'fr' %}Plusieurs étapes, un objectif. Montre que tu sais raisonner !{% else %}Several steps, one goal. Show how well you reason!{% endif %}</span>
+    </span>
+    <span style="margin-left:auto;font-weight:900;font-size:1.4rem">→</span>
+  </a>
+  {% endif %}
+
   {% include 'partials/recommended.html' %}
+
 
   {% include 'partials/competition_banner.html' %}
 
