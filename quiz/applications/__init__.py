@@ -22,6 +22,11 @@ from django.conf import settings
 
 GRADES = (3, 4, 5, 6)
 SKILLS = {f'applications-g{g}': g for g in GRADES}
+# Missions (2026-12, docs/problem-solver/UPGRADE.md): multi-step problems with 3–5 checkpoints. Their QA samples
+# live on these skills; children open them from each concept page or the Missions hub (quiz/mission_views.py).
+MISSION_GRADES = (4, 6)       # a grade joins when its first missions are written (and a migration adds its skill)
+MISSION_SKILLS = {f'missions-g{g}': g for g in MISSION_GRADES}
+ALL_SKILLS = {**SKILLS, **MISSION_SKILLS}
 
 
 def generator(slug):
@@ -34,15 +39,15 @@ def generator(slug):
     """
     def gen(level='medium', template=None):
         return build(template) if template else draft(slug, level)
-    gen.__name__ = f'applications_g{SKILLS[slug]}'
+    gen.__name__ = slug.replace('-', '_')
     gen.is_applications = True
     return gen
 
 
 # Defined before the engine import: quiz.generators (imported by the engine) registers these.
-GENERATORS = {slug: generator(slug) for slug in SKILLS}
+GENERATORS = {slug: generator(slug) for slug in ALL_SKILLS}
 
-from . import checks, engine  # noqa: E402
+from . import checks, engine, missions  # noqa: E402
 LEVEL_FALLBACK = {'easy': ['easy', 'medium', 'hard'], 'medium': ['medium', 'easy', 'hard'],
                   'hard': ['hard', 'medium', 'easy']}
 
@@ -57,7 +62,21 @@ class NoTemplate(LookupError):
 
 
 def is_app_skill(slug):
+    """A « mixed problems » story skill (served one question at a time on the practice page)."""
     return slug in SKILLS
+
+
+def is_mission_skill(slug):
+    return slug in MISSION_SKILLS
+
+
+def is_template_skill(slug):
+    """Any skill whose problems come from vetted templates (stories or missions)."""
+    return slug in ALL_SKILLS
+
+
+def kind_of(slug):
+    return 'mission' if slug in MISSION_SKILLS else 'story'
 
 
 def templates():
@@ -83,10 +102,11 @@ def valid_ids():
     return _valid
 
 
-def for_grade(grade, level=None, ids=None):
+def for_grade(grade, level=None, ids=None, kind='story'):
     pool = ids if ids is not None else valid_ids()
     return sorted((t for tid, t in templates().items()
-                   if tid in pool and grade in t.grades and (level is None or t.level == level)),
+                   if tid in pool and grade in t.grades and (level is None or t.level == level)
+                   and t.kind == kind),
                   key=lambda t: t.id)
 
 
@@ -115,7 +135,7 @@ def template_status():
     """{template id: {'human': n approved, 'ai': n clean blind solves, 'blocked': bool, 'live': bool}}."""
     from qastudio.models import AIReview, QuestionSample
     from qastudio.management.commands.apps_blind_pack import BLIND_MODEL_PREFIX
-    rows = list(QuestionSample.objects.filter(skill__slug__in=list(SKILLS))
+    rows = list(QuestionSample.objects.filter(skill__slug__in=list(ALL_SKILLS))
                 .values_list('pk', 'payload', 'status', 'stale', 'fingerprint'))
     blind = {}                     # sample pk -> verdict of its latest blind review at the current fingerprint
     fps = {pk: fp for pk, _, _, _, fp in rows}
@@ -145,7 +165,39 @@ def invalidate():
 
 
 def has_live(slug):
+    if slug in MISSION_SKILLS:
+        return bool(for_grade(MISSION_SKILLS[slug], ids=live_ids(), kind='mission'))
     return bool(for_grade(SKILLS[slug], ids=live_ids())) if slug in SKILLS else False
+
+
+# ── missions ──────────────────────────────────────────────────────────────────
+
+def live_missions(skill=None, grade=None):
+    """Live mission templates offered on a concept page (``skill``) and/or for a grade."""
+    live = live_ids()
+    return sorted((t for tid, t in templates().items()
+                   if tid in live and t.is_mission and (skill is None or skill in t.skills)
+                   and (grade is None or grade in t.grades)), key=lambda t: t.id)
+
+
+def mission_concepts(grade):
+    """{skill slug: number of live missions} for the concepts of a grade (the hub)."""
+    out = {}
+    for t in live_missions(grade=grade):
+        for sk in t.skills:
+            if sk not in ALL_SKILLS:
+                out[sk] = out.get(sk, 0) + 1
+    return out
+
+
+def pick_mission(level, skill=None, grade=None, rng=random):
+    """A live mission for this concept (or grade), at the closest level that has one."""
+    pool_all = live_missions(skill=skill, grade=grade)
+    for lv in LEVEL_FALLBACK.get(level, LEVEL_FALLBACK['medium']):
+        pool = [t for t in pool_all if t.level == lv]
+        if pool:
+            return rng.choice(pool).id
+    raise NoTemplate(skill or grade)
 
 
 def build(template_id):
@@ -153,7 +205,7 @@ def build(template_id):
     t = templates().get(template_id)
     if t is None:
         raise KeyError(f'no application template {template_id}')
-    return engine.build(t)
+    return missions.build(t) if t.is_mission else engine.build(t)
 
 
 def pick_live(slug, level, rng=random):
@@ -190,9 +242,9 @@ def match_mistake(q, answer):
 
 def draft(slug, level):
     """Any statically valid template of the grade (not necessarily approved). Not for students."""
-    grade = SKILLS[slug]
+    grade, kind = ALL_SKILLS[slug], kind_of(slug)
     for lv in LEVEL_FALLBACK.get(level, LEVEL_FALLBACK['medium']):
-        pool = for_grade(grade, lv)
+        pool = for_grade(grade, lv, kind=kind)
         if pool:
-            return engine.build(random.choice(pool))
+            return build(random.choice(pool).id)
     raise NoTemplate(slug)

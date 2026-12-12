@@ -1,0 +1,24 @@
+{% load quiz_extras %}
+{# A mission sample in the Studio's phone frame: the story, then every checkpoint with its key, worked step and known mistakes. #}
+<div id="practice-area" class="space-y-2">
+  <div class="rounded-2xl bg-teal-light p-3 text-sm font-extrabold text-teal-dark">🎯 {% if lang == 'fr' %}{{ question.goal_fr }}{% else %}{{ question.goal_en }}{% endif %}</div>
+  <div class="card-glass rounded-2xl p-3 text-base font-bold leading-relaxed text-ink">{% if lang == 'fr' %}{{ question.prompt_fr|md_bold }}{% else %}{{ question.prompt_en|md_bold }}{% endif %}</div>
+  {% for c in question.checkpoints %}
+  <div class="card-solid rounded-2xl p-3 text-sm">
+    <p class="font-extrabold text-ink">{{ forloop.counter }}. {% if lang == 'fr' %}{{ c.ask_fr|md_bold }}{% else %}{{ c.ask_en|md_bold }}{% endif %}
+      <span class="ml-1 rounded-full bg-brand-light px-2 py-0.5 text-[11px] font-black text-brand">{{ c.skill }}</span></p>
+    {% if c.type == 'enough' %}
+    <p class="mt-1 text-xs font-bold">A : {% if lang == 'fr' %}{{ c.a_fr|md_bold }}{% else %}{{ c.a_en|md_bold }}{% endif %}</p>
+    <p class="text-xs font-bold">B : {% if lang == 'fr' %}{{ c.b_fr|md_bold }}{% else %}{{ c.b_en|md_bold }}{% endif %}</p>
+    {% endif %}
+    {% if c.type == 'number' %}
+    <p class="mt-1 font-mono font-bold text-lime-dark">✓ {% if lang == 'fr' %}{{ c.value_fr }} {{ c.unit_fr }}{% else %}{{ c.value_en }} {{ c.unit_en }}{% endif %}</p>
+    {% else %}
+    <ul class="mt-1 space-y-0.5">{% for o in c.choices %}<li class="font-bold {% if o.correct %}text-lime-dark{% else %}text-[var(--text-soft)]{% endif %}">{% if o.correct %}✓{% else %}·{% endif %} {% if lang == 'fr' %}{{ o.label_fr }}{% else %}{{ o.label_en }}{% endif %}</li>{% endfor %}</ul>
+    {% endif %}
+    <p class="mt-1 text-xs text-[var(--text-soft)]">💡 {% if lang == 'fr' %}{{ c.hint_fr }}{% else %}{{ c.hint_en }}{% endif %}</p>
+    <p class="text-xs font-bold text-ink">→ {% if lang == 'fr' %}{{ c.explain_fr|md_bold }}{% else %}{{ c.explain_en|md_bold }}{% endif %}</p>
+    {% for m in c.misconceptions %}<p class="text-xs text-pink-dark">si {{ m.value }} → {% if lang == 'fr' %}{{ m.feedback_fr }}{% else %}{{ m.feedback_en }}{% endif %}</p>{% endfor %}
+  </div>
+  {% endfor %}
+</div>

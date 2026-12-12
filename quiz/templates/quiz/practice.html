@@ -30,6 +30,13 @@
           {% if slug == 'resolution' %}{% if resolution_unlocked %}🧩{% else %}🔒{% endif %} {% endif %}{% if lang == 'fr' %}{{ name_fr }}{% else %}{{ name_en }}{% endif %}
         </a>
         {% endfor %}
+        {% if mission_available %}
+        <a href="{% url 'quiz:mission' topic %}?lang={{ lang }}&new=1"
+           title="{% if lang == 'fr' %}Un vrai problème en plusieurs étapes{% else %}A real multi-step problem{% endif %}"
+           class="rounded-full px-2.5 sm:px-3 min-h-[44px] flex items-center gap-1 text-xs font-black transition bg-teal-light border border-teal text-teal-dark">
+          🧭 Mission
+        </a>
+        {% endif %}
       </div>
     </div>
 

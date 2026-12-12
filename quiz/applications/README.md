@@ -61,3 +61,20 @@ they cannot disagree. A typed answer equal to a listed mistake gets that mistake
 
 Changing a template's text or numbers changes its samples (the Studio marks them regenerated):
 they need a new blind solve and a new approval before the template is live again.
+
+## Missions (multi-step problems with checkpoints)
+
+A template with `"kind": "mission"` is a **Mission** (spec: `docs/problem-solver/UPGRADE.md`): one `goal`, a
+`story` without a question, and 3–5 `checkpoints` shown per draw (a checkpoint may carry `"when"` to pick a
+branch). Checkpoint types: `number` (`value`, `answer_type`, `unit`, `mistakes`), `choice` (`options` whose
+`correct` is an expression, exactly one true per draw), `enough` (facts `a` / `b`, `answer` a | b | both | none).
+Every checkpoint has a `skill` (the concept it exercises), a `hint` (a question) and an `explain` (worked step).
+`skills` lists the concept pages the mission is offered on. `facts` declares known rules the text may leave
+implicit (`engine.FACTS`: `min_per_hour`, `cm_per_m`, …); `looking_for` feeds guided mode.
+
+Checks (`apps_check`): each checkpoint is solvable from the story, the asks so far, earlier answers and declared
+facts; no answer is shown before its step; every number shown is used or declared `unused`; 3–5 checkpoints
+per draw; exactly one right option; QA linter per checkpoint. QA samples live on `missions-g4` / `missions-g6`;
+`apps_blind_pack` exports every checkpoint and solvers answer them all (`"answers": [...]`); one wrong step
+blocks the template. Children open missions from the 🧭 pill on a concept page or the Missions hub
+(`quiz/mission_views.py`).

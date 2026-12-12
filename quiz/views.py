@@ -7,6 +7,7 @@ from django.contrib.auth import login as auth_login, logout as auth_logout, auth
 from django.contrib.auth.decorators import login_required
 from django.contrib.auth.models import User
 from django.shortcuts import render, redirect, get_object_or_404
+from django.urls import reverse
 from django.http import JsonResponse
 from django.views.decorators.http import require_POST
 from django.utils import timezone
@@ -565,7 +566,7 @@ def _skill_locked(request, topic, lang):
     """QA Studio gate: a skill that isn't certified yet shows a 'coming soon' page instead of questions.
     Applications have their own gate, always on: only stories a reviewer approved are served."""
     from qastudio.certification import is_skill_live
-    if applications.is_app_skill(topic):
+    if applications.is_template_skill(topic):
         if applications.has_live(topic):
             return None
     elif is_skill_live(topic):
@@ -579,6 +580,8 @@ def practice_page(request, topic):
         from django.http import Http404
         raise Http404
     lang  = resolve_lang(request)
+    if applications.is_mission_skill(topic):      # a grade's missions open in the Missions hub
+        return redirect(f"{reverse('quiz:missions')}?lang={lang}&grade={applications.MISSION_SKILLS[topic]}")
     locked = _skill_locked(request, topic, lang)
     if locked:
         return locked
@@ -655,13 +658,14 @@ def practice_page(request, topic):
         'locked_notice':      locked_notice,
         'parent_assignments': parent_assignments,
         'recommendations':    recommendations,
+        'mission_available':  bool(applications.live_missions(skill=topic)),
     })
 
 
 @login_required
 def practice_next(request, topic):
     """htmx GET — generate and return the next question partial."""
-    if topic not in GENERATORS:
+    if topic not in GENERATORS or applications.is_mission_skill(topic):
         from django.http import Http404
         raise Http404
     import random as _random

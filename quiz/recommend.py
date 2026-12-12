@@ -99,7 +99,7 @@ def recommendations(user, student, catalog, n=4):
     def open_(slug):
         if slug not in catalog:
             return False
-        return applications.has_live(slug) if applications.is_app_skill(slug) else is_skill_live(slug)
+        return applications.has_live(slug) if applications.is_template_skill(slug) else is_skill_live(slug)
 
     hist = history(user)
     now = timezone.now()

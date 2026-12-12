@@ -1,0 +1,70 @@
+{% extends 'quiz/base.html' %}
+{% block title %}Missions — Sofyana{% endblock %}
+
+{% block content %}
+<style>
+  .mh-wrap { max-width: 980px; margin: 0 auto; }
+  .mh-hero { border-radius: 1.75rem; padding: 1.3rem 1.3rem 1.1rem; color: #fff; background: linear-gradient(135deg, #0F766E, #14B8A6 60%, #5EEAD4);
+             box-shadow: 0 14px 34px rgba(13,148,136,.25); }
+  .mh-hero h1 { font-size: clamp(1.6rem, 5vw, 2.2rem); font-weight: 900; line-height: 1.1; }
+  .mh-hero p { font-weight: 700; opacity: .92; margin-top: .35rem; max-width: 40rem; }
+  .mh-stats { display: flex; gap: .5rem; margin-top: .8rem; flex-wrap: wrap; }
+  .mh-stats span { border-radius: 999px; background: rgba(255,255,255,.18); padding: .3rem .8rem; font-weight: 900; }
+  .mh-grades { display: flex; gap: .4rem; margin: .9rem 0 .2rem; flex-wrap: wrap; }
+  .mh-grade { min-height: 44px; display: inline-flex; align-items: center; padding: 0 1rem; border-radius: 999px; font-weight: 900;
+              background: #fff; border: 1.5px solid var(--stroke); color: #475569; }
+  .mh-grade.on { background: #0F766E; border-color: #0F766E; color: #fff; }
+  .mh-mixed { display: flex; align-items: center; gap: .9rem; margin-top: .9rem; border-radius: 1.4rem; background: #fff; border: 2px solid #99F6E4;
+              padding: 1rem 1.1rem; box-shadow: 0 8px 22px rgba(13,148,136,.12); }
+  .mh-mixed b { display: block; font-size: 1.15rem; font-weight: 900; color: #0F172A; }
+  .mh-mixed small { font-weight: 700; color: #475569; }
+  .mh-go { margin-left: auto; min-height: 48px; display: inline-flex; align-items: center; padding: 0 1.2rem; border-radius: 1rem; font-weight: 900; color: #fff;
+           background: linear-gradient(135deg, #0D9488, #14B8A6); white-space: nowrap; }
+  .mh-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: .7rem; margin-top: 1rem; }
+  .mh-card { display: block; border-radius: 1.25rem; background: #fff; border: 1.5px solid var(--stroke); padding: .9rem 1rem; transition: transform .15s ease, border-color .15s ease; }
+  .mh-card:hover { transform: translateY(-2px); border-color: #14B8A6; }
+  .mh-card b { display: block; font-weight: 900; color: #0F172A; line-height: 1.25; }
+  .mh-card small { font-weight: 800; color: #0D9488; }
+  .mh-h2 { margin-top: 1.3rem; font-size: .78rem; font-weight: 900; letter-spacing: .14em; text-transform: uppercase; color: #64748B; }
+  .mh-empty { margin-top: 1rem; border-radius: 1.4rem; background: #fff; border: 1.5px dashed #CBD5E1; padding: 1.4rem; text-align: center; font-weight: 800; color: #475569; }
+  @media (max-width: 520px) { .mh-mixed { flex-wrap: wrap; } .mh-go { margin-left: 0; width: 100%; justify-content: center; } }
+</style>
+
+<div class="mh-wrap">
+  <section class="mh-hero">
+    <h1>🧭 Missions</h1>
+    <p>{% if lang == 'fr' %}De vrais problèmes en plusieurs étapes. Lis la situation, trouve ce qu’on cherche, garde les bons nombres, calcule étape par étape… et vérifie que ta réponse a du sens.{% else %}Real problems in several steps. Read the situation, find what is asked, keep the right numbers, compute step by step… and check that your answer makes sense.{% endif %}</p>
+    {% if done %}<div class="mh-stats"><span>🏁 {{ done }} {% if lang == 'fr' %}missions faites{% else %}missions done{% endif %}</span><span>🏆 {{ solved }} {% if lang == 'fr' %}réussies{% else %}accomplished{% endif %}</span></div>{% endif %}
+  </section>
+
+  {% if limit_reached %}
+  <div class="mh-empty">{% if lang == 'fr' %}Tu as utilisé tes questions du jour. Reviens demain !{% else %}You have used today’s questions. Come back tomorrow!{% endif %}</div>
+  {% else %}
+  {% if grades|length > 1 %}
+  <div class="mh-grades">
+    {% for g in grades %}<a class="mh-grade {% if g == grade %}on{% endif %}" href="?lang={{ lang }}&grade={{ g }}">{% if lang == 'fr' %}{{ g }}e année{% else %}Grade {{ g }}{% endif %}</a>{% endfor %}
+  </div>
+  {% endif %}
+
+  {% if any_live %}
+  <a class="mh-mixed" href="{% url 'quiz:mission' mixed_slug %}?lang={{ lang }}&new=1">
+    <span style="font-size:2rem">🎲</span>
+    <span><b>{% if lang == 'fr' %}Mission surprise{% else %}Surprise mission{% endif %}</b>
+      <small>{% if lang == 'fr' %}Une mission au hasard de ta {{ grade }}e année{% else %}A random mission from grade {{ grade }}{% endif %}</small></span>
+    <span class="mh-go">{% if lang == 'fr' %}C’est parti{% else %}Let’s go{% endif %} →</span>
+  </a>
+  <p class="mh-h2">{% if lang == 'fr' %}Par notion{% else %}By concept{% endif %}</p>
+  <div class="mh-grid">
+    {% for c in cards %}
+    <a class="mh-card" href="{% url 'quiz:mission' c.slug %}?lang={{ lang }}&new=1">
+      <b>{{ c.label }}</b>
+      <small>{{ c.count }} {% if lang == 'fr' %}mission{{ c.count|pluralize }}{% else %}mission{{ c.count|pluralize }}{% endif %}</small>
+    </a>
+    {% endfor %}
+  </div>
+  {% else %}
+  <div class="mh-empty">{% if lang == 'fr' %}Les missions de cette année arrivent bientôt.{% else %}Missions for this grade are coming soon.{% endif %}</div>
+  {% endif %}
+  {% endif %}
+</div>
+{% endblock %}

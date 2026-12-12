@@ -53,7 +53,7 @@ def grade_skills(grade):
             continue
         for t in g['topics']:
             slug = t['slug']
-            if slug in GENERATORS and not applications.is_app_skill(slug):
+            if slug in GENERATORS and not applications.is_template_skill(slug):
                 out.append((slug, skill_map().get(slug, {}).get('level_sequence') or ['easy', 'medium', 'hard']))
     return out
 

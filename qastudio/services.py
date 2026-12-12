@@ -58,7 +58,7 @@ def can_act(prof, sample):
 def ingest(skill, count, user=None):
     """Create ``count`` new samples for a skill, spread over its levels. Returns the new samples."""
     from quiz import applications
-    if applications.is_app_skill(skill.slug):
+    if applications.is_template_skill(skill.slug):
         return ingest_templates(skill, per_template=max(1, count), user=user)
     levels = sampling.levels_for(skill)
     known = set(QuestionSample.objects.filter(skill=skill).values_list('fingerprint', flat=True))
@@ -82,11 +82,11 @@ def ingest_templates(skill, per_template=3, template_ids=None, user=None):
     (its first grade) is the skill's grade, or only ``template_ids``. A template is reviewed once,
     on its own samples, and its approval counts for every grade it serves (quiz.applications.live_ids)."""
     from quiz import applications
-    grade = applications.SKILLS[skill.slug]
+    grade, kind = applications.ALL_SKILLS[skill.slug], applications.kind_of(skill.slug)
     if template_ids:
-        pool = [t for t in applications.for_grade(grade) if t.id in set(template_ids)]
+        pool = [t for t in applications.for_grade(grade, kind=kind) if t.id in set(template_ids)]
     else:
-        pool = [t for t in applications.for_grade(grade) if t.grades[0] == grade]
+        pool = [t for t in applications.for_grade(grade, kind=kind) if t.grades[0] == grade]
     known = set(QuestionSample.objects.filter(skill=skill).values_list('fingerprint', flat=True))
     created = []
     for t in pool:
@@ -205,7 +205,7 @@ def vote(sample, user, action, checklist=None, note=''):
     sample.save()
     AuditEntry.objects.create(sample=sample, user=user, action=action, note=note)
     from quiz import applications
-    if applications.is_app_skill(sample.skill.slug):
+    if applications.is_template_skill(sample.skill.slug):
         applications.invalidate()          # a template may have just gone live (or been blocked)
     return certification.recompute(sample.skill)
 
@@ -430,7 +430,7 @@ def application_info(sample):
 
     from .models import AIReview
     tid = (sample.payload or {}).get('template')
-    if not applications.is_app_skill(sample.skill.slug) or not tid:
+    if not applications.is_template_skill(sample.skill.slug) or not tid:
         return None
     t = applications.templates().get(tid)
     st = applications.template_status().get(tid, {'human': 0, 'ai': 0, 'blocked': False})

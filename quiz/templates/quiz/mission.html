@@ -1,0 +1,105 @@
+{% extends 'quiz/base.html' %}
+{% load static %}
+{% block title %}Mission · {{ topic_label }}{% endblock %}
+
+{% block content %}
+<style>
+  .ms-wrap { max-width: 760px; margin: 0 auto; padding-bottom: 2rem; }
+  .ms-top { display: flex; align-items: center; gap: .6rem; margin-bottom: .6rem; }
+  .ms-round { display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; border-radius: 14px; flex-shrink: 0;
+              background: #fff; border: 1.5px solid var(--stroke); font-size: 1.2rem; font-weight: 900; color: #0F766E; }
+  .ms-title { min-width: 0; font-weight: 900; color: #0F172A; line-height: 1.15; }
+  .ms-title small { display: block; font-size: .7rem; letter-spacing: .16em; text-transform: uppercase; color: #0D9488; }
+  .ms-title span { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .ms-pill { margin-left: auto; border-radius: 999px; background: #fff; border: 1.5px solid var(--stroke); padding: .35rem .75rem; font-weight: 900; white-space: nowrap; }
+  .ms-steps { display: flex; gap: .3rem; margin-bottom: .6rem; }
+  .ms-steps i { flex: 1; height: 8px; border-radius: 999px; background: #E2E8F0; transition: background .3s ease; }
+  .ms-steps i.first { background: #22C55E; } .ms-steps i.second { background: #84CC16; } .ms-steps i.shown { background: #FB7185; }
+  .ms-steps i.now { background: linear-gradient(90deg, #14B8A6, #5EEAD4); }
+  .ms-goal { border-radius: 1.25rem; background: linear-gradient(135deg, #0F766E, #14B8A6); color: #fff; padding: .8rem 1rem; font-weight: 900;
+             display: flex; gap: .6rem; align-items: center; box-shadow: 0 8px 20px rgba(13,148,136,.25); }
+  .ms-goal b { font-size: 1.05rem; }
+  .ms-story { position: sticky; top: .5rem; z-index: 5; margin-top: .6rem; border-radius: 1.25rem; background: #fff; border: 1.5px solid #CCFBF1;
+              box-shadow: 0 6px 18px rgba(15,23,42,.08); }
+  .ms-story-head { display: flex; align-items: center; justify-content: space-between; padding: .55rem .9rem; font-size: .72rem; font-weight: 900;
+                   letter-spacing: .12em; text-transform: uppercase; color: #0F766E; cursor: pointer; user-select: none; }
+  .ms-story-body { padding: 0 1rem .9rem; font-size: 1.05rem; line-height: 1.65; font-weight: 600; color: #1E293B; max-height: 40vh; overflow-y: auto; }
+  .ms-story.folded .ms-story-body { display: none; }
+  .ms-num { font-weight: 900; color: #0F172A; }
+  .picking .ms-num { cursor: pointer; border-radius: .5rem; padding: .05rem .35rem; background: #F1F5F9; border: 2px dashed #94A3B8; }
+  .picking .ms-num.on { background: #CCFBF1; border: 2px solid #14B8A6; }
+  .ms-num.miss { background: #FEF3C7 !important; border: 2px solid #F59E0B !important; }
+  .ms-num.extra { background: #FFE4E6 !important; border: 2px solid #FB7185 !important; text-decoration: line-through; }
+  .ms-card { margin-top: .7rem; border-radius: 1.25rem; background: #fff; border: 1.5px solid var(--stroke); padding: .9rem 1rem; }
+  .ms-card.active { border-color: #14B8A6; box-shadow: 0 8px 22px rgba(13,148,136,.15); }
+  .ms-card.locked { background: #F8FAFC; color: #94A3B8; font-weight: 800; padding: .6rem 1rem; }
+  .ms-head { display: flex; gap: .6rem; align-items: flex-start; }
+  .ms-badge { display: inline-flex; align-items: center; justify-content: center; width: 30px; height: 30px; border-radius: 999px; flex-shrink: 0;
+              background: #CCFBF1; color: #0F766E; font-weight: 900; }
+  .ms-card.done-first .ms-badge, .ms-card.done-second .ms-badge { background: #22C55E; color: #fff; }
+  .ms-card.done-shown .ms-badge { background: #FB7185; color: #fff; }
+  .ms-ask { font-weight: 900; color: #0F172A; font-size: 1.05rem; line-height: 1.4; }
+  .ms-facts { margin-top: .5rem; display: grid; gap: .4rem; }
+  .ms-facts div { border-radius: .9rem; background: #F8FAFC; padding: .5rem .7rem; font-weight: 700; color: #334155; }
+  .ms-facts b.tag { display: inline-block; min-width: 1.4rem; color: #0F766E; }
+  .ms-row { display: flex; gap: .5rem; margin-top: .7rem; align-items: center; flex-wrap: wrap; }
+  .ms-input { flex: 1 1 140px; min-width: 0; min-height: 52px; border-radius: 1rem; border: 2px solid #CBD5E1; padding: 0 1rem; font-size: 1.25rem; font-weight: 900; }
+  .ms-input:focus { outline: none; border-color: #14B8A6; box-shadow: 0 0 0 4px rgba(20,184,166,.15); }
+  .ms-unit { font-weight: 900; color: #475569; }
+  .ms-go { min-height: 52px; padding: 0 1.3rem; border-radius: 1rem; border: 0; cursor: pointer; font-weight: 900; font-size: 1.05rem; color: #fff;
+           background: linear-gradient(135deg, #0D9488, #14B8A6); box-shadow: 0 6px 16px rgba(13,148,136,.3); }
+  .ms-go:disabled { opacity: .5; cursor: default; }
+  .ms-choices { display: grid; gap: .45rem; margin-top: .7rem; }
+  .ms-choice { text-align: left; min-height: 50px; border-radius: 1rem; border: 2px solid #E2E8F0; background: #fff; padding: .55rem .9rem; font-weight: 800;
+               color: #1E293B; cursor: pointer; }
+  .ms-choice:hover { border-color: #14B8A6; }
+  .ms-choice.wrong { border-color: #FB7185; background: #FFF1F2; }
+  .ms-choice.right { border-color: #22C55E; background: #F0FDF4; }
+  .ms-hintbtn { background: none; border: 0; color: #B45309; font-weight: 900; cursor: pointer; padding: .3rem 0; }
+  .ms-hint { margin-top: .5rem; border-radius: .9rem; background: #FFFBEB; color: #92400E; padding: .5rem .8rem; font-weight: 700; }
+  .ms-fb { margin-top: .5rem; border-radius: .9rem; background: #FFF1F2; color: #9F1239; padding: .5rem .8rem; font-weight: 800; }
+  .ms-done { margin-top: .55rem; border-radius: .9rem; padding: .55rem .8rem; font-weight: 800; }
+  .ms-done.ok { background: #F0FDF4; color: #166534; } .ms-done.bad { background: #FFF1F2; color: #9F1239; }
+  .ms-done small { display: block; font-weight: 700; color: #475569; margin-top: .15rem; }
+  .ms-guide { margin-top: .7rem; border-radius: 1.25rem; border: 2px dashed #F59E0B; background: #FFFBEB; padding: .9rem 1rem; }
+  .ms-guide h3 { font-weight: 900; color: #92400E; }
+  .ms-guidebtn { margin-top: .6rem; width: 100%; min-height: 48px; border-radius: 1rem; border: 2px solid #FCD34D; background: #FFFBEB; color: #92400E;
+                 font-weight: 900; cursor: pointer; }
+  .ms-summary { margin-top: .8rem; border-radius: 1.5rem; background: #fff; border: 2px solid #99F6E4; padding: 1.2rem; text-align: center;
+                box-shadow: 0 12px 30px rgba(13,148,136,.15); }
+  .ms-summary h2 { font-size: 1.6rem; font-weight: 900; color: #0F172A; }
+  .ms-summary ol { text-align: left; margin-top: .8rem; display: grid; gap: .35rem; }
+  .ms-summary li { border-radius: .8rem; background: #F8FAFC; padding: .45rem .7rem; font-weight: 700; color: #334155; font-size: .92rem; }
+  .ms-summary li b { color: #0F172A; }
+  .ms-actions { display: flex; gap: .5rem; justify-content: center; flex-wrap: wrap; margin-top: 1rem; }
+  .ms-ghost { display: inline-flex; align-items: center; justify-content: center; min-height: 48px; padding: 0 1.1rem; border-radius: 1rem;
+              background: #F0FDFA; color: #0F766E; font-weight: 900; }
+  .ms-hidden { display: none !important; }
+  @media (max-width: 640px) { .ms-story-body { font-size: 1rem; max-height: 32vh; } }
+</style>
+
+<div class="ms-wrap" id="ms">
+  <div class="ms-top">
+    <a href="{{ back_url }}" class="ms-round" aria-label="{% if lang == 'fr' %}Retour{% else %}Back{% endif %}">←</a>
+    <div class="ms-title"><small>🧭 Mission · {% if level == 'easy' %}{% if lang == 'fr' %}facile{% else %}easy{% endif %}{% elif level == 'hard' %}{% if lang == 'fr' %}difficile{% else %}hard{% endif %}{% else %}{% if lang == 'fr' %}moyen{% else %}medium{% endif %}{% endif %}</small><span>{{ topic_label }}</span></div>
+    <span class="ms-pill">⭐ <span id="ms-stars">{{ student.total_stars }}</span></span>
+  </div>
+  <div class="ms-steps" id="ms-steps" aria-hidden="true"></div>
+
+  <div class="ms-goal"><span style="font-size:1.5rem">🎯</span><div><small style="display:block;font-size:.7rem;letter-spacing:.14em;text-transform:uppercase;opacity:.85">{% if lang == 'fr' %}Ta mission{% else %}Your mission{% endif %}</small><b id="ms-goal"></b></div></div>
+
+  <section class="ms-story" id="ms-story">
+    <div class="ms-story-head" id="ms-story-head" role="button" tabindex="0" aria-expanded="true">
+      <span>📖 {% if lang == 'fr' %}La situation{% else %}The situation{% endif %}</span><span id="ms-fold">▾</span>
+    </div>
+    <div class="ms-story-body" id="ms-story-body"></div>
+  </section>
+
+  <div id="ms-guide-slot"></div>
+  <div id="ms-cards"></div>
+  <div id="ms-summary" aria-live="polite"></div>
+</div>
+
+{{ config|json_script:"ms-config" }}
+<script src="{% static 'quiz/js/mission.js' %}" defer></script>
+{% endblock %}

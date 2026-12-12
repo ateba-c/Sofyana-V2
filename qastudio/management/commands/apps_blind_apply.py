@@ -26,6 +26,38 @@ def _utf8(out):
 ORDER = {'match': 0, 'unsure': 1, 'multiple': 2, 'mismatch': 3, 'none': 1}
 
 
+def compare_mission(payload, res):
+    """Every checkpoint against the key; the worst one decides (one wrong step = the mission misleads)."""
+    from quiz.answers import check_answer
+    cps = payload.get('checkpoints') or []
+    answers = list(res.get('answers') or []) if isinstance(res, dict) else []
+    statuses, shown, bad = [], [], []
+    for i, c in enumerate(cps):
+        got = answers[i] if i < len(answers) else ''
+        if got in ('', None):
+            st = 'unsure'
+        elif c['type'] == 'number':
+            st = 'match' if check_answer(str(got), c.get('correct_answers') or [], c.get('answer_type')) else 'mismatch'
+        else:
+            try:
+                k = int(got) - 1
+                st = 'match' if 0 <= k < len(c['choices']) and c['choices'][k]['correct'] else 'mismatch'
+            except (TypeError, ValueError):
+                st = 'unsure'
+        statuses.append(st)
+        shown.append(str(got))
+        if st != 'match':
+            key = c['correct_answers'][0] if c['type'] == 'number' else next(
+                (str(j + 1) for j, o in enumerate(c['choices']) if o['correct']), '?')
+            bad.append(f"étape {i + 1} ({c.get('id', '')}): « {got} » vs {key}")
+    worst = max(statuses or ['unsure'], key=lambda x: ORDER.get(x, 1))
+    return {'status': worst, 'ai_answer': ' | '.join(shown)[:200], 'key': ' | '.join(
+                c['correct_answers'][0] if c['type'] == 'number' else
+                next((str(j + 1) for j, o in enumerate(c['choices']) if o['correct']), '?') for c in cps)[:200],
+            'note': ('; '.join(bad) + (' — ' + str(res.get('note') or '') if isinstance(res, dict) and res.get('note') else ''))[:400],
+            'confident': bool((res or {}).get('confident', True)), 'ambiguous': bool((res or {}).get('ambiguous'))}
+
+
 class Command(BaseCommand):
     help = 'Store blind-solve results as AI reviews on Applications samples.'
 
@@ -50,7 +82,8 @@ class Command(BaseCommand):
             if s is None:
                 self.stderr.write(f'sample {pk} not found')
                 continue
-            comps = {lang: ai_review.compare(s.payload, res) for lang, res in solves.items()}
+            comps = {lang: (compare_mission(s.payload, res) if s.payload.get('q_type') == 'mission'
+                            else ai_review.compare(s.payload, res)) for lang, res in solves.items()}
             worst = max(comps.values(), key=lambda c: ORDER.get(c['status'], 1))
             issues = [i for res in solves.values() for i in (res.get('issues') or []) if i]
             ambiguous = any(res.get('ambiguous') for res in solves.values())

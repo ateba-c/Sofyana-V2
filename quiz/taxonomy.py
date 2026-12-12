@@ -79,7 +79,7 @@ def _load():
     # Applications: listed only once a story template of that grade is live (always on, see quiz/applications)
     from . import applications
     _cache['groups'] = [dict(g, topics=[t for t in g['topics']
-                                        if not applications.is_app_skill(t['slug']) or applications.has_live(t['slug'])])
+                                        if not applications.is_template_skill(t['slug']) or applications.has_live(t['slug'])])
                         for g in _cache['groups']]
     _cache['groups'] = [g for g in _cache['groups'] if g['topics']]
 

@@ -360,8 +360,49 @@ def lint_question(q, lang, signed=False):
     return found
 
 
+MISSION_STORY_MAX = 700
+
+
+def lint_mission(payload, signed=False):
+    """A mission is linted piece by piece: the story (longer than a question may be), then each checkpoint
+    as the small question the child answers."""
+    found = []
+    story_rules = [r for r in ALL_RULES if r is not rule_length]
+    for lang in ('fr', 'en'):
+        story = {'q_type': 'text_input', f'prompt_{lang}': payload.get(f'prompt_{lang}'),
+                 f'hint_{lang}': payload.get(f'hint_{lang}'), f'explanation_{lang}': payload.get(f'explanation_{lang}'),
+                 'correct_answers': payload.get('correct_answers')}
+        for rule in story_rules:
+            found += rule(story, lang, signed) if rule is rule_primary else rule(story, lang)
+        n = len(_plain(payload.get(f'prompt_{lang}')))
+        if n > MISSION_STORY_MAX:
+            found.append(_f('LINT-09', ERROR, f'story is {n} characters (max {MISSION_STORY_MAX})', lang))
+        for c in payload.get('checkpoints') or []:
+            prompt = c.get(f'ask_{lang}') or ''
+            if c['type'] == 'enough':
+                prompt = f"{prompt} A : {c.get(f'a_{lang}', '')} B : {c.get(f'b_{lang}', '')}"
+            q = {'q_type': 'text_input' if c['type'] == 'number' else 'multiple_choice',
+                 f'prompt_{lang}': prompt, f'hint_{lang}': c.get(f'hint_{lang}') or 'Quelle donnée utiliser ?',
+                 f'explanation_{lang}': c.get(f'explain_{lang}'),
+                 'choices': [{'label': o[f'label_{lang}'], 'correct': o['correct']} for o in c.get('choices') or []],
+                 'correct_answers': c.get('correct_answers')}
+            for rule in (rule_leaks, rule_fr_typography, rule_language, rule_grammar, rule_duplicate_word, rule_options):
+                for f in rule(q, lang):
+                    found.append(dict(f, message=f"{c.get('id', '')}: {f['message']}"))
+    return found
+
+
 def lint_payload(payload, slug):
     from quiz.generators.resolution_plus import SIGNED_SKILLS
+    if (payload or {}).get('q_type') == 'mission':
+        findings = lint_mission(payload, signed=slug in SIGNED_SKILLS)
+        out, seen = [], set()
+        for f in findings:
+            key = (f['rule'], f['message'] + f['lang'])
+            if key not in seen:
+                seen.add(key)
+                out.append(f)
+        return out
     findings = []
     for lang in ('fr', 'en'):
         q = render_question(payload, slug, lang)

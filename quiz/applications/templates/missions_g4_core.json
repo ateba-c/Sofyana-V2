@@ -1,0 +1,115 @@
+[
+  {
+    "id": "m4-class-trip",
+    "kind": "mission",
+    "title": "Class trip: tickets, total, enough money?, left or missing",
+    "schema": "multi-step",
+    "grades": [4],
+    "level": "medium",
+    "theme": "trip",
+    "skills": ["g4-times-tables", "g4-compare", "applications-g4"],
+    "people": ["p1"],
+    "pick": {
+      "place": [
+        {"fr": {"s": "musée des sciences"}, "en": {"s": "science museum"}},
+        {"fr": {"s": "zoo"}, "en": {"s": "zoo"}},
+        {"fr": {"s": "aquarium"}, "en": {"s": "aquarium"}}
+      ]
+    },
+    "params": {
+      "kids": [18, 28],
+      "price": [4, 9],
+      "bus": {"int": [120, 220], "step": 5},
+      "budget": {"int": [200, 450], "step": 25}
+    },
+    "let": {
+      "tix": "kids * price",
+      "total": "tix + bus",
+      "left": "budget - total",
+      "missing": "total - budget"
+    },
+    "require": ["abs(budget - total) >= 10", "abs(budget - total) <= 150"],
+    "goal": {"fr": "Organise la sortie de la classe", "en": "Plan the class trip"},
+    "story": {
+      "fr": "La classe de {p1} va au {place.s}. {kids} élèves y vont. Le billet d’entrée coûte {price:$} par élève et l’autobus coûte {bus:$} pour toute la classe. L’école donne {budget:$} pour la sortie.",
+      "en": "{p1}’s class is going to the {place.s}. {kids} students are going. A ticket costs {price:$} per student and the bus costs {bus:$} for the whole class. The school gives {budget:$} for the trip."
+    },
+    "looking_for": [
+      {"fr": "Si l’argent de l’école suffit pour la sortie", "en": "Whether the school’s money is enough for the trip", "correct": true},
+      {"fr": "Combien d’élèves vont à la sortie", "en": "How many students go on the trip"},
+      {"fr": "Combien coûte un seul billet", "en": "How much one ticket costs"}
+    ],
+    "checkpoints": [
+      {
+        "id": "tickets", "type": "number", "skill": "g4-times-tables",
+        "ask": {"fr": "Combien coûtent les billets de tous les élèves ?", "en": "How much do the tickets for all the students cost?"},
+        "value": "tix", "answer_type": "money",
+        "hint": {"fr": "Combien d’élèves y a-t-il, et combien coûte un billet ?", "en": "How many students are there, and how much is one ticket?"},
+        "explain": {"fr": "{kids} × {price:$} = {tix:$}", "en": "{kids} × {price:$} = {tix:$}"},
+        "mistakes": [
+          {"value": "kids + price", "error_type": "added_not_multiplied",
+           "fr": "Tu as additionné. Chaque élève paie un billet : il faut {kids} fois {price:$}.",
+           "en": "You added. Each student pays for a ticket: it is {kids} times {price:$}."},
+          {"value": "tix + bus", "error_type": "too_far",
+           "fr": "Tu as déjà ajouté l’autobus. Ici, on demande seulement les billets.",
+           "en": "You already added the bus. This step asks only for the tickets."}
+        ]
+      },
+      {
+        "id": "total", "type": "number", "skill": "g4-times-tables",
+        "ask": {"fr": "Combien coûte la sortie en tout ?", "en": "How much does the whole trip cost?"},
+        "value": "total", "answer_type": "money",
+        "hint": {"fr": "Qu’est-ce qu’il faut payer en plus des billets ?", "en": "What must be paid besides the tickets?"},
+        "explain": {"fr": "{tix:$} + {bus:$} = {total:$}", "en": "{tix:$} + {bus:$} = {total:$}"},
+        "mistakes": [
+          {"value": "tix", "error_type": "forgot_part",
+           "fr": "Tu as oublié l’autobus ({bus:$}).", "en": "You forgot the bus ({bus:$})."},
+          {"value": "kids * (price + bus)", "error_type": "bus_per_student",
+           "fr": "L’autobus coûte {bus:$} pour toute la classe, pas pour chaque élève.",
+           "en": "The bus costs {bus:$} for the whole class, not for each student."}
+        ]
+      },
+      {
+        "id": "enough", "type": "choice", "skill": "g4-compare",
+        "ask": {"fr": "L’argent de l’école suffit-il ?", "en": "Is the school’s money enough?"},
+        "options": [
+          {"fr": "Oui, il en reste", "en": "Yes, some is left", "correct": "budget > total",
+           "why_fr": "Compare {budget:$} et {total:$} : lequel est le plus grand ?", "why_en": "Compare {budget:$} and {total:$}: which is greater?"},
+          {"fr": "Non, il en manque", "en": "No, some is missing", "correct": "budget < total",
+           "why_fr": "Compare {budget:$} et {total:$} : lequel est le plus grand ?", "why_en": "Compare {budget:$} and {total:$}: which is greater?"}
+        ],
+        "hint": {"fr": "Quel nombre est le plus grand : l’argent donné ou le coût total ?", "en": "Which is greater: the money given or the total cost?"},
+        "explain": {"fr": "On compare {budget:$} et {total:$}.", "en": "Compare {budget:$} and {total:$}."}
+      },
+      {
+        "id": "left", "type": "number", "skill": "g4-compare", "when": "budget > total",
+        "ask": {"fr": "Combien d’argent restera-t-il ?", "en": "How much money will be left?"},
+        "value": "left", "answer_type": "money",
+        "hint": {"fr": "Combien l’école donne-t-elle, et combien coûte la sortie ?", "en": "How much does the school give, and how much does the trip cost?"},
+        "explain": {"fr": "{budget:$} − {total:$} = {left:$}", "en": "{budget:$} − {total:$} = {left:$}"},
+        "mistakes": [
+          {"value": "budget - tix", "error_type": "forgot_part",
+           "fr": "Tu as oublié de compter l’autobus dans le coût.", "en": "You forgot to count the bus in the cost."},
+          {"value": "total", "error_type": "intermediate_answer",
+           "fr": "{total:$}, c’est le coût de la sortie. On demande ce qui reste à l’école.",
+           "en": "{total:$} is the cost of the trip. The question asks what the school has left."}
+        ]
+      },
+      {
+        "id": "missing", "type": "number", "skill": "g4-compare", "when": "budget < total",
+        "ask": {"fr": "Combien d’argent manque-t-il ?", "en": "How much money is missing?"},
+        "value": "missing", "answer_type": "money",
+        "hint": {"fr": "De combien le coût dépasse-t-il l’argent donné ?", "en": "By how much is the cost more than the money given?"},
+        "explain": {"fr": "{total:$} − {budget:$} = {missing:$}", "en": "{total:$} − {budget:$} = {missing:$}"},
+        "mistakes": [
+          {"value": "total", "error_type": "intermediate_answer",
+           "fr": "{total:$}, c’est le coût de la sortie. On demande combien il manque.",
+           "en": "{total:$} is the cost of the trip. The question asks how much is missing."},
+          {"value": "total + budget", "error_type": "added_not_subtracted",
+           "fr": "Pour trouver ce qui manque, on cherche l’écart : on soustrait.",
+           "en": "To find what is missing, find the difference: subtract."}
+        ]
+      }
+    ]
+  }
+]

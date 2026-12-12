@@ -188,6 +188,8 @@ def sim_question(request, pk):
     _, sample = _sample(request, pk)
     lang = request.GET.get('lang') if request.GET.get('lang') in ('fr', 'en') else 'fr'
     q = _sim_question(request, sample, lang, request.GET.get('draft') == '1')
+    if q.get('q_type') == 'mission':
+        return render(request, 'qastudio/mission_key.html', {'question': q, 'lang': lang})
     return render(request, 'partials/practice_question.html', {
         'question': q, 'topic': sample.skill.slug, 'level': sample.level, 'lang': lang,
     })

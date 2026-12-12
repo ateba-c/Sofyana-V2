@@ -1,0 +1,264 @@
+"""
+Missions — the Problem Solver (docs/problem-solver/UPGRADE.md).
+
+A mission is one real-life problem with a goal reached through 3–5 checkpoints. The browser only ever gets
+what the child reads (``missions.public``); every answer is checked here against the mission kept in the
+session, two tries per checkpoint, then the right value is shown and the mission goes on.
+
+    hub      /missions/            the concepts of a grade that have a live mission + a mixed mission
+    page     /mission/<topic>/     a mission for a concept (or ``missions-g4`` = any concept of grade 4)
+    answer   POST /mission/answer/ one checkpoint
+    guide    POST /mission/guide/  guided mode: "what are we looking for?", "which numbers do you need?"
+"""
+import json
+import random
+import time
+
+from django.contrib.auth.decorators import login_required
+from django.db.models import F
+from django.http import Http404, JsonResponse
+from django.middleware.csrf import get_token
+from django.shortcuts import render
+from django.urls import reverse
+from django.views.decorators.http import require_POST
+
+from . import activity, applications, plans, recommend
+from .applications import missions
+from .labels import resolve_lang
+from .models import ParentAssignment, ProblemInteraction, Student
+from .taxonomy import topic_meta
+from .views import _student_of
+
+SESSION_KEY = 'mission'
+MAX_SECONDS = 1800
+STARS_PER_STEP = 1
+PERFECT_BONUS = 2           # every checkpoint right the first time, without the guide
+
+
+def _label(slug, lang):
+    m = topic_meta().get(slug, {})
+    return m.get('name_fr' if lang == 'fr' else 'name_en') or slug
+
+
+def _grade_for(request, student):
+    try:
+        g = int(request.GET.get('grade') or 0)
+    except ValueError:
+        g = 0
+    if g in applications.MISSION_GRADES:
+        return g
+    if student.grade in applications.MISSION_GRADES:
+        return student.grade
+    return 4
+
+
+@login_required
+def hub(request):
+    lang = resolve_lang(request)
+    student = _student_of(request.user)
+    grade = _grade_for(request, student)
+    concepts = applications.mission_concepts(grade)
+    cards = sorted(({'slug': s, 'label': _label(s, lang), 'count': n, 'grade': topic_meta().get(s, {}).get('grade')}
+                    for s, n in concepts.items()), key=lambda c: c['label'].lower())
+    grades = [g for g in applications.MISSION_GRADES if applications.live_missions(grade=g)]
+    done = (ProblemInteraction.objects.filter(user=request.user, level='mission')
+            .values_list('is_correct', flat=True))
+    return render(request, 'quiz/missions.html', {
+        'lang': lang, 'grade': grade, 'grades': grades, 'cards': cards,
+        'any_live': bool(applications.live_missions(grade=grade)),
+        'mixed_slug': f'missions-g{grade}', 'done': len(done), 'solved': sum(done)})
+
+
+def _new_state(topic, q, lang, level):
+    return {'topic': topic, 'q': q, 'lang': lang, 'level': level, 'i': 0, 'started': time.time(),
+            'tries': [0] * len(q['checkpoints']), 'results': [None] * len(q['checkpoints']),
+            'answers': [[] for _ in q['checkpoints']], 'guided': False, 'done': False}
+
+
+def _progress(state, lang):
+    """Checkpoints already settled, for a page reload: result + the value the child now has."""
+    q = state['q']
+    return [{'n': i, 'result': r, 'value': missions.revealed(q['checkpoints'][i], lang),
+             'explain': q['checkpoints'][i][f'explain_{lang}']}
+            for i, r in enumerate(state['results']) if r]
+
+
+@login_required
+def page(request, topic):
+    lang = resolve_lang(request)
+    student = _student_of(request.user)
+    meta = topic_meta()
+    if not (applications.is_mission_skill(topic) or topic in meta):
+        raise Http404
+    state = request.session.get(SESSION_KEY)
+    resume = (state and state.get('topic') == topic and not state.get('done') and not request.GET.get('new')
+              and state.get('q', {}).get('template') in applications.live_ids())
+    if not resume:
+        if plans.questions_left(request.user) == 0:
+            return render(request, 'quiz/missions.html', {'lang': lang, 'limit_reached': True, 'grade': student.grade or 4,
+                                                          'grades': [], 'cards': [], 'any_live': False})
+        if applications.is_mission_skill(topic):
+            skill, grade, level = None, applications.MISSION_SKILLS[topic], request.GET.get('level') or 'medium'
+        else:
+            skill, grade = topic, None
+            level = request.GET.get('level') or recommend.level_for(request.user, topic)
+            if level not in ('easy', 'medium', 'hard'):
+                level = 'hard' if level == 'resolution' else 'medium'
+        try:
+            tid = applications.pick_mission(level, skill=skill, grade=grade)
+        except applications.NoTemplate:
+            return render(request, 'quiz/skill_locked.html', {'lang': lang, 'topic_name': _label(topic, lang)}, status=403)
+        seed = random.SystemRandom().randrange(1, 2 ** 31)
+        rnd_state = random.getstate()
+        try:
+            random.seed(seed)
+            q = applications.build(tid)
+        finally:
+            random.setstate(rnd_state)
+        q['seed'] = seed
+        state = _new_state(topic, q, lang, level)
+        request.session[SESSION_KEY] = state
+    q = state['q']
+    back = (f"{reverse('quiz:missions')}?lang={lang}&grade={applications.MISSION_SKILLS[topic]}"
+            if applications.is_mission_skill(topic) else f"{reverse('quiz:practice_page', args=[topic])}?lang={lang}")
+    config = dict(missions.public(q, lang), lang=lang, csrf=get_token(request), current=state['i'],
+                  progress=_progress(state, lang), guided=state['guided'],
+                  answer_url=reverse('quiz:mission_answer'), guide_url=reverse('quiz:mission_guide'),
+                  again_url=f"{reverse('quiz:mission', args=[topic])}?lang={lang}&new=1", back_url=back,
+                  hub_url=f"{reverse('quiz:missions')}?lang={lang}")
+    return render(request, 'quiz/mission.html', {
+        'lang': lang, 'config': config, 'topic': topic, 'student': student,
+        'topic_label': (_label(topic, lang) if not applications.is_mission_skill(topic)
+                        else ('Mission mélangée' if lang == 'fr' else 'Mixed mission')),
+        'level': q.get('level'), 'back_url': back})
+
+
+def _payload(request):
+    try:
+        return json.loads(request.body or b'{}')
+    except ValueError:
+        return {}
+
+
+@login_required
+@require_POST
+def answer(request):
+    state = request.session.get(SESSION_KEY)
+    if not state or state.get('done'):
+        return JsonResponse({'error': 'no-mission'}, status=409)
+    data = _payload(request)
+    lang = state['lang']
+    q = state['q']
+    i = state['i']
+    try:
+        n = int(data.get('n', -1))
+    except (TypeError, ValueError):
+        n = -1
+    if n != i:
+        return JsonResponse({'error': 'stale', 'current': i}, status=409)
+    cp = q['checkpoints'][i]
+    given = str(data.get('answer', ''))[:60].strip()
+    if given == '':
+        return JsonResponse({'error': 'empty'}, status=400)
+    correct, diag = missions.grade(cp, given)
+    state['tries'][i] += 1
+    shown_given = given
+    if cp['type'] != 'number':
+        try:
+            shown_given = cp['choices'][int(given)][f'label_{lang}']
+        except (ValueError, IndexError):
+            shown_given = given
+    state['answers'][i].append(shown_given)
+    max_tries = 1 if cp['type'] != 'number' and len(cp.get('choices') or []) <= 2 else missions.MAX_TRIES
+    out = {'correct': correct, 'n': i}
+    if correct or state['tries'][i] >= max_tries:
+        state['results'][i] = ('first' if state['tries'][i] == 1 else 'second') if correct else 'shown'
+        out.update(settled=True, result=state['results'][i], value=missions.revealed(cp, lang),
+                   explain=cp[f'explain_{lang}'])
+        if diag and not correct:
+            out['feedback'] = diag[f'feedback_{lang}']
+        state['i'] = i + 1
+    else:
+        out.update(settled=False, tries_left=max_tries - state['tries'][i], hint=cp[f'hint_{lang}'],
+                   feedback=(diag or {}).get(f'feedback_{lang}', ''))
+    if state['i'] >= len(q['checkpoints']):
+        out['summary'] = _finish(request, state)
+    request.session[SESSION_KEY] = state
+    return JsonResponse(out)
+
+
+@login_required
+@require_POST
+def guide(request):
+    """Guided mode. ``step: looking`` (index of the option) or ``step: needed`` (names of tapped numbers)."""
+    state = request.session.get(SESSION_KEY)
+    if not state or state.get('done'):
+        return JsonResponse({'error': 'no-mission'}, status=409)
+    data = _payload(request)
+    q, lang = state['q'], state['lang']
+    state['guided'] = True
+    request.session[SESSION_KEY] = state
+    if data.get('step') == 'looking':
+        opts = q.get('looking_for') or []
+        try:
+            ok = bool(opts[int(data.get('answer'))]['correct'])
+        except (TypeError, ValueError, IndexError):
+            ok = False
+        right = next((o[f'label_{lang}'] for o in opts if o['correct']), '')
+        return JsonResponse({'correct': ok, 'right': right})
+    if data.get('step') == 'needed':
+        picked = {str(x) for x in data.get('picked') or []}
+        needed, extra = set(q.get('needed') or []), set(q.get('extra') or [])
+        return JsonResponse({'correct': picked == needed, 'missing': sorted(needed - picked),
+                             'extra': sorted(picked & extra), 'needed': sorted(needed)})
+    return JsonResponse({'error': 'step'}, status=400)
+
+
+def _finish(request, state):
+    """Record the mission once: one interaction, stars, the rating of every concept it touched."""
+    q, lang, results = state['q'], state['lang'], state['results']
+    state['done'] = True
+    solved = all(r in ('first', 'second') for r in results)
+    perfect = all(r == 'first' for r in results) and not state['guided']
+    stars = STARS_PER_STEP * sum(1 for r in results if r in ('first', 'second')) + (PERFECT_BONUS if perfect else 0)
+    elapsed = int(min(MAX_SECONDS, max(0, time.time() - state['started'])))
+    missed = next((i for i, r in enumerate(results) if r != 'first'), None)
+    error_type = ''
+    if missed is not None:
+        error_type = f"mission_{q['checkpoints'][missed].get('id', missed)}"[:60]
+    steps = []
+    for i, c in enumerate(q['checkpoints']):
+        steps.append({'ask': c[f'ask_{lang}'], 'given': ' → '.join(state['answers'][i]), 'result': results[i],
+                      'right': missions.revealed(c, lang), 'skill': _label(c.get('skill', ''), lang),
+                      'is_correct': results[i] in ('first', 'second')})
+    n_ok = sum(1 for s in steps if s['is_correct'])
+    summary_text = (f'{n_ok}/{len(steps)} étapes' if lang == 'fr' else f'{n_ok}/{len(steps)} steps') + \
+        (' · guidé' if state['guided'] and lang == 'fr' else ' · guided' if state['guided'] else '')
+    review_q = {k: v for k, v in q.items() if k not in ('seed', 'story_parts_fr', 'story_parts_en')}
+    spent = activity.seconds_since_last(request.user) or elapsed
+    ProblemInteraction.objects.create(
+        user=request.user, topic=state['topic'], level='mission', is_correct=solved, points_earned=stars,
+        error_type=error_type, time_taken_seconds=elapsed, item=(q.get('template') or '')[:20],
+        review={'q': review_q, 'lang': lang, 'answer': summary_text, 'answer_index': None, 'answer_data': steps,
+                'widget_shape': None, 'feedback': '', 'mission': {'results': results, 'guided': state['guided']}})
+    for pa in ParentAssignment.objects.filter(student=request.user, topic_slug=state['topic'], completed_at__isnull=True):
+        pa.record_answer(solved, spent)
+    student = _student_of(request.user)
+    if stars:
+        Student.objects.filter(pk=student.pk).update(total_stars=F('total_stars') + stars)
+        student.refresh_from_db(fields=['total_stars'])
+    # each checkpoint feeds its own concept: the live verification of every concept the mission touched
+    sr = student.skill_ratings or {}
+    for c, r in zip(q['checkpoints'], results):
+        sk = c.get('skill')
+        if not sk:
+            continue
+        e = sr.get(sk, {'correct': 0, 'total': 0})
+        e['total'] += 1
+        e['correct'] += r in ('first', 'second')
+        sr[sk] = e
+    student.skill_ratings = sr
+    student.save(update_fields=['skill_ratings'])
+    return {'solved': solved, 'perfect': perfect, 'guided': state['guided'], 'stars': stars,
+            'total_stars': student.total_stars, 'steps': steps, 'seconds': elapsed,
+            'explanation': q.get(f'explanation_{lang}', '')}

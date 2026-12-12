@@ -102,6 +102,25 @@
       {% endfor %}
     </div>
 
+    {% elif question.q_type == 'mission' %}
+    <p class="mb-2 text-sm font-extrabold text-teal-dark">🎯 {% if lang == 'fr' %}{{ question.goal_fr }}{% else %}{{ question.goal_en }}{% endif %}</p>
+    <div class="space-y-1.5">
+      {% for st in answer_data %}
+      <div class="rounded-xl border px-3 py-2 text-sm font-bold
+                  {% if st.is_correct %}border-lime/50 bg-lime-light text-lime-dark{% else %}border-pink/40 bg-pink-light text-pink-dark{% endif %}">
+        <div class="flex items-start gap-2">
+          <span class="shrink-0">{% if st.result == 'first' %}✓{% elif st.result == 'second' %}✓²{% else %}✗{% endif %}</span>
+          <span class="flex-1 text-ink">{{ st.ask|md_bold }}</span>
+        </div>
+        <div class="mt-1 pl-5 text-xs">
+          {% if who %}{{ who }}{% elif lang == 'fr' %}Ta réponse{% else %}Your answer{% endif %} : {{ st.given }}
+          {% if not st.is_correct %} · {% if lang == 'fr' %}Bonne réponse{% else %}Right answer{% endif %} : {{ st.right }}{% endif %}
+          <span class="text-[var(--text-soft)]"> · {{ st.skill }}</span>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+
     {% elif widget_shape %}
     <p class="text-xs font-bold text-[var(--text-soft)] mb-1">
       {% if lang == 'fr' %}En vert : la bonne réponse{% if not correct %} · en rouge : {% if who %}sa réponse{% else %}ta réponse{% endif %}{% endif %}{% else %}Green: the right answer{% if not correct %} · red: {% if who %}their answer{% else %}your answer{% endif %}{% endif %}{% endif %}

@@ -1,0 +1,125 @@
+[
+  {
+    "id": "m6-fundraiser",
+    "kind": "mission",
+    "title": "Chocolate fundraiser: sales, share kept, goal, sufficiency",
+    "schema": "multi-step",
+    "grades": [6],
+    "level": "medium",
+    "theme": "fundraiser",
+    "skills": ["g6-percent", "g6-multiply", "applications-g6"],
+    "people": ["p1"],
+    "pick": {
+      "bar": [
+        {"fr": {"s": "tablette de chocolat", "p": "tablettes de chocolat"}, "en": {"s": "chocolate bar", "p": "chocolate bars"}},
+        {"fr": {"s": "boîte de biscuits", "p": "boîtes de biscuits"}, "en": {"s": "box of cookies", "p": "boxes of cookies"}}
+      ]
+    },
+    "params": {
+      "n": {"int": [80, 190], "step": 5},
+      "price": {"from": [2, 3, 4, 5]},
+      "pct": {"from": [20, 25, 40, 50]},
+      "goal": {"int": [100, 400], "step": 25},
+      "weeks": [2, 4]
+    },
+    "let": {
+      "sales": "n * price",
+      "kept": "sales * pct / 100",
+      "per": "price * pct / 100",
+      "missing": "goal - kept",
+      "extra": "kept - goal"
+    },
+    "require": ["abs(goal - kept) >= 10", "abs(goal - kept) <= 200"],
+    "goal": {"fr": "Aide la classe à atteindre son objectif", "en": "Help the class reach its goal"},
+    "story": {
+      "fr": "La classe de {p1} vend des {bar.p} pour financer une sortie. Elle en a vendu {n} à {price:$} chacune. La classe garde {pct} % de l’argent des ventes ; le reste va au fournisseur. Son objectif est d’amasser {goal:$}.",
+      "en": "{p1}’s class is selling {bar.p} to pay for a trip. It sold {n} of them at {price:$} each. The class keeps {pct}% of the sales money; the rest goes to the supplier. Its goal is to raise {goal:$}."
+    },
+    "looking_for": [
+      {"fr": "Si la classe atteint son objectif, et de combien", "en": "Whether the class reaches its goal, and by how much", "correct": true},
+      {"fr": "Combien coûte une {bar.s}", "en": "How much one {bar.s} costs"},
+      {"fr": "Combien d’argent reçoit le fournisseur", "en": "How much money the supplier gets"}
+    ],
+    "checkpoints": [
+      {
+        "id": "sales", "type": "number", "skill": "g6-multiply",
+        "ask": {"fr": "Combien d’argent les ventes ont-elles rapporté en tout ?", "en": "How much money did the sales bring in altogether?"},
+        "value": "sales", "answer_type": "money",
+        "hint": {"fr": "Combien en a-t-on vendu, et à quel prix chacune ?", "en": "How many were sold, and at what price each?"},
+        "explain": {"fr": "{n} × {price:$} = {sales:$}", "en": "{n} × {price:$} = {sales:$}"},
+        "mistakes": [
+          {"value": "n + price", "error_type": "added_not_multiplied",
+           "fr": "Tu as additionné. Chaque vente rapporte {price:$} : il faut {n} fois {price:$}.",
+           "en": "You added. Each sale brings in {price:$}: it is {n} times {price:$}."},
+          {"value": "kept", "error_type": "too_far",
+           "fr": "Tu as déjà calculé la part de la classe. Ici, on demande l’argent de toutes les ventes.",
+           "en": "You already worked out the class’s share. This step asks for the money from all the sales."}
+        ]
+      },
+      {
+        "id": "kept", "type": "number", "skill": "g6-percent",
+        "ask": {"fr": "Combien d’argent la classe garde-t-elle ?", "en": "How much money does the class keep?"},
+        "value": "kept", "answer_type": "money",
+        "hint": {"fr": "Combien vaut {pct} % de {sales:$} ?", "en": "What is {pct}% of {sales:$}?"},
+        "explain": {"fr": "{pct} % de {sales:$} = {sales:$} × {pct} ÷ 100 = {kept:$}", "en": "{pct}% of {sales:$} = {sales:$} × {pct} ÷ 100 = {kept:$}"},
+        "mistakes": [
+          {"value": "sales - kept", "error_type": "percent_of_rest",
+           "fr": "Ça, c’est la part du fournisseur. La classe garde {pct} % des ventes.",
+           "en": "That is the supplier’s share. The class keeps {pct}% of the sales."},
+          {"value": "sales - pct", "error_type": "percent_subtracted",
+           "fr": "Un pourcentage n’est pas un montant en dollars : {pct} % de {sales:$}, c’est {sales:$} × {pct} ÷ 100.",
+           "en": "A percentage is not an amount of dollars: {pct}% of {sales:$} is {sales:$} × {pct} ÷ 100."}
+        ]
+      },
+      {
+        "id": "reached", "type": "choice", "skill": "g6-money-compare",
+        "ask": {"fr": "La classe a-t-elle atteint son objectif ?", "en": "Has the class reached its goal?"},
+        "options": [
+          {"fr": "Oui, elle a même dépassé son objectif", "en": "Yes, it has even gone past its goal", "correct": "kept > goal"},
+          {"fr": "Non, il lui manque de l’argent", "en": "No, it is still short of money", "correct": "kept < goal"}
+        ],
+        "hint": {"fr": "Lequel est le plus grand : l’argent gardé ou l’objectif ?", "en": "Which is greater: the money kept or the goal?"},
+        "explain": {"fr": "On compare {kept:$} et {goal:$}.", "en": "Compare {kept:$} and {goal:$}."}
+      },
+      {
+        "id": "missing", "type": "number", "skill": "g6-money-compare", "when": "kept < goal",
+        "ask": {"fr": "Combien d’argent manque-t-il pour atteindre l’objectif ?", "en": "How much money is still needed to reach the goal?"},
+        "value": "missing", "answer_type": "money",
+        "hint": {"fr": "Quel est l’écart entre l’objectif et l’argent gardé ?", "en": "What is the difference between the goal and the money kept?"},
+        "explain": {"fr": "{goal:$} − {kept:$} = {missing:$}", "en": "{goal:$} − {kept:$} = {missing:$}"},
+        "mistakes": [
+          {"value": "goal - sales", "error_type": "used_total_not_share",
+           "fr": "La classe ne garde pas tout l’argent des ventes : utilise ce qu’elle garde ({kept:$}).",
+           "en": "The class does not keep all the sales money: use what it keeps ({kept:$})."},
+          {"value": "kept", "error_type": "intermediate_answer",
+           "fr": "{kept:$}, c’est ce que la classe garde. On demande ce qu’il manque.",
+           "en": "{kept:$} is what the class keeps. The question asks what is still needed."}
+        ]
+      },
+      {
+        "id": "extra", "type": "number", "skill": "g6-money-compare", "when": "kept > goal",
+        "ask": {"fr": "De combien la classe dépasse-t-elle son objectif ?", "en": "By how much does the class go past its goal?"},
+        "value": "extra", "answer_type": "money",
+        "hint": {"fr": "Quel est l’écart entre l’argent gardé et l’objectif ?", "en": "What is the difference between the money kept and the goal?"},
+        "explain": {"fr": "{kept:$} − {goal:$} = {extra:$}", "en": "{kept:$} − {goal:$} = {extra:$}"},
+        "mistakes": [
+          {"value": "sales - goal", "error_type": "used_total_not_share",
+           "fr": "La classe ne garde pas tout l’argent des ventes : utilise ce qu’elle garde ({kept:$}).",
+           "en": "The class does not keep all the sales money: use what it keeps ({kept:$})."},
+          {"value": "kept", "error_type": "intermediate_answer",
+           "fr": "{kept:$}, c’est ce que la classe garde. On demande de combien elle dépasse l’objectif.",
+           "en": "{kept:$} is what the class keeps. The question asks by how much it goes past the goal."}
+        ]
+      },
+      {
+        "id": "enough", "type": "enough", "skill": "g6-relevant-info", "when": "kept < goal",
+        "ask": {"fr": "Pour savoir combien d’autres ventes il faut faire pour atteindre l’objectif, quelle information suffit ?", "en": "To know how many more sales are needed to reach the goal, which information is enough?"},
+        "a": {"fr": "Chaque vente rapporte {per:$} à la classe.", "en": "Each sale brings the class {per:$}."},
+        "b": {"fr": "La vente a duré {weeks} semaines.", "en": "The sale lasted {weeks} weeks."},
+        "answer": "a",
+        "hint": {"fr": "Laquelle des deux informations dit combien chaque vente rapporte à la classe ?", "en": "Which of the two facts tells how much each sale brings the class?"},
+        "explain": {"fr": "Avec A, on divise ce qui manque par {per:$}. La durée (B) ne change rien.", "en": "With A, divide what is missing by {per:$}. The length of the sale (B) changes nothing."}
+      }
+    ]
+  }
+]

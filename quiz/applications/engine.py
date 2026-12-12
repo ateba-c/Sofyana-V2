@@ -54,7 +54,20 @@ SCHEMAS = {
     'multi-step':        'Plusieurs étapes enchaînées',
 }
 
+# Known rules a mission may leave out of its text (the "one inference" tier): the child is expected to
+# know them. A template lists the ones it relies on in ``facts``; they join the quantities at every draw.
+FACTS = {
+    'sec_per_min': 60, 'min_per_hour': 60, 'hours_per_day': 24, 'days_per_week': 7, 'weeks_per_year': 52,
+    'months_per_year': 12, 'days_per_year': 365, 'mm_per_cm': 10, 'cm_per_m': 100, 'm_per_km': 1000,
+    'g_per_kg': 1000, 'ml_per_l': 1000, 'cents_per_dollar': 100, 'dozen': 12, 'sides_triangle': 3,
+    'sides_square': 4, 'sides_rectangle': 4, 'sides_pentagon': 5, 'sides_hexagon': 6, 'sides_octagon': 8,
+    'percent_whole': 100,
+}
+CHECKPOINT_TYPES = ('number', 'choice', 'enough')
+ENOUGH_ANSWERS = ('a', 'b', 'both', 'none')
+
 _SLOT = re.compile(r'\{([^{}]+)\}')
+_MARK = re.compile('\x01([^\x02]*)\x02([^\x03]*)\x03')
 _NNBSP = ' '
 
 
@@ -82,11 +95,36 @@ class Template:
         self.answer = dict(data.get('answer') or {})
         self.unused = set(data.get('unused') or [])
         self.signed = bool(data.get('signed'))
+        self.kind = data.get('kind', 'story')
+        self.facts = list(data.get('facts') or [])
+        self.checkpoints = list(data.get('checkpoints') or [])
+        if self.kind == 'mission' and not self.answer:
+            # the goal is the last checkpoint with a number (what the Studio and the reports show as the key)
+            last = next((c for c in reversed(self.checkpoints) if c.get('type', 'number') == 'number'), None)
+            if last:
+                self.answer = {'value': last.get('value', ''), 'type': last.get('answer_type', 'integer'),
+                               'unit': last.get('unit') or {}}
+            else:
+                self.answer = {'value': '0', 'type': 'integer'}
         # parse every expression once, up front: a bad template fails at load, never in front of a child
         self._let_ast = [(k, expr.parse(v)) for k, v in self.let.items()]
         self._req_ast = [expr.parse(r) for r in self.require]
         self._ans_ast = expr.parse(self.answer.get('value', ''))
         self._mistake_ast = [expr.parse(m.get('value', '')) for m in data.get('mistakes') or []]
+        for c in self.checkpoints:            # same rule for missions: every expression parses at load
+            if c.get('type', 'number') == 'number':
+                expr.parse(c.get('value', ''))
+                for m in c.get('mistakes') or []:
+                    expr.parse(m.get('value', ''))
+            for o in c.get('options') or []:
+                if isinstance(o.get('correct'), str):
+                    expr.parse(o['correct'])
+            if c.get('when'):
+                expr.parse(c['when'])
+
+    @property
+    def is_mission(self):
+        return self.kind == 'mission'
 
     def __repr__(self):
         return f'<Template {self.id}>'
@@ -164,6 +202,7 @@ def draw(t, max_tries=2000):
     picks = {k: random.choice(v) for k, v in t.pick.items()}
     for _ in range(max_tries):
         env = {k: draw_param(spec) for k, spec in t.params.items()}
+        env.update({f: Fraction(FACTS[f]) for f in t.facts if f in FACTS})
         # numbers that live in a picked word set ({"n": 12}) join the quantities
         for k, opt in picks.items():
             for field, v in (opt.get('values') or {}).items():
@@ -251,8 +290,11 @@ _PERSON_EN = {'he': ('he', 'she'), 'He': ('He', 'She'), 'him': ('him', 'her'), '
 
 
 class Renderer:
-    def __init__(self, d, lang):
-        self.d, self.lang = d, lang
+    """``mark``: numbers shown in bold come out as \\x01name\\x02text\\x03 instead of **text**, so a mission's
+    story can be cut into tappable number tokens (guided mode: "which numbers do you need?")."""
+
+    def __init__(self, d, lang, mark=False):
+        self.d, self.lang, self.mark = d, lang, mark
 
     def value_kind(self, name):
         t = self.d.t
@@ -282,12 +324,15 @@ class Renderer:
         return block[field]
 
     def slot(self, body, bold):
-        b = (lambda s: f'**{s}**') if bold else (lambda s: s)
+        def b(s, name=''):
+            if not bold:
+                return s
+            return f'\x01{name}\x02{s}\x03' if self.mark and name else f'**{s}**'
         if '#' in body:                                   # {n#item} → « 12 cartes »
             name, noun = body.split('#', 1)
             name, _, fmt = name.partition(':')
             many = plural(self.d.env[name], self.lang)
-            return f'{b(self.number(name, fmt))} {self.word(noun, "p" if many else "s")}'
+            return f'{b(self.number(name, fmt), name)} {self.word(noun, "p" if many else "s")}'
         if '|' in body:                                   # {n|carte|cartes} or {n|item}
             parts = body.split('|')
             name = '__answer__' if parts[0] == 'answer' else parts[0]
@@ -311,7 +356,7 @@ class Renderer:
             name = '__answer__'
         if name not in self.d.env:
             raise TemplateError(f'{self.d.t.id}: unknown slot {{{body}}}')
-        return b(self.number(name, fmt))
+        return b(self.number(name, fmt), name)
 
     def render(self, text, bold=False):
         out = _SLOT.sub(lambda m: self.slot(m.group(1), bold), text or '')
@@ -338,8 +383,8 @@ def elide(text, names):
 
 # ── the problem dict ──────────────────────────────────────────────────────────
 
-def answer_strings(t, x):
-    kind = t.answer.get('type', 'integer')
+def answer_strings(t, x, kind=None):
+    kind = kind or t.answer.get('type', 'integer')
     if kind == 'money':
         fr, en = fmt_number(x, 'fr', 2), fmt_number(x, 'en', 2)
         return 'money', [f'{fr}{_NNBSP}$', fr, en]

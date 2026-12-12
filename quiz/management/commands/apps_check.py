@@ -10,7 +10,7 @@ import random
 from django.core.management.base import BaseCommand, CommandError
 
 from quiz import applications as apps
-from quiz.applications import checks, engine
+from quiz.applications import checks, engine, missions
 
 
 class Command(BaseCommand):
@@ -42,6 +42,9 @@ class Command(BaseCommand):
                 rnd = random.Random(7)
                 for i in range(show):
                     random.seed(rnd.randrange(1, 2 ** 31))
+                    if t.is_mission:
+                        self._show_mission(missions.build(t), ['fr', 'en'] if lang == 'both' else [lang])
+                        continue
                     p = engine.build(t)
                     for lg in (['fr', 'en'] if lang == 'both' else [lang]):
                         self.stdout.write(f'    — [{lg}] {p[f"prompt_{lg}"]}')
@@ -54,3 +57,19 @@ class Command(BaseCommand):
         self.stdout.write(f'\n{len(chosen) - bad}/{len(chosen)} templates pass.')
         if bad:
             raise SystemExit(1)
+
+    def _show_mission(self, p, langs):
+        for lg in langs:
+            self.stdout.write(f'    — [{lg}] {p[f"goal_{lg}"]} : {p[f"prompt_{lg}"]}')
+            for i, c in enumerate(p['checkpoints']):
+                self.stdout.write(f'      {i + 1}. ({c["type"]}, {c["skill"]}) {c[f"ask_{lg}"]}')
+                if c['type'] == 'enough':
+                    self.stdout.write(f'         A: {c[f"a_{lg}"]}  B: {c[f"b_{lg}"]}')
+                if c['type'] == 'number':
+                    self.stdout.write(f'         = {c[f"value_{lg}"]} {c.get(f"unit_{lg}", "")}   ({c[f"explain_{lg}"]})')
+                    for m in c['misconceptions']:
+                        self.stdout.write(f'         si {m["value"]} → {m[f"feedback_{lg}"]}')
+                else:
+                    for o in c['choices']:
+                        self.stdout.write(f'         {"✓" if o["correct"] else "·"} {o[f"label_{lg}"]}')
+            self.stdout.write(f'      needed {p["needed"]}  extra {p["extra"]}')
