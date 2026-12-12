@@ -21,10 +21,16 @@ FUNCTIONS = {
     'abs':   abs,
     'min':   min,
     'max':   max,
-    'round': lambda x, n=0: Fraction(round(Fraction(x), int(n))),
+    'round': lambda x, n=0: _round_half_up(x, n),    # school rounding: 2.5 → 3 (Python's round gives 2)
     'gcd':   lambda a, b: Fraction(math.gcd(int(a), int(b))),
     'lcm':   lambda a, b: Fraction(int(a) * int(b) // math.gcd(int(a), int(b))),
 }
+
+def _round_half_up(x, n=0):
+    x, k = Fraction(x), Fraction(10) ** int(n)
+    sign = -1 if x < 0 else 1
+    return sign * Fraction(math.floor(abs(x) * k + Fraction(1, 2))) / k
+
 
 _BINOPS = {
     ast.Add: lambda a, b: a + b,

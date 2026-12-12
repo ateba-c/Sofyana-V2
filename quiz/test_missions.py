@@ -245,3 +245,17 @@ class BlindCompareTests(SimpleTestCase):
         wrong[1] = '1'
         self.assertEqual(compare_mission(q, {'answers': wrong})['status'], 'mismatch')
         self.assertEqual(compare_mission(q, {'answers': key[:2]})['status'], 'unsure')
+
+
+class EngineFixTests(SimpleTestCase):
+    def test_round_is_school_rounding(self):
+        from fractions import Fraction
+        from .applications import expr
+        self.assertEqual(expr.evaluate('round(25 / 10) * 10', {}), 30)
+        self.assertEqual(expr.evaluate('round(165 / 10) * 10', {}), 170)
+        self.assertEqual(expr.evaluate('round(x, 1)', {'x': Fraction('2.25')}), Fraction('2.3'))
+        self.assertEqual(expr.evaluate('round(0 - x)', {'x': Fraction('2.5')}), -3)
+
+    def test_no_elision_before_y(self):
+        self.assertEqual(engine.elide('le vélo de Yara et celui de Emma', ['Yara', 'Emma']),
+                         'le vélo de Yara et celui d’Emma')

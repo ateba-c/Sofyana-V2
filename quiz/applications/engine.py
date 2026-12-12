@@ -373,7 +373,7 @@ class Renderer:
 def elide(text, names):
     """« de Emma » → « d’Emma », « que Inès » → « qu’Inès » — only before a person's name, the one
     word a template author cannot elide by hand because it is drawn at random."""
-    vowel_names = [n for n in names if n[:1].upper() in 'AEIOUYÉÈÊÀÂÎÔÛ']
+    vowel_names = [n for n in names if n[:1].upper() in 'AEIOUÉÈÊÀÂÎÔÛ']     # « de Yara », not « d’Yara »
     if not vowel_names:
         return text
     alt = '|'.join(re.escape(n) for n in vowel_names)
