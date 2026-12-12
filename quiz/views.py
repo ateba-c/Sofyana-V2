@@ -16,7 +16,7 @@ from django.db.models import Count, Q
 from .models import QuizSet, Question, StudentSession, Student, ProblemInteraction, ParentProfile, ParentAssignment, ParentLinkRequest, AVATAR_SLUGS, AVATAR_EMOJIS
 from . import applications
 from .generators import GENERATORS, LEVEL_NAMES, generator_for
-from .taxonomy import topic_groups, topic_meta, skill_map, answer_type_for, available_grades
+from .taxonomy import topic_groups, topic_meta, skill_map, answer_type_for, available_grades, subject_of
 from .answers import check_answer, infer_answer_type, input_spec
 from .diagnose import diagnose, prompt_numbers
 from .labels import resolve_lang, localize_problem
@@ -680,7 +680,7 @@ def practice_next(request, topic):
         return locked
     level = request.GET.get('level', 'medium')
     from . import plans, competitions
-    if plans.questions_left(request.user) == 0:      # free tier used up for today (quiz/plans.py)
+    if plans.counts_toward_limit(topic) and plans.questions_left(request.user) == 0:  # free tier used up for today (quiz/plans.py)
         return render(request, 'partials/daily_limit.html', {
             'lang': lang, 'limit': plans.daily_limit(), 'competition': competitions.current()})
     # Student dismissed a suggestion — snooze it for 5 more questions
@@ -689,11 +689,14 @@ def practice_next(request, topic):
         stats = request.session.get(key, {})
         stats['snooze'] = 5
         request.session[key] = stats
+    is_french = subject_of(topic) == 'fr'
     gen = generator_for(topic, level) or GENERATORS[topic]
     if topic in facts.FACT_SKILLS and level != 'resolution':
         # Fact fluency: missed facts come back about half the time until answered right twice in a row.
         raw = facts.serve(gen, level, facts.weak_facts(request.user, topic))
         raw['fact'] = facts.fact_key(raw)
+        if is_french:
+            raw['content_lang'] = 'fr'
         q = localize_problem(raw, lang)
     else:
         # Seeded, so the exact question can be regenerated later (student reports, QA).
@@ -705,10 +708,13 @@ def practice_next(request, topic):
             except applications.NoTemplate:
                 return render(request, 'quiz/skill_locked.html', {'lang': lang, 'topic_name': _topic_label(topic, lang)}, status=403)
             _random.seed(seed)
-            q = localize_problem(gen(level, template=template), lang)
+            raw = gen(level, template=template)
         else:
             _random.seed(seed)
-            q = localize_problem(gen(level), lang)
+            raw = gen(level)
+        if is_french:
+            raw['content_lang'] = 'fr'
+        q = localize_problem(raw, lang)
         q['seed'] = seed
     # Typed answer: explicit on the problem > editor-declared on the skill > inferred from the key.
     if q.get('q_type') == 'text_input':
@@ -717,7 +723,7 @@ def practice_next(request, topic):
         q['input'] = input_spec(q['answer_type'], lang)
     # Generators that always need an illustration set show_illustration=True themselves;
     # for the rest, show it probabilistically (or always for classic geometry).
-    if not q.get('show_illustration'):
+    if not is_french and not q.get('show_illustration'):
         q['show_illustration'] = (
             topic in ('geometry-area', 'geometry-perimeter') or _random.random() < 0.30
         )
@@ -759,11 +765,14 @@ def practice_report(request, topic):
 @require_POST
 def practice_check(request, topic):
     """htmx POST — validate answer, return feedback partial."""
+    lang   = resolve_lang(request)
+    locked = _skill_locked(request, topic, lang)
+    if locked:
+        return locked
     q_data = request.session.get(f'pq_{topic}')
     if not q_data:
         from django.http import Http404
         raise Http404
-    lang   = resolve_lang(request)
     level  = request.POST.get('level', 'medium')
     answer = request.POST.get('answer', '').strip()
 
@@ -809,8 +818,8 @@ def practice_check(request, topic):
             chosen = q_data['choices'][answer_index]
             error_type = chosen.get('error_type', '')
             fb_key = f'feedback_{lang}' if lang == 'fr' else 'feedback_en'
-            misconception_feedback = chosen.get(fb_key) or chosen.get('feedback_en', '')
-            if not misconception_feedback:
+            misconception_feedback = chosen.get(fb_key) or chosen.get('feedback_fr') or chosen.get('feedback_en', '')
+            if not misconception_feedback and q_data.get('content_lang') != 'fr':
                 # Generator left this distractor untagged: diagnose it from the numbers.
                 right = next((c for c in q_data['choices'] if c.get('correct')), None)
                 d = right and diagnose(chosen.get('label', ''), right.get('label', ''),
@@ -825,9 +834,10 @@ def practice_check(request, topic):
     elif q_type == 'text_input' and not correct and answer:
         keys = q_data.get('correct_answers') or []
         # a story template knows its classic mistakes exactly: check those before guessing
-        d = (applications.match_mistake(q_data, answer)
-             or (keys and diagnose(answer, keys[0],
-                                   prompt_numbers(q_data.get(f'prompt_{lang}') or q_data.get('prompt_en', '')))))
+        d = applications.match_mistake(q_data, answer)
+        if not d and q_data.get('content_lang') != 'fr' and keys:
+            d = diagnose(answer, keys[0],
+                         prompt_numbers(q_data.get(f'prompt_{lang}') or q_data.get('prompt_en', '')))
         if d:
             error_type = d['error_type']
             misconception_feedback = d[f'feedback_{lang}'] if lang == 'fr' else d['feedback_en']
@@ -924,7 +934,7 @@ def practice_check(request, topic):
     from qastudio.services import REPORT_REASONS
     from . import plans
     return render(request, 'partials/practice_feedback.html', {
-        'free_left':             plans.questions_left(request.user),
+        'free_left':             plans.questions_left(request.user) if plans.counts_toward_limit(topic) else None,
         'report_reasons':        [(k, v[0] if lang == 'fr' else v[1]) for k, v in REPORT_REASONS.items()],
         'correct':               correct,
         'streak':                stats['streak'],
@@ -934,7 +944,7 @@ def practice_check(request, topic):
         'wrong_streak':          stats['wrong_streak'],
         'stars_earned':          stars_earned,
         'total_stars':           total_stars_now,
-        'explanation':           q_data.get(expl_key, q_data.get('explanation_en', '')),
+        'explanation':           q_data.get(expl_key) or q_data.get('explanation_fr') or q_data.get('explanation_en', ''),
         'misconception_feedback': misconception_feedback,
         'error_type':            error_type,
         'question':              q_data,

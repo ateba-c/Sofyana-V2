@@ -59,7 +59,11 @@ def fingerprint(payload):
 
 def render_question(payload, slug, lang):
     """The question dict exactly as practice_next would hand it to the template."""
-    q = localize_problem(copy.deepcopy(payload), lang)
+    from quiz.taxonomy import subject_of
+    q = copy.deepcopy(payload)
+    if subject_of(slug) == 'fr':
+        q.setdefault('content_lang', 'fr')
+    q = localize_problem(q, lang)
     if q.get('q_type') == 'text_input':
         q['answer_type'] = (q.get('answer_type') or answer_type_for(slug)
                             or infer_answer_type(q.get('correct_answers', [])))

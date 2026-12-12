@@ -24,25 +24,37 @@ def invalidate(**kwargs):
 
 
 def _load():
-    if 'groups' in _cache:
+    flags = (
+        bool(getattr(settings, 'SHOW_EARLY_GRADES', False)),
+        bool(getattr(settings, 'QA_GATE_ENABLED', False)),
+        bool(getattr(settings, 'FRENCH_ENABLED', False)),
+    )
+    if 'groups' in _cache and _cache.get('flags') == flags:
         # Applications appear once a story is approved in the Studio (maybe from another worker),
         # so the lists are rebuilt every GATE_TTL seconds, like with the QA gate on.
         if time.time() - _cache['loaded_at'] < GATE_TTL:
             return
         _cache.clear()
+    elif 'groups' in _cache:
+        _cache.clear()
     _cache['loaded_at'] = time.time()
+    _cache['flags'] = flags
     from .models import Skill
     try:
+        all_subjects = dict(Skill.objects.select_related('domain').values_list('slug', 'domain__subject'))
         skills = list(
             Skill.objects.filter(is_active=True)
             .select_related('domain', 'prereq', 'next_skill', 'mastery_next', 'downgrade')
             .order_by('domain__order', 'domain_id', 'order', 'id')
         )
     except Exception:            # table missing (pre-migration) → legacy fallback
+        all_subjects = {}
         skills = []
+    _cache['subjects'] = all_subjects
     if not skills:
         from .generators import TOPIC_GROUPS, SKILL_MAP
-        _cache['groups'] = [dict(g, topics=[dict(t) for t in g['topics']]) for g in TOPIC_GROUPS]
+        _cache['groups'] = [dict(g, subject=g.get('subject', 'math'), topics=[dict(t) for t in g['topics']])
+                            for g in TOPIC_GROUPS]
         _cache['skill_map'] = dict(SKILL_MAP)
         _cache['answer_types'] = {}
     else:
@@ -52,7 +64,8 @@ def _load():
             d = s.domain
             if d.id not in by_domain:
                 by_domain[d.id] = {
-                    'slug': d.slug, 'name_en': d.name_en, 'name_fr': d.name_fr or d.name_en,
+                    'slug': d.slug, 'subject': d.subject,
+                    'name_en': d.name_en, 'name_fr': d.name_fr or d.name_en,
                     'icon': d.icon, 'grade': d.grade, 'topics': [],
                 }
                 groups.append(by_domain[d.id])
@@ -83,10 +96,29 @@ def _load():
                         for g in _cache['groups']]
     _cache['groups'] = [g for g in _cache['groups'] if g['topics']]
 
-    if getattr(settings, 'QA_GATE_ENABLED', False):
-        # QA Studio gate: only skills certified by reviewers (or force-unlocked) are listed.
+    # French subject (upgrades.md §5): off by default (kill switch); when on, always QA-gated
+    # independent of QA_GATE_ENABLED so uncertified French skills never appear to students.
+    live = None
+    if not getattr(settings, 'FRENCH_ENABLED', False):
+        _cache['groups'] = [g for g in _cache['groups'] if g.get('subject', 'math') != 'fr']
+    else:
         from qastudio.certification import live_slugs
         live = live_slugs()
+        fr_gated = []
+        for g in _cache['groups']:
+            if g.get('subject', 'math') == 'fr':
+                topics = [t for t in g['topics'] if t['slug'] in live]
+                if topics:
+                    fr_gated.append(dict(g, topics=topics))
+            else:
+                fr_gated.append(g)
+        _cache['groups'] = fr_gated
+
+    if getattr(settings, 'QA_GATE_ENABLED', False):
+        # QA Studio gate: only skills certified by reviewers (or force-unlocked) are listed.
+        if live is None:
+            from qastudio.certification import live_slugs
+            live = live_slugs()
         gated = []
         for g in _cache['groups']:
             topics = [t for t in g['topics'] if t['slug'] in live]
@@ -96,16 +128,19 @@ def _load():
 
     meta = {}
     for g in _cache['groups']:
+        subj = g.get('subject', 'math')
         for t in g['topics']:
             meta[t['slug']] = {
                 'slug': t['slug'],
+                'subject': subj,
                 'group_en': g['name_en'], 'group_fr': g['name_fr'], 'group_icon': g['icon'],
                 'grade': g.get('grade'),
                 'name_en': t['name_en'], 'name_fr': t['name_fr'],
             }
     _cache['meta'] = meta
     _cache['index'] = [
-        {'slug': t['slug'], 'en': t['name_en'], 'fr': t['name_fr'], 'icon': g['icon'],
+        {'slug': t['slug'], 'subject': g.get('subject', 'math'),
+         'en': t['name_en'], 'fr': t['name_fr'], 'icon': g['icon'],
          'gen': g['name_en'], 'gen_fr': g['name_fr'], 'grade': g.get('grade')}
         for g in _cache['groups'] for t in g['topics']
     ]
@@ -143,6 +178,18 @@ def answer_type_for(slug):
 
 def available_grades():
     return sorted({g['grade'] for g in topic_groups() if g.get('grade')})
+
+
+def subject_of(slug):
+    """'math' or 'fr' for any skill slug (works even when the skill is hidden or uncertified)."""
+    _load()
+    return _cache.get('subjects', {}).get(slug, 'math')
+
+
+def french_slugs():
+    """All skill slugs belonging to the French subject (including hidden / uncertified)."""
+    _load()
+    return frozenset(slug for slug, subj in _cache.get('subjects', {}).items() if subj == 'fr')
 
 
 def connect_signals():

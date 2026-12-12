@@ -257,9 +257,17 @@ class ParentAssignment(models.Model):
 
 from .answers import ANSWER_TYPES  # noqa: E402
 
+SUBJECT_MATH = 'math'
+SUBJECT_FR   = 'fr'
+SUBJECTS = [
+    (SUBJECT_MATH, 'Mathématiques'),
+    (SUBJECT_FR,   'Français'),
+]
+
 
 class SkillDomain(models.Model):
     slug     = models.SlugField(max_length=60, unique=True)
+    subject  = models.CharField(max_length=12, choices=SUBJECTS, default=SUBJECT_MATH, db_index=True)
     name_en  = models.CharField(max_length=120)
     name_fr  = models.CharField(max_length=120, blank=True)
     icon     = models.CharField(max_length=8, default='🧩')
@@ -313,6 +321,10 @@ class Skill(models.Model):
     @property
     def grade(self):
         return self.domain.grade
+
+    @property
+    def subject(self):
+        return self.domain.subject
 
 
 class SearchQuery(models.Model):

@@ -33,10 +33,10 @@ class SkillInline(admin.TabularInline):
 
 @admin.register(SkillDomain)
 class SkillDomainAdmin(admin.ModelAdmin):
-    list_display  = ['icon', 'name_en', 'name_fr', 'grade', 'order', 'skill_count']
+    list_display  = ['icon', 'name_en', 'name_fr', 'subject', 'grade', 'order', 'skill_count']
     list_display_links = ['name_en']
     list_editable = ['order']
-    list_filter   = ['grade']
+    list_filter   = ['subject', 'grade']
     search_fields = ['name_en', 'name_fr', 'slug']
     inlines       = [SkillInline]
 
@@ -48,7 +48,7 @@ class SkillDomainAdmin(admin.ModelAdmin):
 @admin.register(Skill)
 class SkillAdmin(admin.ModelAdmin):
     list_display  = ['slug', 'name_en', 'name_fr', 'domain', 'answer_type', 'has_description', 'is_active']
-    list_filter   = ['domain__grade', 'domain', 'answer_type', 'is_active']
+    list_filter   = ['domain__subject', 'domain__grade', 'domain', 'answer_type', 'is_active']
     search_fields = ['slug', 'name_en', 'name_fr', 'description_en', 'description_fr', 'keywords_en', 'keywords_fr']
     autocomplete_fields = ['prereq', 'next_skill', 'mastery_next', 'downgrade']
     readonly_fields = ['created_at', 'updated_at']

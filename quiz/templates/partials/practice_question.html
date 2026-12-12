@@ -16,9 +16,9 @@
 
   <div class="flex items-start gap-2 mb-2">
     <p class="flex-1 text-base font-extrabold leading-snug text-ink">
-      {% if lang == 'fr' %}{{ question.prompt_fr|md_bold }}{% else %}{{ question.prompt_en|md_bold }}{% endif %}
+      {% if lang == 'fr' or question.content_lang == 'fr' %}{{ question.prompt_fr|md_bold }}{% else %}{{ question.prompt_en|md_bold }}{% endif %}
     </p>
-    {% if lang == 'fr' %}{% include 'partials/read_aloud.html' with text=question.prompt_fr choices=question.choices %}{% else %}{% include 'partials/read_aloud.html' with text=question.prompt_en choices=question.choices %}{% endif %}
+    {% if lang == 'fr' or question.content_lang == 'fr' %}{% include 'partials/read_aloud.html' with text=question.prompt_fr choices=question.choices speech_lang='fr' content_lang=question.content_lang %}{% else %}{% include 'partials/read_aloud.html' with text=question.prompt_en choices=question.choices speech_lang='en' content_lang=question.content_lang %}{% endif %}
   </div>
 
   {% include 'partials/data_table.html' with table=question.table bullets=question.bullets %}
@@ -70,7 +70,7 @@
       <div class="flex gap-2">
         <input type="text" name="answer" autofocus
                inputmode="{{ spec.inputmode|default:'text' }}"
-               autocomplete="off" autocapitalize="off" spellcheck="false"
+               autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false"
                data-answer-type="{{ spec.answer_type|default:'text' }}"
                :disabled="submitted"
                @keydown.enter="submit()"
@@ -87,6 +87,15 @@
           OK
         </button>
       </div>
+      {% if spec.accent_bar %}
+      <div class="flex flex-wrap gap-1.5 pt-1" role="group" aria-label="{% if lang == 'fr' %}Caractères accentués{% else %}French accents{% endif %}">
+        {% for ch in "éèêëàâçùôîïûœ" %}
+        <button type="button" :disabled="submitted"
+                @click="const i = $el.closest('form').querySelector('input[name=answer]'); const s = i.selectionStart ?? i.value.length; const e = i.selectionEnd ?? i.value.length; i.value = i.value.slice(0, s) + '{{ ch }}' + i.value.slice(e); i.focus(); i.setSelectionRange(s + 1, s + 1);"
+                class="min-h-[44px] min-w-[44px] rounded-xl border border-brand-light bg-white px-2.5 py-2 text-sm font-black text-ink hover:border-brand hover:bg-brand-light disabled:opacity-40 transition">{{ ch }}</button>
+        {% endfor %}
+      </div>
+      {% endif %}
       {% if spec.hint %}
       <p class="text-[11px] font-bold text-brand/60 px-1">{{ spec.hint }}</p>
       {% endif %}
@@ -94,7 +103,7 @@
     {% endif %}
   </form>
 
-  {% if question.hint_en %}
+  {% if question.hint_fr or question.hint_en %}
   <div class="mt-2">
     <button type="button" @click="showHint = !showHint"
             class="px-4 py-3 rounded-xl font-bold text-xs bg-coral-light text-coral hover:bg-coral/20 border border-coral/30 transition active:scale-[0.98] min-h-[44px]">
@@ -102,7 +111,7 @@
     </button>
     <div x-show="showHint" x-transition
          class="mt-2 bg-coral-light rounded-xl p-3 border border-coral/30 text-sm text-coral-dark font-bold">
-      💡 {% if lang == 'fr' %}{{ question.hint_fr }}{% else %}{{ question.hint_en }}{% endif %}
+      💡 {% if lang == 'fr' %}{{ question.hint_fr|default:question.hint_en }}{% else %}{{ question.hint_en|default:question.hint_fr }}{% endif %}
     </div>
   </div>
   {% endif %}
@@ -158,9 +167,9 @@
 
   <div class="flex items-start gap-2 mb-1">
     <p class="flex-1 text-base font-extrabold leading-snug text-ink">
-      {% if lang == 'fr' %}{{ question.prompt_fr|md_bold }}{% else %}{{ question.prompt_en|md_bold }}{% endif %}
+      {% if lang == 'fr' or question.content_lang == 'fr' %}{{ question.prompt_fr|md_bold }}{% else %}{{ question.prompt_en|md_bold }}{% endif %}
     </p>
-    {% if lang == 'fr' %}{% include 'partials/read_aloud.html' with text=question.prompt_fr %}{% else %}{% include 'partials/read_aloud.html' with text=question.prompt_en %}{% endif %}
+    {% if lang == 'fr' or question.content_lang == 'fr' %}{% include 'partials/read_aloud.html' with text=question.prompt_fr speech_lang='fr' content_lang=question.content_lang %}{% else %}{% include 'partials/read_aloud.html' with text=question.prompt_en speech_lang='en' content_lang=question.content_lang %}{% endif %}
   </div>
   <p class="text-xs text-[var(--text-soft)] mb-2 flex items-center gap-1 font-bold">
     ⬆⬇ {% if lang == 'fr' %}Glisse une ligne ou touche ▲ ▼ pour changer l'ordre{% else %}Drag a row or tap ▲ ▼ to reorder{% endif %}
@@ -218,7 +227,7 @@
     {% if lang == 'fr' %}Valider l'ordre{% else %}Submit Order{% endif %}
   </button>
 
-  {% if question.hint_en %}
+  {% if question.hint_fr or question.hint_en %}
   <div class="mt-2">
     <button type="button" @click="showHint = !showHint"
             class="px-4 py-3 rounded-xl font-bold text-xs bg-coral-light text-coral hover:bg-coral/20 border border-coral/30 transition active:scale-[0.98] min-h-[44px]">
@@ -226,7 +235,7 @@
     </button>
     <div x-show="showHint" x-transition
          class="mt-2 bg-coral-light rounded-xl p-3 border border-coral/30 text-sm text-coral-dark font-bold">
-      💡 {% if lang == 'fr' %}{{ question.hint_fr }}{% else %}{{ question.hint_en }}{% endif %}
+      💡 {% if lang == 'fr' %}{{ question.hint_fr|default:question.hint_en }}{% else %}{{ question.hint_en|default:question.hint_fr }}{% endif %}
     </div>
   </div>
   {% endif %}
@@ -261,9 +270,9 @@
 
   <div class="flex items-start gap-2 mb-2">
     <p class="flex-1 text-base font-extrabold leading-snug text-ink">
-      {% if lang == 'fr' %}{{ question.prompt_fr|md_bold }}{% else %}{{ question.prompt_en|md_bold }}{% endif %}
+      {% if lang == 'fr' or question.content_lang == 'fr' %}{{ question.prompt_fr|md_bold }}{% else %}{{ question.prompt_en|md_bold }}{% endif %}
     </p>
-    {% if lang == 'fr' %}{% include 'partials/read_aloud.html' with text=question.prompt_fr %}{% else %}{% include 'partials/read_aloud.html' with text=question.prompt_en %}{% endif %}
+    {% if lang == 'fr' or question.content_lang == 'fr' %}{% include 'partials/read_aloud.html' with text=question.prompt_fr speech_lang='fr' content_lang=question.content_lang %}{% else %}{% include 'partials/read_aloud.html' with text=question.prompt_en speech_lang='en' content_lang=question.content_lang %}{% endif %}
   </div>
 
   {# Same illustrations as the multiple-choice view: the ribbons to order, the shapes to match… #}
@@ -319,7 +328,7 @@
     {% if lang == 'fr' %}Valider les associations{% else %}Submit Matches{% endif %}
   </button>
 
-  {% if question.hint_en %}
+  {% if question.hint_fr or question.hint_en %}
   <div class="mt-2">
     <button type="button" @click="showHint = !showHint"
             class="px-4 py-3 rounded-xl font-bold text-xs bg-coral-light text-coral hover:bg-coral/20 border border-coral/30 transition active:scale-[0.98] min-h-[44px]">
@@ -327,7 +336,7 @@
     </button>
     <div x-show="showHint" x-transition
          class="mt-2 bg-coral-light rounded-xl p-3 border border-coral/30 text-sm text-coral-dark font-bold">
-      💡 {% if lang == 'fr' %}{{ question.hint_fr }}{% else %}{{ question.hint_en }}{% endif %}
+      💡 {% if lang == 'fr' %}{{ question.hint_fr|default:question.hint_en }}{% else %}{{ question.hint_en|default:question.hint_fr }}{% endif %}
     </div>
   </div>
   {% endif %}

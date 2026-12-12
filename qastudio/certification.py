@@ -136,6 +136,12 @@ def gate_enabled():
 
 
 def is_skill_live(slug):
+    from quiz.taxonomy import subject_of
+    if subject_of(slug) == 'fr':
+        if not getattr(settings, 'FRENCH_ENABLED', False):
+            return False
+        cert = SkillCertification.objects.filter(skill__slug=slug).first()
+        return bool(cert and cert.is_live)
     if not gate_enabled():
         return True
     cert = SkillCertification.objects.filter(skill__slug=slug).first()

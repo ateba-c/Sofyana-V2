@@ -162,7 +162,22 @@ def _cell(value, lang):
 
 
 def localize_problem(q, lang):
-    """Rewrite choices / pairs / items of a generated problem into ``lang`` (in place)."""
+    """Rewrite choices / pairs / items of a generated problem into ``lang`` (in place).
+
+    French-subject problems (``content_lang == 'fr'``) keep their stimulus, choices,
+    pairs and items untouched in French even when the UI language is English; only
+    bilingual row feedback (``why``) follows the UI language.
+    """
+    if q.get('content_lang') == 'fr':
+        for p in q.get('pairs') or []:
+            if p.get('options') and isinstance(p.get('why'), list):
+                p['why'] = {o: [w[0], w[1] if lang == 'fr' else w[2]]
+                            for o, w in zip(p['options'], p['why']) if w}
+        if q.get('q_type') == 'mix_match' and q.get('pairs'):
+            q['correct_answers'] = [p['right'] for p in q['pairs']]
+        elif q.get('q_type') in ('ordering', 'sorting') and q.get('items'):
+            q['correct_answers'] = [it['label'] for it in sorted(q['items'], key=lambda x: x['order'])]
+        return q
     for c in q.get('choices') or []:
         c['label'] = _pick(c, 'label', lang)
     for p in q.get('pairs') or []:

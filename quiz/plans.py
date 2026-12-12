@@ -27,10 +27,21 @@ def is_unlimited(user):
     return bool(student and student.free_until and student.free_until >= timezone.localdate())
 
 
+def counts_toward_limit(topic):
+    """French practice never counts toward the free daily limit (upgrades.md §5.4 decision 6)."""
+    from .taxonomy import subject_of
+    return subject_of(topic) != 'fr'
+
+
 def answered_today(user):
     from .models import ProblemInteraction
+    from .taxonomy import french_slugs
     start = timezone.make_aware(datetime.datetime.combine(timezone.localdate(), datetime.time.min))
-    return ProblemInteraction.objects.filter(user=user, entry__isnull=True, created_at__gte=start).count()
+    qs = ProblemInteraction.objects.filter(user=user, entry__isnull=True, created_at__gte=start)
+    fr = french_slugs()
+    if fr:
+        qs = qs.exclude(topic__in=fr)
+    return qs.count()
 
 
 def questions_left(user):

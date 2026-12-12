@@ -146,9 +146,9 @@
   {% endif %}
 
   <!-- Hint -->
-  {% if question.hint_en %}
+  {% if question.hint_fr or question.hint_en %}
   <div class="bg-amber-50 rounded-xl p-4 border border-amber-200 text-sm text-amber-700">
-    💡 {% if lang == 'fr' %}{{ question.hint_fr|default:question.hint_en }}{% else %}{{ question.hint_en }}{% endif %}
+    💡 {% if lang == 'fr' %}{{ question.hint_fr|default:question.hint_en }}{% else %}{{ question.hint_en|default:question.hint_fr }}{% endif %}
   </div>
   {% endif %}
 

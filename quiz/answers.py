@@ -18,17 +18,21 @@ import unicodedata
 from fractions import Fraction
 
 ANSWER_TYPES = [
-    ('integer',    'Integer'),
-    ('signed',     'Integer that may be negative (shows a ± key)'),
-    ('decimal',    'Decimal number'),
-    ('fraction',   'Fraction'),
-    ('money',      'Money amount'),
-    ('duration',   'Duration (h / min)'),
-    ('coordinate', 'Coordinate pair (x, y)'),
-    ('symbol',     'Comparison symbol (<, >, =)'),
-    ('text',       'Free text / word'),
+    ('integer',         'Integer'),
+    ('signed',          'Integer that may be negative (shows a ± key)'),
+    ('decimal',         'Decimal number'),
+    ('fraction',        'Fraction'),
+    ('money',           'Money amount'),
+    ('duration',        'Duration (h / min)'),
+    ('coordinate',      'Coordinate pair (x, y)'),
+    ('symbol',          'Comparison symbol (<, >, =)'),
+    ('text',            'Free text / word'),
+    ('french_word',     'French word / short phrase (accents preserved, case-insensitive)'),
+    ('french_strict',   'French exact (accents, case and punctuation preserved)'),
+    ('french_sentence', 'French sentence (accents & punctuation preserved, flexible spacing)'),
 ]
 NUMERIC_TYPES = {'integer', 'signed', 'decimal', 'fraction', 'money'}
+FRENCH_TYPES  = {'french_word', 'french_strict', 'french_sentence'}
 
 _UNICODE_MINUS = '−'
 _SPACES = '   '          # nbsp, narrow nbsp, thin space
@@ -161,6 +165,29 @@ def normalize_text(s) -> str:
     return re.sub(r'\s+', ' ', s).strip()
 
 
+def normalize_french(s, *, case_sensitive=False, sentence=False) -> str:
+    """Accent-preserving normalization for French-subject answers (upgrades.md §5).
+
+    Uses Unicode NFC so composed/decomposed forms match without ever stripping
+    diacritics. Unifies apostrophes and non-breaking spaces/hyphens.
+    """
+    s = '' if s is None else str(s)
+    s = unicodedata.normalize('NFC', s)
+    for ch in _SPACES:
+        s = s.replace(ch, ' ')
+    s = s.replace('\u2011', '-')                    # non-breaking hyphen → regular hyphen
+    s = re.sub(r"[’‘ʼ]", "'", s)
+    s = re.sub(r'\s+', ' ', s).strip()
+    if sentence:
+        # Tolerate space/no-space differences before : ; ? ! and inside « » (OQLF vs keyboard typing)
+        s = re.sub(r'\s*([:;?!])', r'\1', s)
+        s = re.sub(r'«\s*', '«', s)
+        s = re.sub(r'\s*»', '»', s)
+    if not case_sensitive:
+        s = s.casefold()
+    return s
+
+
 # ── inference for problems that don't declare a type ────────────────────────
 
 def infer_answer_type(correct_answers) -> str:
@@ -243,6 +270,18 @@ def check_answer(submitted, correct_answers, answer_type=None) -> bool:
             if _clean(c).replace(' ', '') == s:
                 return True
 
+    elif answer_type in FRENCH_TYPES:
+        # Early return: never fall through to accent-stripping normalize_text() or parse_number().
+        case_sensitive = answer_type in ('french_strict', 'french_sentence')
+        sentence = answer_type == 'french_sentence'
+        sub = normalize_french(submitted, case_sensitive=case_sensitive, sentence=sentence)
+        if not sub:
+            return False
+        return any(
+            normalize_french(c, case_sensitive=case_sensitive, sentence=sentence) == sub
+            for c in correct_answers
+        )
+
     # Universal fallback: tolerant text equality, then numeric equality.
     norm = normalize_text(sub_clean)
     for c in correct_answers:
@@ -293,8 +332,17 @@ def input_spec(answer_type, lang='en') -> dict:
         'symbol':     dict(inputmode='text', pattern=r'[<>=≤≥ ]*',
                            placeholder='<  >  =',
                            hint='Tape <, > ou =' if fr else 'Type <, > or ='),
-        'text':       dict(inputmode='text', pattern='',
-                           placeholder='Ta réponse…' if fr else 'Your answer…',
-                           hint=''),
+        'text':            dict(inputmode='text', pattern='',
+                                placeholder='Ta réponse…' if fr else 'Your answer…',
+                                hint=''),
+        'french_word':     dict(inputmode='text', pattern='', accent_bar=True,
+                                placeholder='Ta réponse…' if fr else 'Ta réponse (en français)…',
+                                hint='N’oublie pas les accents (é, è, ê, à, ç…)' if fr else 'Include French accents (é, è, ê, à, ç…)'),
+        'french_strict':   dict(inputmode='text', pattern='', accent_bar=True,
+                                placeholder='Ta réponse…' if fr else 'Ta réponse (en français)…',
+                                hint='Fais attention aux majuscules, aux accents et à la ponctuation' if fr else 'Watch capitalization, accents and punctuation'),
+        'french_sentence': dict(inputmode='text', pattern='', accent_bar=True,
+                                placeholder='Écris la phrase…' if fr else 'Écris la phrase en français…',
+                                hint='Majuscule au début, accents et ponctuation à la fin' if fr else 'Capital letter, accents and ending punctuation'),
     }
     return dict(specs.get(answer_type) or specs['text'], answer_type=answer_type or 'text')

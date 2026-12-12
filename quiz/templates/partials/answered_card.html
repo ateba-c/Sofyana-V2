@@ -5,7 +5,7 @@
 
     <!-- Prompt -->
     <p class="text-base font-extrabold leading-snug mb-2 text-ink">
-      {% if lang == 'fr' %}{{ question.prompt_fr|md_bold }}{% else %}{{ question.prompt_en|md_bold }}{% endif %}
+      {% if lang == 'fr' or question.content_lang == 'fr' %}{{ question.prompt_fr|md_bold }}{% else %}{{ question.prompt_en|md_bold }}{% endif %}
     </p>
 
     <!-- Shape canvas -->

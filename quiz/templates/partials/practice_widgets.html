@@ -114,7 +114,7 @@
     {% if lang == 'fr' %}Valider{% else %}Submit{% endif %}
   </button>
 
-  {% if question.hint_en %}
+  {% if question.hint_fr or question.hint_en %}
   <div class="mt-2">
     <button type="button" @click="showHint = !showHint"
             class="px-4 py-3 rounded-xl font-bold text-xs bg-coral-light text-coral hover:bg-coral/20 border border-coral/30 transition active:scale-[0.98] min-h-[44px]">
@@ -122,7 +122,7 @@
     </button>
     <div x-show="showHint" x-transition
          class="mt-2 bg-coral-light rounded-xl p-3 border border-coral/30 text-sm text-coral-dark font-bold">
-      💡 {% if lang == 'fr' %}{{ question.hint_fr }}{% else %}{{ question.hint_en }}{% endif %}
+      💡 {% if lang == 'fr' %}{{ question.hint_fr|default:question.hint_en }}{% else %}{{ question.hint_en|default:question.hint_fr }}{% endif %}
     </div>
   </div>
   {% endif %}

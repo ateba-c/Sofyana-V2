@@ -53,7 +53,7 @@ def _catalog():
     key = id(taxonomy._cache.get('groups'))     # changes whenever the taxonomy cache reloads
     if _catalog_cache.get('key') != key:
         rows = []
-        for s in Skill.objects.filter(is_active=True).select_related('domain'):
+        for s in Skill.objects.filter(is_active=True, domain__subject='math').select_related('domain'):
             rows.append({
                 'slug': s.slug,
                 'grade': s.domain.grade or 'any',

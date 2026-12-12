@@ -52,6 +52,11 @@ _load_dotenv(BASE_DIR / '.env')
 # database but stay hidden from the grade picker, home page and search until this is turned on.
 SHOW_EARLY_GRADES = os.environ.get('SOFYANA_EARLY_GRADES', '0') == '1'
 
+# French subject (upgrades.md §5): off | on kill switch (stays off on prod until the vertical slice
+# and subject switcher are approved). Regional variant: 'qc' (OQLF, Québec & US) now; 'fr' later.
+FRENCH_ENABLED = os.environ.get('SOFYANA_FRENCH', 'off').strip().lower() in ('on', '1', 'true')
+FRENCH_VARIANT = os.environ.get('SOFYANA_FRENCH_VARIANT', 'qc').strip().lower() or 'qc'
+
 # Free tier (quiz/plans.py): practice questions a child can answer per day. 0 = unlimited (default,
 # until the premium subscription exists). Competition winners get a free month without the limit.
 FREE_DAILY_QUESTIONS = int(os.environ.get('SOFYANA_FREE_DAILY_QUESTIONS', '0'))

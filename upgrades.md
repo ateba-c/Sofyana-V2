@@ -173,3 +173,145 @@ QA Studio's AI review is advisory today; certification counts human-approved sam
 4. **Student 🚩 reports stay the safety net.** A report on a French question sends the sample back to review and degrades the skill like today; reports are never auto-dismissed by the AI.
 5. **Only generated samples go to the LLM.** Never a child's answers or report text (privacy rules unchanged).
 6. **Owner looks at the vertical slice** before the AI certifies the rest of Phase 1.
+
+---
+
+### 6. Execution Plan & Live Build Tracker (Gemini)
+
+> **Living section:** Updated continuously as each task is implemented, tested, and reviewed. Strictly follows **§5** (authoritative) and all 8 owner decisions (§5.4).
+
+#### 6.0 Multi-Agent & Git Workspace Safety Rules
+Other agents may be active in `sofyana-v2` (e.g. on `clock-wave2`). To avoid collisions:
+- **Never** run `git checkout` / `git switch` / `git reset` in the shared `sofyana-v2` checkout while another agent is using it.
+- Do all French implementation work in a **dedicated git worktree** branched from `github/master` (currently `f7f58a6`), e.g. branch `french-phase-0a`.
+- Track `upgrades.md` and `GEMINI.md` explicitly (`git add -f` when adding new `.md` files since `.gitignore` ignores `*.md`), and keep `upgrades.md` §6 updated with every milestone.
+- Before any prod deploy: rebase onto `github/master`, acquire the `sofyana-work` server lock (`AGENTS.md`), keep `SOFYANA_FRENCH=off` on prod until the owner approves the first vertical slice + 0b switcher, then fast-forward `github/master`.
+
+---
+
+#### 6.1 Phase 0a — Invisible Guard Rails (`branch: french-phase-0a` from `github/master`)
+**Status:** `[x] Implemented & tested` — **STOP GATE: awaiting owner review before starting Phase 0b mock.**
+
+1. **Settings & feature flags (`sofyana/settings.py`)**
+   - [x] `SOFYANA_FRENCH` env var (`off` | `on`, default `'off'`), exposed as `FRENCH_ENABLED = os.environ.get('SOFYANA_FRENCH', 'off').strip().lower() in ('on', '1', 'true')`.
+   - [x] `FRENCH_VARIANT = os.environ.get('SOFYANA_FRENCH_VARIANT', 'qc')` (Decision 8 / §5.6: `'qc'` OQLF now, `'fr'` later).
+2. **Schema & Admin (`quiz/models.py`, `quiz/admin.py`, `quiz/migrations/0038_skilldomain_subject.py`)**
+   - [x] Add `SUBJECT_MATH = 'math'`, `SUBJECT_FR = 'fr'`, `SUBJECTS = [('math', 'Mathématiques'), ('fr', 'Français')]`.
+   - [x] Add `SkillDomain.subject = models.CharField(max_length=12, choices=SUBJECTS, default='math', db_index=True)` (additive migration; all existing domains default to `'math'`).
+   - [x] Expose `subject` in `SkillDomainAdmin` (`list_display`, `list_filter`) and `SkillAdmin` (`list_filter = ['domain__subject', ...]`).
+3. **Taxonomy & Subject Helpers (`quiz/taxonomy.py`, `qastudio/apps.py`)**
+   - [x] Expose `'subject'` on every dict returned by `topic_groups()`, `topic_meta()`, and `skill_index()`.
+   - [x] Add `subject_of(slug)` and `french_slugs()` helpers (checks DB/cache even for hidden or uncertified skills so gates/plans work regardless of catalog visibility).
+   - [x] Enforce French visibility in `taxonomy._load()` (keyed on feature flags + `SkillCertification` signals): French skills appear in listings ONLY when `FRENCH_ENABLED` is True **and** the skill passes the always-on French gate (`live_slugs()`).
+4. **Always-On French Gate (`qastudio/certification.py`, `quiz/views.py`)**
+   - [x] Update `is_skill_live(slug)` so French-subject skills are **always** gated (independent of `QA_GATE_ENABLED`): must have `FRENCH_ENABLED` **and** be certified (or `override == 'unlock'`, never `override == 'lock'`).
+   - [x] Verify `_skill_locked()` blocks direct URL access (`/practice/<slug>/`, `/practice/<slug>/next/`, `/practice/<slug>/check/`) with 403 `skill_locked.html` whenever `SOFYANA_FRENCH=off` or uncertified.
+5. **Math-Only Isolation (`quiz/competitions.py`, `quiz/ai/search.py`, `quiz/management/commands/ai_enrich_skills.py`)**
+   - [x] `quiz/competitions.py:grade_skills(grade)`: filter `topic_groups()` to `g.get('subject', 'math') == 'math'`.
+   - [x] `quiz/ai/search.py:_catalog()`: filter to `domain__subject='math'` for now (until Phase 0b/1 adds subject-scoped search).
+   - [x] `quiz/management/commands/ai_enrich_skills.py`: default to `domain__subject='math'` so math prompt never runs on French skills.
+6. **Free Daily Quota Exclusion (`quiz/plans.py`, `quiz/views.py`) — Decision 6**
+   - [x] `quiz/plans.py:answered_today(user)`: exclude interactions whose `topic` belongs to a French-subject skill; add `counts_toward_limit(topic)`.
+   - [x] `quiz/views.py` (`practice_next` & `practice_check`): bypass the `plans.questions_left(request.user) == 0` daily-limit block for French-subject skills, and pass `free_left=None` in feedback context for French-subject skills.
+7. **Accent-Preserving French Answer Checking (`quiz/answers.py`)**
+   - [x] Add French `ANSWER_TYPES` entries (`french_word`, `french_strict`, `french_sentence`).
+   - [x] **Early return** in `check_answer()` for all French answer types (same pattern as `clock_time`) — NEVER fall through to accent-stripping `normalize_text()` or `parse_number()`.
+   - [x] Add `input_spec()` entries for French answer types (`inputmode='text'`, `accent_bar=True` for mobile accent helper buttons `éèêëàâçùôîïûœ`).
+8. **Localization, Read-Aloud & Template Guards (`quiz/labels.py`, `qastudio/sampling.py`, `quiz/views.py`, `quiz/templates/partials/`)**
+   - [x] `quiz/labels.py:localize_problem(q, lang)`: bypass `translate_label()` when `q.get('content_lang') == 'fr'` (keep prompt/choices/pairs/items in French even when UI `lang == 'en'`; bilingual `why`, hints & explanations still follow `lang` per Decision 2).
+   - [x] `quiz/views.py` (`practice_next`, `practice_check`) & `qastudio/sampling.py:render_question`: tag French-subject problems with `content_lang='fr'`; skip math `diagnose()` and random 30% `show_illustration` for French skills.
+   - [x] `practice_question.html`, `practice_widgets.html`, `review_question.html`: gate hints on `hint_fr or hint_en` with fallbacks; add `autocorrect="off"` and mobile accent helper bar on French text inputs; render `prompt_fr` when `lang == 'fr' or question.content_lang == 'fr'`.
+   - [x] `answered_card.html`: render `prompt_fr` when `lang == 'fr' or question.content_lang == 'fr'`.
+   - [x] `read_aloud.html` & `speech_js.html`: pass `speech_lang` / `content_lang` so French questions are always spoken with `fr-CA` voice (even in EN UI) and skip math operator substitutions.
+9. **Phase 0a Test Suite (`quiz/test_french_phase0a.py` + full regression)**
+   - [x] 14/14 tests in `quiz/test_french_phase0a.py` passing (kill switch, always-on French gate, competitions/search isolation, free quota exclusion, NFC/accent-preserving checker, EN-UI localization bypass, hints, read-aloud, accent bar).
+   - [x] Full regression suite (`689` tests): 688 passed on single run; the 1 failure (`quiz.test_activity.DayReviewTests.test_child_opens_a_day`) is a pre-existing random-seed HTML apostrophe escaping quirk in `g4-roman-to-arabic` (`Le film s&#x27;appelle`) and passed 6/6 on re-run. `makemigrations --check --dry-run` and `manage.py check` clean.
+
+---
+
+#### 6.2 Phase 0b — Subject Switcher UX (`branch: french-phase-0b`)
+**Status:** `[ ] Blocked on Phase 0a review` — **Stop gate after mock screenshots for owner sign-off before wiring code.**
+
+- [ ] **Step 1 (Mock first):** Prepare mobile + desktop visual mocks of sticky `Maths | Français` switcher (session key `ui_subject`, mirroring `ui_lang`) across:
+  - Home (`index.html`, `index_landing.html`) — switching subject preserves `grade_filter`
+  - Practice bottom skill drawer (`practice.html`) — scoped to active subject
+  - Progress (`dashboard.html`) & Parent Dashboard (`parent_dashboard.html`) — subject filter pills (`Tout | Maths | Français`)
+  - Parent Assignment Picker — grouped/filtered by subject
+  - Sidebar Search (`base.html`) — subject badge (`📐` / `📖`) & filtering
+  - Copy audit: replace hardcoded *"en maths"* strings where both subjects apply
+  - Hidden completely when `SOFYANA_FRENCH=off`
+- [ ] **Step 2 (Owner sign-off):** Present screenshots; iterate if needed.
+- [ ] **Step 3 (Implement + Tests):** Wire views, templates, session persistence, `recommend.py` subject scoping, and tests.
+
+---
+
+#### 6.3 Phase 0c — QA Studio Subject Support & AI Certification (§5.7) (`branch: french-qa`)
+**Status:** `[ ] Blocked on Phase 0b`
+
+- [ ] `qastudio/models.py`:
+  - Generalize `CRITERIA` accuracy label (`Exactitude du contenu` / `Content accuracy`).
+  - Add distinct AI certification tracking (e.g. `QuestionSample.ai_approved` / `ai_approved_model` / `ai_approved_prompt_version` / `ai_approved_at`, or dedicated fields on `SkillCertification` + `QuestionSample`) so AI approvals are **never** conflated with human `APPROVED`, and AI-only certifications can be audited or revoked in one query/command.
+- [ ] `qastudio/taxonomy.py`: Subject-aware Tier 2 domain resolution for French modules (`conjugaison`, `accords`, `classes`, `orthographe`, `syntaxe`, `ponctuation`, `vocabulaire`, `lecture`, `litterature`) instead of falling back to `arithmetic`.
+- [ ] `qastudio/lint.py`:
+  - Subject-aware `lint_payload()`: for French-subject skills, render prompt/choices in French only (do NOT run EN `LINT-07` on French prompt/choices; still lint `hint_en` / `explanation_en` in EN).
+  - `LINT-06` behind `FRENCH_VARIANT`: OQLF rules for `'qc'` (thin/non-breaking space before `:`, `« »`, `%`, `$`; no space before `; ? !` in strict OQLF or exact OQLF spacing policy — math unchanged).
+  - Subject-aware `LINT-09` (reading passages), `LINT-10` (exempt intentional-error prompts when tagged), `LINT-12` (skip math-only `√`/negatives).
+- [ ] `qastudio/ai_review.py` & `qastudio/certification.py`:
+  - Subject-aware French `SOLVE_SYSTEM`, `REVIEW_SYSTEM`, `DIAGNOSE_SYSTEM` with explicit `PROMPT_VERSION` constant.
+  - Strict AI pass rule (§5.7): `solver.status == 'match'` (checked via French `check_answer`) **AND** all 6 review criteria `ok == True` **AND** zero lint `ERROR`s.
+  - Only generated samples sent to LLM (never student answers/report text).
+  - Student `🚩` reports on a French question immediately flag/reopen the sample and recompute/degrade certification; AI never auto-dismisses student reports.
+  - Management command / helper to list and revoke AI-only certifications cleanly.
+- [ ] Tests covering AI certification pass/fail, revocation, student report degradation, and OQLF lint rules.
+
+---
+
+#### 6.4 Phase 1 — Vertical Slice → Core Deterministic French (Grades 3–6)
+**Status:** `[ ] Blocked on Phase 0c` — **Stop gate after 1st vertical slice for owner inspection before certifying remaining Phase 1 skills.**
+
+- [ ] **Curriculum verification (`docs/french/`):** Verify PFEQ Grades 3–6 French expectations, record source URL/date/SHA-256/edition, produce `curriculum_mapping.csv` & `coverage_report.md`.
+- [ ] **Vertical Slice (1 skill, end-to-end):**
+  - Curated starter dataset `quiz/french/data/verbs.json` (with variant tagging per §5.6) + `quiz/french/conjugaison.py`.
+  - 1 verified conjugation skill (e.g. `fr-g3-present-er`, ref `FR-CONJ-010`) using `_tagged_shuffle_mc` (easy) + `text_input` (`answer_type='french_word'`, accent helper bar, medium/hard).
+  - Bilingual hints/explanations (`hint_fr`/`hint_en`, `explanation_fr`/`explanation_en`) + French error codes in `ERROR_TYPE_LABELS` & `progress.TIPS`.
+  - Seed migration → QA Studio ingest → lint → AI blind-solve + review + AI certification → full flow verified in Practice, Progress, Parent Dashboard, Assignment.
+  - **STOP for owner review** of the live vertical slice + 0b switcher before flipping `SOFYANA_FRENCH=on` on prod or certifying more skills.
+- [ ] **Phase 1 Core Expansion (~35–45 verified Grades 3–6 skills):**
+  - Modules: **Conjugaison**, **Accords**, **Classes de mots**, **Orthographe (homophones & accents)**.
+  - Add `select_tokens` interactive widget (annotated token IDs, touch + keyboard accessible, frozen `answered_card` review) for Classes de mots / Syntaxe / Error spotting.
+  - Extend `ordering` in `_check_practice` to support multiple accepted orders (`accepted_orders`).
+  - Curated `quiz/french/data/` (`lexicon.json`, `verbs.json`, `homophones.json`, `sentences.json` with variant tags).
+
+---
+
+#### 6.5 Phase 2 — Syntaxe, Ponctuation, Vocabulaire & Self-Hosted Dictation (Grades 3–6)
+**Status:** `[ ] Pending Phase 1`
+- [ ] Expand to ~75–90 verified Grades 3–6 skills across Syntaxe (remplacement, effacement, déplacement), Ponctuation (OQLF variant-aware), Vocabulaire (familles, préfixes/suffixes, synonymes/antonymes, polysémie).
+- [ ] Self-hosted Québec French (`fr-CA`) audio clips under static/media (passes `test_no_third_party.py`) for Orthographe/Dictation with replay & accommodation flags.
+- [ ] Subject-scoped AI search (`quiz/ai/search.py`) and `ai_enrich_skills` support for French.
+
+---
+
+#### 6.6 Phase 3 — Lecture & Littérature (Missions-Style Passages)
+**Status:** `[ ] Pending Phase 2`
+- [ ] Generalize `quiz/applications/missions.py` multi-checkpoint shell for Reading passages: immutable Québec French text + 3–5 sequential checkpoints (repérage explicite, inférence, idée principale, référent, vocabulaire en contexte), recording skill-tagged `ProblemInteraction`s and accommodation flag if read-aloud used.
+- [ ] ~20–30 curated passages vetted through QA Studio.
+
+---
+
+#### 6.7 Phase 4 — Parked / Separate Future RFCs
+**Status:** `[ ] Parked (Decision 4 & 8)`
+- [ ] Grades 1–2 early literacy (`PHON`, decoding) aligned with `SHOW_EARLY_GRADES`.
+- [ ] Guided Writing (LLM rubric) & Oral recording/STT — requires separate Law 25 privacy, consent, retention, and calibration RFC.
+- [ ] France / francophone Africa (`FRENCH_VARIANT='fr'`) — separate curriculum & grade-name upgrade.
+
+---
+
+#### 6.8 Build Log
+
+| Date | Phase | Branch / Commit | Summary | Status |
+|---|---|---|---|---|
+| 2026-12-12 | Audit | `github/master` (`f0ccb7e`, `f7f58a6`) | Initial critique (Gemini), code cross-check & §5 amendments (Claude), 8 owner decisions locked | Done |
+| 2026-12-12 | Plan | Working tree (`upgrades.md` §6) | Created file-by-file §6 Execution Plan & Live Build Tracker aligned with §5 | Done |
+| 2026-12-12 | Phase 0a | `french-phase-0a` (`..\sofyana-french`) | Implemented invisible guard rails (`0038_skilldomain_subject`, `SOFYANA_FRENCH`, always-on French gate, math-only isolation, quota exclusion, NFC French answers, `translate_label` bypass, `fr-CA` read-aloud, hint/template fixes) + 14 tests | Ready for review |
+

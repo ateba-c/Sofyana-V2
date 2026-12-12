@@ -4,7 +4,8 @@
         x-data x-show="'speechSynthesis' in window" x-cloak
         onclick="sayAloud(this)"
         data-say="{{ text|speech }}"
-        data-lang="{{ lang }}"
+        data-lang="{{ speech_lang|default:lang }}"
+        data-content-lang="{{ content_lang|default:'' }}"
         data-choices='{{ choices|speech_choices }}'
         class="read-aloud shrink-0 w-10 h-10 rounded-full bg-brand-light text-brand hover:bg-brand/20 border border-brand/20 flex items-center justify-center text-lg transition active:scale-95"
         title="{% if lang == 'fr' %}Écouter la question{% else %}Listen to the question{% endif %}"

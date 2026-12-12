@@ -62,7 +62,7 @@ class Command(BaseCommand):
     def handle(self, *args, **opts):
         if not llm.is_configured():
             raise CommandError('LLM_API_KEY / DEEPSEEK_API_KEY is not set')
-        qs = Skill.objects.select_related('domain').order_by('domain__order', 'order')
+        qs = Skill.objects.filter(domain__subject='math').select_related('domain').order_by('domain__order', 'order')
         if opts['slug']:
             qs = qs.filter(slug__in=opts['slug'])
         elif not opts['all']:

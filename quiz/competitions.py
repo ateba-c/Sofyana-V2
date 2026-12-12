@@ -46,10 +46,10 @@ def _rng(*parts):
 
 
 def grade_skills(grade):
-    """Practice skills of a grade (no word-problem mixes): [(slug, level_sequence)]."""
+    """Practice skills of a grade (maths only, no word-problem mixes): [(slug, level_sequence)]."""
     out = []
     for g in topic_groups():
-        if g.get('grade') != grade:
+        if g.get('grade') != grade or g.get('subject', 'math') != 'math':
             continue
         for t in g['topics']:
             slug = t['slug']
