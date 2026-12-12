@@ -16,10 +16,10 @@ from django.db.models import Count, Q
 from .models import QuizSet, Question, StudentSession, Student, ProblemInteraction, ParentProfile, ParentAssignment, ParentLinkRequest, AVATAR_SLUGS, AVATAR_EMOJIS
 from . import applications
 from .generators import GENERATORS, LEVEL_NAMES, generator_for
-from .taxonomy import topic_groups, topic_meta, skill_map, answer_type_for, available_grades, subject_of
+from .taxonomy import topic_groups, topic_meta, skill_map, answer_type_for, available_grades, subject_of, french_slugs
 from .answers import check_answer, infer_answer_type, input_spec
 from .diagnose import diagnose, prompt_numbers
-from .labels import resolve_lang, localize_problem
+from .labels import resolve_lang, resolve_subject, localize_problem
 from . import accounts, activity, competitions, facts, progress, recommend, throttle, widgets
 
 
@@ -242,10 +242,12 @@ def _topic_label(topic_slug, lang='en'):
     return meta['name_fr'] if lang == 'fr' else meta['name_en']
 
 
-def _topic_card_groups(student=None, grade_filter=None):
+def _topic_card_groups(student=None, grade_filter=None, subject_filter=None):
     ratings = (student.skill_ratings if student else {}) or {}
     groups = []
     for group in topic_groups():
+        if subject_filter and group.get('subject', 'math') != subject_filter:
+            continue
         # Apply grade filter: None/0 = all, N = only groups where grade == N
         if grade_filter and group.get('grade') != grade_filter:
             continue
@@ -338,21 +340,24 @@ def index(request):
 
     is_guest = not request.user.is_authenticated
     template = 'quiz/index_landing.html' if is_guest else 'quiz/index.html'
-    topic_groups_ = _topic_card_groups(student, grade_filter=grade_filter)
+    subject = resolve_subject(request)
+    topic_groups_ = _topic_card_groups(student, grade_filter=grade_filter, subject_filter=subject)
 
-    # slug -> {name_fr, name_en, icon, grade, accuracy…}: one lookup instead of template loops
-    lookup = {t['slug']: {**t, 'icon': g['icon'], 'grade': g.get('grade')}
+    # slug -> {name_fr, name_en, icon, grade, subject, accuracy…}: one lookup instead of template loops
+    lookup = {t['slug']: {**t, 'icon': g['icon'], 'grade': g.get('grade'), 'subject': g.get('subject', 'math')}
               for g in _topic_card_groups(student) for t in g['topics']}
+    subject_lookup = {s: info for s, info in lookup.items() if info.get('subject', 'math') == subject}
     for a in parent_assignments:
         a.topic_info = lookup.get(a.topic_slug)
     recent_cards = [lookup[s] for s in recent_topics if s in lookup]
-    recommended = recommend.recommendations(request.user, student, lookup) if student else []
+    recommended = recommend.recommendations(request.user, student, subject_lookup) if student else []
     for r in recommended:
         r['level_name'] = LEVEL_NAMES.get(r['level'], (r['level'], r['level']))[1 if lang == 'fr' else 0]
 
-    # Missions card: the child's grade (or the grade being browsed), once a mission of it is live
-    mission_grade = next((g for g in (student and student.grade, grade_filter)
-                          if g in applications.MISSION_GRADES and applications.live_missions(grade=g)), None)
+    # Missions card (maths only): the child's grade (or the grade being browsed), once a mission of it is live
+    mission_grade = (next((g for g in (student and student.grade, grade_filter)
+                           if g in applications.MISSION_GRADES and applications.live_missions(grade=g)), None)
+                     if subject == 'math' else None)
 
     # The home panel's tabs: homework, the whole catalogue of the chosen grade, recent skills.
     open_assignments = sum(1 for a in parent_assignments if not a.completed_at)
@@ -362,6 +367,7 @@ def index(request):
     return render(request, template, {
         'quizsets':           quizsets,
         'lang':               lang,
+        'subject':            subject,
         'topic_groups':       topic_groups_,
         'skill_count':        sum(len(g['topics']) for g in topic_groups_),
         'recent_count':       recent_count,
@@ -652,12 +658,17 @@ def practice_page(request, topic):
                 'icon':     icon,
             })
 
+    topic_subject = subject_of(topic)
+    from django.conf import settings as _dj
+    if getattr(_dj, 'FRENCH_ENABLED', False):
+        request.session['ui_subject'] = topic_subject
     return render(request, 'quiz/practice.html', {
         'topic':              topic,
         'level':              level,
         'lang':               lang,
+        'subject':            topic_subject,
         'topic_info':         topic_info,
-        'topic_groups':       _topic_card_groups(_student_of(request.user)),
+        'topic_groups':       _topic_card_groups(_student_of(request.user), subject_filter=topic_subject),
         'levels':             [(lv, LEVEL_NAMES[lv][0], LEVEL_NAMES[lv][1]) for lv in level_seq],
         'resolution_unlocked': resolution_unlocked,
         'locked_notice':      locked_notice,
@@ -1147,8 +1158,13 @@ def profile_view(request):
 @login_required
 def dashboard(request):
     from datetime import date, timedelta
+    from django.conf import settings as dj
 
     lang = resolve_lang(request)
+    french_on = bool(getattr(dj, 'FRENCH_ENABLED', False))
+    dash_subject = request.GET.get('subject', 'all')
+    if not french_on or dash_subject not in ('all', 'math', 'fr'):
+        dash_subject = 'all'
     tab = request.GET.get('tab', 'session')
     tabs = [
         ('session', 'My days', 'Mes journées'),
@@ -1158,6 +1174,12 @@ def dashboard(request):
         ('misconceptions', 'Mistakes', 'Erreurs'),
     ]
     interactions_qs = ProblemInteraction.objects.filter(user=request.user)
+    if dash_subject == 'fr':
+        interactions_qs = interactions_qs.filter(topic__in=french_slugs())
+    elif dash_subject == 'math':
+        fr_set = french_slugs()
+        if fr_set:
+            interactions_qs = interactions_qs.exclude(topic__in=fr_set)
     solved = interactions_qs.count()
     correct = interactions_qs.filter(is_correct=True).count()
     best_streak = 0
@@ -1169,12 +1191,15 @@ def dashboard(request):
         else:
             current_streak = 0
 
+    subtitle_fr = "Ton parcours d'apprentissage." if french_on else "Ton parcours d'apprentissage en maths."
+    subtitle_en = 'Your learning journey.' if french_on else 'Your maths learning journey.'
     ctx = {
         'lang': lang,
         'tab': tab,
         'tabs': tabs,
+        'dash_subject': dash_subject,
         'page_title': 'Progrès' if lang == 'fr' else 'Progress',
-        'page_subtitle': "Ton parcours d'apprentissage en maths." if lang == 'fr' else 'Your maths learning journey.',
+        'page_subtitle': subtitle_fr if lang == 'fr' else subtitle_en,
         'summary_cards': [
             {'label_en': 'Stars', 'label_fr': 'Étoiles', 'value': _student_of(request.user).total_stars, 'tone': 'amber', 'icon': '⭐'},
             {'label_en': 'Solved', 'label_fr': 'Réponses', 'value': solved, 'tone': 'indigo', 'icon': '🎯'},
@@ -1184,7 +1209,8 @@ def dashboard(request):
     }
 
     if tab == 'skills':
-        ctx['skills'] = progress.skill_summaries(request.user, lang, error_label=_error_label)
+        subj_arg = None if dash_subject == 'all' else dash_subject
+        ctx['skills'] = progress.skill_summaries(request.user, lang, error_label=_error_label, subject=subj_arg)
 
     elif tab == 'session':
         # the same view a parent gets for this child: this week, 7-day bars, then the journal
@@ -1590,11 +1616,18 @@ def legal_view(request):
 @login_required
 def parent_dashboard_view(request):
     from datetime import date, timedelta
+    from django.conf import settings as dj
     lang = resolve_lang(request)
     try:
         parent = request.user.parent_profile
     except Exception:
         return redirect('quiz:index')
+
+    french_on = bool(getattr(dj, 'FRENCH_ENABLED', False))
+    parent_subject = request.GET.get('subject', 'all')
+    if not french_on or parent_subject not in ('all', 'math', 'fr'):
+        parent_subject = 'all'
+    skill_subj_arg = None if parent_subject == 'all' else parent_subject
 
     children_data = []
     today = timezone.localdate()
@@ -1659,7 +1692,7 @@ def parent_dashboard_view(request):
             'topics_week':    topic_labels,
             'day_url_base':   f'/parent/child/{child_user.pk}/day/',
             'comparison':     comparison[:5],
-            'skills':         progress.skill_summaries(child_user, lang, error_label=_error_label, limit=6),
+            'skills':         progress.skill_summaries(child_user, lang, error_label=_error_label, limit=6, subject=skill_subj_arg),
             'all_time_total': interactions.count(),
             'topic_acc':      topic_acc,
         })
@@ -1694,7 +1727,8 @@ def parent_dashboard_view(request):
     # Per-child assignments, skill picker (child's grade first) and suggestions
     all_topics = [
         {'slug': t['slug'], 'name_en': t['name_en'], 'name_fr': t['name_fr'], 'icon': g['icon'],
-         'grade': g.get('grade'), 'group_en': g['name_en'], 'group_fr': g['name_fr']}
+         'grade': g.get('grade'), 'subject': g.get('subject', 'math'),
+         'group_en': g['name_en'], 'group_fr': g['name_fr']}
         for g in topic_groups() for t in g['topics']
     ]
     topic_by_slug = {t['slug']: t for t in all_topics}
@@ -1713,6 +1747,7 @@ def parent_dashboard_view(request):
 
     return render(request, 'quiz/parent_dashboard.html', {
         'lang':             lang,
+        'parent_subject':   parent_subject,
         'competition':      competitions.current(),
         'children_data':    children_data,
         'child_assignments': child_assignments,

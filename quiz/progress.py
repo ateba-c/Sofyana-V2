@@ -79,13 +79,16 @@ def _label(slug, lang):
     return (row['name_fr'] or row['name_en']) if lang == 'fr' else row['name_en']
 
 
-def skill_summaries(user, lang='fr', error_label=None, limit=None):
+def skill_summaries(user, lang='fr', error_label=None, limit=None, subject=None):
     """List of per-skill dicts, the ones that need help first."""
+    from .taxonomy import subject_of
     rows = (ProblemInteraction.objects.filter(user=user)
             .order_by('-created_at')
             .values_list('topic', 'is_correct', 'error_type', 'created_at'))
     by_topic = {}
     for topic, ok, err, at in rows.iterator():
+        if subject and subject_of(topic) != subject:
+            continue
         d = by_topic.setdefault(topic, {'answers': [], 'errors': [], 'last': at})
         if len(d['answers']) < 50:
             d['answers'].append(ok)
@@ -119,6 +122,7 @@ def skill_summaries(user, lang='fr', error_label=None, limit=None):
                 }
         out.append({
             'slug': slug,
+            'subject': subject_of(slug),
             'label': label,
             'icon': topic_meta().get(slug, {}).get('group_icon', '🧩'),
             'answers': n_all,

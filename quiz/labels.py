@@ -21,6 +21,29 @@ DEFAULT_LANG = 'fr'
 SESSION_KEY = 'ui_lang'
 LANGS = ('fr', 'en')
 
+DEFAULT_SUBJECT = 'math'
+SUBJECT_SESSION_KEY = 'ui_subject'
+SUBJECTS = ('math', 'fr')
+
+
+def resolve_subject(request):
+    """Sticky active subject ('math' | 'fr'). Always 'math' while SOFYANA_FRENCH is off."""
+    from django.conf import settings
+    if not getattr(settings, 'FRENCH_ENABLED', False):
+        return DEFAULT_SUBJECT
+    raw = request.POST.get('subject') if request.method == 'POST' else None
+    if raw is None:
+        raw = request.GET.get('subject')
+    if raw in SUBJECTS:
+        if hasattr(request, 'session') and request.session.get(SUBJECT_SESSION_KEY) != raw:
+            request.session[SUBJECT_SESSION_KEY] = raw
+        return raw
+    if hasattr(request, 'session'):
+        stored = request.session.get(SUBJECT_SESSION_KEY)
+        if stored in SUBJECTS:
+            return stored
+    return DEFAULT_SUBJECT
+
 
 def resolve_lang(request):
     """Sticky UI language: explicit param wins and is remembered; else session; else default."""

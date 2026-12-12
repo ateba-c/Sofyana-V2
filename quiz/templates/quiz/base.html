@@ -329,7 +329,14 @@
           }));
         },
         get results() { return this.groups.flatMap(g => g.skills); },
-        groupName(sk) { return lang === 'fr' ? sk.gen_fr : sk.gen; },
+        groupName(sk) {
+          const base = lang === 'fr' ? sk.gen_fr : sk.gen;
+          {% if french_enabled %}
+          return (sk.subject === 'fr' ? '📖 Français · ' : '📐 Maths · ') + base;
+          {% else %}
+          return base;
+          {% endif %}
+        },
         skillName(sk) { return sk[lang]; },
         navigate(slug) { window.location.href = '/practice/' + slug + '/?lang=' + lang; },
         onEnter() { if (this.results.length) this.navigate(this.results[0].slug); }

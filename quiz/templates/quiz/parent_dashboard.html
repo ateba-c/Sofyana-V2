@@ -21,7 +21,24 @@
           {% if lang == 'fr' %}Suivez la progression de vos enfants sur Sofyana.{% else %}Track your children's learning journey on Sofyana.{% endif %}
         </p>
       </div>
-      <div class="flex flex-wrap gap-3">
+      <div class="flex flex-wrap items-center gap-3">
+        {% if french_enabled %}
+        <div class="inline-flex rounded-full border border-brand-light bg-white p-0.5 shadow-card" role="group"
+             aria-label="{% if lang == 'fr' %}Filtrer par matière{% else %}Filter by subject{% endif %}">
+          <a href="?lang={{ lang }}&subject=all"
+             class="rounded-full px-3 py-2 text-xs font-black transition {% if parent_subject == 'all' %}bg-brand text-white shadow-sm{% else %}text-slate-600 hover:text-brand{% endif %}">
+            {% if lang == 'fr' %}Tout{% else %}All{% endif %}
+          </a>
+          <a href="?lang={{ lang }}&subject=math"
+             class="rounded-full px-3 py-2 text-xs font-black transition {% if parent_subject == 'math' %}bg-brand text-white shadow-sm{% else %}text-slate-600 hover:text-brand{% endif %}">
+            📐 {% if lang == 'fr' %}Maths{% else %}Math{% endif %}
+          </a>
+          <a href="?lang={{ lang }}&subject=fr"
+             class="rounded-full px-3 py-2 text-xs font-black transition {% if parent_subject == 'fr' %}bg-brand text-white shadow-sm{% else %}text-slate-600 hover:text-brand{% endif %}">
+            📖 Français
+          </a>
+        </div>
+        {% endif %}
         <span class="inline-flex items-center gap-2 rounded-full bg-teal-light px-4 py-2.5 text-sm font-black text-teal-dark">
           👨‍👩‍👧 {{ children_data|length }} {% if lang == 'fr' %}enfant{{ children_data|length|pluralize }}{% else %}child{{ children_data|length|pluralize:"ren" }}{% endif %}
         </span>
@@ -334,7 +351,7 @@
         {% endif %}
 
         <!-- Homework assignments -->
-        <div x-data="{ showAssign: {% if child.open_count == 0 %}true{% else %}false{% endif %}, selected: [], q: '',
+        <div x-data="{ showAssign: {% if child.open_count == 0 %}true{% else %}false{% endif %}, selected: [], q: '', subj: 'all',
                        toggle(slug) { this.selected.includes(slug) ? this.selected = this.selected.filter(x => x !== slug) : this.selected.push(slug) } }">
           <div class="flex items-center justify-between mb-3">
             <h3 class="text-xs font-extrabold uppercase tracking-[0.2em] text-[var(--text-soft)]">
@@ -369,7 +386,14 @@
               </div>
               {% endif %}
 
-              <div class="flex items-center gap-2 mb-2">
+              <div class="flex flex-wrap items-center gap-2 mb-2">
+                {% if french_enabled %}
+                <div class="inline-flex rounded-xl border border-brand-light bg-white p-0.5">
+                  <button type="button" @click="subj = 'all'" :class="subj === 'all' ? 'bg-brand text-white' : 'text-slate-600'" class="rounded-lg px-2.5 py-1.5 text-xs font-black transition">{% if lang == 'fr' %}Tout{% else %}All{% endif %}</button>
+                  <button type="button" @click="subj = 'math'" :class="subj === 'math' ? 'bg-brand text-white' : 'text-slate-600'" class="rounded-lg px-2.5 py-1.5 text-xs font-black transition">📐 {% if lang == 'fr' %}Maths{% else %}Math{% endif %}</button>
+                  <button type="button" @click="subj = 'fr'" :class="subj === 'fr' ? 'bg-brand text-white' : 'text-slate-600'" class="rounded-lg px-2.5 py-1.5 text-xs font-black transition">📖 Français</button>
+                </div>
+                {% endif %}
                 <input type="search" x-model="q" placeholder="{% if lang == 'fr' %}Filtrer les compétences…{% else %}Filter skills…{% endif %}"
                        class="flex-1 rounded-xl border border-brand-light bg-white px-3 py-2 text-sm font-bold text-ink focus:border-brand focus:outline-none">
                 <button type="button" @click="selected = []" x-show="selected.length" class="text-xs font-black text-coral">{% if lang == 'fr' %}Tout décocher{% else %}Clear{% endif %}</button>
@@ -377,7 +401,8 @@
 
               <div class="max-h-72 overflow-y-auto rounded-xl border border-brand-light bg-white divide-y divide-brand-light/40">
                 {% for group in child.assign_groups %}
-                <div x-data="{ open: {% if group.grade == child.grade or not child.grade and forloop.first %}true{% else %}false{% endif %} }">
+                <div x-show="subj === 'all' || subj === '{{ group.subject|default:'math' }}'"
+                     x-data="{ open: {% if group.grade == child.grade or not child.grade and forloop.first %}true{% else %}false{% endif %} }">
                   <button type="button" @click="open = !open" class="w-full flex items-center justify-between px-3 py-2 text-left {% if group.grade == child.grade %}bg-amber-light/40{% else %}bg-soft/60{% endif %}">
                     <span class="text-xs font-black text-ink">{{ group.icon }} {% if lang == 'fr' %}{{ group.name_fr }}{% else %}{{ group.name_en }}{% endif %}
                       {% if group.grade %}<span class="ml-1 rounded-full bg-amber-light px-2 py-0.5 text-[10px] text-amber-800">{% if lang == 'fr' %}{{ group.grade|ordinal_fr }} année{% else %}Grade {{ group.grade }}{% endif %}</span>{% else %}<span class="ml-1 rounded-full bg-soft px-2 py-0.5 text-[10px]">{% if lang == 'fr' %}toutes les années{% else %}all grades{% endif %}</span>{% endif %}

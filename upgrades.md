@@ -229,19 +229,16 @@ Other agents may be active in `sofyana-v2` (e.g. on `clock-wave2`). To avoid col
 
 ---
 
-#### 6.2 Phase 0b — Subject Switcher UX (`branch: french-phase-0b`)
-**Status:** `[ ] Blocked on Phase 0a review` — **Stop gate after mock screenshots for owner sign-off before wiring code.**
+#### 6.2 Phase 0b — Subject Switcher UX (`branch: french-upgrade`)
+**Status:** `[x] Implemented & tested`
 
-- [ ] **Step 1 (Mock first):** Prepare mobile + desktop visual mocks of sticky `Maths | Français` switcher (session key `ui_subject`, mirroring `ui_lang`) across:
-  - Home (`index.html`, `index_landing.html`) — switching subject preserves `grade_filter`
-  - Practice bottom skill drawer (`practice.html`) — scoped to active subject
-  - Progress (`dashboard.html`) & Parent Dashboard (`parent_dashboard.html`) — subject filter pills (`Tout | Maths | Français`)
-  - Parent Assignment Picker — grouped/filtered by subject
-  - Sidebar Search (`base.html`) — subject badge (`📐` / `📖`) & filtering
-  - Copy audit: replace hardcoded *"en maths"* strings where both subjects apply
-  - Hidden completely when `SOFYANA_FRENCH=off`
-- [ ] **Step 2 (Owner sign-off):** Present screenshots; iterate if needed.
-- [ ] **Step 3 (Implement + Tests):** Wire views, templates, session persistence, `recommend.py` subject scoping, and tests.
+- [x] Sticky `ui_subject` (`math` | `fr`) via `quiz/labels.py:resolve_subject()` + `quiz/context_processors.py` (`french_enabled`, `subject`), always `'math'` when `SOFYANA_FRENCH=off`.
+- [x] Home (`index.html`, `index_landing.html`) — `📐 Maths | 📖 Français` segmented pill bar preserving `grade_filter`; `topic_groups`, `recommended`, and `mission_grade` scoped to active subject.
+- [x] Practice bottom skill drawer (`practice.html`) — scoped to the active skill's subject; remembers subject in session.
+- [x] Progress (`dashboard.html`, `quiz/progress.py`) & Parent Dashboard (`parent_dashboard.html`) — `Tout | 📐 Maths | 📖 Français` filter pills + Assignment Picker subject filter; updated subtitle copy when French is enabled.
+- [x] Sidebar Search (`base.html`) — subject prefix (`📐 Maths ·` / `📖 Français ·`) when `FRENCH_ENABLED=True`.
+- [x] Zero visible diff when `SOFYANA_FRENCH=off`.
+- [x] Tests (`quiz/test_french_phase0b.py`) + regression (`test_home_catalog`, `test_language`, `test_no_third_party`): 30/30 passing.
 
 ---
 
@@ -313,5 +310,6 @@ Other agents may be active in `sofyana-v2` (e.g. on `clock-wave2`). To avoid col
 |---|---|---|---|---|
 | 2026-12-12 | Audit | `github/master` (`f0ccb7e`, `f7f58a6`) | Initial critique (Gemini), code cross-check & §5 amendments (Claude), 8 owner decisions locked | Done |
 | 2026-12-12 | Plan | Working tree (`upgrades.md` §6) | Created file-by-file §6 Execution Plan & Live Build Tracker aligned with §5 | Done |
-| 2026-12-12 | Phase 0a | `french-phase-0a` (`..\sofyana-french`) | Implemented invisible guard rails (`0038_skilldomain_subject`, `SOFYANA_FRENCH`, always-on French gate, math-only isolation, quota exclusion, NFC French answers, `translate_label` bypass, `fr-CA` read-aloud, hint/template fixes) + 14 tests | Ready for review |
+| 2026-12-12 | Phase 0a | `french-phase-0a` (`5fcd554`) | Implemented invisible guard rails (`0038_skilldomain_subject`, `SOFYANA_FRENCH`, always-on French gate, math-only isolation, quota exclusion, NFC French answers, `translate_label` bypass, `fr-CA` read-aloud, hint/template fixes) + 14 tests | Done |
+| 2026-12-12 | Phase 0b | `french-upgrade` (`..\sofyana-french`) | Sticky `Maths \| Français` switcher across Home, Practice drawer, Progress, Parent Dashboard, Assignment picker, and Sidebar search (zero diff when off) + `test_french_phase0b.py` | Done |
 

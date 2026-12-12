@@ -26,10 +26,18 @@
     </h1>
 
     <p class="mt-5 text-base font-bold leading-7 sm:text-lg lg:max-w-md" style="color:var(--text-soft)">
-      {% if lang == 'fr' %}
-        Les maths deviennent une aventure ! Des défis adaptés créés juste pour ton enfant, de la 1re à la 6e année.
+      {% if french_enabled %}
+        {% if lang == 'fr' %}
+          Les maths et le français deviennent une aventure ! Des défis adaptés créés juste pour ton enfant, de la 1re à la 6e année.
+        {% else %}
+          Math and French feel like a game! Adaptive challenges created just for your child, from Grade 1 to Grade 6.
+        {% endif %}
       {% else %}
-        Math feels like a game! Adaptive challenges created just for your child, from Grade 1 to Grade 6.
+        {% if lang == 'fr' %}
+          Les maths deviennent une aventure ! Des défis adaptés créés juste pour ton enfant, de la 1re à la 6e année.
+        {% else %}
+          Math feels like a game! Adaptive challenges created just for your child, from Grade 1 to Grade 6.
+        {% endif %}
       {% endif %}
     </p>
 

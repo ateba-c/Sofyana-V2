@@ -29,6 +29,11 @@ def taxonomy_context(request):
 
 
 def lang_context(request):
-    """Session-sticky UI language for templates whose view does not pass one."""
-    from .labels import resolve_lang
-    return {'lang': resolve_lang(request)}
+    """Session-sticky UI language & active subject for templates whose view does not pass them."""
+    from django.conf import settings
+    from .labels import resolve_lang, resolve_subject
+    return {
+        'lang': resolve_lang(request),
+        'subject': resolve_subject(request),
+        'french_enabled': bool(getattr(settings, 'FRENCH_ENABLED', False)),
+    }
