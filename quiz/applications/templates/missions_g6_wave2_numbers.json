@@ -4,77 +4,186 @@
     "kind": "mission",
     "title": "Canadiens crowds: compare, greatest, add place-value units",
     "schema": "compare",
-    "grades": [6],
+    "grades": [
+      6
+    ],
     "level": "easy",
     "theme": "hockey",
-    "skills": ["g6-compare", "g6-extreme", "g6-place-value-change"],
-    "people": ["p1"],
+    "skills": [
+      "g6-compare",
+      "g6-extreme",
+      "g6-place-value-change"
+    ],
+    "people": [
+      "p1"
+    ],
     "params": {
-      "a": [16000, 19999],
-      "b": [16000, 19999],
-      "c": [16000, 19999],
-      "th": [1, 3],
-      "hu": [1, 9]
+      "a": [
+        16000,
+        19999
+      ],
+      "b": [
+        16000,
+        19999
+      ],
+      "c": [
+        16000,
+        19999
+      ],
+      "th": [
+        1,
+        3
+      ],
+      "hu": [
+        1,
+        9
+      ]
     },
     "let": {
       "nxt": "a + th * 1000 + hu * 100"
     },
-    "require": ["a != b", "b != c", "a != c", "abs(a - b) <= 1500", "nxt <= 21105"],
-    "goal": {"fr": "Compare l’assistance aux matchs des Canadiens", "en": "Compare the crowds at the Canadiens games"},
+    "require": [
+      "a != b",
+      "b != c",
+      "a != c",
+      "abs(a - b) <= 1500",
+      "nxt <= 21105"
+    ],
+    "goal": {
+      "fr": "Compare l’assistance aux matchs des Canadiens",
+      "en": "Compare the crowds at the Canadiens games"
+    },
     "story": {
       "fr": "{p1} suit les matchs des Canadiens au Centre Bell. Mardi, {a} spectateurs ont assisté au match. Jeudi, il y en avait {b}, et samedi, {c}.",
       "en": "{p1} follows the Canadiens games at the Bell Centre. On Tuesday, {a} spectators attended the game. On Thursday, there were {b}, and on Saturday, {c}."
     },
     "looking_for": [
-      {"fr": "Quel match a attiré le plus de monde, et combien de spectateurs on attend au prochain match", "en": "Which game drew the biggest crowd, and how many spectators are expected at the next game", "correct": true},
-      {"fr": "Combien de buts les Canadiens ont marqués", "en": "How many goals the Canadiens scored"}
+      {
+        "fr": "Quel match a attiré le plus de monde, et combien de spectateurs on attend au prochain match",
+        "en": "Which game drew the biggest crowd, and how many spectators are expected at the next game",
+        "correct": true
+      },
+      {
+        "fr": "Combien de buts les Canadiens ont marqués",
+        "en": "How many goals the Canadiens scored"
+      }
     ],
     "checkpoints": [
       {
-        "id": "sign", "type": "choice", "skill": "g6-compare",
-        "ask": {"fr": "Quel symbole faut-il placer dans la case : {a} ▢ {b} ?", "en": "Which symbol goes in the box: {a} ▢ {b}?"},
+        "id": "sign",
+        "type": "choice",
+        "skill": "g6-compare",
+        "ask": {
+          "fr": "Quel symbole faut-il placer dans la case : {a} ▢ {b} ?",
+          "en": "Which symbol goes in the box: {a} ▢ {b}?"
+        },
         "options": [
-          {"fr": "<", "en": "<", "correct": "a < b",
-           "why_fr": "Compare les chiffres un à un, en partant de la gauche : le premier chiffre différent décide.",
-           "why_en": "Compare the digits one by one from the left: the first digit that differs decides."},
-          {"fr": ">", "en": ">", "correct": "a > b",
-           "why_fr": "Compare les chiffres un à un, en partant de la gauche : le premier chiffre différent décide.",
-           "why_en": "Compare the digits one by one from the left: the first digit that differs decides."},
-          {"fr": "=", "en": "=", "correct": "a == b",
-           "why_fr": "Les deux nombres n’ont pas les mêmes chiffres : ils ne sont pas égaux.",
-           "why_en": "The two numbers do not have the same digits: they are not equal."}
+          {
+            "fr": "<",
+            "en": "<",
+            "correct": "a < b",
+            "why_fr": "Compare les chiffres un à un, en partant de la gauche : le premier chiffre différent décide.",
+            "why_en": "Compare the digits one by one from the left: the first digit that differs decides."
+          },
+          {
+            "fr": ">",
+            "en": ">",
+            "correct": "a > b",
+            "why_fr": "Compare les chiffres un à un, en partant de la gauche : le premier chiffre différent décide.",
+            "why_en": "Compare the digits one by one from the left: the first digit that differs decides."
+          },
+          {
+            "fr": "=",
+            "en": "=",
+            "correct": "a == b",
+            "why_fr": "Les deux nombres n’ont pas les mêmes chiffres : ils ne sont pas égaux.",
+            "why_en": "The two numbers do not have the same digits: they are not equal."
+          }
         ],
-        "hint": {"fr": "En lisant de gauche à droite, quel est le premier chiffre qui n’est pas le même ?", "en": "Reading from left to right, which is the first digit that is not the same?"},
-        "explain": {"fr": "On compare {a} et {b} chiffre par chiffre à partir de la gauche ; le symbole ouvert est du côté du plus grand nombre.", "en": "Compare {a} and {b} digit by digit from the left; the open side of the symbol faces the greater number."}
+        "hint": {
+          "fr": "En lisant de gauche à droite, quel est le premier chiffre qui n’est pas le même ?",
+          "en": "Reading from left to right, which is the first digit that is not the same?"
+        },
+        "explain": {
+          "fr": "On compare {a} et {b} chiffre par chiffre à partir de la gauche ; le symbole ouvert est du côté du plus grand nombre.",
+          "en": "Compare {a} and {b} digit by digit from the left; the open side of the symbol faces the greater number."
+        }
       },
       {
-        "id": "most", "type": "choice", "skill": "g6-extreme",
-        "ask": {"fr": "Quel jour le match a-t-il attiré le plus de spectateurs ?", "en": "On which day did the game draw the most spectators?"},
+        "id": "most",
+        "type": "choice",
+        "skill": "g6-extreme",
+        "ask": {
+          "fr": "Quel jour le match a-t-il attiré le plus de spectateurs ?",
+          "en": "On which day did the game draw the most spectators?"
+        },
         "options": [
-          {"fr": "Mardi", "en": "Tuesday", "correct": "a > b and a > c"},
-          {"fr": "Jeudi", "en": "Thursday", "correct": "b > a and b > c"},
-          {"fr": "Samedi", "en": "Saturday", "correct": "c > a and c > b"}
+          {
+            "fr": "Mardi",
+            "en": "Tuesday",
+            "correct": "a > b and a > c"
+          },
+          {
+            "fr": "Jeudi",
+            "en": "Thursday",
+            "correct": "b > a and b > c"
+          },
+          {
+            "fr": "Samedi",
+            "en": "Saturday",
+            "correct": "c > a and c > b"
+          }
         ],
-        "hint": {"fr": "Lequel des trois nombres a le plus de milliers, puis le plus de centaines ?", "en": "Which of the three numbers has the most thousands, then the most hundreds?"},
-        "explain": {"fr": "On compare {a}, {b} et {c} : le plus grand nombre correspond au match le plus populaire.", "en": "Compare {a}, {b} and {c}: the greatest number is the most popular game."}
+        "hint": {
+          "fr": "Lequel des trois nombres a le plus de milliers, puis le plus de centaines ?",
+          "en": "Which of the three numbers has the most thousands, then the most hundreds?"
+        },
+        "explain": {
+          "fr": "On compare {a}, {b} et {c} : le plus grand nombre correspond au match le plus populaire.",
+          "en": "Compare {a}, {b} and {c}: the greatest number is the most popular game."
+        }
       },
       {
-        "id": "next", "type": "number", "skill": "g6-place-value-change",
-        "ask": {"fr": "Pour le prochain match, on attend {th} {th|unité de mille|unités de mille} et {hu} {hu|centaine|centaines} de spectateurs de plus que mardi. Combien de spectateurs attend-on ?", "en": "For the next game, {th} {th|thousand|thousands} and {hu} {hu|hundred|hundreds} more spectators than on Tuesday are expected. How many spectators are expected?"},
-        "value": "nxt", "answer_type": "integer",
-        "unit": {"fr": "spectateurs", "en": "spectators"},
-        "hint": {"fr": "Quel chiffre de {a} augmente de {th}, et lequel augmente de {hu} ?", "en": "Which digit of {a} goes up by {th}, and which one goes up by {hu}?"},
-        "explain": {"fr": "{a} + {th} × 1000 + {hu} × 100 = {nxt}", "en": "{a} + {th} × 1000 + {hu} × 100 = {nxt}"},
+        "id": "next",
+        "type": "number",
+        "skill": "g6-place-value-change",
+        "ask": {
+          "fr": "Pour le prochain match, on attend {th} {th|unité de mille|unités de mille} et {hu} {hu|centaine|centaines} de spectateurs de plus que mardi. Combien de spectateurs attend-on ?",
+          "en": "For the next game, {th} thousand {hu} hundred more spectators than on Tuesday are expected. How many spectators are expected?"
+        },
+        "value": "nxt",
+        "answer_type": "integer",
+        "unit": {
+          "fr": "spectateurs",
+          "en": "spectators"
+        },
+        "hint": {
+          "fr": "Quel chiffre de {a} augmente de {th}, et lequel augmente de {hu} ?",
+          "en": "Which digit of {a} goes up by {th}, and which one goes up by {hu}?"
+        },
+        "explain": {
+          "fr": "{a} + {th} × 1000 + {hu} × 100 = {nxt}",
+          "en": "{a} + {th} × 1000 + {hu} × 100 = {nxt}"
+        },
         "mistakes": [
-          {"value": "a + th + hu", "error_type": "added_as_units",
-           "fr": "Tu as ajouté {th} et {hu} aux unités. Ce sont des unités de mille et des centaines : ajoute {th} × 1000 et {hu} × 100.",
-           "en": "You added {th} and {hu} to the ones. They are thousands and hundreds: add {th} × 1000 and {hu} × 100."},
-          {"value": "a + th * 100 + hu * 10", "error_type": "wrong_place",
-           "fr": "Attention à la position : les unités de mille valent 1000 et les centaines valent 100.",
-           "en": "Watch the place: a thousand is worth 1000 and a hundred is worth 100."},
-          {"value": "a + th * 1000", "error_type": "forgot_part",
-           "fr": "Tu as oublié d’ajouter les {hu} {hu|centaine|centaines}.",
-           "en": "You forgot to add the {hu} {hu|hundred|hundreds}."}
+          {
+            "value": "a + th + hu",
+            "error_type": "added_as_units",
+            "fr": "Tu as ajouté {th} et {hu} aux unités. Ce sont des unités de mille et des centaines : ajoute {th} × 1000 et {hu} × 100.",
+            "en": "You added {th} and {hu} to the ones. They are thousands and hundreds: add {th} × 1000 and {hu} × 100."
+          },
+          {
+            "value": "a + th * 100 + hu * 10",
+            "error_type": "wrong_place",
+            "fr": "Attention à la position : les unités de mille valent 1000 et les centaines valent 100.",
+            "en": "Watch the place: a thousand is worth 1000 and a hundred is worth 100."
+          },
+          {
+            "value": "a + th * 1000",
+            "error_type": "forgot_part",
+            "fr": "Tu as oublié d’ajouter les {hu} {hu|centaine|centaines}.",
+            "en": "You forgot to add the {hu} {hu|hundred|hundreds}."
+          }
         ]
       }
     ]
@@ -84,77 +193,192 @@
     "kind": "mission",
     "title": "Music festival visitors: millions in digits, order, next year’s target",
     "schema": "compare",
-    "grades": [6],
+    "grades": [
+      6
+    ],
     "level": "medium",
     "theme": "festival",
-    "skills": ["g6-write-large-number", "g6-order", "g6-place-value-change"],
-    "people": ["p1"],
+    "skills": [
+      "g6-write-large-number",
+      "g6-order",
+      "g6-place-value-change"
+    ],
+    "people": [
+      "p1"
+    ],
     "params": {
-      "m": {"decimal": [1.1, 1.4], "step": "0.1"},
-      "y2": {"int": [1100000, 1450000], "step": 500},
-      "y3": {"int": [1100000, 1450000], "step": 500},
-      "k": [2, 6]
+      "m": {
+        "decimal": [
+          1.1,
+          1.4
+        ],
+        "step": "0.1"
+      },
+      "y2": {
+        "int": [
+          1100000,
+          1450000
+        ],
+        "step": 500
+      },
+      "y3": {
+        "int": [
+          1100000,
+          1450000
+        ],
+        "step": 500
+      },
+      "k": [
+        2,
+        6
+      ]
     },
     "let": {
       "y1": "m * 1000000",
       "big": "max(y1, max(y2, y3))",
       "nxt": "big + k * 10000"
     },
-    "require": ["y1 != y2", "y1 != y3", "y2 != y3", "y2 % 100000 != 0", "y3 % 100000 != 0", "abs(y2 - y1) <= 150000", "abs(y3 - y1) <= 150000"],
-    "goal": {"fr": "Aide les organisateurs du festival à fixer leur objectif", "en": "Help the festival organizers set their target"},
+    "require": [
+      "y1 != y2",
+      "y1 != y3",
+      "y2 != y3",
+      "y2 % 100000 != 0",
+      "y3 % 100000 != 0",
+      "abs(y2 - y1) <= 150000",
+      "abs(y3 - y1) <= 150000"
+    ],
+    "goal": {
+      "fr": "Aide les organisateurs du festival à fixer leur objectif",
+      "en": "Help the festival organizers set their target"
+    },
     "story": {
       "fr": "{p1} lit un article sur un grand festival de musique de Québec. Il y a deux ans, le festival a accueilli {m:d1} million de visiteurs. L’an dernier, il en a accueilli {y2} et cette année, {y3}.",
       "en": "{p1} is reading an article about a big music festival in Québec City. Two years ago, the festival welcomed {m:d1} million visitors. Last year, it welcomed {y2} and this year, {y3}."
     },
     "looking_for": [
-      {"fr": "Combien de visiteurs les organisateurs visent pour l’an prochain", "en": "How many visitors the organizers are aiming for next year", "correct": true},
-      {"fr": "Combien coûte un billet du festival", "en": "How much a festival ticket costs"}
+      {
+        "fr": "Combien de visiteurs les organisateurs visent pour l’an prochain",
+        "en": "How many visitors the organizers are aiming for next year",
+        "correct": true
+      },
+      {
+        "fr": "Combien coûte un billet du festival",
+        "en": "How much a festival ticket costs"
+      }
     ],
     "checkpoints": [
       {
-        "id": "digits", "type": "number", "skill": "g6-write-large-number",
-        "ask": {"fr": "Comment écrit-on en chiffres le nombre de visiteurs d’il y a deux ans ?", "en": "How do you write the number of visitors from two years ago in digits?"},
-        "value": "y1", "answer_type": "integer",
-        "unit": {"fr": "visiteurs", "en": "visitors"},
-        "hint": {"fr": "Combien vaut un million en chiffres, et combien vaut un dixième de million ?", "en": "How do you write one million in digits, and what is one tenth of a million?"},
-        "explain": {"fr": "{m:d1} million = {m:d1} × 1 000 000 = {y1}", "en": "{m:d1} million = {m:d1} × 1 000 000 = {y1}"},
+        "id": "digits",
+        "type": "number",
+        "skill": "g6-write-large-number",
+        "ask": {
+          "fr": "Comment écrit-on en chiffres le nombre de visiteurs d’il y a deux ans ?",
+          "en": "How do you write the number of visitors from two years ago in digits?"
+        },
+        "value": "y1",
+        "answer_type": "integer",
+        "unit": {
+          "fr": "visiteurs",
+          "en": "visitors"
+        },
+        "hint": {
+          "fr": "Combien vaut un million en chiffres, et combien vaut un dixième de million ?",
+          "en": "How do you write one million in digits, and what is one tenth of a million?"
+        },
+        "explain": {
+          "fr": "{m:d1} million = {m:d1} × 1 000 000 = {y1}",
+          "en": "{m:d1} million = {m:d1} × 1 000 000 = {y1}"
+        },
         "mistakes": [
-          {"value": "m * 100000", "error_type": "missing_zero",
-           "fr": "Il manque un zéro : un million s’écrit avec six zéros (1 000 000).",
-           "en": "A zero is missing: one million is written with six zeros (1 000 000)."},
-          {"value": "m * 1000", "error_type": "thousand_not_million",
-           "fr": "Ça, ce serait {m:d1} mille. Ici, c’est {m:d1} million : multiplie par 1 000 000.",
-           "en": "That would be {m:d1} thousand. Here it is {m:d1} million: multiply by 1 000 000."}
+          {
+            "value": "m * 100000",
+            "error_type": "missing_zero",
+            "fr": "Il manque un zéro : un million s’écrit avec six zéros (1 000 000).",
+            "en": "A zero is missing: one million is written with six zeros (1 000 000)."
+          },
+          {
+            "value": "m * 1000",
+            "error_type": "thousand_not_million",
+            "fr": "Ça, ce serait {m:d1} mille. Ici, c’est {m:d1} million : multiplie par 1 000 000.",
+            "en": "That would be {m:d1} thousand. Here it is {m:d1} million: multiply by 1 000 000."
+          }
         ]
       },
       {
-        "id": "middle", "type": "choice", "skill": "g6-order",
-        "ask": {"fr": "Si on range les nombres de visiteurs des trois années en ordre croissant, quelle année se trouve au milieu ?", "en": "If you put the numbers of visitors of the three years in increasing order, which year is in the middle?"},
+        "id": "middle",
+        "type": "choice",
+        "skill": "g6-order",
+        "ask": {
+          "fr": "Si on range les nombres de visiteurs des trois années en ordre croissant, quelle année se trouve au milieu ?",
+          "en": "If you put the numbers of visitors of the three years in increasing order, which year is in the middle?"
+        },
         "options": [
-          {"fr": "Il y a deux ans", "en": "Two years ago", "correct": "(y2 < y1 and y1 < y3) or (y3 < y1 and y1 < y2)"},
-          {"fr": "L’an dernier", "en": "Last year", "correct": "(y1 < y2 and y2 < y3) or (y3 < y2 and y2 < y1)"},
-          {"fr": "Cette année", "en": "This year", "correct": "(y1 < y3 and y3 < y2) or (y2 < y3 and y3 < y1)"}
+          {
+            "fr": "Il y a deux ans",
+            "en": "Two years ago",
+            "correct": "(y2 < y1 and y1 < y3) or (y3 < y1 and y1 < y2)"
+          },
+          {
+            "fr": "L’an dernier",
+            "en": "Last year",
+            "correct": "(y1 < y2 and y2 < y3) or (y3 < y2 and y2 < y1)"
+          },
+          {
+            "fr": "Cette année",
+            "en": "This year",
+            "correct": "(y1 < y3 and y3 < y2) or (y2 < y3 and y3 < y1)"
+          }
         ],
-        "hint": {"fr": "Quel nombre n’est ni le plus petit ni le plus grand des trois ?", "en": "Which number is neither the smallest nor the greatest of the three?"},
-        "explain": {"fr": "On compare {y1}, {y2} et {y3} à partir des centaines de mille, puis des dizaines de mille : celui du milieu n’est ni le plus petit ni le plus grand.", "en": "Compare {y1}, {y2} and {y3} starting with the hundred thousands, then the ten thousands: the middle one is neither the smallest nor the greatest."}
+        "hint": {
+          "fr": "Quel nombre n’est ni le plus petit ni le plus grand des trois ?",
+          "en": "Which number is neither the smallest nor the greatest of the three?"
+        },
+        "explain": {
+          "fr": "On compare {y1}, {y2} et {y3} à partir des centaines de mille, puis des dizaines de mille : celui du milieu n’est ni le plus petit ni le plus grand.",
+          "en": "Compare {y1}, {y2} and {y3} starting with the hundred thousands, then the ten thousands: the middle one is neither the smallest nor the greatest."
+        }
       },
       {
-        "id": "target", "type": "number", "skill": "g6-place-value-change",
-        "ask": {"fr": "Pour l’an prochain, les organisateurs visent {k} dizaines de mille de visiteurs de plus que la meilleure des trois années. Combien de visiteurs visent-ils ?", "en": "For next year, the organizers are aiming for {k} ten thousands more visitors than the best of the three years. How many visitors are they aiming for?"},
-        "value": "nxt", "answer_type": "integer",
-        "unit": {"fr": "visiteurs", "en": "visitors"},
-        "hint": {"fr": "Quelle année a eu le plus de visiteurs, et quel chiffre augmente quand on ajoute des dizaines de mille ?", "en": "Which year had the most visitors, and which digit goes up when you add ten thousands?"},
-        "explain": {"fr": "La meilleure année : {big} visiteurs. {big} + {k} × 10 000 = {nxt}", "en": "The best year: {big} visitors. {big} + {k} × 10 000 = {nxt}"},
+        "id": "target",
+        "type": "number",
+        "skill": "g6-place-value-change",
+        "ask": {
+          "fr": "Pour l’an prochain, les organisateurs visent {k} dizaines de mille de visiteurs de plus que la meilleure des trois années. Combien de visiteurs visent-ils ?",
+          "en": "For next year, the organizers are aiming for {k} more groups of ten thousand visitors than the best of the three years. How many visitors are they aiming for?"
+        },
+        "value": "nxt",
+        "answer_type": "integer",
+        "unit": {
+          "fr": "visiteurs",
+          "en": "visitors"
+        },
+        "hint": {
+          "fr": "Quelle année a eu le plus de visiteurs, et quel chiffre augmente quand on ajoute des dizaines de mille ?",
+          "en": "Which year had the most visitors, and which digit goes up when you add groups of ten thousand?"
+        },
+        "explain": {
+          "fr": "La meilleure année : {big} visiteurs. {big} + {k} × 10 000 = {nxt}",
+          "en": "The best year: {big} visitors. {big} + {k} × 10 000 = {nxt}"
+        },
         "mistakes": [
-          {"value": "big + k * 1000", "error_type": "wrong_place",
-           "fr": "Tu as ajouté des unités de mille. Une dizaine de mille, c’est 10 000.",
-           "en": "You added thousands. A ten thousand is 10 000."},
-          {"value": "big + k * 100000", "error_type": "wrong_place",
-           "fr": "Tu as ajouté des centaines de mille. Une dizaine de mille, c’est 10 000.",
-           "en": "You added hundred thousands. A ten thousand is 10 000."},
-          {"value": "y3 + k * 10000", "error_type": "wrong_start",
-           "fr": "Tu as pris le nombre de cette année. Il faut partir de la meilleure des trois années ({big} visiteurs).",
-           "en": "You used this year’s number. Start from the best of the three years ({big} visitors)."}
+          {
+            "value": "big + k * 1000",
+            "error_type": "wrong_place",
+            "fr": "Tu as ajouté des unités de mille. Une dizaine de mille, c’est 10 000.",
+            "en": "You added thousands. A ten thousand is 10 000."
+          },
+          {
+            "value": "big + k * 100000",
+            "error_type": "wrong_place",
+            "fr": "Tu as ajouté des centaines de mille. Une dizaine de mille, c’est 10 000.",
+            "en": "You added hundred thousands. A ten thousand is 10 000."
+          },
+          {
+            "value": "y3 + k * 10000",
+            "error_type": "wrong_start",
+            "fr": "Tu as pris le nombre de cette année. Il faut partir de la meilleure des trois années ({big} visiteurs).",
+            "en": "You used this year’s number. Start from the best of the three years ({big} visitors)."
+          }
         ]
       }
     ]
@@ -164,82 +388,214 @@
     "kind": "mission",
     "title": "Sports store sale: percent off, sale price, enough money",
     "schema": "percent-of",
-    "grades": [6],
+    "grades": [
+      6
+    ],
     "level": "easy",
     "theme": "shopping",
-    "skills": ["g6-percent", "g6-money-compare"],
-    "people": ["p1"],
+    "skills": [
+      "g6-percent",
+      "g6-money-compare"
+    ],
+    "people": [
+      "p1"
+    ],
     "pick": {
       "item": [
-        {"fr": {"a": "un casque de hockey", "le": "le casque"}, "en": {"a": "a hockey helmet", "the": "the helmet"}},
-        {"fr": {"a": "une paire de patins", "le": "la paire de patins"}, "en": {"a": "a pair of skates", "the": "the pair of skates"}},
-        {"fr": {"a": "un sac de hockey", "le": "le sac"}, "en": {"a": "a hockey bag", "the": "the bag"}},
-        {"fr": {"a": "une raquette de badminton", "le": "la raquette"}, "en": {"a": "a badminton racket", "the": "the racket"}}
+        {
+          "fr": {
+            "a": "un casque de hockey",
+            "le": "le casque"
+          },
+          "en": {
+            "a": "a hockey helmet",
+            "the": "the helmet"
+          }
+        },
+        {
+          "fr": {
+            "a": "une paire de patins",
+            "le": "la paire de patins"
+          },
+          "en": {
+            "a": "a pair of skates",
+            "the": "the pair of skates"
+          }
+        },
+        {
+          "fr": {
+            "a": "un sac de hockey",
+            "le": "le sac"
+          },
+          "en": {
+            "a": "a hockey bag",
+            "the": "the bag"
+          }
+        },
+        {
+          "fr": {
+            "a": "une raquette de badminton",
+            "le": "la raquette"
+          },
+          "en": {
+            "a": "a badminton racket",
+            "the": "the racket"
+          }
+        }
       ]
     },
     "params": {
-      "P": {"money": [60, 180], "step": 5},
-      "pct": {"from": [10, 15, 20, 25, 30, 40]},
-      "B": {"money": [40, 170], "step": 5}
+      "P": {
+        "money": [
+          60,
+          180
+        ],
+        "step": 5
+      },
+      "pct": {
+        "from": [
+          10,
+          15,
+          20,
+          25,
+          30,
+          40
+        ]
+      },
+      "B": {
+        "money": [
+          40,
+          170
+        ],
+        "step": 5
+      }
     },
     "let": {
       "off": "P * pct / 100",
       "sale": "P - off"
     },
-    "require": ["B < P", "abs(B - sale) >= 3"],
-    "goal": {"fr": "Découvre si {p1} peut s’offrir l’article en solde", "en": "Find out whether {p1} can afford the item on sale"},
+    "require": [
+      "B < P",
+      "abs(B - sale) >= 3"
+    ],
+    "goal": {
+      "fr": "Découvre si {p1} peut s’offrir l’article en solde",
+      "en": "Find out whether {p1} can afford the item on sale"
+    },
     "story": {
       "fr": "Au magasin de sport, {item.a} coûte habituellement {P:$}. Cette semaine, tout le magasin est à {pct} % de rabais. {p1} a économisé {B:$}.",
       "en": "At the sports store, {item.a} usually costs {P:$}. This week, everything in the store is {pct}% off. {p1} has saved {B:$}."
     },
     "looking_for": [
-      {"fr": "Si l’argent de {p1} suffit pour payer l’article en solde", "en": "Whether {p1}’s money is enough to pay for the item on sale", "correct": true},
-      {"fr": "Combien d’articles le magasin a vendus", "en": "How many items the store sold"}
+      {
+        "fr": "Si l’argent de {p1} suffit pour payer l’article en solde",
+        "en": "Whether {p1}’s money is enough to pay for the item on sale",
+        "correct": true
+      },
+      {
+        "fr": "Combien d’articles le magasin a vendus",
+        "en": "How many items the store sold"
+      }
     ],
     "checkpoints": [
       {
-        "id": "off", "type": "number", "skill": "g6-percent",
-        "ask": {"fr": "De combien d’argent le prix baisse-t-il ?", "en": "By how much money does the price go down?"},
-        "value": "off", "answer_type": "money",
-        "hint": {"fr": "Combien vaut {pct} % de {P:$} ?", "en": "What is {pct}% of {P:$}?"},
-        "explain": {"fr": "{pct} % de {P:$} = {P:$} × {pct} ÷ 100 = {off:$}", "en": "{pct}% of {P:$} = {P:$} × {pct} ÷ 100 = {off:$}"},
+        "id": "off",
+        "type": "number",
+        "skill": "g6-percent",
+        "ask": {
+          "fr": "De combien d’argent le prix baisse-t-il ?",
+          "en": "By how much money does the price go down?"
+        },
+        "value": "off",
+        "answer_type": "money",
+        "hint": {
+          "fr": "Combien vaut {pct} % de {P:$} ?",
+          "en": "What is {pct}% of {P:$}?"
+        },
+        "explain": {
+          "fr": "{pct} % de {P:$} = {P:$} × {pct} ÷ 100 = {off:$}",
+          "en": "{pct}% of {P:$} = {P:$} × {pct} ÷ 100 = {off:$}"
+        },
         "mistakes": [
-          {"value": "pct", "error_type": "percent_as_dollars",
-           "fr": "Le rabais n’est pas de {pct} $ : c’est {pct} % du prix, donc {P:$} × {pct} ÷ 100.",
-           "en": "The discount is not ${pct}: it is {pct}% of the price, so {P:$} × {pct} ÷ 100."},
-          {"value": "sale", "error_type": "too_far",
-           "fr": "Ça, c’est le prix en solde. On demande d’abord de combien le prix baisse.",
-           "en": "That is the sale price. First the question asks by how much the price goes down."}
+          {
+            "value": "pct",
+            "error_type": "percent_as_dollars",
+            "fr": "Le rabais n’est pas de {pct} $ : c’est {pct} % du prix, donc {P:$} × {pct} ÷ 100.",
+            "en": "The discount is not ${pct}: it is {pct}% of the price, so {P:$} × {pct} ÷ 100."
+          },
+          {
+            "value": "sale",
+            "error_type": "too_far",
+            "fr": "Ça, c’est le prix en solde. On demande d’abord de combien le prix baisse.",
+            "en": "That is the sale price. First the question asks by how much the price goes down."
+          }
         ]
       },
       {
-        "id": "sale", "type": "number", "skill": "g6-percent",
-        "ask": {"fr": "Quel est le prix en solde ?", "en": "What is the sale price?"},
-        "value": "sale", "answer_type": "money",
-        "hint": {"fr": "Si on enlève le rabais au prix habituel, combien reste-t-il ?", "en": "If you take the discount off the usual price, how much is left?"},
-        "explain": {"fr": "{P:$} − {off:$} = {sale:$}", "en": "{P:$} − {off:$} = {sale:$}"},
+        "id": "sale",
+        "type": "number",
+        "skill": "g6-percent",
+        "ask": {
+          "fr": "Quel est le prix en solde ?",
+          "en": "What is the sale price?"
+        },
+        "value": "sale",
+        "answer_type": "money",
+        "hint": {
+          "fr": "Si on enlève le rabais au prix habituel, combien reste-t-il ?",
+          "en": "If you take the discount off the usual price, how much is left?"
+        },
+        "explain": {
+          "fr": "{P:$} − {off:$} = {sale:$}",
+          "en": "{P:$} − {off:$} = {sale:$}"
+        },
         "mistakes": [
-          {"value": "P - pct", "error_type": "percent_subtracted",
-           "fr": "Tu as enlevé {pct} $. Il faut enlever le rabais en dollars : {off:$}.",
-           "en": "You took off ${pct}. Take off the discount in dollars: {off:$}."},
-          {"value": "P + off", "error_type": "added_discount",
-           "fr": "Un rabais fait baisser le prix : il faut soustraire {off:$}.",
-           "en": "A discount lowers the price: subtract {off:$}."}
+          {
+            "value": "P - pct",
+            "error_type": "percent_subtracted",
+            "fr": "Tu as enlevé {pct} $. Il faut enlever le rabais en dollars : {off:$}.",
+            "en": "You took off ${pct}. Take off the discount in dollars: {off:$}."
+          },
+          {
+            "value": "P + off",
+            "error_type": "added_discount",
+            "fr": "Un rabais fait baisser le prix : il faut soustraire {off:$}.",
+            "en": "A discount lowers the price: subtract {off:$}."
+          }
         ]
       },
       {
-        "id": "enough", "type": "choice", "skill": "g6-money-compare",
-        "ask": {"fr": "{p1} a-t-{p1.il} assez d’argent pour acheter {item.le} en solde ?", "en": "Does {p1} have enough money to buy {item.the} on sale?"},
+        "id": "enough",
+        "type": "choice",
+        "skill": "g6-money-compare",
+        "ask": {
+          "fr": "{p1} a-t-{p1.il} assez d’argent pour acheter {item.le} en solde ?",
+          "en": "Does {p1} have enough money to buy {item.the} on sale?"
+        },
         "options": [
-          {"fr": "Oui", "en": "Yes", "correct": "B >= sale",
-           "why_fr": "Compare l’argent de {p1} avec le prix en solde : lequel est le plus grand ?",
-           "why_en": "Compare {p1}’s money with the sale price: which one is greater?"},
-          {"fr": "Non", "en": "No", "correct": "B < sale",
-           "why_fr": "Compare l’argent de {p1} avec le prix en solde : lequel est le plus grand ?",
-           "why_en": "Compare {p1}’s money with the sale price: which one is greater?"}
+          {
+            "fr": "Oui",
+            "en": "Yes",
+            "correct": "B >= sale",
+            "why_fr": "Compare l’argent de {p1} avec le prix en solde : lequel est le plus grand ?",
+            "why_en": "Compare {p1}’s money with the sale price: which one is greater?"
+          },
+          {
+            "fr": "Non",
+            "en": "No",
+            "correct": "B < sale",
+            "why_fr": "Compare l’argent de {p1} avec le prix en solde : lequel est le plus grand ?",
+            "why_en": "Compare {p1}’s money with the sale price: which one is greater?"
+          }
         ],
-        "hint": {"fr": "Lequel est le plus grand : l’argent de {p1} ou le prix en solde ?", "en": "Which is greater: {p1}’s money or the sale price?"},
-        "explain": {"fr": "On compare {B:$} et {sale:$}.", "en": "Compare {B:$} and {sale:$}."}
+        "hint": {
+          "fr": "Lequel est le plus grand : l’argent de {p1} ou le prix en solde ?",
+          "en": "Which is greater: {p1}’s money or the sale price?"
+        },
+        "explain": {
+          "fr": "On compare {B:$} et {sale:$}.",
+          "en": "Compare {B:$} and {sale:$}."
+        }
       }
     ]
   },
@@ -248,25 +604,103 @@
     "kind": "mission",
     "title": "Two stores: fraction off vs percent off, choose the cheaper",
     "schema": "percent-of",
-    "grades": [6],
+    "grades": [
+      6
+    ],
     "level": "medium",
     "theme": "shopping",
-    "skills": ["g6-choose-notation", "g6-percent", "g6-money-compare"],
-    "people": ["p1"],
+    "skills": [
+      "g6-choose-notation",
+      "g6-percent",
+      "g6-money-compare"
+    ],
+    "people": [
+      "p1"
+    ],
     "pick": {
       "item": [
-        {"fr": {"a": "un vélo", "le": "le vélo", "il": "il"}, "en": {"a": "a bike", "the": "the bike"}},
-        {"fr": {"a": "une planche à neige", "le": "la planche à neige", "il": "elle"}, "en": {"a": "a snowboard", "the": "the snowboard"}},
-        {"fr": {"a": "une tente de camping", "le": "la tente", "il": "elle"}, "en": {"a": "a camping tent", "the": "the tent"}},
-        {"fr": {"a": "un manteau d’hiver", "le": "le manteau", "il": "il"}, "en": {"a": "a winter coat", "the": "the coat"}}
+        {
+          "fr": {
+            "a": "un vélo",
+            "le": "le vélo",
+            "il": "il"
+          },
+          "en": {
+            "a": "a bike",
+            "the": "the bike"
+          }
+        },
+        {
+          "fr": {
+            "a": "une planche à neige",
+            "le": "la planche à neige",
+            "il": "elle"
+          },
+          "en": {
+            "a": "a snowboard",
+            "the": "the snowboard"
+          }
+        },
+        {
+          "fr": {
+            "a": "une tente de camping",
+            "le": "la tente",
+            "il": "elle"
+          },
+          "en": {
+            "a": "a camping tent",
+            "the": "the tent"
+          }
+        },
+        {
+          "fr": {
+            "a": "un manteau d’hiver",
+            "le": "le manteau",
+            "il": "il"
+          },
+          "en": {
+            "a": "a winter coat",
+            "the": "the coat"
+          }
+        }
       ]
     },
     "params": {
-      "PA": {"money": [80, 200], "step": 5},
-      "PB": {"money": [80, 200], "step": 5},
-      "pa": {"from": [10, 20, 25, 30, 40]},
-      "bn": [1, 3],
-      "bd": {"from": [2, 4, 5, 10]}
+      "PA": {
+        "money": [
+          80,
+          200
+        ],
+        "step": 5
+      },
+      "PB": {
+        "money": [
+          80,
+          200
+        ],
+        "step": 5
+      },
+      "pa": {
+        "from": [
+          10,
+          20,
+          25,
+          30,
+          40
+        ]
+      },
+      "bn": [
+        1,
+        3
+      ],
+      "bd": {
+        "from": [
+          2,
+          4,
+          5,
+          10
+        ]
+      }
     },
     "let": {
       "fb": "bn / bd",
@@ -276,76 +710,173 @@
       "offB": "PB * fb",
       "saleB": "PB - offB"
     },
-    "require": ["bn < bd", "gcd(bn, bd) == 1", "fb <= 1 / 2", "fbp != bd", "fbp != pa",
-                "offB * 100 == floor(offB * 100)", "abs(saleA - saleB) >= 2", "PA != PB"],
-    "goal": {"fr": "Choisis le magasin où {p1} paiera le moins cher", "en": "Choose the store where {p1} will pay less"},
+    "require": [
+      "bn < bd",
+      "gcd(bn, bd) == 1",
+      "fb <= 1 / 2",
+      "fbp != bd",
+      "fbp != pa",
+      "offB * 100 == floor(offB * 100)",
+      "abs(saleA - saleB) >= 2",
+      "PA != PB"
+    ],
+    "goal": {
+      "fr": "Choisis le magasin où {p1} paiera le moins cher",
+      "en": "Choose the store where {p1} will pay less"
+    },
     "story": {
       "fr": "{p1} veut acheter {item.a}. Au magasin A, le prix est de {PA:$}, avec {pa} % de rabais. Au magasin B, le prix est de {PB:$}, avec un rabais de {fb:frac} du prix.",
       "en": "{p1} wants to buy {item.a}. At store A, the price is {PA:$}, with {pa}% off. At store B, the price is {PB:$}, with a discount of {fb:frac} of the price."
     },
     "looking_for": [
-      {"fr": "Dans quel magasin l’article coûte le moins cher après le rabais", "en": "At which store the item costs less after the discount", "correct": true},
-      {"fr": "Quel magasin est le plus proche", "en": "Which store is closer"}
+      {
+        "fr": "Dans quel magasin l’article coûte le moins cher après le rabais",
+        "en": "At which store the item costs less after the discount",
+        "correct": true
+      },
+      {
+        "fr": "Quel magasin est le plus proche",
+        "en": "Which store is closer"
+      }
     ],
     "checkpoints": [
       {
-        "id": "notation", "type": "choice", "skill": "g6-choose-notation", "shuffle": true,
-        "ask": {"fr": "Le magasin B veut afficher son rabais en pourcentage, comme le magasin A. Quel pourcentage doit-il afficher ?", "en": "Store B wants to show its discount as a percentage, like store A. Which percentage should it show?"},
+        "id": "notation",
+        "type": "choice",
+        "skill": "g6-choose-notation",
+        "shuffle": true,
+        "ask": {
+          "fr": "Le magasin B veut afficher son rabais en pourcentage, comme le magasin A. Quel pourcentage doit-il afficher ?",
+          "en": "Store B wants to show its discount as a percentage, like store A. Which percentage should it show?"
+        },
         "options": [
-          {"fr": "{fbp} %", "en": "{fbp}%", "correct": true},
-          {"fr": "{bd} %", "en": "{bd}%", "correct": false,
-           "why_fr": "{fb:frac}, ce n’est pas {bd} sur 100 : c’est {bn} {bn|part|parts} sur {bd}. Combien de parts sur 100 cela fait-il ?",
-           "why_en": "{fb:frac} is not {bd} out of 100: it is {bn} {bn|part|parts} out of {bd}. How many out of 100 is that?"},
-          {"fr": "{bn} %", "en": "{bn}%", "correct": false,
-           "why_fr": "Le numérateur seul ne donne pas le pourcentage : écris {fb:frac} avec 100 comme dénominateur.",
-           "why_en": "The numerator alone is not the percentage: write {fb:frac} with 100 as the denominator."}
+          {
+            "fr": "{fbp} %",
+            "en": "{fbp}%",
+            "correct": true
+          },
+          {
+            "fr": "{bd} %",
+            "en": "{bd}%",
+            "correct": false,
+            "why_fr": "{fb:frac}, ce n’est pas {bd} sur 100 : c’est {bn} {bn|part|parts} sur {bd}. Combien de parts sur 100 cela fait-il ?",
+            "why_en": "{fb:frac} is not {bd} out of 100: it is {bn} {bn|part|parts} out of {bd}. How many out of 100 is that?"
+          },
+          {
+            "fr": "{bn} %",
+            "en": "{bn}%",
+            "correct": false,
+            "why_fr": "Le numérateur seul ne donne pas le pourcentage : écris {fb:frac} avec 100 comme dénominateur.",
+            "why_en": "The numerator alone is not the percentage: write {fb:frac} with 100 as the denominator."
+          }
         ],
-        "hint": {"fr": "Comment écrire {fb:frac} avec 100 comme dénominateur ?", "en": "How can you write {fb:frac} with 100 as the denominator?"},
-        "explain": {"fr": "{fb:frac} = {fbp}/100 = {fbp} %", "en": "{fb:frac} = {fbp}/100 = {fbp}%"}
+        "hint": {
+          "fr": "Comment écrire {fb:frac} avec 100 comme dénominateur ?",
+          "en": "How can you write {fb:frac} with 100 as the denominator?"
+        },
+        "explain": {
+          "fr": "{fb:frac} = {fbp}/100 = {fbp} %",
+          "en": "{fb:frac} = {fbp}/100 = {fbp}%"
+        }
       },
       {
-        "id": "saleA", "type": "number", "skill": "g6-percent",
-        "ask": {"fr": "Quel est le prix au magasin A après le rabais ?", "en": "What is the price at store A after the discount?"},
-        "value": "saleA", "answer_type": "money",
-        "hint": {"fr": "Combien vaut {pa} % de {PA:$}, et combien reste-t-il quand on l’enlève ?", "en": "What is {pa}% of {PA:$}, and how much is left when you take it off?"},
-        "explain": {"fr": "{PA:$} × {pa} ÷ 100 = {offA:$} ; {PA:$} − {offA:$} = {saleA:$}", "en": "{PA:$} × {pa} ÷ 100 = {offA:$}; {PA:$} − {offA:$} = {saleA:$}"},
+        "id": "saleA",
+        "type": "number",
+        "skill": "g6-percent",
+        "ask": {
+          "fr": "Quel est le prix au magasin A après le rabais ?",
+          "en": "What is the price at store A after the discount?"
+        },
+        "value": "saleA",
+        "answer_type": "money",
+        "hint": {
+          "fr": "Combien vaut {pa} % de {PA:$}, et combien reste-t-il quand on l’enlève ?",
+          "en": "What is {pa}% of {PA:$}, and how much is left when you take it off?"
+        },
+        "explain": {
+          "fr": "{PA:$} × {pa} ÷ 100 = {offA:$} ; {PA:$} − {offA:$} = {saleA:$}",
+          "en": "{PA:$} × {pa} ÷ 100 = {offA:$}; {PA:$} − {offA:$} = {saleA:$}"
+        },
         "mistakes": [
-          {"value": "PA - pa", "error_type": "percent_subtracted",
-           "fr": "Tu as enlevé {pa} $. Il faut enlever {pa} % du prix, soit {offA:$}.",
-           "en": "You took off ${pa}. Take off {pa}% of the price, which is {offA:$}."},
-          {"value": "offA", "error_type": "discount_not_price",
-           "fr": "{offA:$}, c’est le rabais. On demande le prix à payer après le rabais.",
-           "en": "{offA:$} is the discount. The question asks for the price to pay after the discount."}
+          {
+            "value": "PA - pa",
+            "error_type": "percent_subtracted",
+            "fr": "Tu as enlevé {pa} $. Il faut enlever {pa} % du prix, soit {offA:$}.",
+            "en": "You took off ${pa}. Take off {pa}% of the price, which is {offA:$}."
+          },
+          {
+            "value": "offA",
+            "error_type": "discount_not_price",
+            "fr": "{offA:$}, c’est le rabais. On demande le prix à payer après le rabais.",
+            "en": "{offA:$} is the discount. The question asks for the price to pay after the discount."
+          }
         ]
       },
       {
-        "id": "saleB", "type": "number", "skill": "g6-whole-times-fraction",
-        "ask": {"fr": "Quel est le prix au magasin B après le rabais ?", "en": "What is the price at store B after the discount?"},
-        "value": "saleB", "answer_type": "money",
-        "hint": {"fr": "Combien vaut {fb:frac} de {PB:$}, et combien reste-t-il quand on l’enlève ?", "en": "What is {fb:frac} of {PB:$}, and how much is left when you take it off?"},
-        "explain": {"fr": "{fb:frac} × {PB:$} = {offB:$} ; {PB:$} − {offB:$} = {saleB:$}", "en": "{fb:frac} × {PB:$} = {offB:$}; {PB:$} − {offB:$} = {saleB:$}"},
+        "id": "saleB",
+        "type": "number",
+        "skill": "g6-whole-times-fraction",
+        "ask": {
+          "fr": "Quel est le prix au magasin B après le rabais ?",
+          "en": "What is the price at store B after the discount?"
+        },
+        "value": "saleB",
+        "answer_type": "money",
+        "hint": {
+          "fr": "Combien vaut {fb:frac} de {PB:$}, et combien reste-t-il quand on l’enlève ?",
+          "en": "What is {fb:frac} of {PB:$}, and how much is left when you take it off?"
+        },
+        "explain": {
+          "fr": "{fb:frac} × {PB:$} = {offB:$} ; {PB:$} − {offB:$} = {saleB:$}",
+          "en": "{fb:frac} × {PB:$} = {offB:$}; {PB:$} − {offB:$} = {saleB:$}"
+        },
         "mistakes": [
-          {"value": "offB", "error_type": "discount_not_price",
-           "fr": "{offB:$}, c’est le rabais. On demande le prix à payer après le rabais.",
-           "en": "{offB:$} is the discount. The question asks for the price to pay after the discount."},
-          {"value": "PB - bd", "error_type": "denominator_as_dollars",
-           "fr": "Le rabais n’est pas de {bd} $ : c’est {fb:frac} du prix, donc {PB:$} × {fb:frac}.",
-           "en": "The discount is not ${bd}: it is {fb:frac} of the price, so {PB:$} × {fb:frac}."}
+          {
+            "value": "offB",
+            "error_type": "discount_not_price",
+            "fr": "{offB:$}, c’est le rabais. On demande le prix à payer après le rabais.",
+            "en": "{offB:$} is the discount. The question asks for the price to pay after the discount."
+          },
+          {
+            "value": "PB - bd",
+            "error_type": "denominator_as_dollars",
+            "fr": "Le rabais n’est pas de {bd} $ : c’est {fb:frac} du prix, donc {PB:$} × {fb:frac}.",
+            "en": "The discount is not ${bd}: it is {fb:frac} of the price, so {PB:$} × {fb:frac}."
+          }
         ]
       },
       {
-        "id": "cheaper", "type": "choice", "skill": "g6-money-compare",
-        "ask": {"fr": "Dans quel magasin {item.le} coûte-t-{item.il} le moins cher ?", "en": "At which store is {item.the} cheaper?"},
+        "id": "cheaper",
+        "type": "choice",
+        "skill": "g6-money-compare",
+        "ask": {
+          "fr": "Dans quel magasin {item.le} coûte-t-{item.il} le moins cher ?",
+          "en": "At which store is {item.the} cheaper?"
+        },
         "options": [
-          {"fr": "Au magasin A", "en": "At store A", "correct": "saleA < saleB",
-           "why_fr": "Compare les prix après le rabais, pas les prix de départ.",
-           "why_en": "Compare the prices after the discount, not the starting prices."},
-          {"fr": "Au magasin B", "en": "At store B", "correct": "saleB < saleA",
-           "why_fr": "Compare les prix après le rabais, pas les prix de départ.",
-           "why_en": "Compare the prices after the discount, not the starting prices."}
+          {
+            "fr": "Au magasin A",
+            "en": "At store A",
+            "correct": "saleA < saleB",
+            "why_fr": "Compare les prix après le rabais, pas les prix de départ.",
+            "why_en": "Compare the prices after the discount, not the starting prices."
+          },
+          {
+            "fr": "Au magasin B",
+            "en": "At store B",
+            "correct": "saleB < saleA",
+            "why_fr": "Compare les prix après le rabais, pas les prix de départ.",
+            "why_en": "Compare the prices after the discount, not the starting prices."
+          }
         ],
-        "hint": {"fr": "Lequel des deux prix après le rabais est le plus petit ?", "en": "Which of the two prices after the discount is smaller?"},
-        "explain": {"fr": "Magasin A : {saleA:$} ; magasin B : {saleB:$}. On choisit le plus petit prix.", "en": "Store A: {saleA:$}; store B: {saleB:$}. Choose the smaller price."}
+        "hint": {
+          "fr": "Lequel des deux prix après le rabais est le plus petit ?",
+          "en": "Which of the two prices after the discount is smaller?"
+        },
+        "explain": {
+          "fr": "Magasin A : {saleA:$} ; magasin B : {saleB:$}. On choisit le plus petit prix.",
+          "en": "Store A: {saleA:$}; store B: {saleB:$}. Choose the smaller price."
+        }
       }
     ]
   },
@@ -354,16 +885,41 @@
     "kind": "mission",
     "title": "Birthday cake: add related fractions, what is left, simplest form",
     "schema": "fraction-of",
-    "grades": [6],
+    "grades": [
+      6
+    ],
     "level": "easy",
     "theme": "birthday",
-    "skills": ["g6-fraction-add-related", "g6-simplify-fraction"],
-    "people": ["p1", "p2"],
+    "skills": [
+      "g6-fraction-add-related",
+      "g6-simplify-fraction"
+    ],
+    "people": [
+      "p1",
+      "p2"
+    ],
     "params": {
-      "d1": {"from": [2, 3, 4]},
-      "k": {"from": [2, 3]},
-      "n1": [1, 3],
-      "n2": [1, 11]
+      "d1": {
+        "from": [
+          2,
+          3,
+          4
+        ]
+      },
+      "k": {
+        "from": [
+          2,
+          3
+        ]
+      },
+      "n1": [
+        1,
+        3
+      ],
+      "n2": [
+        1,
+        11
+      ]
     },
     "let": {
       "d2": "d1 * k",
@@ -378,66 +934,153 @@
       "rs": "rn / g",
       "dw": "d2 / g"
     },
-    "require": ["n1 < d1", "gcd(n1, d1) == 1", "n2 < d2", "gcd(n2, d2) == 1", "d2 <= 12", "rn >= 2", "g > 1"],
-    "goal": {"fr": "Trouve quelle part du gâteau il reste", "en": "Find out what part of the cake is left"},
+    "require": [
+      "n1 < d1",
+      "gcd(n1, d1) == 1",
+      "n2 < d2",
+      "gcd(n2, d2) == 1",
+      "d2 <= 12",
+      "rn >= 2",
+      "g > 1"
+    ],
+    "goal": {
+      "fr": "Trouve quelle part du gâteau il reste",
+      "en": "Find out what part of the cake is left"
+    },
     "story": {
       "fr": "Pour l’anniversaire de {p1}, sa grand-mère a préparé un gâteau. {p1} en mange {f1:frac} et son ami{p2.e} {p2} en mange {f2:frac}. Le reste du gâteau sera pour le souper.",
       "en": "For {p1}’s birthday, {p1.his} grandmother made a cake. {p1} eats {f1:frac} of it and {p1.his} friend {p2} eats {f2:frac} of it. The rest of the cake is for supper."
     },
     "looking_for": [
-      {"fr": "Quelle fraction du gâteau reste pour le souper", "en": "What fraction of the cake is left for supper", "correct": true},
-      {"fr": "Combien de bougies il y a sur le gâteau", "en": "How many candles are on the cake"}
+      {
+        "fr": "Quelle fraction du gâteau reste pour le souper",
+        "en": "What fraction of the cake is left for supper",
+        "correct": true
+      },
+      {
+        "fr": "Combien de bougies il y a sur le gâteau",
+        "en": "How many candles are on the cake"
+      }
     ],
     "checkpoints": [
       {
-        "id": "eaten", "type": "number", "skill": "g6-fraction-add-related",
-        "ask": {"fr": "Quelle fraction du gâteau a été mangée en tout ?", "en": "What fraction of the cake has been eaten altogether?"},
-        "value": "eaten", "answer_type": "fraction",
-        "unit": {"fr": "du gâteau", "en": "of the cake"},
-        "hint": {"fr": "Comment écrire {f1:frac} avec le dénominateur {d2} ?", "en": "How can you write {f1:frac} with the denominator {d2}?"},
-        "explain": {"fr": "{f1:frac} = {n1b}/{d2} ; {n1b}/{d2} + {f2:frac} = {sumn}/{d2}", "en": "{f1:frac} = {n1b}/{d2}; {n1b}/{d2} + {f2:frac} = {sumn}/{d2}"},
+        "id": "eaten",
+        "type": "number",
+        "skill": "g6-fraction-add-related",
+        "ask": {
+          "fr": "Quelle fraction du gâteau a été mangée en tout ?",
+          "en": "What fraction of the cake has been eaten altogether?"
+        },
+        "value": "eaten",
+        "answer_type": "fraction",
+        "unit": {
+          "fr": "du gâteau",
+          "en": "of the cake"
+        },
+        "hint": {
+          "fr": "Comment écrire {f1:frac} avec le dénominateur {d2} ?",
+          "en": "How can you write {f1:frac} with the denominator {d2}?"
+        },
+        "explain": {
+          "fr": "{f1:frac} = {n1b}/{d2} ; {n1b}/{d2} + {f2:frac} = {sumn}/{d2}",
+          "en": "{f1:frac} = {n1b}/{d2}; {n1b}/{d2} + {f2:frac} = {sumn}/{d2}"
+        },
         "mistakes": [
-          {"value": "(n1 + n2) / (d1 + d2)", "error_type": "added_denominators",
-           "fr": "On n’additionne pas les dénominateurs. Écris d’abord les deux fractions avec le dénominateur {d2}.",
-           "en": "Do not add the denominators. First write both fractions with the denominator {d2}."},
-          {"value": "(n1 + n2) / d2", "error_type": "numerator_not_scaled",
-           "fr": "Pour écrire {f1:frac} avec le dénominateur {d2}, il faut aussi multiplier le numérateur : {f1:frac} = {n1b}/{d2}.",
-           "en": "To write {f1:frac} with the denominator {d2}, multiply the numerator too: {f1:frac} = {n1b}/{d2}."}
+          {
+            "value": "(n1 + n2) / (d1 + d2)",
+            "error_type": "added_denominators",
+            "fr": "On n’additionne pas les dénominateurs. Écris d’abord les deux fractions avec le dénominateur {d2}.",
+            "en": "Do not add the denominators. First write both fractions with the denominator {d2}."
+          },
+          {
+            "value": "(n1 + n2) / d2",
+            "error_type": "numerator_not_scaled",
+            "fr": "Pour écrire {f1:frac} avec le dénominateur {d2}, il faut aussi multiplier le numérateur : {f1:frac} = {n1b}/{d2}.",
+            "en": "To write {f1:frac} with the denominator {d2}, multiply the numerator too: {f1:frac} = {n1b}/{d2}."
+          }
         ]
       },
       {
-        "id": "rest", "type": "number", "skill": "g6-fraction-add-related",
-        "ask": {"fr": "Quelle fraction du gâteau reste-t-il pour le souper ?", "en": "What fraction of the cake is left for supper?"},
-        "value": "rest", "answer_type": "fraction",
-        "unit": {"fr": "du gâteau", "en": "of the cake"},
-        "hint": {"fr": "Le gâteau entier, c’est combien de parts sur {d2} ?", "en": "How many parts out of {d2} make the whole cake?"},
-        "explain": {"fr": "1 = {d2}/{d2} ; {d2}/{d2} − {sumn}/{d2} = {rn}/{d2}", "en": "1 = {d2}/{d2}; {d2}/{d2} − {sumn}/{d2} = {rn}/{d2}"},
+        "id": "rest",
+        "type": "number",
+        "skill": "g6-fraction-add-related",
+        "ask": {
+          "fr": "Quelle fraction du gâteau reste-t-il pour le souper ?",
+          "en": "What fraction of the cake is left for supper?"
+        },
+        "value": "rest",
+        "answer_type": "fraction",
+        "unit": {
+          "fr": "du gâteau",
+          "en": "of the cake"
+        },
+        "hint": {
+          "fr": "Le gâteau entier, c’est combien de parts sur {d2} ?",
+          "en": "How many parts out of {d2} make the whole cake?"
+        },
+        "explain": {
+          "fr": "1 = {d2}/{d2} ; {d2}/{d2} − {sumn}/{d2} = {rn}/{d2}",
+          "en": "1 = {d2}/{d2}; {d2}/{d2} − {sumn}/{d2} = {rn}/{d2}"
+        },
         "mistakes": [
-          {"value": "eaten", "error_type": "intermediate_answer",
-           "fr": "Ça, c’est la partie mangée. On demande ce qui reste.",
-           "en": "That is the part that was eaten. The question asks what is left."},
-          {"value": "1 - f1", "error_type": "forgot_part",
-           "fr": "Tu as oublié d’enlever la part de {p2} ({f2:frac}).",
-           "en": "You forgot to take away {p2}’s piece ({f2:frac})."},
-          {"value": "1 - f2", "error_type": "forgot_part",
-           "fr": "Tu as oublié d’enlever la part de {p1} ({f1:frac}).",
-           "en": "You forgot to take away {p1}’s piece ({f1:frac})."}
+          {
+            "value": "eaten",
+            "error_type": "intermediate_answer",
+            "fr": "Ça, c’est la partie mangée. On demande ce qui reste.",
+            "en": "That is the part that was eaten. The question asks what is left."
+          },
+          {
+            "value": "1 - f1",
+            "error_type": "forgot_part",
+            "fr": "Tu as oublié d’enlever la part de {p2} ({f2:frac}).",
+            "en": "You forgot to take away {p2}’s piece ({f2:frac})."
+          },
+          {
+            "value": "1 - f2",
+            "error_type": "forgot_part",
+            "fr": "Tu as oublié d’enlever la part de {p1} ({f1:frac}).",
+            "en": "You forgot to take away {p1}’s piece ({f1:frac})."
+          }
         ]
       },
       {
-        "id": "simplest", "type": "choice", "skill": "g6-simplify-fraction", "shuffle": true,
-        "ask": {"fr": "La grand-mère veut écrire la part qui reste sous forme de fraction irréductible. Quelle fraction doit-elle écrire ?", "en": "Grandma wants to write the part that is left as a fraction in simplest form. Which fraction should she write?"},
+        "id": "simplest",
+        "type": "choice",
+        "skill": "g6-simplify-fraction",
+        "shuffle": true,
+        "ask": {
+          "fr": "La grand-mère veut écrire la part qui reste sous forme de fraction irréductible. Quelle fraction doit-elle écrire ?",
+          "en": "Grandma wants to write the part that is left as a fraction in simplest form. Which fraction should she write?"
+        },
         "options": [
-          {"fr": "{rest:frac}", "en": "{rest:frac}", "correct": true},
-          {"fr": "{rn}/{d2}", "en": "{rn}/{d2}", "correct": false,
-           "why_fr": "C’est la bonne quantité, mais on peut encore diviser le numérateur et le dénominateur par le même nombre.",
-           "why_en": "That is the right amount, but you can still divide the numerator and the denominator by the same number."},
-          {"fr": "{rn}/{dw}", "en": "{rn}/{dw}", "correct": false,
-           "why_fr": "Tu as divisé seulement le dénominateur. Il faut diviser le numérateur et le dénominateur par le même nombre.",
-           "why_en": "You divided only the denominator. Divide the numerator and the denominator by the same number."}
+          {
+            "fr": "{rest:frac}",
+            "en": "{rest:frac}",
+            "correct": true
+          },
+          {
+            "fr": "{rn}/{d2}",
+            "en": "{rn}/{d2}",
+            "correct": false,
+            "why_fr": "C’est la bonne quantité, mais on peut encore diviser le numérateur et le dénominateur par le même nombre.",
+            "why_en": "That is the right amount, but you can still divide the numerator and the denominator by the same number."
+          },
+          {
+            "fr": "{rn}/{dw}",
+            "en": "{rn}/{dw}",
+            "correct": false,
+            "why_fr": "Tu as divisé seulement le dénominateur. Il faut diviser le numérateur et le dénominateur par le même nombre.",
+            "why_en": "You divided only the denominator. Divide the numerator and the denominator by the same number."
+          }
         ],
-        "hint": {"fr": "Quel est le plus grand nombre qui divise à la fois {rn} et {d2} ?", "en": "What is the greatest number that divides both {rn} and {d2}?"},
-        "explain": {"fr": "{rn} ÷ {g} = {rs} et {d2} ÷ {g} = {dw}, donc {rn}/{d2} = {rest:frac}.", "en": "{rn} ÷ {g} = {rs} and {d2} ÷ {g} = {dw}, so {rn}/{d2} = {rest:frac}."}
+        "hint": {
+          "fr": "Quel est le plus grand nombre qui divise à la fois {rn} et {d2} ?",
+          "en": "What is the greatest number that divides both {rn} and {d2}?"
+        },
+        "explain": {
+          "fr": "{rn} ÷ {g} = {rs} et {d2} ÷ {g} = {dw}, donc {rn}/{d2} = {rest:frac}.",
+          "en": "{rn} ÷ {g} = {rs} and {d2} ÷ {g} = {dw}, so {rn}/{d2} = {rest:frac}."
+        }
       }
     ]
   },
@@ -446,17 +1089,55 @@
     "kind": "mission",
     "title": "Fundraising thermometer: fractions of the goal, marks, halfway, money missing",
     "schema": "fraction-of",
-    "grades": [6],
+    "grades": [
+      6
+    ],
     "level": "medium",
     "theme": "fundraiser",
-    "skills": ["g6-fraction-on-line", "g6-fraction-add-related", "g6-whole-times-fraction"],
-    "people": ["p1"],
+    "skills": [
+      "g6-fraction-on-line",
+      "g6-fraction-add-related",
+      "g6-whole-times-fraction"
+    ],
+    "people": [
+      "p1"
+    ],
     "params": {
-      "G": {"from": [600, 800, 900, 1000, 1200]},
-      "d1": {"from": [2, 3, 4, 5, 6]},
-      "k": {"from": [2, 3, 4, 5, 6]},
-      "n1": [1, 5],
-      "n2": [1, 11]
+      "G": {
+        "from": [
+          600,
+          800,
+          900,
+          1000,
+          1200
+        ]
+      },
+      "d1": {
+        "from": [
+          2,
+          3,
+          4,
+          5,
+          6
+        ]
+      },
+      "k": {
+        "from": [
+          2,
+          3,
+          4,
+          5,
+          6
+        ]
+      },
+      "n1": [
+        1,
+        5
+      ],
+      "n2": [
+        1,
+        11
+      ]
     },
     "let": {
       "d2": "d1 * k",
@@ -469,77 +1150,175 @@
       "raised": "G * sofar",
       "missing": "G - raised"
     },
-    "require": ["d2 == 8 or d2 == 10 or d2 == 12", "n1 < d1", "gcd(n1, d1) == 1", "n2 < d2", "gcd(n2, d2) == 1",
-                "mark < d2", "mark != hm", "raised == floor(raised)", "mark >= 3"],
-    "goal": {"fr": "Mets à jour le thermomètre de la collecte de fonds", "en": "Update the fundraising thermometer"},
+    "require": [
+      "d2 == 8 or d2 == 10 or d2 == 12",
+      "n1 < d1",
+      "gcd(n1, d1) == 1",
+      "n2 < d2",
+      "gcd(n2, d2) == 1",
+      "mark < d2",
+      "mark != hm",
+      "raised == floor(raised)",
+      "mark >= 3"
+    ],
+    "goal": {
+      "fr": "Mets à jour le thermomètre de la collecte de fonds",
+      "en": "Update the fundraising thermometer"
+    },
     "story": {
       "fr": "La classe de {p1} veut amasser {G:$} pour une sortie. Sur le grand thermomètre de la collecte, l’objectif est divisé en {d2} parties égales. La première semaine, la classe a amassé {f1:frac} de l’objectif. La deuxième semaine, elle a amassé {f2:frac} de l’objectif.",
       "en": "{p1}’s class wants to raise {G:$} for a trip. On the big fundraising thermometer, the goal is divided into {d2} equal parts. In the first week, the class raised {f1:frac} of the goal. In the second week, it raised {f2:frac} of the goal."
     },
     "looking_for": [
-      {"fr": "Où en est la collecte et combien d’argent il manque", "en": "How far along the fundraiser is and how much money is missing", "correct": true},
-      {"fr": "Combien d’élèves il y a dans la classe", "en": "How many students are in the class"}
+      {
+        "fr": "Où en est la collecte et combien d’argent il manque",
+        "en": "How far along the fundraiser is and how much money is missing",
+        "correct": true
+      },
+      {
+        "fr": "Combien d’élèves il y a dans la classe",
+        "en": "How many students are in the class"
+      }
     ],
     "checkpoints": [
       {
-        "id": "sofar", "type": "number", "skill": "g6-fraction-add-related",
-        "ask": {"fr": "Quelle fraction de l’objectif la classe a-t-elle amassée en tout ?", "en": "What fraction of the goal has the class raised altogether?"},
-        "value": "sofar", "answer_type": "fraction",
-        "unit": {"fr": "de l’objectif", "en": "of the goal"},
-        "hint": {"fr": "Comment écrire {f1:frac} avec le dénominateur {d2} ?", "en": "How can you write {f1:frac} with the denominator {d2}?"},
-        "explain": {"fr": "{f1:frac} = {n1b}/{d2} ; {n1b}/{d2} + {f2:frac} = {sofar:frac}", "en": "{f1:frac} = {n1b}/{d2}; {n1b}/{d2} + {f2:frac} = {sofar:frac}"},
+        "id": "sofar",
+        "type": "number",
+        "skill": "g6-fraction-add-related",
+        "ask": {
+          "fr": "Quelle fraction de l’objectif la classe a-t-elle amassée en tout ?",
+          "en": "What fraction of the goal has the class raised altogether?"
+        },
+        "value": "sofar",
+        "answer_type": "fraction",
+        "unit": {
+          "fr": "de l’objectif",
+          "en": "of the goal"
+        },
+        "hint": {
+          "fr": "Comment écrire {f1:frac} avec le dénominateur {d2} ?",
+          "en": "How can you write {f1:frac} with the denominator {d2}?"
+        },
+        "explain": {
+          "fr": "{f1:frac} = {n1b}/{d2} ; {n1b}/{d2} + {f2:frac} = {sofar:frac}",
+          "en": "{f1:frac} = {n1b}/{d2}; {n1b}/{d2} + {f2:frac} = {sofar:frac}"
+        },
         "mistakes": [
-          {"value": "(n1 + n2) / (d1 + d2)", "error_type": "added_denominators",
-           "fr": "On n’additionne pas les dénominateurs. Écris d’abord les deux fractions avec le dénominateur {d2}.",
-           "en": "Do not add the denominators. First write both fractions with the denominator {d2}."},
-          {"value": "(n1 + n2) / d2", "error_type": "numerator_not_scaled",
-           "fr": "Pour écrire {f1:frac} avec le dénominateur {d2}, il faut aussi multiplier le numérateur : {f1:frac} = {n1b}/{d2}.",
-           "en": "To write {f1:frac} with the denominator {d2}, multiply the numerator too: {f1:frac} = {n1b}/{d2}."}
+          {
+            "value": "(n1 + n2) / (d1 + d2)",
+            "error_type": "added_denominators",
+            "fr": "On n’additionne pas les dénominateurs. Écris d’abord les deux fractions avec le dénominateur {d2}.",
+            "en": "Do not add the denominators. First write both fractions with the denominator {d2}."
+          },
+          {
+            "value": "(n1 + n2) / d2",
+            "error_type": "numerator_not_scaled",
+            "fr": "Pour écrire {f1:frac} avec le dénominateur {d2}, il faut aussi multiplier le numérateur : {f1:frac} = {n1b}/{d2}.",
+            "en": "To write {f1:frac} with the denominator {d2}, multiply the numerator too: {f1:frac} = {n1b}/{d2}."
+          }
         ]
       },
       {
-        "id": "mark", "type": "number", "skill": "g6-fraction-on-line",
-        "ask": {"fr": "Sur le thermomètre, jusqu’à combien de parties faut-il colorier ?", "en": "On the thermometer, up to how many parts should be coloured in?"},
-        "value": "mark", "answer_type": "integer",
-        "unit": {"fr": "parties", "en": "parts"},
-        "hint": {"fr": "Si l’objectif compte {d2} parties, combien de parties représente {sofar:frac} ?", "en": "If the goal has {d2} parts, how many parts is {sofar:frac}?"},
-        "explain": {"fr": "{sofar:frac} × {d2} = {mark} : on colorie {mark} parties sur {d2}.", "en": "{sofar:frac} × {d2} = {mark}: colour in {mark} parts out of {d2}."},
+        "id": "mark",
+        "type": "number",
+        "skill": "g6-fraction-on-line",
+        "ask": {
+          "fr": "Sur le thermomètre, jusqu’à combien de parties faut-il colorier ?",
+          "en": "On the thermometer, up to how many parts should be coloured in?"
+        },
+        "value": "mark",
+        "answer_type": "integer",
+        "unit": {
+          "fr": "parties",
+          "en": "parts"
+        },
+        "hint": {
+          "fr": "Si l’objectif compte {d2} parties, combien de parties représente {sofar:frac} ?",
+          "en": "If the goal has {d2} parts, how many parts is {sofar:frac}?"
+        },
+        "explain": {
+          "fr": "{sofar:frac} × {d2} = {mark} : on colorie {mark} parties sur {d2}.",
+          "en": "{sofar:frac} × {d2} = {mark}: colour in {mark} parts out of {d2}."
+        },
         "mistakes": [
-          {"value": "n1 + n2", "error_type": "numerator_not_scaled",
-           "fr": "{f1:frac} de l’objectif, c’est {n1b} parties sur {d2}, pas {n1}.",
-           "en": "{f1:frac} of the goal is {n1b} parts out of {d2}, not {n1}."},
-          {"value": "d2 - mark", "error_type": "counted_missing",
-           "fr": "Tu as compté les parties qui manquent. On colorie les parties déjà amassées.",
-           "en": "You counted the missing parts. Colour in the parts already raised."}
+          {
+            "value": "n1 + n2",
+            "error_type": "numerator_not_scaled",
+            "fr": "{f1:frac} de l’objectif, c’est {n1b} parties sur {d2}, pas {n1}.",
+            "en": "{f1:frac} of the goal is {n1b} parts out of {d2}, not {n1}."
+          },
+          {
+            "value": "d2 - mark",
+            "error_type": "counted_missing",
+            "fr": "Tu as compté les parties qui manquent. On colorie les parties déjà amassées.",
+            "en": "You counted the missing parts. Colour in the parts already raised."
+          }
         ]
       },
       {
-        "id": "half", "type": "choice", "skill": "g6-fraction-order",
-        "ask": {"fr": "La classe a-t-elle dépassé la moitié de son objectif ?", "en": "Has the class gone past half of its goal?"},
+        "id": "half",
+        "type": "choice",
+        "skill": "g6-fraction-order",
+        "ask": {
+          "fr": "La classe a-t-elle dépassé la moitié de son objectif ?",
+          "en": "Has the class gone past half of its goal?"
+        },
         "options": [
-          {"fr": "Oui", "en": "Yes", "correct": "sofar > 1 / 2",
-           "why_fr": "La moitié de {d2} parties, c’est {hm} parties. Compare avec le nombre de parties coloriées.",
-           "why_en": "Half of {d2} parts is {hm} parts. Compare with the number of parts coloured in."},
-          {"fr": "Non", "en": "No", "correct": "sofar < 1 / 2",
-           "why_fr": "La moitié de {d2} parties, c’est {hm} parties. Compare avec le nombre de parties coloriées.",
-           "why_en": "Half of {d2} parts is {hm} parts. Compare with the number of parts coloured in."}
+          {
+            "fr": "Oui",
+            "en": "Yes",
+            "correct": "sofar > 1 / 2",
+            "why_fr": "La moitié de {d2} parties, c’est {hm} parties. Compare avec le nombre de parties coloriées.",
+            "why_en": "Half of {d2} parts is {hm} parts. Compare with the number of parts coloured in."
+          },
+          {
+            "fr": "Non",
+            "en": "No",
+            "correct": "sofar < 1 / 2",
+            "why_fr": "La moitié de {d2} parties, c’est {hm} parties. Compare avec le nombre de parties coloriées.",
+            "why_en": "Half of {d2} parts is {hm} parts. Compare with the number of parts coloured in."
+          }
         ],
-        "hint": {"fr": "Combien de parties sur {d2} font la moitié ?", "en": "How many parts out of {d2} make one half?"},
-        "explain": {"fr": "La moitié, c’est {hm}/{d2}. On compare {mark}/{d2} et {hm}/{d2}.", "en": "One half is {hm}/{d2}. Compare {mark}/{d2} and {hm}/{d2}."}
+        "hint": {
+          "fr": "Combien de parties sur {d2} font la moitié ?",
+          "en": "How many parts out of {d2} make one half?"
+        },
+        "explain": {
+          "fr": "La moitié, c’est {hm}/{d2}. On compare {mark}/{d2} et {hm}/{d2}.",
+          "en": "One half is {hm}/{d2}. Compare {mark}/{d2} and {hm}/{d2}."
+        }
       },
       {
-        "id": "missing", "type": "number", "skill": "g6-whole-times-fraction",
-        "ask": {"fr": "Combien d’argent manque-t-il encore pour atteindre l’objectif ?", "en": "How much money is still missing to reach the goal?"},
-        "value": "missing", "answer_type": "money",
-        "hint": {"fr": "Combien vaut {sofar:frac} de {G:$}, et combien reste-t-il pour arriver à {G:$} ?", "en": "What is {sofar:frac} of {G:$}, and how much is left to reach {G:$}?"},
-        "explain": {"fr": "{sofar:frac} × {G:$} = {raised:$} ; {G:$} − {raised:$} = {missing:$}", "en": "{sofar:frac} × {G:$} = {raised:$}; {G:$} − {raised:$} = {missing:$}"},
+        "id": "missing",
+        "type": "number",
+        "skill": "g6-whole-times-fraction",
+        "ask": {
+          "fr": "Combien d’argent manque-t-il encore pour atteindre l’objectif ?",
+          "en": "How much money is still missing to reach the goal?"
+        },
+        "value": "missing",
+        "answer_type": "money",
+        "hint": {
+          "fr": "Combien vaut {sofar:frac} de {G:$}, et combien reste-t-il pour arriver à {G:$} ?",
+          "en": "What is {sofar:frac} of {G:$}, and how much is left to reach {G:$}?"
+        },
+        "explain": {
+          "fr": "{sofar:frac} × {G:$} = {raised:$} ; {G:$} − {raised:$} = {missing:$}",
+          "en": "{sofar:frac} × {G:$} = {raised:$}; {G:$} − {raised:$} = {missing:$}"
+        },
         "mistakes": [
-          {"value": "raised", "error_type": "intermediate_answer",
-           "fr": "{raised:$}, c’est l’argent déjà amassé. On demande ce qui manque.",
-           "en": "{raised:$} is the money already raised. The question asks what is missing."},
-          {"value": "G - G * f1", "error_type": "forgot_part",
-           "fr": "Tu as oublié l’argent de la deuxième semaine ({f2:frac} de l’objectif).",
-           "en": "You forgot the money from the second week ({f2:frac} of the goal)."}
+          {
+            "value": "raised",
+            "error_type": "intermediate_answer",
+            "fr": "{raised:$}, c’est l’argent déjà amassé. On demande ce qui manque.",
+            "en": "{raised:$} is the money already raised. The question asks what is missing."
+          },
+          {
+            "value": "G - G * f1",
+            "error_type": "forgot_part",
+            "fr": "Tu as oublié l’argent de la deuxième semaine ({f2:frac} de l’objectif).",
+            "en": "You forgot the money from the second week ({f2:frac} of the goal)."
+          }
         ]
       }
     ]
@@ -549,24 +1328,86 @@
     "kind": "mission",
     "title": "Cooking contest: order fractions, k × fraction, between wholes, sufficiency, sugar left",
     "schema": "fraction-of",
-    "grades": [6],
+    "grades": [
+      6
+    ],
     "level": "hard",
     "theme": "cooking",
-    "skills": ["g6-fraction-order", "g6-whole-times-fraction", "g6-fraction-between"],
-    "people": ["p1"],
+    "skills": [
+      "g6-fraction-order",
+      "g6-whole-times-fraction",
+      "g6-fraction-between"
+    ],
+    "people": [
+      "p1"
+    ],
     "params": {
-      "b": {"from": [2, 3]},
-      "m1": {"from": [1, 2, 4]},
-      "m2": {"from": [1, 2, 4]},
-      "m3": {"from": [1, 2, 4]},
-      "n1": [1, 11],
-      "n2": [1, 11],
-      "n3": [1, 11],
-      "k": [3, 6],
-      "temp": {"from": [175, 180, 190, 200]},
-      "bag": [5, 10],
-      "per": {"from": [6, 8, 12]},
-      "mins": [18, 25]
+      "b": {
+        "from": [
+          2,
+          3
+        ]
+      },
+      "m1": {
+        "from": [
+          1,
+          2,
+          4
+        ]
+      },
+      "m2": {
+        "from": [
+          1,
+          2,
+          4
+        ]
+      },
+      "m3": {
+        "from": [
+          1,
+          2,
+          4
+        ]
+      },
+      "n1": [
+        1,
+        11
+      ],
+      "n2": [
+        1,
+        11
+      ],
+      "n3": [
+        1,
+        11
+      ],
+      "k": [
+        3,
+        6
+      ],
+      "temp": {
+        "from": [
+          175,
+          180,
+          190,
+          200
+        ]
+      },
+      "bag": [
+        5,
+        10
+      ],
+      "per": {
+        "from": [
+          6,
+          8,
+          12
+        ]
+      },
+      "mins": [
+        18,
+        25
+      ]
     },
     "let": {
       "sd": "b * m1",
@@ -586,89 +1427,222 @@
       "g": "1 / b",
       "left": "bag - g - total"
     },
-    "require": ["n1 < b * m1", "n2 < b * m2", "n3 < b * m3",
-                "gcd(n1, b * m1) == 1", "gcd(n2, b * m2) == 1", "gcd(n3, b * m3) == 1",
-                "s != e", "s != c", "e != c", "not (m1 == m2 and m2 == m3)",
-                "total > 1", "total != floor(total)", "left >= 1"],
-    "unused": ["temp"],
-    "goal": {"fr": "Aide l’équipe de {p1} à préparer le sucre pour le concours", "en": "Help {p1}’s team get the sugar ready for the contest"},
+    "require": [
+      "n1 < b * m1",
+      "n2 < b * m2",
+      "n3 < b * m3",
+      "gcd(n1, b * m1) == 1",
+      "gcd(n2, b * m2) == 1",
+      "gcd(n3, b * m3) == 1",
+      "s != e",
+      "s != c",
+      "e != c",
+      "not (m1 == m2 and m2 == m3)",
+      "total > 1",
+      "total != floor(total)",
+      "left >= 1",
+      "left != floor(left)"
+    ],
+    "unused": [
+      "temp"
+    ],
+    "goal": {
+      "fr": "Aide l’équipe de {p1} à préparer le sucre pour le concours",
+      "en": "Help {p1}’s team get the sugar ready for the contest"
+    },
     "story": {
       "fr": "Au concours de cuisine de l’école, chaque équipe prépare des muffins. Pour une fournée, l’équipe de {p1} met {s:frac} de tasse de sucre, l’équipe des Étoiles en met {e:frac} de tasse et l’équipe des Comètes, {c:frac} de tasse. Le four est réglé à {temp} °C. L’équipe de {p1} prépare {k} fournées.",
       "en": "At the school cooking contest, each team bakes muffins. For one batch, {p1}’s team uses {s:frac} cup of sugar, the Stars team uses {e:frac} cup and the Comets team, {c:frac} cup. The oven is set to {temp} °C. {p1}’s team bakes {k} batches."
     },
     "looking_for": [
-      {"fr": "Combien de sucre l’équipe de {p1} utilise et combien il en restera", "en": "How much sugar {p1}’s team uses and how much will be left", "correct": true},
-      {"fr": "Combien de temps les muffins cuisent", "en": "How long the muffins bake"}
+      {
+        "fr": "Combien de sucre l’équipe de {p1} utilise et combien il en restera",
+        "en": "How much sugar {p1}’s team uses and how much will be left",
+        "correct": true
+      },
+      {
+        "fr": "Combien de temps les muffins cuisent",
+        "en": "How long the muffins bake"
+      }
     ],
     "checkpoints": [
       {
-        "id": "most", "type": "choice", "skill": "g6-fraction-order",
-        "ask": {"fr": "Quelle équipe met le plus de sucre dans une fournée ?", "en": "Which team uses the most sugar in one batch?"},
+        "id": "most",
+        "type": "choice",
+        "skill": "g6-fraction-order",
+        "ask": {
+          "fr": "Quelle équipe met le plus de sucre dans une fournée ?",
+          "en": "Which team uses the most sugar in one batch?"
+        },
         "options": [
-          {"fr": "L’équipe de {p1}", "en": "{p1}’s team", "correct": "s > e and s > c"},
-          {"fr": "Les Étoiles", "en": "The Stars", "correct": "e > s and e > c"},
-          {"fr": "Les Comètes", "en": "The Comets", "correct": "c > s and c > e"}
+          {
+            "fr": "L’équipe de {p1}",
+            "en": "{p1}’s team",
+            "correct": "s > e and s > c"
+          },
+          {
+            "fr": "Les Étoiles",
+            "en": "The Stars",
+            "correct": "e > s and e > c"
+          },
+          {
+            "fr": "Les Comètes",
+            "en": "The Comets",
+            "correct": "c > s and c > e"
+          }
         ],
-        "hint": {"fr": "Comment écrire les trois fractions avec le même dénominateur ?", "en": "How can you write the three fractions with the same denominator?"},
-        "explain": {"fr": "Avec le dénominateur {dm} : {s:frac} = {s2}/{dm}, {e:frac} = {e2}/{dm} et {c:frac} = {c2}/{dm}. La plus grande fraction a le plus grand numérateur.", "en": "With the denominator {dm}: {s:frac} = {s2}/{dm}, {e:frac} = {e2}/{dm} and {c:frac} = {c2}/{dm}. The greatest fraction has the greatest numerator."}
+        "hint": {
+          "fr": "Comment écrire les trois fractions avec le même dénominateur ?",
+          "en": "How can you write the three fractions with the same denominator?"
+        },
+        "explain": {
+          "fr": "Avec le dénominateur {dm} : {s:frac} = {s2}/{dm}, {e:frac} = {e2}/{dm} et {c:frac} = {c2}/{dm}. La plus grande fraction a le plus grand numérateur.",
+          "en": "With the denominator {dm}: {s:frac} = {s2}/{dm}, {e:frac} = {e2}/{dm} and {c:frac} = {c2}/{dm}. The greatest fraction has the greatest numerator."
+        }
       },
       {
-        "id": "total", "type": "number", "skill": "g6-whole-times-fraction",
-        "ask": {"fr": "Combien de tasses de sucre l’équipe de {p1} utilise-t-elle pour ses {k} fournées ?", "en": "How many cups of sugar does {p1}’s team use for its {k} batches?"},
-        "value": "total", "answer_type": "fraction",
-        "unit": {"fr": "tasses", "en": "cups"},
-        "hint": {"fr": "Combien font {k} fois {s:frac} ?", "en": "What is {k} times {s:frac}?"},
-        "explain": {"fr": "{k} × {s:frac} = {kn}/{sd} = {total:mixed} tasses", "en": "{k} × {s:frac} = {kn}/{sd} = {total:mixed} cups"},
+        "id": "total",
+        "type": "number",
+        "skill": "g6-whole-times-fraction",
+        "ask": {
+          "fr": "Combien de tasses de sucre l’équipe de {p1} utilise-t-elle pour ses {k} fournées ?",
+          "en": "How many cups of sugar does {p1}’s team use for its {k} batches?"
+        },
+        "value": "total",
+        "answer_type": "fraction",
+        "unit": {
+          "fr": "tasses",
+          "en": "cups"
+        },
+        "hint": {
+          "fr": "Combien font {k} fois {s:frac} ?",
+          "en": "What is {k} times {s:frac}?"
+        },
+        "explain": {
+          "fr": "{k} × {s:frac} = {kn}/{sd} = {total:mixed} tasses",
+          "en": "{k} × {s:frac} = {kn}/{sd} = {total:mixed} cups"
+        },
         "mistakes": [
-          {"value": "k + s", "error_type": "added_not_multiplied",
-           "fr": "Tu as additionné. Il y a {k} fournées de {s:frac} de tasse : c’est {k} × {s:frac}.",
-           "en": "You added. There are {k} batches of {s:frac} cup: that is {k} × {s:frac}."},
-          {"value": "kn / (k * sd)", "error_type": "multiplied_both",
-           "fr": "Tu as multiplié le numérateur et le dénominateur par {k} : ça donne une fraction équivalente à {s:frac}. Multiplie seulement le numérateur.",
-           "en": "You multiplied the numerator and the denominator by {k}: that gives a fraction equal to {s:frac}. Multiply only the numerator."}
+          {
+            "value": "k + s",
+            "error_type": "added_not_multiplied",
+            "fr": "Tu as additionné. Il y a {k} fournées de {s:frac} de tasse : c’est {k} × {s:frac}.",
+            "en": "You added. There are {k} batches of {s:frac} cup: that is {k} × {s:frac}."
+          },
+          {
+            "value": "kn / (k * sd)",
+            "error_type": "multiplied_both",
+            "fr": "Tu as multiplié le numérateur et le dénominateur par {k} : ça donne une fraction équivalente à {s:frac}. Multiplie seulement le numérateur.",
+            "en": "You multiplied the numerator and the denominator by {k}: that gives a fraction equal to {s:frac}. Multiply only the numerator."
+          }
         ]
       },
       {
-        "id": "between", "type": "choice", "skill": "g6-fraction-between", "shuffle": true,
-        "ask": {"fr": "Entre quels nombres entiers de tasses se trouve cette quantité de sucre ?", "en": "Between which whole numbers of cups is this amount of sugar?"},
+        "id": "between",
+        "type": "choice",
+        "skill": "g6-fraction-between",
+        "shuffle": true,
+        "ask": {
+          "fr": "Entre quels nombres entiers de tasses se trouve cette quantité de sucre ?",
+          "en": "Between which whole numbers of cups is this amount of sugar?"
+        },
         "options": [
-          {"fr": "Entre {lo} et {hi1}", "en": "Between {lo} and {hi1}", "correct": true},
-          {"fr": "Entre {hi1} et {hi2}", "en": "Between {hi1} and {hi2}", "correct": false,
-           "why_fr": "Combien de tasses entières y a-t-il dans {total:frac} ? Divise {kn} par {sd}.",
-           "why_en": "How many whole cups are in {total:frac}? Divide {kn} by {sd}."},
-          {"fr": "Entre {lom} et {lo}", "en": "Between {lom} and {lo}", "correct": false,
-           "why_fr": "Combien de tasses entières y a-t-il dans {total:frac} ? Divise {kn} par {sd}.",
-           "why_en": "How many whole cups are in {total:frac}? Divide {kn} by {sd}."}
+          {
+            "fr": "Entre {lo} et {hi1}",
+            "en": "Between {lo} and {hi1}",
+            "correct": true
+          },
+          {
+            "fr": "Entre {hi1} et {hi2}",
+            "en": "Between {hi1} and {hi2}",
+            "correct": false,
+            "why_fr": "Combien de tasses entières y a-t-il dans {total:frac} ? Divise {kn} par {sd}.",
+            "why_en": "How many whole cups are in {total:frac}? Divide {kn} by {sd}."
+          },
+          {
+            "fr": "Entre {lom} et {lo}",
+            "en": "Between {lom} and {lo}",
+            "correct": false,
+            "why_fr": "Combien de tasses entières y a-t-il dans {total:frac} ? Divise {kn} par {sd}.",
+            "why_en": "How many whole cups are in {total:frac}? Divide {kn} by {sd}."
+          }
         ],
-        "hint": {"fr": "Combien de fois {sd} entre-t-il dans {kn} ?", "en": "How many times does {sd} go into {kn}?"},
-        "explain": {"fr": "{total:frac} = {total:mixed} : c’est plus que {lo} et moins que {hi1}.", "en": "{total:frac} = {total:mixed}: it is more than {lo} and less than {hi1}."}
+        "hint": {
+          "fr": "Combien de fois {sd} entre-t-il dans {kn} ?",
+          "en": "How many times does {sd} go into {kn}?"
+        },
+        "explain": {
+          "fr": "{total:frac} = {total:mixed} : c’est plus que {lo} et moins que {hi1}.",
+          "en": "{total:frac} = {total:mixed}: it is more than {lo} and less than {hi1}."
+        }
       },
       {
-        "id": "info", "type": "enough", "skill": "g6-relevant-info",
-        "ask": {"fr": "Pour savoir combien de muffins l’équipe de {p1} va préparer en tout, quelle information suffit ?", "en": "To know how many muffins {p1}’s team will make in all, which information is enough?"},
-        "a": {"fr": "Une fournée donne {per} muffins.", "en": "One batch makes {per} muffins."},
-        "b": {"fr": "Une fournée cuit pendant {mins} minutes.", "en": "One batch bakes for {mins} minutes."},
+        "id": "info",
+        "type": "enough",
+        "skill": "g6-relevant-info",
+        "ask": {
+          "fr": "Pour savoir combien de muffins l’équipe de {p1} va préparer en tout, quelle information suffit ?",
+          "en": "To know how many muffins {p1}’s team will make in all, which information is enough?"
+        },
+        "a": {
+          "fr": "Une fournée donne {per} muffins.",
+          "en": "One batch makes {per} muffins."
+        },
+        "b": {
+          "fr": "Une fournée cuit pendant {mins} minutes.",
+          "en": "One batch bakes for {mins} minutes."
+        },
         "answer": "a",
-        "hint": {"fr": "Laquelle des deux informations dit combien de muffins donne une fournée ?", "en": "Which of the two facts tells how many muffins one batch makes?"},
-        "explain": {"fr": "Avec A, on calcule {k} × {per}. Le temps de cuisson (B) ne change pas le nombre de muffins.", "en": "With A, compute {k} × {per}. The baking time (B) does not change the number of muffins."}
+        "hint": {
+          "fr": "Laquelle des deux informations dit combien de muffins donne une fournée ?",
+          "en": "Which of the two facts tells how many muffins one batch makes?"
+        },
+        "explain": {
+          "fr": "Avec A, on calcule {k} × {per}. Le temps de cuisson (B) ne change pas le nombre de muffins.",
+          "en": "With A, compute {k} × {per}. The baking time (B) does not change the number of muffins."
+        }
       },
       {
-        "id": "left", "type": "number", "skill": "g6-fraction-add-related",
-        "ask": {"fr": "Le sac de l’équipe contenait {bag} tasses de sucre, et l’équipe en a déjà pris {g:frac} de tasse pour le glaçage. Combien de tasses de sucre restera-t-il dans le sac après les {k} fournées ?", "en": "The team’s bag held {bag} cups of sugar, and the team has already taken {g:frac} cup for the icing. How many cups of sugar will be left in the bag after the {k} batches?"},
-        "value": "left", "answer_type": "fraction",
-        "unit": {"fr": "tasses", "en": "cups"},
-        "hint": {"fr": "Que reste-t-il de {bag} tasses quand on enlève {g:frac} de tasse, puis {total:mixed} tasses ?", "en": "What is left of {bag} cups when you take away {g:frac} cup, then {total:mixed} cups?"},
-        "explain": {"fr": "{bag} − {g:frac} − {total:mixed} = {left:mixed} tasses", "en": "{bag} − {g:frac} − {total:mixed} = {left:mixed} cups"},
+        "id": "left",
+        "type": "number",
+        "skill": "g6-fraction-add-related",
+        "ask": {
+          "fr": "Le sac de l’équipe contenait {bag} tasses de sucre, et l’équipe en a déjà pris {g:frac} de tasse pour le glaçage. Combien de tasses de sucre restera-t-il dans le sac après les {k} fournées ?",
+          "en": "The team’s bag held {bag} cups of sugar, and the team has already taken {g:frac} cup for the icing. How many cups of sugar will be left in the bag after the {k} batches?"
+        },
+        "value": "left",
+        "answer_type": "fraction",
+        "unit": {
+          "fr": "tasses",
+          "en": "cups"
+        },
+        "hint": {
+          "fr": "Que reste-t-il de {bag} tasses quand on enlève {g:frac} de tasse, puis {total:mixed} tasses ?",
+          "en": "What is left of {bag} cups when you take away {g:frac} cup, then {total:mixed} cups?"
+        },
+        "explain": {
+          "fr": "{bag} − {g:frac} − {total:mixed} = {left:mixed} tasses",
+          "en": "{bag} − {g:frac} − {total:mixed} = {left:mixed} cups"
+        },
         "mistakes": [
-          {"value": "bag - total", "error_type": "forgot_part",
-           "fr": "Tu as oublié le sucre déjà pris pour le glaçage ({g:frac} de tasse).",
-           "en": "You forgot the sugar already taken for the icing ({g:frac} cup)."},
-          {"value": "bag - g", "error_type": "forgot_part",
-           "fr": "Tu as oublié le sucre des {k} fournées ({total:mixed} tasses).",
-           "en": "You forgot the sugar for the {k} batches ({total:mixed} cups)."},
-          {"value": "bag + g - total", "error_type": "wrong_operation",
-           "fr": "Le sucre pris pour le glaçage est sorti du sac : il faut le soustraire.",
-           "en": "The sugar taken for the icing left the bag: subtract it."}
+          {
+            "value": "bag - total",
+            "error_type": "forgot_part",
+            "fr": "Tu as oublié le sucre déjà pris pour le glaçage ({g:frac} de tasse).",
+            "en": "You forgot the sugar already taken for the icing ({g:frac} cup)."
+          },
+          {
+            "value": "bag - g",
+            "error_type": "forgot_part",
+            "fr": "Tu as oublié le sucre des {k} fournées ({total:mixed} tasses).",
+            "en": "You forgot the sugar for the {k} batches ({total:mixed} cups)."
+          },
+          {
+            "value": "bag + g - total",
+            "error_type": "wrong_operation",
+            "fr": "Le sucre pris pour le glaçage est sorti du sac : il faut le soustraire.",
+            "en": "The sugar taken for the icing left the bag: subtract it."
+          }
         ]
       }
     ]
@@ -678,17 +1652,37 @@
     "kind": "mission",
     "title": "Gaspé altitudes: read a negative altitude, compare, order, distance",
     "schema": "measure",
-    "grades": [6],
+    "grades": [
+      6
+    ],
     "level": "medium",
     "theme": "nature",
     "signed": true,
-    "skills": ["g6-integer-read", "g6-integer-order", "g6-integer-number-line"],
-    "people": ["p1"],
+    "skills": [
+      "g6-integer-read",
+      "g6-integer-order",
+      "g6-integer-number-line"
+    ],
+    "people": [
+      "p1"
+    ],
     "params": {
-      "s": [300, 650],
-      "l": [40, 180],
-      "dv": [-30, -6],
-      "ph": [-30, -6]
+      "s": [
+        300,
+        650
+      ],
+      "l": [
+        40,
+        180
+      ],
+      "dv": [
+        -30,
+        -6
+      ],
+      "ph": [
+        -30,
+        -6
+      ]
     },
     "let": {
       "ad": "0 - dv",
@@ -696,80 +1690,181 @@
       "lo": "min(dv, ph)",
       "gap": "s - dv"
     },
-    "require": ["abs(dv - ph) >= 3"],
-    "unused": ["l"],
-    "goal": {"fr": "Compare les altitudes d’une journée en Gaspésie", "en": "Compare the altitudes of a day in the Gaspé Peninsula"},
+    "require": [
+      "abs(dv - ph) >= 3"
+    ],
+    "unused": [
+      "l"
+    ],
+    "goal": {
+      "fr": "Compare les altitudes d’une journée en Gaspésie",
+      "en": "Compare the altitudes of a day in the Gaspé Peninsula"
+    },
     "story": {
       "fr": "En vacances en Gaspésie, {p1} note des altitudes par rapport au niveau de la mer. Le sommet d’une montagne est à {s} m. Un lac dans la forêt est à {l} m. Dans la baie, une plongeuse explore le fond à {dv} m et un phoque nage à {ph} m.",
       "en": "On vacation in the Gaspé Peninsula, {p1} writes down altitudes compared with sea level. The summit of a mountain is at {s} m. A lake in the forest is at {l} m. In the bay, a diver is exploring the bottom at {dv} m and a seal is swimming at {ph} m."
     },
     "looking_for": [
-      {"fr": "Comment les altitudes se comparent et quel écart il y a entre la plongeuse et le sommet", "en": "How the altitudes compare and how far apart the diver and the summit are", "correct": true},
-      {"fr": "Combien de temps dure la plongée", "en": "How long the dive lasts"}
+      {
+        "fr": "Comment les altitudes se comparent et quel écart il y a entre la plongeuse et le sommet",
+        "en": "How the altitudes compare and how far apart the diver and the summit are",
+        "correct": true
+      },
+      {
+        "fr": "Combien de temps dure la plongée",
+        "en": "How long the dive lasts"
+      }
     ],
     "checkpoints": [
       {
-        "id": "read", "type": "choice", "skill": "g6-integer-read",
-        "ask": {"fr": "Où se trouve la plongeuse ?", "en": "Where is the diver?"},
+        "id": "read",
+        "type": "choice",
+        "skill": "g6-integer-read",
+        "ask": {
+          "fr": "Où se trouve la plongeuse ?",
+          "en": "Where is the diver?"
+        },
         "options": [
-          {"fr": "À {ad} m sous le niveau de la mer", "en": "{ad} m below sea level", "correct": true},
-          {"fr": "À {ad} m au-dessus du niveau de la mer", "en": "{ad} m above sea level", "correct": false,
-           "why_fr": "Le signe « − » devant une altitude veut dire « sous le niveau de la mer ».",
-           "why_en": "The “−” sign in front of an altitude means “below sea level”."},
-          {"fr": "Au niveau de la mer", "en": "At sea level", "correct": false,
-           "why_fr": "Le niveau de la mer, c’est l’altitude 0 m. Ici, l’altitude n’est pas 0.",
-           "why_en": "Sea level is the altitude 0 m. Here, the altitude is not 0."}
+          {
+            "fr": "À {ad} m sous le niveau de la mer",
+            "en": "{ad} m below sea level",
+            "correct": true
+          },
+          {
+            "fr": "À {ad} m au-dessus du niveau de la mer",
+            "en": "{ad} m above sea level",
+            "correct": false,
+            "why_fr": "Le signe « − » devant une altitude veut dire « sous le niveau de la mer ».",
+            "why_en": "The “−” sign in front of an altitude means “below sea level”."
+          },
+          {
+            "fr": "Au niveau de la mer",
+            "en": "At sea level",
+            "correct": false,
+            "why_fr": "Le niveau de la mer, c’est l’altitude 0 m. Ici, l’altitude n’est pas 0.",
+            "why_en": "Sea level is the altitude 0 m. Here, the altitude is not 0."
+          }
         ],
-        "hint": {"fr": "Que veut dire le signe « − » devant une altitude ?", "en": "What does the “−” sign in front of an altitude mean?"},
-        "explain": {"fr": "{dv} m : le signe « − » indique que la plongeuse est {ad} m sous le niveau de la mer.", "en": "{dv} m: the “−” sign shows that the diver is {ad} m below sea level."}
+        "hint": {
+          "fr": "Que veut dire le signe « − » devant une altitude ?",
+          "en": "What does the “−” sign in front of an altitude mean?"
+        },
+        "explain": {
+          "fr": "{dv} m : le signe « − » indique que la plongeuse est {ad} m sous le niveau de la mer.",
+          "en": "{dv} m: the “−” sign shows that the diver is {ad} m below sea level."
+        }
       },
       {
-        "id": "deeper", "type": "choice", "skill": "g6-integer-compare",
-        "ask": {"fr": "Qui est le plus profond : la plongeuse ou le phoque ?", "en": "Which one is deeper: the diver or the seal?"},
+        "id": "deeper",
+        "type": "choice",
+        "skill": "g6-integer-compare",
+        "ask": {
+          "fr": "Qui est le plus profond : la plongeuse ou le phoque ?",
+          "en": "Which one is deeper: the diver or the seal?"
+        },
         "options": [
-          {"fr": "La plongeuse", "en": "The diver", "correct": "dv < ph",
-           "why_fr": "Sous le niveau de la mer, plus le nombre après le « − » est grand, plus on est profond.",
-           "why_en": "Below sea level, the greater the number after the “−”, the deeper it is."},
-          {"fr": "Le phoque", "en": "The seal", "correct": "ph < dv",
-           "why_fr": "Sous le niveau de la mer, plus le nombre après le « − » est grand, plus on est profond.",
-           "why_en": "Below sea level, the greater the number after the “−”, the deeper it is."}
+          {
+            "fr": "La plongeuse",
+            "en": "The diver",
+            "correct": "dv < ph",
+            "why_fr": "Sous le niveau de la mer, plus le nombre après le « − » est grand, plus on est profond.",
+            "why_en": "Below sea level, the greater the number after the “−”, the deeper it is."
+          },
+          {
+            "fr": "Le phoque",
+            "en": "The seal",
+            "correct": "ph < dv",
+            "why_fr": "Sous le niveau de la mer, plus le nombre après le « − » est grand, plus on est profond.",
+            "why_en": "Below sea level, the greater the number after the “−”, the deeper it is."
+          }
         ],
-        "hint": {"fr": "Lequel des deux nombres négatifs est le plus petit ?", "en": "Which of the two negative numbers is smaller?"},
-        "explain": {"fr": "On compare {dv} et {ph} : le plus petit nombre est le plus profond.", "en": "Compare {dv} and {ph}: the smaller number is the deeper one."}
+        "hint": {
+          "fr": "Lequel des deux nombres négatifs est le plus petit ?",
+          "en": "Which of the two negative numbers is smaller?"
+        },
+        "explain": {
+          "fr": "On compare {dv} et {ph} : le plus petit nombre est le plus profond.",
+          "en": "Compare {dv} and {ph}: the smaller number is the deeper one."
+        }
       },
       {
-        "id": "second", "type": "number", "skill": "g6-integer-order",
-        "ask": {"fr": "Si on range les quatre altitudes de la plus petite à la plus grande, quelle altitude vient en deuxième ?", "en": "If you put the four altitudes in order from smallest to greatest, which altitude comes second?"},
-        "value": "hi", "answer_type": "integer",
-        "unit": {"fr": "m", "en": "m"},
-        "hint": {"fr": "Quels nombres sont négatifs, et lequel des deux est le plus petit ?", "en": "Which numbers are negative, and which of those two is smaller?"},
-        "explain": {"fr": "En ordre croissant : {lo} m, {hi} m, {l} m, {s} m.", "en": "In increasing order: {lo} m, {hi} m, {l} m, {s} m."},
+        "id": "second",
+        "type": "number",
+        "skill": "g6-integer-order",
+        "ask": {
+          "fr": "Si on range les quatre altitudes de la plus petite à la plus grande, quelle altitude vient en deuxième ?",
+          "en": "If you put the four altitudes in order from smallest to greatest, which altitude comes second?"
+        },
+        "value": "hi",
+        "answer_type": "integer",
+        "unit": {
+          "fr": "m",
+          "en": "m"
+        },
+        "hint": {
+          "fr": "Quels nombres sont négatifs, et lequel des deux est le plus petit ?",
+          "en": "Which numbers are negative, and which of those two is smaller?"
+        },
+        "explain": {
+          "fr": "En ordre croissant : {lo} m, {hi} m, {l} m, {s} m.",
+          "en": "In increasing order: {lo} m, {hi} m, {l} m, {s} m."
+        },
         "mistakes": [
-          {"value": "lo", "error_type": "negative_order",
-           "fr": "{lo} est plus petit que {hi} : plus on est loin sous 0, plus le nombre est petit. {lo} vient en premier.",
-           "en": "{lo} is less than {hi}: the farther below 0, the smaller the number. {lo} comes first."},
-          {"value": "l", "error_type": "ignored_negatives",
-           "fr": "N’oublie pas les deux altitudes négatives : elles sont plus petites que toutes les altitudes positives.",
-           "en": "Do not forget the two negative altitudes: they are smaller than every positive altitude."},
-          {"value": "0 - hi", "error_type": "sign_dropped",
-           "fr": "Garde le signe : sous le niveau de la mer, l’altitude est négative.",
-           "en": "Keep the sign: below sea level, the altitude is negative."}
+          {
+            "value": "lo",
+            "error_type": "negative_order",
+            "fr": "{lo} est plus petit que {hi} : plus on est loin sous 0, plus le nombre est petit. {lo} vient en premier.",
+            "en": "{lo} is less than {hi}: the farther below 0, the smaller the number. {lo} comes first."
+          },
+          {
+            "value": "l",
+            "error_type": "ignored_negatives",
+            "fr": "N’oublie pas les deux altitudes négatives : elles sont plus petites que toutes les altitudes positives.",
+            "en": "Do not forget the two negative altitudes: they are smaller than every positive altitude."
+          },
+          {
+            "value": "0 - hi",
+            "error_type": "sign_dropped",
+            "fr": "Garde le signe : sous le niveau de la mer, l’altitude est négative.",
+            "en": "Keep the sign: below sea level, the altitude is negative."
+          }
         ]
       },
       {
-        "id": "gap", "type": "number", "skill": "g6-integer-number-line",
-        "ask": {"fr": "Combien de mètres séparent la plongeuse du sommet de la montagne ?", "en": "How many metres apart are the diver and the summit of the mountain?"},
-        "value": "gap", "answer_type": "integer",
-        "unit": {"fr": "m", "en": "m"},
-        "hint": {"fr": "Combien de mètres y a-t-il de {dv} m jusqu’à 0, puis de 0 jusqu’à {s} m ?", "en": "How many metres are there from {dv} m up to 0, then from 0 up to {s} m?"},
-        "explain": {"fr": "De {dv} m à 0 : {ad} m ; de 0 à {s} m : {s} m. {ad} + {s} = {gap} m", "en": "From {dv} m to 0: {ad} m; from 0 to {s} m: {s} m. {ad} + {s} = {gap} m"},
+        "id": "gap",
+        "type": "number",
+        "skill": "g6-integer-number-line",
+        "ask": {
+          "fr": "Combien de mètres séparent la plongeuse du sommet de la montagne ?",
+          "en": "How many metres apart are the diver and the summit of the mountain?"
+        },
+        "value": "gap",
+        "answer_type": "integer",
+        "unit": {
+          "fr": "m",
+          "en": "m"
+        },
+        "hint": {
+          "fr": "Combien de mètres y a-t-il de {dv} m jusqu’à 0, puis de 0 jusqu’à {s} m ?",
+          "en": "How many metres are there from {dv} m up to 0, then from 0 up to {s} m?"
+        },
+        "explain": {
+          "fr": "De {dv} m à 0 : {ad} m ; de 0 à {s} m : {s} m. {ad} + {s} = {gap} m",
+          "en": "From {dv} m to 0: {ad} m; from 0 to {s} m: {s} m. {ad} + {s} = {gap} m"
+        },
         "mistakes": [
-          {"value": "s + dv", "error_type": "subtracted_depth",
-           "fr": "La plongeuse est sous 0 : il faut ajouter les {ad} m sous la mer aux {s} m au-dessus.",
-           "en": "The diver is below 0: add the {ad} m under the sea to the {s} m above it."},
-          {"value": "s", "error_type": "forgot_part",
-           "fr": "Tu as compté seulement de 0 jusqu’au sommet. Il faut aussi les {ad} m sous le niveau de la mer.",
-           "en": "You counted only from 0 up to the summit. Add the {ad} m below sea level too."}
+          {
+            "value": "s + dv",
+            "error_type": "subtracted_depth",
+            "fr": "La plongeuse est sous 0 : il faut ajouter les {ad} m sous la mer aux {s} m au-dessus.",
+            "en": "The diver is below 0: add the {ad} m under the sea to the {s} m above it."
+          },
+          {
+            "value": "s",
+            "error_type": "forgot_part",
+            "fr": "Tu as compté seulement de 0 jusqu’au sommet. Il faut aussi les {ad} m sous le niveau de la mer.",
+            "en": "You counted only from 0 up to the summit. Add the {ad} m below sea level too."
+          }
         ]
       }
     ]
@@ -779,18 +1874,41 @@
     "kind": "mission",
     "title": "Hockey league goal differences: write, compare, last place, range",
     "schema": "compare",
-    "grades": [6],
+    "grades": [
+      6
+    ],
     "level": "medium",
     "theme": "hockey",
     "signed": true,
-    "skills": ["g6-integer-compare", "g6-integer-order", "g6-integer-number-line"],
-    "people": ["p1"],
+    "skills": [
+      "g6-integer-compare",
+      "g6-integer-order",
+      "g6-integer-number-line"
+    ],
+    "people": [
+      "p1"
+    ],
     "params": {
-      "gf": [18, 40],
-      "ga": [22, 45],
-      "xa": [3, 15],
-      "xb": [-15, -2],
-      "xc": [-15, -2]
+      "gf": [
+        18,
+        40
+      ],
+      "ga": [
+        22,
+        45
+      ],
+      "xa": [
+        3,
+        15
+      ],
+      "xb": [
+        -15,
+        -2
+      ],
+      "xc": [
+        -15,
+        -2
+      ]
     },
     "let": {
       "df": "gf - ga",
@@ -798,74 +1916,178 @@
       "worst": "min(min(df, xa), min(xb, xc))",
       "spread": "best - worst"
     },
-    "require": ["df != 0", "abs(df) <= 12", "df != xa", "df != xb", "df != xc", "xb != xc", "df != 0 - xb", "df != 0 - xc"],
-    "goal": {"fr": "Fais le classement des différentiels de buts de la ligue", "en": "Rank the goal differences in the league"},
+    "require": [
+      "df != 0",
+      "abs(df) <= 12",
+      "df != xa",
+      "df != xb",
+      "df != xc",
+      "xb != xc",
+      "df != 0 - xb",
+      "df != 0 - xc"
+    ],
+    "goal": {
+      "fr": "Fais le classement des différentiels de buts de la ligue",
+      "en": "Rank the goal differences in the league"
+    },
     "story": {
       "fr": "Dans la ligue de hockey de {p1}, le différentiel de buts d’une équipe est égal au nombre de buts marqués moins le nombre de buts accordés. L’équipe de {p1}, les Faucons, a marqué {gf} buts et en a accordé {ga}. Le différentiel des Aigles est de +{xa}, celui des Loups est de {xb} et celui des Ours est de {xc}.",
       "en": "In {p1}’s hockey league, a team’s goal difference is equal to the number of goals scored minus the number of goals allowed. {p1}’s team, the Falcons, scored {gf} goals and allowed {ga}. The Eagles’ goal difference is +{xa}, the Wolves’ is {xb} and the Bears’ is {xc}."
     },
     "looking_for": [
-      {"fr": "Comment les différentiels des quatre équipes se classent", "en": "How the goal differences of the four teams rank", "correct": true},
-      {"fr": "Combien de joueurs il y a dans chaque équipe", "en": "How many players are on each team"}
+      {
+        "fr": "Comment les différentiels des quatre équipes se classent",
+        "en": "How the goal differences of the four teams rank",
+        "correct": true
+      },
+      {
+        "fr": "Combien de joueurs il y a dans chaque équipe",
+        "en": "How many players are on each team"
+      }
     ],
     "checkpoints": [
       {
-        "id": "df", "type": "number", "skill": "g6-integer-read",
-        "ask": {"fr": "Quel est le différentiel de buts des Faucons ?", "en": "What is the Falcons’ goal difference?"},
-        "value": "df", "answer_type": "integer",
-        "unit": {"fr": "buts", "en": "goals"},
-        "hint": {"fr": "Combien font {gf} moins {ga}, et le résultat est-il positif ou négatif ?", "en": "What is {gf} minus {ga}, and is the result positive or negative?"},
-        "explain": {"fr": "{gf} − {ga} = {df}", "en": "{gf} − {ga} = {df}"},
+        "id": "df",
+        "type": "number",
+        "skill": "g6-integer-read",
+        "ask": {
+          "fr": "Quel est le différentiel de buts des Faucons ?",
+          "en": "What is the Falcons’ goal difference?"
+        },
+        "value": "df",
+        "answer_type": "integer",
+        "unit": {
+          "fr": "buts",
+          "en": "goals"
+        },
+        "hint": {
+          "fr": "Combien font {gf} moins {ga}, et le résultat est-il positif ou négatif ?",
+          "en": "What is {gf} minus {ga}, and is the result positive or negative?"
+        },
+        "explain": {
+          "fr": "{gf} − {ga} = {df}",
+          "en": "{gf} − {ga} = {df}"
+        },
         "mistakes": [
-          {"value": "ga - gf", "error_type": "sign_reversed",
-           "fr": "Tu as fait les buts accordés moins les buts marqués. Le différentiel, c’est {gf} − {ga}.",
-           "en": "You did goals allowed minus goals scored. The goal difference is {gf} − {ga}."},
-          {"value": "gf + ga", "error_type": "added",
-           "fr": "Tu as additionné. Le différentiel est une soustraction : buts marqués moins buts accordés.",
-           "en": "You added. The goal difference is a subtraction: goals scored minus goals allowed."}
+          {
+            "value": "ga - gf",
+            "error_type": "sign_reversed",
+            "fr": "Tu as fait les buts accordés moins les buts marqués. Le différentiel, c’est {gf} − {ga}.",
+            "en": "You did goals allowed minus goals scored. The goal difference is {gf} − {ga}."
+          },
+          {
+            "value": "gf + ga",
+            "error_type": "added",
+            "fr": "Tu as additionné. Le différentiel est une soustraction : buts marqués moins buts accordés.",
+            "en": "You added. The goal difference is a subtraction: goals scored minus goals allowed."
+          }
         ]
       },
       {
-        "id": "vswolves", "type": "choice", "skill": "g6-integer-compare",
-        "ask": {"fr": "Les Faucons ont-ils un meilleur différentiel que les Loups ?", "en": "Do the Falcons have a better goal difference than the Wolves?"},
+        "id": "vswolves",
+        "type": "choice",
+        "skill": "g6-integer-compare",
+        "ask": {
+          "fr": "Les Faucons ont-ils un meilleur différentiel que les Loups ?",
+          "en": "Do the Falcons have a better goal difference than the Wolves?"
+        },
         "options": [
-          {"fr": "Oui", "en": "Yes", "correct": "df > xb",
-           "why_fr": "Place {df} et {xb} sur une droite numérique : le meilleur différentiel est le plus à droite.",
-           "why_en": "Place {df} and {xb} on a number line: the better goal difference is the one farther right."},
-          {"fr": "Non", "en": "No", "correct": "df < xb",
-           "why_fr": "Place {df} et {xb} sur une droite numérique : le meilleur différentiel est le plus à droite.",
-           "why_en": "Place {df} and {xb} on a number line: the better goal difference is the one farther right."}
+          {
+            "fr": "Oui",
+            "en": "Yes",
+            "correct": "df > xb",
+            "why_fr": "Place {df} et {xb} sur une droite numérique : le meilleur différentiel est le plus à droite.",
+            "why_en": "Place {df} and {xb} on a number line: the better goal difference is the one farther right."
+          },
+          {
+            "fr": "Non",
+            "en": "No",
+            "correct": "df < xb",
+            "why_fr": "Place {df} et {xb} sur une droite numérique : le meilleur différentiel est le plus à droite.",
+            "why_en": "Place {df} and {xb} on a number line: the better goal difference is the one farther right."
+          }
         ],
-        "hint": {"fr": "Sur une droite numérique, lequel des deux nombres est le plus à droite ?", "en": "On a number line, which of the two numbers is farther right?"},
-        "explain": {"fr": "On compare {df} et {xb} : le plus grand nombre est le meilleur différentiel.", "en": "Compare {df} and {xb}: the greater number is the better goal difference."}
+        "hint": {
+          "fr": "Sur une droite numérique, lequel des deux nombres est le plus à droite ?",
+          "en": "On a number line, which of the two numbers is farther right?"
+        },
+        "explain": {
+          "fr": "On compare {df} et {xb} : le plus grand nombre est le meilleur différentiel.",
+          "en": "Compare {df} and {xb}: the greater number is the better goal difference."
+        }
       },
       {
-        "id": "last", "type": "choice", "skill": "g6-integer-order",
-        "ask": {"fr": "Quelle équipe a le moins bon différentiel de buts ?", "en": "Which team has the worst goal difference?"},
+        "id": "last",
+        "type": "choice",
+        "skill": "g6-integer-order",
+        "ask": {
+          "fr": "Quelle équipe a le moins bon différentiel de buts ?",
+          "en": "Which team has the worst goal difference?"
+        },
         "options": [
-          {"fr": "Les Faucons", "en": "The Falcons", "correct": "df == worst"},
-          {"fr": "Les Aigles", "en": "The Eagles", "correct": "xa == worst"},
-          {"fr": "Les Loups", "en": "The Wolves", "correct": "xb == worst",
-           "why_fr": "Parmi les nombres négatifs, le plus petit est celui qui est le plus loin à gauche de 0.",
-           "why_en": "Among negative numbers, the smallest is the one farthest to the left of 0."},
-          {"fr": "Les Ours", "en": "The Bears", "correct": "xc == worst",
-           "why_fr": "Parmi les nombres négatifs, le plus petit est celui qui est le plus loin à gauche de 0.",
-           "why_en": "Among negative numbers, the smallest is the one farthest to the left of 0."}
+          {
+            "fr": "Les Faucons",
+            "en": "The Falcons",
+            "correct": "df == worst"
+          },
+          {
+            "fr": "Les Aigles",
+            "en": "The Eagles",
+            "correct": "xa == worst"
+          },
+          {
+            "fr": "Les Loups",
+            "en": "The Wolves",
+            "correct": "xb == worst",
+            "why_fr": "Parmi les nombres négatifs, le plus petit est celui qui est le plus loin à gauche de 0.",
+            "why_en": "Among negative numbers, the smallest is the one farthest to the left of 0."
+          },
+          {
+            "fr": "Les Ours",
+            "en": "The Bears",
+            "correct": "xc == worst",
+            "why_fr": "Parmi les nombres négatifs, le plus petit est celui qui est le plus loin à gauche de 0.",
+            "why_en": "Among negative numbers, the smallest is the one farthest to the left of 0."
+          }
         ],
-        "hint": {"fr": "Lequel des quatre différentiels est le plus petit nombre ?", "en": "Which of the four goal differences is the smallest number?"},
-        "explain": {"fr": "On range {df}, +{xa}, {xb} et {xc} : le plus petit est {worst}.", "en": "Put {df}, +{xa}, {xb} and {xc} in order: the smallest is {worst}."}
+        "hint": {
+          "fr": "Lequel des quatre différentiels est le plus petit nombre ?",
+          "en": "Which of the four goal differences is the smallest number?"
+        },
+        "explain": {
+          "fr": "On range {df}, +{xa}, {xb} et {xc} : le plus petit est {worst}.",
+          "en": "Put {df}, +{xa}, {xb} and {xc} in order: the smallest is {worst}."
+        }
       },
       {
-        "id": "spread", "type": "number", "skill": "g6-integer-number-line",
-        "ask": {"fr": "Combien de buts d’écart y a-t-il entre le meilleur et le moins bon différentiel ?", "en": "How many goals apart are the best and the worst goal differences?"},
-        "value": "spread", "answer_type": "integer",
-        "unit": {"fr": "buts", "en": "goals"},
-        "hint": {"fr": "Sur une droite numérique, combien de pas faut-il pour aller du plus petit différentiel jusqu’au plus grand ?", "en": "On a number line, how many steps does it take to go from the smallest goal difference to the greatest?"},
-        "explain": {"fr": "Le meilleur est {best}, le moins bon est {worst} : {best} − ({worst}) = {spread} buts.", "en": "The best is {best}, the worst is {worst}: {best} − ({worst}) = {spread} goals."},
+        "id": "spread",
+        "type": "number",
+        "skill": "g6-integer-number-line",
+        "ask": {
+          "fr": "Combien de buts d’écart y a-t-il entre le meilleur et le moins bon différentiel ?",
+          "en": "How many goals apart are the best and the worst goal differences?"
+        },
+        "value": "spread",
+        "answer_type": "integer",
+        "unit": {
+          "fr": "buts",
+          "en": "goals"
+        },
+        "hint": {
+          "fr": "Sur une droite numérique, combien de pas faut-il pour aller du plus petit différentiel jusqu’au plus grand ?",
+          "en": "On a number line, how many steps does it take to go from the smallest goal difference to the greatest?"
+        },
+        "explain": {
+          "fr": "Le meilleur est {best}, le moins bon est {worst} : {best} − ({worst}) = {spread} buts.",
+          "en": "The best is {best}, the worst is {worst}: {best} − ({worst}) = {spread} goals."
+        },
         "mistakes": [
-          {"value": "best + worst", "error_type": "ignored_zero_crossing",
-           "fr": "Les deux nombres sont de chaque côté de 0 : il faut additionner la distance de chacun jusqu’à 0.",
-           "en": "The two numbers are on each side of 0: add the distance from each one to 0."}
+          {
+            "value": "best + worst",
+            "error_type": "ignored_zero_crossing",
+            "fr": "Les deux nombres sont de chaque côté de 0 : il faut additionner la distance de chacun jusqu’à 0.",
+            "en": "The two numbers are on each side of 0: add the distance from each one to 0."
+          }
         ]
       }
     ]
@@ -875,19 +2097,69 @@
     "kind": "mission",
     "title": "Two cell phone plans: compare data, percent off, yearly cost, choose",
     "schema": "multi-step",
-    "grades": [6],
+    "grades": [
+      6
+    ],
     "level": "hard",
     "theme": "shopping",
-    "skills": ["g6-percent", "g6-money-compare", "g6-compare"],
-    "people": ["p1"],
-    "facts": ["months_per_year"],
+    "skills": [
+      "g6-percent",
+      "g6-money-compare",
+      "g6-compare"
+    ],
+    "people": [
+      "p1"
+    ],
+    "facts": [
+      "months_per_year"
+    ],
     "params": {
-      "pa": {"money": [30, 60], "step": 1},
-      "pb": {"money": [40, 75], "step": 5},
-      "pct": {"from": [10, 20, 25, 30]},
-      "da": {"decimal": [1.5, 4.5], "step": "0.5"},
-      "dl": {"from": [-0.35, -0.25, -0.15, 0.15, 0.25, 0.35]},
-      "mins": {"from": [300, 500, 1000]}
+      "pa": {
+        "money": [
+          30,
+          60
+        ],
+        "step": 1
+      },
+      "pb": {
+        "money": [
+          40,
+          75
+        ],
+        "step": 5
+      },
+      "pct": {
+        "from": [
+          10,
+          20,
+          25,
+          30
+        ]
+      },
+      "da": {
+        "decimal": [
+          1.5,
+          4.5
+        ],
+        "step": "0.5"
+      },
+      "dl": {
+        "from": [
+          -0.35,
+          -0.25,
+          -0.15,
+          0.15,
+          0.25,
+          0.35
+        ]
+      },
+      "mins": {
+        "from": [
+          300,
+          500,
+          1000
+        ]
+      }
     },
     "let": {
       "db": "da + dl",
@@ -897,90 +2169,198 @@
       "yb": "bm * months_per_year",
       "yfull": "pb * months_per_year"
     },
-    "require": ["pb > pa", "abs(ya - yb) >= 6", "bm * 100 == floor(bm * 100)"],
-    "unused": ["mins"],
-    "goal": {"fr": "Choisis le forfait le moins cher pour l’année", "en": "Choose the cheaper plan for the year"},
+    "require": [
+      "pb > pa",
+      "abs(ya - yb) >= 6",
+      "bm * 100 == floor(bm * 100)"
+    ],
+    "unused": [
+      "mins"
+    ],
+    "goal": {
+      "fr": "Choisis le forfait le moins cher pour l’année",
+      "en": "Choose the cheaper plan for the year"
+    },
     "story": {
       "fr": "{p1} compare deux forfaits de cellulaire pour la prochaine année. Forfait A : {pa:$} par mois, avec {da} Go de données. Forfait B : {pb:$} par mois, avec {db} Go de données et {pct} % de rabais sur chaque mois de l’année. Les deux forfaits offrent {mins} minutes d’appels par mois.",
       "en": "{p1} is comparing two cell phone plans for the coming year. Plan A: {pa:$} per month, with {da} GB of data. Plan B: {pb:$} per month, with {db} GB of data and {pct}% off every month of the year. Both plans include {mins} minutes of calls per month."
     },
     "looking_for": [
-      {"fr": "Quel forfait coûte le moins cher pour une année", "en": "Which plan costs less for one year", "correct": true},
-      {"fr": "Quel cellulaire {p1} va acheter", "en": "Which phone {p1} will buy"}
+      {
+        "fr": "Quel forfait coûte le moins cher pour une année",
+        "en": "Which plan costs less for one year",
+        "correct": true
+      },
+      {
+        "fr": "Quel cellulaire {p1} va acheter",
+        "en": "Which phone {p1} will buy"
+      }
     ],
     "checkpoints": [
       {
-        "id": "data", "type": "choice", "skill": "g6-compare",
-        "ask": {"fr": "Quel forfait offre le plus de données ?", "en": "Which plan offers more data?"},
+        "id": "data",
+        "type": "choice",
+        "skill": "g6-compare",
+        "ask": {
+          "fr": "Quel forfait offre le plus de données ?",
+          "en": "Which plan offers more data?"
+        },
         "options": [
-          {"fr": "Le forfait A", "en": "Plan A", "correct": "da > db",
-           "why_fr": "Écris les deux nombres avec deux décimales : {da:d2} et {db:d2}. Lequel est le plus grand ?",
-           "why_en": "Write both numbers with two decimal places: {da:d2} and {db:d2}. Which one is greater?"},
-          {"fr": "Le forfait B", "en": "Plan B", "correct": "db > da",
-           "why_fr": "Écris les deux nombres avec deux décimales : {da:d2} et {db:d2}. Lequel est le plus grand ?",
-           "why_en": "Write both numbers with two decimal places: {da:d2} and {db:d2}. Which one is greater?"}
+          {
+            "fr": "Le forfait A",
+            "en": "Plan A",
+            "correct": "da > db",
+            "why_fr": "Écris les deux nombres avec deux décimales : {da:d2} et {db:d2}. Lequel est le plus grand ?",
+            "why_en": "Write both numbers with two decimal places: {da:d2} and {db:d2}. Which one is greater?"
+          },
+          {
+            "fr": "Le forfait B",
+            "en": "Plan B",
+            "correct": "db > da",
+            "why_fr": "Écris les deux nombres avec deux décimales : {da:d2} et {db:d2}. Lequel est le plus grand ?",
+            "why_en": "Write both numbers with two decimal places: {da:d2} and {db:d2}. Which one is greater?"
+          }
         ],
-        "hint": {"fr": "Quel nombre a le plus de dixièmes ?", "en": "Which number has more tenths?"},
-        "explain": {"fr": "{da:d2} et {db:d2} : on compare les unités, puis les dixièmes, puis les centièmes.", "en": "{da:d2} and {db:d2}: compare the ones, then the tenths, then the hundredths."}
+        "hint": {
+          "fr": "Quel nombre a le plus de dixièmes ?",
+          "en": "Which number has more tenths?"
+        },
+        "explain": {
+          "fr": "{da:d2} et {db:d2} : on compare les unités, puis les dixièmes, puis les centièmes.",
+          "en": "{da:d2} and {db:d2}: compare the ones, then the tenths, then the hundredths."
+        }
       },
       {
-        "id": "bm", "type": "number", "skill": "g6-percent",
-        "ask": {"fr": "Combien coûte un mois du forfait B avec le rabais ?", "en": "How much does one month of plan B cost with the discount?"},
-        "value": "bm", "answer_type": "money",
-        "hint": {"fr": "Combien vaut {pct} % de {pb:$}, et combien reste-t-il quand on l’enlève ?", "en": "What is {pct}% of {pb:$}, and how much is left when you take it off?"},
-        "explain": {"fr": "{pb:$} × {pct} ÷ 100 = {offm:$} ; {pb:$} − {offm:$} = {bm:$}", "en": "{pb:$} × {pct} ÷ 100 = {offm:$}; {pb:$} − {offm:$} = {bm:$}"},
+        "id": "bm",
+        "type": "number",
+        "skill": "g6-percent",
+        "ask": {
+          "fr": "Combien coûte un mois du forfait B avec le rabais ?",
+          "en": "How much does one month of plan B cost with the discount?"
+        },
+        "value": "bm",
+        "answer_type": "money",
+        "hint": {
+          "fr": "Combien vaut {pct} % de {pb:$}, et combien reste-t-il quand on l’enlève ?",
+          "en": "What is {pct}% of {pb:$}, and how much is left when you take it off?"
+        },
+        "explain": {
+          "fr": "{pb:$} × {pct} ÷ 100 = {offm:$} ; {pb:$} − {offm:$} = {bm:$}",
+          "en": "{pb:$} × {pct} ÷ 100 = {offm:$}; {pb:$} − {offm:$} = {bm:$}"
+        },
         "mistakes": [
-          {"value": "pb - pct", "error_type": "percent_subtracted",
-           "fr": "Tu as enlevé {pct} $. Il faut enlever {pct} % de {pb:$}, soit {offm:$}.",
-           "en": "You took off ${pct}. Take off {pct}% of {pb:$}, which is {offm:$}."},
-          {"value": "offm", "error_type": "discount_not_price",
-           "fr": "{offm:$}, c’est le rabais. On demande le prix d’un mois après le rabais.",
-           "en": "{offm:$} is the discount. The question asks for the price of one month after the discount."}
+          {
+            "value": "pb - pct",
+            "error_type": "percent_subtracted",
+            "fr": "Tu as enlevé {pct} $. Il faut enlever {pct} % de {pb:$}, soit {offm:$}.",
+            "en": "You took off ${pct}. Take off {pct}% of {pb:$}, which is {offm:$}."
+          },
+          {
+            "value": "offm",
+            "error_type": "discount_not_price",
+            "fr": "{offm:$}, c’est le rabais. On demande le prix d’un mois après le rabais.",
+            "en": "{offm:$} is the discount. The question asks for the price of one month after the discount."
+          }
         ]
       },
       {
-        "id": "ya", "type": "number", "skill": "g6-multiply",
-        "ask": {"fr": "Combien coûte le forfait A pour une année ?", "en": "How much does plan A cost for one year?"},
-        "value": "ya", "answer_type": "money",
-        "hint": {"fr": "Combien y a-t-il de mois dans une année ?", "en": "How many months are in a year?"},
-        "explain": {"fr": "12 × {pa:$} = {ya:$}", "en": "12 × {pa:$} = {ya:$}"},
+        "id": "ya",
+        "type": "number",
+        "skill": "g6-multiply",
+        "ask": {
+          "fr": "Combien coûte le forfait A pour une année ?",
+          "en": "How much does plan A cost for one year?"
+        },
+        "value": "ya",
+        "answer_type": "money",
+        "hint": {
+          "fr": "Combien y a-t-il de mois dans une année ?",
+          "en": "How many months are in a year?"
+        },
+        "explain": {
+          "fr": "12 × {pa:$} = {ya:$}",
+          "en": "12 × {pa:$} = {ya:$}"
+        },
         "mistakes": [
-          {"value": "pa * 52", "error_type": "weeks_not_months",
-           "fr": "Le prix est par mois, pas par semaine : une année compte 12 mois.",
-           "en": "The price is per month, not per week: a year has 12 months."},
-          {"value": "pa + 12", "error_type": "added_not_multiplied",
-           "fr": "Tu as additionné. Il faut payer {pa:$} chaque mois, pendant 12 mois : c’est 12 × {pa:$}.",
-           "en": "You added. {pa:$} is paid every month for 12 months: that is 12 × {pa:$}."}
+          {
+            "value": "pa * 52",
+            "error_type": "weeks_not_months",
+            "fr": "Le prix est par mois, pas par semaine : une année compte 12 mois.",
+            "en": "The price is per month, not per week: a year has 12 months."
+          },
+          {
+            "value": "pa + 12",
+            "error_type": "added_not_multiplied",
+            "fr": "Tu as additionné. Il faut payer {pa:$} chaque mois, pendant 12 mois : c’est 12 × {pa:$}.",
+            "en": "You added. {pa:$} is paid every month for 12 months: that is 12 × {pa:$}."
+          }
         ]
       },
       {
-        "id": "yb", "type": "number", "skill": "g6-multiply",
-        "ask": {"fr": "Combien coûte le forfait B pour une année, avec le rabais ?", "en": "How much does plan B cost for one year, with the discount?"},
-        "value": "yb", "answer_type": "money",
-        "hint": {"fr": "Combien coûtent 12 mois au prix réduit ?", "en": "How much do 12 months cost at the reduced price?"},
-        "explain": {"fr": "12 × {bm:$} = {yb:$}", "en": "12 × {bm:$} = {yb:$}"},
+        "id": "yb",
+        "type": "number",
+        "skill": "g6-multiply",
+        "ask": {
+          "fr": "Combien coûte le forfait B pour une année, avec le rabais ?",
+          "en": "How much does plan B cost for one year, with the discount?"
+        },
+        "value": "yb",
+        "answer_type": "money",
+        "hint": {
+          "fr": "Combien coûtent 12 mois au prix réduit ?",
+          "en": "How much do 12 months cost at the reduced price?"
+        },
+        "explain": {
+          "fr": "12 × {bm:$} = {yb:$}",
+          "en": "12 × {bm:$} = {yb:$}"
+        },
         "mistakes": [
-          {"value": "yfull", "error_type": "forgot_discount",
-           "fr": "Tu as oublié le rabais : chaque mois coûte {bm:$}, pas {pb:$}.",
-           "en": "You forgot the discount: each month costs {bm:$}, not {pb:$}."},
-          {"value": "yfull - offm", "error_type": "discount_once",
-           "fr": "Le rabais s’applique à chaque mois, pas une seule fois : 12 × {bm:$}.",
-           "en": "The discount applies to every month, not just once: 12 × {bm:$}."}
+          {
+            "value": "yfull",
+            "error_type": "forgot_discount",
+            "fr": "Tu as oublié le rabais : chaque mois coûte {bm:$}, pas {pb:$}.",
+            "en": "You forgot the discount: each month costs {bm:$}, not {pb:$}."
+          },
+          {
+            "value": "yfull - offm",
+            "error_type": "discount_once",
+            "fr": "Le rabais s’applique à chaque mois, pas une seule fois : 12 × {bm:$}.",
+            "en": "The discount applies to every month, not just once: 12 × {bm:$}."
+          }
         ]
       },
       {
-        "id": "choose", "type": "choice", "skill": "g6-money-compare",
-        "ask": {"fr": "Quel forfait coûte le moins cher pour l’année ?", "en": "Which plan costs less for the year?"},
+        "id": "choose",
+        "type": "choice",
+        "skill": "g6-money-compare",
+        "ask": {
+          "fr": "Quel forfait coûte le moins cher pour l’année ?",
+          "en": "Which plan costs less for the year?"
+        },
         "options": [
-          {"fr": "Le forfait A", "en": "Plan A", "correct": "ya < yb",
-           "why_fr": "Compare les coûts pour une année entière, rabais compris.",
-           "why_en": "Compare the costs for a whole year, discount included."},
-          {"fr": "Le forfait B", "en": "Plan B", "correct": "yb < ya",
-           "why_fr": "Compare les coûts pour une année entière, rabais compris.",
-           "why_en": "Compare the costs for a whole year, discount included."}
+          {
+            "fr": "Le forfait A",
+            "en": "Plan A",
+            "correct": "ya < yb",
+            "why_fr": "Compare les coûts pour une année entière, rabais compris.",
+            "why_en": "Compare the costs for a whole year, discount included."
+          },
+          {
+            "fr": "Le forfait B",
+            "en": "Plan B",
+            "correct": "yb < ya",
+            "why_fr": "Compare les coûts pour une année entière, rabais compris.",
+            "why_en": "Compare the costs for a whole year, discount included."
+          }
         ],
-        "hint": {"fr": "Lequel des deux coûts pour l’année est le plus petit ?", "en": "Which of the two yearly costs is smaller?"},
-        "explain": {"fr": "Forfait A : {ya:$} ; forfait B : {yb:$}. On choisit le plus petit montant.", "en": "Plan A: {ya:$}; plan B: {yb:$}. Choose the smaller amount."}
+        "hint": {
+          "fr": "Lequel des deux coûts pour l’année est le plus petit ?",
+          "en": "Which of the two yearly costs is smaller?"
+        },
+        "explain": {
+          "fr": "Forfait A : {ya:$} ; forfait B : {yb:$}. On choisit le plus petit montant.",
+          "en": "Plan A: {ya:$}; plan B: {yb:$}. Choose the smaller amount."
+        }
       }
     ]
   },
@@ -989,15 +2369,43 @@
     "kind": "mission",
     "title": "Long jump: farthest decimal, gap, a decimal between two",
     "schema": "compare",
-    "grades": [6],
+    "grades": [
+      6
+    ],
     "level": "easy",
     "theme": "sports-day",
-    "skills": ["g6-decimal-number-line", "g6-extreme"],
-    "people": ["p1", "p2", "p3", "p4"],
+    "skills": [
+      "g6-decimal-number-line",
+      "g6-extreme"
+    ],
+    "people": [
+      "p1",
+      "p2",
+      "p3",
+      "p4"
+    ],
     "params": {
-      "j1": {"decimal": [2.8, 3.8], "step": "0.1"},
-      "j2": {"decimal": [2.81, 3.89], "step": "0.01"},
-      "j3": {"decimal": [2.81, 3.89], "step": "0.01"}
+      "j1": {
+        "decimal": [
+          2.8,
+          3.8
+        ],
+        "step": "0.1"
+      },
+      "j2": {
+        "decimal": [
+          2.81,
+          3.89
+        ],
+        "step": "0.01"
+      },
+      "j3": {
+        "decimal": [
+          2.81,
+          3.89
+        ],
+        "step": "0.01"
+      }
     },
     "let": {
       "top": "max(j1, max(j2, j3))",
@@ -1008,65 +2416,151 @@
       "wa": "top + 0.05",
       "wb": "low - 0.05"
     },
-    "require": ["j1 != j2", "j1 != j3", "j2 != j3", "j2 * 10 != floor(j2 * 10)", "j3 * 10 != floor(j3 * 10)",
-                "gap >= 0.1", "gap <= 0.6", "abs(j1 - j2) <= 0.1 or abs(j1 - j3) <= 0.1"],
-    "goal": {"fr": "Classe les sauts en longueur de la journée sportive", "en": "Rank the long jumps at sports day"},
+    "require": [
+      "j1 != j2",
+      "j1 != j3",
+      "j2 != j3",
+      "j2 * 10 != floor(j2 * 10)",
+      "j3 * 10 != floor(j3 * 10)",
+      "gap >= 0.1",
+      "gap <= 0.6",
+      "abs(j1 - j2) <= 0.1 or abs(j1 - j3) <= 0.1"
+    ],
+    "goal": {
+      "fr": "Classe les sauts en longueur de la journée sportive",
+      "en": "Rank the long jumps at sports day"
+    },
     "story": {
       "fr": "À la journée sportive, {p1}, {p2} et {p3} font le saut en longueur. {p1} saute {j1} m, {p2} saute {j2} m et {p3} saute {j3} m.",
       "en": "At sports day, {p1}, {p2} and {p3} do the long jump. {p1} jumps {j1} m, {p2} jumps {j2} m and {p3} jumps {j3} m."
     },
     "looking_for": [
-      {"fr": "Qui a sauté le plus loin, et de combien", "en": "Who jumped the farthest, and by how much", "correct": true},
-      {"fr": "Combien de temps a duré la journée sportive", "en": "How long sports day lasted"}
+      {
+        "fr": "Qui a sauté le plus loin, et de combien",
+        "en": "Who jumped the farthest, and by how much",
+        "correct": true
+      },
+      {
+        "fr": "Combien de temps a duré la journée sportive",
+        "en": "How long sports day lasted"
+      }
     ],
     "checkpoints": [
       {
-        "id": "farthest", "type": "choice", "skill": "g6-extreme",
-        "ask": {"fr": "Qui a sauté le plus loin ?", "en": "Who jumped the farthest?"},
+        "id": "farthest",
+        "type": "choice",
+        "skill": "g6-extreme",
+        "ask": {
+          "fr": "Qui a sauté le plus loin ?",
+          "en": "Who jumped the farthest?"
+        },
         "options": [
-          {"fr": "{p1}", "en": "{p1}", "correct": "j1 > j2 and j1 > j3",
-           "why_fr": "Écris les trois longueurs avec deux décimales : {j1:d2}, {j2:d2} et {j3:d2}. Laquelle est la plus grande ?",
-           "why_en": "Write the three lengths with two decimal places: {j1:d2}, {j2:d2} and {j3:d2}. Which one is the greatest?"},
-          {"fr": "{p2}", "en": "{p2}", "correct": "j2 > j1 and j2 > j3",
-           "why_fr": "Écris les trois longueurs avec deux décimales : {j1:d2}, {j2:d2} et {j3:d2}. Laquelle est la plus grande ?",
-           "why_en": "Write the three lengths with two decimal places: {j1:d2}, {j2:d2} and {j3:d2}. Which one is the greatest?"},
-          {"fr": "{p3}", "en": "{p3}", "correct": "j3 > j1 and j3 > j2",
-           "why_fr": "Écris les trois longueurs avec deux décimales : {j1:d2}, {j2:d2} et {j3:d2}. Laquelle est la plus grande ?",
-           "why_en": "Write the three lengths with two decimal places: {j1:d2}, {j2:d2} and {j3:d2}. Which one is the greatest?"}
+          {
+            "fr": "{p1}",
+            "en": "{p1}",
+            "correct": "j1 > j2 and j1 > j3",
+            "why_fr": "Écris les trois longueurs avec deux décimales : {j1:d2}, {j2:d2} et {j3:d2}. Laquelle est la plus grande ?",
+            "why_en": "Write the three lengths with two decimal places: {j1:d2}, {j2:d2} and {j3:d2}. Which one is the greatest?"
+          },
+          {
+            "fr": "{p2}",
+            "en": "{p2}",
+            "correct": "j2 > j1 and j2 > j3",
+            "why_fr": "Écris les trois longueurs avec deux décimales : {j1:d2}, {j2:d2} et {j3:d2}. Laquelle est la plus grande ?",
+            "why_en": "Write the three lengths with two decimal places: {j1:d2}, {j2:d2} and {j3:d2}. Which one is the greatest?"
+          },
+          {
+            "fr": "{p3}",
+            "en": "{p3}",
+            "correct": "j3 > j1 and j3 > j2",
+            "why_fr": "Écris les trois longueurs avec deux décimales : {j1:d2}, {j2:d2} et {j3:d2}. Laquelle est la plus grande ?",
+            "why_en": "Write the three lengths with two decimal places: {j1:d2}, {j2:d2} and {j3:d2}. Which one is the greatest?"
+          }
         ],
-        "hint": {"fr": "Si on écrit {j1} avec deux décimales, que devient-il ?", "en": "If you write {j1} with two decimal places, what does it become?"},
-        "explain": {"fr": "{j1:d2}, {j2:d2} et {j3:d2} : on compare les unités, puis les dixièmes, puis les centièmes. Le plus long saut mesure {top} m.", "en": "{j1:d2}, {j2:d2} and {j3:d2}: compare the ones, then the tenths, then the hundredths. The longest jump is {top} m."}
+        "hint": {
+          "fr": "Si on écrit {j1} avec deux décimales, que devient-il ?",
+          "en": "If you write {j1} with two decimal places, what does it become?"
+        },
+        "explain": {
+          "fr": "{j1:d2}, {j2:d2} et {j3:d2} : on compare les unités, puis les dixièmes, puis les centièmes. Le plus long saut mesure {top} m.",
+          "en": "{j1:d2}, {j2:d2} and {j3:d2}: compare the ones, then the tenths, then the hundredths. The longest jump is {top} m."
+        }
       },
       {
-        "id": "gap", "type": "number", "skill": "g6-compare",
-        "ask": {"fr": "De combien de mètres le plus long saut dépasse-t-il le plus court ?", "en": "By how many metres is the longest jump longer than the shortest?"},
-        "value": "gap", "answer_type": "decimal",
-        "unit": {"fr": "m", "en": "m"},
-        "hint": {"fr": "Quel est le plus long saut, quel est le plus court, et quelle est la différence ?", "en": "What is the longest jump, what is the shortest, and what is the difference?"},
-        "explain": {"fr": "{top:d2} − {low:d2} = {gap:d2} m", "en": "{top:d2} − {low:d2} = {gap:d2} m"},
+        "id": "gap",
+        "type": "number",
+        "skill": "g6-compare",
+        "ask": {
+          "fr": "De combien de mètres le plus long saut dépasse-t-il le plus court ?",
+          "en": "By how many metres is the longest jump longer than the shortest?"
+        },
+        "value": "gap",
+        "answer_type": "decimal",
+        "unit": {
+          "fr": "m",
+          "en": "m"
+        },
+        "hint": {
+          "fr": "Quel est le plus long saut, quel est le plus court, et quelle est la différence ?",
+          "en": "What is the longest jump, what is the shortest, and what is the difference?"
+        },
+        "explain": {
+          "fr": "{top:d2} − {low:d2} = {gap:d2} m",
+          "en": "{top:d2} − {low:d2} = {gap:d2} m"
+        },
         "mistakes": [
-          {"value": "top - mid3", "error_type": "wrong_pair",
-           "fr": "Tu as pris le deuxième saut au lieu du plus court. On compare le plus long ({top} m) avec le plus court ({low} m).",
-           "en": "You used the second jump instead of the shortest. Compare the longest ({top} m) with the shortest ({low} m)."},
-          {"value": "mid3 - low", "error_type": "wrong_pair",
-           "fr": "Tu as pris le deuxième saut au lieu du plus long. On compare le plus long ({top} m) avec le plus court ({low} m).",
-           "en": "You used the second jump instead of the longest. Compare the longest ({top} m) with the shortest ({low} m)."}
+          {
+            "value": "top - mid3",
+            "error_type": "wrong_pair",
+            "fr": "Tu as pris le deuxième saut au lieu du plus court. On compare le plus long ({top} m) avec le plus court ({low} m).",
+            "en": "You used the second jump instead of the shortest. Compare the longest ({top} m) with the shortest ({low} m)."
+          },
+          {
+            "value": "mid3 - low",
+            "error_type": "wrong_pair",
+            "fr": "Tu as pris le deuxième saut au lieu du plus long. On compare le plus long ({top} m) avec le plus court ({low} m).",
+            "en": "You used the second jump instead of the longest. Compare the longest ({top} m) with the shortest ({low} m)."
+          }
         ]
       },
       {
-        "id": "between", "type": "choice", "skill": "g6-decimal-number-line", "shuffle": true,
-        "ask": {"fr": "Le saut de {p4} est plus long que le plus court des trois sauts, mais plus court que le plus long. Quelle longueur peut mesurer son saut ?", "en": "{p4}’s jump is longer than the shortest of the three jumps, but shorter than the longest. What length could {p4.his} jump be?"},
+        "id": "between",
+        "type": "choice",
+        "skill": "g6-decimal-number-line",
+        "shuffle": true,
+        "ask": {
+          "fr": "Le saut de {p4} est plus long que le plus court des trois sauts, mais plus court que le plus long. Quelle longueur peut mesurer son saut ?",
+          "en": "{p4}’s jump is longer than the shortest of the three jumps, but shorter than the longest. What length could {p4.his} jump be?"
+        },
         "options": [
-          {"fr": "{between} m", "en": "{between} m", "correct": true},
-          {"fr": "{wa} m", "en": "{wa} m", "correct": false,
-           "why_fr": "Cette longueur est plus grande que le plus long saut ({top} m).",
-           "why_en": "This length is greater than the longest jump ({top} m)."},
-          {"fr": "{wb} m", "en": "{wb} m", "correct": false,
-           "why_fr": "Cette longueur est plus petite que le plus court saut ({low} m).",
-           "why_en": "This length is less than the shortest jump ({low} m)."}
+          {
+            "fr": "{between} m",
+            "en": "{between} m",
+            "correct": true
+          },
+          {
+            "fr": "{wa} m",
+            "en": "{wa} m",
+            "correct": false,
+            "why_fr": "Cette longueur est plus grande que le plus long saut ({top} m).",
+            "why_en": "This length is greater than the longest jump ({top} m)."
+          },
+          {
+            "fr": "{wb} m",
+            "en": "{wb} m",
+            "correct": false,
+            "why_fr": "Cette longueur est plus petite que le plus court saut ({low} m).",
+            "why_en": "This length is less than the shortest jump ({low} m)."
+          }
         ],
-        "hint": {"fr": "Sur une droite numérique, quel nombre se trouve entre {low} et {top} ?", "en": "On a number line, which number is between {low} and {top}?"},
-        "explain": {"fr": "{low} < {between} < {top} : {between} m est entre les deux sauts.", "en": "{low} < {between} < {top}: {between} m is between the two jumps."}
+        "hint": {
+          "fr": "Sur une droite numérique, quel nombre se trouve entre {low} et {top} ?",
+          "en": "On a number line, which number is between {low} and {top}?"
+        },
+        "explain": {
+          "fr": "{low} < {between} < {top} : {between} m est entre les deux sauts.",
+          "en": "{low} < {between} < {top}: {between} m is between the two jumps."
+        }
       }
     ]
   },
@@ -1075,18 +2569,63 @@
     "kind": "mission",
     "title": "Favourite sport survey: percents, count, sufficiency, simplest fraction",
     "schema": "percent-of",
-    "grades": [6],
+    "grades": [
+      6
+    ],
     "level": "hard",
     "theme": "school",
-    "skills": ["g6-percent", "g6-simplify-fraction", "g6-relevant-info"],
-    "people": ["p1"],
+    "skills": [
+      "g6-percent",
+      "g6-simplify-fraction",
+      "g6-relevant-info"
+    ],
+    "people": [
+      "p1"
+    ],
     "params": {
-      "n": {"from": [200, 250, 300, 400, 500]},
-      "pa": {"from": [15, 20, 25, 30, 35, 40, 45]},
-      "pb": {"from": [15, 20, 25, 30, 35, 40, 45]},
-      "cls": [8, 14],
-      "extra": [15, 120],
-      "days": [3, 7]
+      "n": {
+        "from": [
+          200,
+          250,
+          300,
+          400,
+          500
+        ]
+      },
+      "pa": {
+        "from": [
+          15,
+          20,
+          25,
+          30,
+          35,
+          40,
+          45
+        ]
+      },
+      "pb": {
+        "from": [
+          15,
+          20,
+          25,
+          30,
+          35,
+          40,
+          45
+        ]
+      },
+      "cls": [
+        8,
+        14
+      ],
+      "extra": [
+        15,
+        120
+      ],
+      "days": [
+        3,
+        7
+      ]
     },
     "let": {
       "a": "n * pa / 100",
@@ -1098,89 +2637,210 @@
       "tot": "n + extra",
       "ga": "gcd(a, n)"
     },
-    "require": ["pa != pb", "pa + pb <= 80", "a == floor(a)", "b == floor(b)"],
-    "unused": ["cls"],
-    "goal": {"fr": "Prépare l’article du sondage pour le journal de l’école", "en": "Prepare the survey article for the school newspaper"},
+    "require": [
+      "pa != pb",
+      "pa + pb <= 80",
+      "a == floor(a)",
+      "b == floor(b)"
+    ],
+    "unused": [
+      "cls"
+    ],
+    "goal": {
+      "fr": "Prépare l’article du sondage pour le journal de l’école",
+      "en": "Prepare the survey article for the school newspaper"
+    },
     "story": {
       "fr": "{p1} fait un sondage pour le journal de l’école. Les {n} élèves de {cls} classes ont dit quel est leur sport préféré : {a} élèves ont choisi le soccer, {b} ont choisi le hockey et tous les autres ont choisi la natation.",
       "en": "{p1} is doing a survey for the school newspaper. The {n} students of {cls} classes said what their favourite sport is: {a} students chose soccer, {b} chose hockey and all the others chose swimming."
     },
     "looking_for": [
-      {"fr": "Les résultats du sondage en pourcentages et en fraction", "en": "The survey results as percentages and as a fraction", "correct": true},
-      {"fr": "Combien de matchs de soccer l’école a gagnés", "en": "How many soccer games the school won"}
+      {
+        "fr": "Les résultats du sondage en pourcentages et en fraction",
+        "en": "The survey results as percentages and as a fraction",
+        "correct": true
+      },
+      {
+        "fr": "Combien de matchs de soccer l’école a gagnés",
+        "en": "How many soccer games the school won"
+      }
     ],
     "checkpoints": [
       {
-        "id": "psoccer", "type": "number", "skill": "g6-percent",
-        "ask": {"fr": "Quel pourcentage des élèves a choisi le soccer ?", "en": "What percentage of the students chose soccer?"},
-        "value": "psoc", "answer_type": "integer",
-        "unit": {"fr": "%", "en": "%"},
-        "hint": {"fr": "Si {n} élèves représentent 100 %, combien d’élèves représentent 1 % ?", "en": "If {n} students are 100%, how many students are 1%?"},
-        "explain": {"fr": "{a} ÷ {n} × 100 = {psoc} %", "en": "{a} ÷ {n} × 100 = {psoc}%"},
+        "id": "psoccer",
+        "type": "number",
+        "skill": "g6-percent",
+        "ask": {
+          "fr": "Quel pourcentage des élèves a choisi le soccer ?",
+          "en": "What percentage of the students chose soccer?"
+        },
+        "value": "psoc",
+        "answer_type": "integer",
+        "unit": {
+          "fr": "%",
+          "en": "%"
+        },
+        "hint": {
+          "fr": "Si {n} élèves représentent 100 %, combien d’élèves représentent 1 % ?",
+          "en": "If {n} students are 100%, how many students are 1%?"
+        },
+        "explain": {
+          "fr": "{a} ÷ {n} × 100 = {psoc} %",
+          "en": "{a} ÷ {n} × 100 = {psoc}%"
+        },
         "mistakes": [
-          {"value": "a", "error_type": "count_not_percent",
-           "fr": "{a}, c’est le nombre d’élèves. Un pourcentage compare au tout : combien sur 100 ?",
-           "en": "{a} is the number of students. A percentage compares with the whole: how many out of 100?"},
-          {"value": "a / n", "error_type": "forgot_times_100",
-           "fr": "Tu as trouvé la part en nombre décimal. Pour un pourcentage, multiplie par 100.",
-           "en": "You found the share as a decimal. For a percentage, multiply by 100."}
+          {
+            "value": "a",
+            "error_type": "count_not_percent",
+            "fr": "{a}, c’est le nombre d’élèves. Un pourcentage compare au tout : combien sur 100 ?",
+            "en": "{a} is the number of students. A percentage compares with the whole: how many out of 100?"
+          },
+          {
+            "value": "a / n",
+            "error_type": "forgot_times_100",
+            "fr": "Tu as trouvé la part en nombre décimal. Pour un pourcentage, multiplie par 100.",
+            "en": "You found the share as a decimal. For a percentage, multiply by 100."
+          }
         ]
       },
       {
-        "id": "swim", "type": "number", "skill": "applications-g6",
-        "ask": {"fr": "Combien d’élèves ont choisi la natation ?", "en": "How many students chose swimming?"},
-        "value": "rest", "answer_type": "integer",
-        "unit": {"fr": "élèves", "en": "students"},
-        "hint": {"fr": "Combien d’élèves restent quand on enlève ceux du soccer et ceux du hockey ?", "en": "How many students are left when you take away the soccer ones and the hockey ones?"},
-        "explain": {"fr": "{n} − {a} − {b} = {rest} élèves", "en": "{n} − {a} − {b} = {rest} students"},
+        "id": "swim",
+        "type": "number",
+        "skill": "applications-g6",
+        "ask": {
+          "fr": "Combien d’élèves ont choisi la natation ?",
+          "en": "How many students chose swimming?"
+        },
+        "value": "rest",
+        "answer_type": "integer",
+        "unit": {
+          "fr": "élèves",
+          "en": "students"
+        },
+        "hint": {
+          "fr": "Combien d’élèves restent quand on enlève ceux du soccer et ceux du hockey ?",
+          "en": "How many students are left when you take away the soccer ones and the hockey ones?"
+        },
+        "explain": {
+          "fr": "{n} − {a} − {b} = {rest} élèves",
+          "en": "{n} − {a} − {b} = {rest} students"
+        },
         "mistakes": [
-          {"value": "n - a", "error_type": "forgot_part",
-           "fr": "Tu as oublié d’enlever les {b} élèves du hockey.",
-           "en": "You forgot to take away the {b} hockey students."},
-          {"value": "n - b", "error_type": "forgot_part",
-           "fr": "Tu as oublié d’enlever les {a} élèves du soccer.",
-           "en": "You forgot to take away the {a} soccer students."}
+          {
+            "value": "n - a",
+            "error_type": "forgot_part",
+            "fr": "Tu as oublié d’enlever les {b} élèves du hockey.",
+            "en": "You forgot to take away the {b} hockey students."
+          },
+          {
+            "value": "n - b",
+            "error_type": "forgot_part",
+            "fr": "Tu as oublié d’enlever les {a} élèves du soccer.",
+            "en": "You forgot to take away the {a} soccer students."
+          }
         ]
       },
       {
-        "id": "pswim", "type": "number", "skill": "g6-percent",
-        "ask": {"fr": "Quel pourcentage des élèves a choisi la natation ?", "en": "What percentage of the students chose swimming?"},
-        "value": "prest", "answer_type": "integer",
-        "unit": {"fr": "%", "en": "%"},
-        "hint": {"fr": "Quelle part de {n} représentent {rest} élèves, sur 100 ?", "en": "What part of {n} are {rest} students, out of 100?"},
-        "explain": {"fr": "{rest} ÷ {n} × 100 = {prest} %", "en": "{rest} ÷ {n} × 100 = {prest}%"},
+        "id": "pswim",
+        "type": "number",
+        "skill": "g6-percent",
+        "ask": {
+          "fr": "Quel pourcentage des élèves a choisi la natation ?",
+          "en": "What percentage of the students chose swimming?"
+        },
+        "value": "prest",
+        "answer_type": "integer",
+        "unit": {
+          "fr": "%",
+          "en": "%"
+        },
+        "hint": {
+          "fr": "Quelle part de {n} représentent {rest} élèves, sur 100 ?",
+          "en": "What part of {n} are {rest} students, out of 100?"
+        },
+        "explain": {
+          "fr": "{rest} ÷ {n} × 100 = {prest} %",
+          "en": "{rest} ÷ {n} × 100 = {prest}%"
+        },
         "mistakes": [
-          {"value": "100 - psoc", "error_type": "forgot_part",
-           "fr": "Tu as oublié le hockey. La natation, c’est ce qui reste après le soccer et le hockey.",
-           "en": "You forgot hockey. Swimming is what is left after soccer and hockey."},
-          {"value": "rest", "error_type": "count_not_percent",
-           "fr": "{rest}, c’est le nombre d’élèves. On demande combien sur 100.",
-           "en": "{rest} is the number of students. The question asks how many out of 100."}
+          {
+            "value": "100 - psoc",
+            "error_type": "forgot_part",
+            "fr": "Tu as oublié le hockey. La natation, c’est ce qui reste après le soccer et le hockey.",
+            "en": "You forgot hockey. Swimming is what is left after soccer and hockey."
+          },
+          {
+            "value": "rest",
+            "error_type": "count_not_percent",
+            "fr": "{rest}, c’est le nombre d’élèves. On demande combien sur 100.",
+            "en": "{rest} is the number of students. The question asks how many out of 100."
+          }
         ]
       },
       {
-        "id": "info", "type": "enough", "skill": "g6-relevant-info",
-        "ask": {"fr": "Pour savoir combien d’élèves de l’école n’ont pas répondu au sondage, quelle information suffit ?", "en": "To know how many students in the school did not answer the survey, which information is enough?"},
-        "a": {"fr": "L’école compte {tot} élèves.", "en": "The school has {tot} students."},
-        "b": {"fr": "Le sondage a duré {days} jours.", "en": "The survey lasted {days} days."},
+        "id": "info",
+        "type": "enough",
+        "skill": "g6-relevant-info",
+        "ask": {
+          "fr": "Pour savoir combien d’élèves de l’école n’ont pas répondu au sondage, quelle information suffit ?",
+          "en": "To know how many students in the school did not answer the survey, which information is enough?"
+        },
+        "a": {
+          "fr": "L’école compte {tot} élèves.",
+          "en": "The school has {tot} students."
+        },
+        "b": {
+          "fr": "Le sondage a duré {days} jours.",
+          "en": "The survey lasted {days} days."
+        },
         "answer": "a",
-        "hint": {"fr": "Laquelle des deux informations dit combien d’élèves il y a dans toute l’école ?", "en": "Which of the two facts tells how many students there are in the whole school?"},
-        "explain": {"fr": "Avec A, on calcule {tot} − {n}. La durée du sondage (B) ne change rien.", "en": "With A, compute {tot} − {n}. The length of the survey (B) changes nothing."}
+        "hint": {
+          "fr": "Laquelle des deux informations dit combien d’élèves il y a dans toute l’école ?",
+          "en": "Which of the two facts tells how many students there are in the whole school?"
+        },
+        "explain": {
+          "fr": "Avec A, on calcule {tot} − {n}. La durée du sondage (B) ne change rien.",
+          "en": "With A, compute {tot} − {n}. The length of the survey (B) changes nothing."
+        }
       },
       {
-        "id": "fraction", "type": "choice", "skill": "g6-simplify-fraction", "shuffle": true,
-        "ask": {"fr": "Dans son article, {p1} veut écrire la part des élèves qui ont choisi le soccer sous forme de fraction irréductible. Quelle fraction doit-{p1.il} écrire ?", "en": "In {p1.his} article, {p1} wants to write the share of students who chose soccer as a fraction in simplest form. Which fraction should {p1.he} write?"},
+        "id": "fraction",
+        "type": "choice",
+        "skill": "g6-simplify-fraction",
+        "shuffle": true,
+        "ask": {
+          "fr": "Dans son article, {p1} veut écrire la part des élèves qui ont choisi le soccer sous forme de fraction irréductible. Quelle fraction doit-{p1.il} écrire ?",
+          "en": "In {p1.his} article, {p1} wants to write the share of students who chose soccer as a fraction in simplest form. Which fraction should {p1.he} write?"
+        },
         "options": [
-          {"fr": "{fa:frac}", "en": "{fa:frac}", "correct": true},
-          {"fr": "{a}/{n}", "en": "{a}/{n}", "correct": false,
-           "why_fr": "C’est la bonne quantité, mais {a} et {n} peuvent encore être divisés par le même nombre.",
-           "why_en": "That is the right amount, but {a} and {n} can still be divided by the same number."},
-          {"fr": "{psoc}/100", "en": "{psoc}/100", "correct": false,
-           "why_fr": "C’est la bonne quantité, mais {psoc} et 100 peuvent encore être divisés par le même nombre.",
-           "why_en": "That is the right amount, but {psoc} and 100 can still be divided by the same number."}
+          {
+            "fr": "{fa:frac}",
+            "en": "{fa:frac}",
+            "correct": true
+          },
+          {
+            "fr": "{a}/{n}",
+            "en": "{a}/{n}",
+            "correct": false,
+            "why_fr": "C’est la bonne quantité, mais {a} et {n} peuvent encore être divisés par le même nombre.",
+            "why_en": "That is the right amount, but {a} and {n} can still be divided by the same number."
+          },
+          {
+            "fr": "{psoc}/100",
+            "en": "{psoc}/100",
+            "correct": false,
+            "why_fr": "C’est la bonne quantité, mais {psoc} et 100 peuvent encore être divisés par le même nombre.",
+            "why_en": "That is the right amount, but {psoc} and 100 can still be divided by the same number."
+          }
         ],
-        "hint": {"fr": "Quel est le plus grand nombre qui divise à la fois {a} et {n} ?", "en": "What is the greatest number that divides both {a} and {n}?"},
-        "explain": {"fr": "On divise {a} et {n} par {ga} : {a}/{n} = {fa:frac}.", "en": "Divide {a} and {n} by {ga}: {a}/{n} = {fa:frac}."}
+        "hint": {
+          "fr": "Quel est le plus grand nombre qui divise à la fois {a} et {n} ?",
+          "en": "What is the greatest number that divides both {a} and {n}?"
+        },
+        "explain": {
+          "fr": "On divise {a} et {n} par {ga} : {a}/{n} = {fa:frac}.",
+          "en": "Divide {a} and {n} by {ga}: {a}/{n} = {fa:frac}."
+        }
       }
     ]
   }

@@ -1554,7 +1554,7 @@
             "correct": true
           },
           {
-            "fr": "Ni l’un ni l’autre",
+            "fr": "Personne n’a raison",
             "en": "Neither of them",
             "correct": false
           }
@@ -1594,7 +1594,7 @@
             "correct": false
           },
           {
-            "fr": "Ni l’un ni l’autre",
+            "fr": "Personne n’a raison",
             "en": "Neither of them",
             "correct": false
           }
@@ -1634,7 +1634,7 @@
             "correct": false
           },
           {
-            "fr": "Ni l’un ni l’autre",
+            "fr": "Personne n’a raison",
             "en": "Neither of them",
             "correct": false
           }
@@ -1880,7 +1880,7 @@
             "why_en": "{per} rows of {per} trees makes {per} × {per} = {pp} trees, not {trees}."
           },
           {
-            "fr": "Ni l’un ni l’autre",
+            "fr": "Personne n’a raison",
             "en": "Neither of them",
             "correct": "per * rows != trees and per * per != trees",
             "why_fr": "Vérifie : combien font {per} × {rows} ?",

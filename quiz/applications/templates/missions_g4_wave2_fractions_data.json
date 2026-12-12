@@ -90,8 +90,8 @@
       "4 * rem != 3 * food_n"
     ],
     "goal": {
-      "fr": "Trouve quelle partie du dessert il reste",
-      "en": "Find out how much of the dessert is left"
+      "fr": "Trouve quelle partie de {food.the} il reste",
+      "en": "Find out how much of {food.the} is left"
     },
     "story": {
       "fr": "{food.The} est coupée en {food_n#food} {food.eq}. {p1} en mange {fq:frac} et {p2} en mange {b#food}.",
@@ -99,8 +99,8 @@
     },
     "looking_for": [
       {
-        "fr": "Quelle partie du dessert il reste",
-        "en": "How much of the dessert is left",
+        "fr": "Quelle partie de {food.the} il reste",
+        "en": "How much of {food.the} is left",
         "correct": true
       },
       {
@@ -108,8 +108,8 @@
         "en": "Who ate the most"
       },
       {
-        "fr": "Combien coûte le dessert",
-        "en": "How much the dessert costs"
+        "fr": "Combien coûte {food.the}",
+        "en": "How much {food.the} costs"
       }
     ],
     "checkpoints": [
@@ -1143,8 +1143,8 @@
         "type": "number",
         "skill": "g4-decimal-equivalences",
         "ask": {
-          "fr": "Combien de pièces de 10 ¢ faut-il pour payer {tot:$} ?",
-          "en": "How many 10¢ coins does it take to pay {tot:$}?"
+          "fr": "Combien de pièces de 10 ¢ faut-il pour payer les deux articles ?",
+          "en": "How many 10¢ coins does it take to pay for the two items?"
         },
         "value": "need",
         "answer_type": "integer",

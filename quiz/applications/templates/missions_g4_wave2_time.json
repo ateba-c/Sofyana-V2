@@ -2015,7 +2015,7 @@
     },
     "story": {
       "fr": "Aujourd’hui, {p1} rentre de l’école à {home}, et le souper est servi à {supper} pile. {p1.Il} doit lire un chapitre de {pages} pages pendant {read} minutes, faire {math} minutes de mathématiques et pratiquer le piano pendant {piano} minutes. En rentrant, {p1.il} prend d’abord une collation pendant {snack} minutes, puis {p1.il} fait ses trois tâches l’une après l’autre, sans pause.",
-      "en": "Today, {p1} gets home from school at {home}, and supper is served at {supper} sharp. {p1.He} must read a {pages}-page chapter for {read} minutes, do {math} minutes of math and practise piano for {piano} minutes. When {p1.he} gets home, {p1.he} first has a snack for {snack} minutes, then does {p1.his} three tasks one after the other, without a break."
+      "en": "Today, {p1} gets home from school at {home}, and supper is served at {supper} sharp. {p1.He} must read a chapter of {pages} pages for {read} minutes, do {math} minutes of math and practise piano for {piano} minutes. When {p1.he} gets home, {p1.he} first has a snack for {snack} minutes, then does {p1.his} three tasks one after the other, without a break."
     },
     "looking_for": [
       {
