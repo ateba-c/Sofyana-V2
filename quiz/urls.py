@@ -1,5 +1,5 @@
 from django.urls import path
-from . import competition_views as cv, game_views as gv, mission_views as mv, pwa, views
+from . import competition_views as cv, game_views as gv, lecture_views as lv, mission_views as mv, pwa, views
 
 app_name = 'quiz'
 
@@ -37,6 +37,9 @@ urlpatterns = [
     path('mission/answer/',                            mv.answer,                    name='mission_answer'),
     path('mission/guide/',                             mv.guide,                     name='mission_guide'),
     path('mission/<slug:topic>/',                      mv.page,                      name='mission'),
+    path('lecture/',                                   lv.hub,                       name='lecture_hub'),
+    path('lecture/answer/',                            lv.answer,                    name='lecture_answer'),
+    path('lecture/<slug:passage_id>/',                 lv.passage_page,              name='lecture_passage'),
     path('games/leap/',                                gv.leap,                      name='game_leap'),
     path('games/leap/batch/',                          gv.leap_batch,                name='game_leap_batch'),
     path('games/leap/answer/',                         gv.leap_answer,               name='game_leap_answer'),

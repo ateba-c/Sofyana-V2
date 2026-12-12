@@ -5,7 +5,7 @@ Exports FRENCH_GENERATORS, FRENCH_SKILL_MAP, and PHASE1_DOMAINS/PHASE1_SKILLS
 (plus Phase 2/3 extensions as they are added). All French skills are gated behind
 SOFYANA_FRENCH and the always-on French QA certification gate (upgrades.md §5).
 """
-from . import accords, classes, conjugaison, dictee, orthographe, ponctuation, syntaxe, vocabulaire
+from . import accords, classes, conjugaison, dictee, lecture, orthographe, ponctuation, syntaxe, vocabulaire
 
 _L3 = ['easy', 'medium', 'hard']
 
@@ -463,7 +463,80 @@ PHASE2_SKILLS = [
      'dictée, phrase complète, accords, révision', 'sentence dictation, spelling', dictee.fr_g6_dictee_phrases_gen),
 ]
 
-FRENCH_GENERATORS = {row[0]: row[10] for row in (PHASE1_SKILLS + PHASE2_SKILLS)}
+
+# ── Phase 3 Domains (Grades 3-6: Lecture & Littérature) ───────────────────────
+PHASE3_DOMAINS = [
+    {'slug': 'fr-g3-lecture', 'subject': 'fr', 'grade': 3, 'icon': '📖', 'order': 1090,
+     'name_fr': '3e année — Lecture', 'name_en': 'Grade 3 — Reading'},
+    {'slug': 'fr-g4-lecture', 'subject': 'fr', 'grade': 4, 'icon': '📖', 'order': 1190,
+     'name_fr': '4e année — Lecture', 'name_en': 'Grade 4 — Reading'},
+    {'slug': 'fr-g5-lecture', 'subject': 'fr', 'grade': 5, 'icon': '📖', 'order': 1290,
+     'name_fr': '5e année — Lecture', 'name_en': 'Grade 5 — Reading'},
+    {'slug': 'fr-g5-litterature', 'subject': 'fr', 'grade': 5, 'icon': '🎭', 'order': 1295,
+     'name_fr': '5e année — Littérature', 'name_en': 'Grade 5 — Literature'},
+    {'slug': 'fr-g6-lecture', 'subject': 'fr', 'grade': 6, 'icon': '📖', 'order': 1390,
+     'name_fr': '6e année — Lecture', 'name_en': 'Grade 6 — Reading'},
+    {'slug': 'fr-g6-litterature', 'subject': 'fr', 'grade': 6, 'icon': '🎭', 'order': 1395,
+     'name_fr': '6e année — Littérature', 'name_en': 'Grade 6 — Literature'},
+]
+
+
+PHASE3_SKILLS = [
+    # ── Grade 3 — Lecture
+    ('fr-g3-lecture-explicite', 'fr-g3-lecture', 'Repérer une information explicite', 'Find Explicit Information',
+     'FR-READ-003, FR-READ-004, FR-READ-005', 'french_word',
+     'Trouver dans un court texte une information écrite clairement.', 'Locate explicit facts directly stated in a short passage.',
+     'lecture, compréhension, repérage, texte', 'reading comprehension, explicit details', lecture.fr_g3_lecture_explicite_gen),
+    ('fr-g3-lecture-elements', 'fr-g3-lecture', 'Personnages, lieu et temps du récit', 'Characters, Setting & Time',
+     'FR-READ-004, FR-READ-005', 'french_word',
+     'Identifier les personnages, le lieu, le moment et le problème d’un récit.', 'Identify characters, place, time and problem in a story.',
+     'personnages, lieu, temps, récit, lecture', 'story elements, characters, setting', lecture.fr_g3_lecture_elements_gen),
+    ('fr-g3-lecture-ordre', 'fr-g3-lecture', 'Ordre des événements d’un texte', 'Sequence of Events',
+     'FR-READ-006', 'french_sentence',
+     'Replacer les événements d’un passage dans l’ordre chronologique.', 'Put the events of a reading passage in chronological order.',
+     'ordre chronologique, événements, début, fin, lecture', 'sequence of events, chronological order', lecture.fr_g3_lecture_ordre_gen),
+    # ── Grade 4 — Lecture
+    ('fr-g4-lecture-idee-principale', 'fr-g4-lecture', 'Sujet et idée principale', 'Topic & Main Idea',
+     'FR-READ-007, FR-READ-008', 'french_word',
+     'Dégager le sujet et l’idée principale d’un texte court.', 'Identify the topic and main idea of a short passage.',
+     'idée principale, sujet du texte, résumé, lecture', 'main idea, topic, reading', lecture.fr_g4_lecture_idee_principale_gen),
+    ('fr-g4-lecture-inference', 'fr-g4-lecture', 'Faire une inférence simple', 'Make a Simple Inference',
+     'FR-READ-010', 'french_word',
+     'Déduire une information implicite à partir des indices du texte.', 'Infer unstated information using clues from the passage.',
+     'inférence, déduire, indices, lecture', 'inference, reading between the lines', lecture.fr_g4_lecture_inference_gen),
+    ('fr-g4-lecture-mot-contexte', 'fr-g4-lecture', 'Comprendre un mot en contexte', 'Word Meaning in Context',
+     'FR-READ-012', 'french_word',
+     'Déduire le sens d’un mot nouveau grâce aux indices de la phrase et du texte.', 'Determine the meaning of an unfamiliar word from passage context.',
+     'mot en contexte, vocabulaire, lecture, sens', 'word in context, reading vocabulary', lecture.fr_g4_lecture_mot_contexte_gen),
+    # ── Grade 5 — Lecture & Littérature
+    ('fr-g5-lecture-referent', 'fr-g5-lecture', 'Identifier le référent d’un pronom', 'Pronoun & Noun Referents',
+     'FR-READ-013', 'french_word',
+     'Retrouver quel personnage ou objet est repris par un pronom ou un groupe nominal.', 'Identify what a pronoun or substitute noun refers to in a passage.',
+     'référent, pronom, reprise, anaphore, lecture', 'referent, pronoun reference', lecture.fr_g5_lecture_referent_gen),
+    ('fr-g5-lecture-details', 'fr-g5-lecture', 'Détails pertinents et justification', 'Supporting Details & Justification',
+     'FR-READ-009, FR-READ-011', 'french_word',
+     'Choisir le détail du texte qui prouve ou justifie une réponse.', 'Pick the supporting detail that justifies an inference.',
+     'détails pertinents, justifier, preuve, lecture', 'supporting details, evidence', lecture.fr_g5_lecture_details_gen),
+    ('fr-g5-litterature-genres', 'fr-g5-litterature', 'Reconnaître les genres littéraires', 'Recognize Literary Genres',
+     'FR-LIT-001', 'french_word',
+     'Distinguer conte, légende, poème, dialogue, lettre et texte informatif.', 'Identify folktale, legend, poem, dialogue, letter and informational text.',
+     'genres littéraires, conte, légende, poème, dialogue, lettre', 'literary genres, poem, folktale', lecture.fr_g5_litterature_genres_gen),
+    # ── Grade 6 — Lecture & Littérature
+    ('fr-g6-lecture-interpretation', 'fr-g6-lecture', 'Interpréter et réagir à un texte', 'Interpret & Respond to a Text',
+     'FR-READ-014, FR-READ-015', 'french_word',
+     'Comprendre le message implicite, les motivations et le point de vue dans un texte.', 'Interpret implicit messages, character motives and author viewpoint.',
+     'interprétation, message, réagir, lecture, 6e année', 'text interpretation, author viewpoint', lecture.fr_g6_lecture_interpretation_gen),
+    ('fr-g6-litterature-procedes', 'fr-g6-litterature', 'Procédés littéraires (images)', 'Literary Devices (Simile, Metaphor)',
+     'FR-LIT-002', 'french_word',
+     'Reconnaître la comparaison, la métaphore et la personnification dans un texte.', 'Spot similes, metaphors and personification in French texts.',
+     'procédés littéraires, comparaison, métaphore, personnification', 'literary devices, metaphor, simile', lecture.fr_g6_litterature_procedes_gen),
+    ('fr-g6-litterature-quebec', 'fr-g6-litterature', 'Culture, récits et expressions du Québec', 'Québec Culture, Stories & Expressions',
+     'FR-LIT-003', 'french_word',
+     'Explorer des textes, légendes et expressions ancrés dans la culture québécoise.', 'Explore passages, legends and expressions rooted in Québec culture.',
+     'culture québécoise, expressions, légendes, Saint-Laurent', 'quebec culture, idioms, legends', lecture.fr_g6_litterature_quebec_gen),
+]
+
+FRENCH_GENERATORS = {row[0]: row[10] for row in (PHASE1_SKILLS + PHASE2_SKILLS + PHASE3_SKILLS)}
 
 FRENCH_SKILL_MAP = {
     # Conjugaison progression
@@ -545,4 +618,17 @@ FRENCH_SKILL_MAP = {
     'fr-g4-dictee-accords':            _sk('fr-g3-dictee-mots', 'fr-g5-dictee-homophones', 'fr-g6-dictee-phrases', 'fr-g3-dictee-mots'),
     'fr-g5-dictee-homophones':         _sk('fr-g4-dictee-accords', 'fr-g6-dictee-phrases', None, 'fr-g4-homophones-a-et'),
     'fr-g6-dictee-phrases':            _sk('fr-g5-dictee-homophones', None, None, 'fr-g5-dictee-homophones'),
+    # Lecture & Littérature progression (Phase 3)
+    'fr-g3-lecture-explicite':         _sk(None, 'fr-g3-lecture-elements', 'fr-g4-lecture-idee-principale', None),
+    'fr-g3-lecture-elements':          _sk('fr-g3-lecture-explicite', 'fr-g3-lecture-ordre', 'fr-g4-lecture-inference', 'fr-g3-lecture-explicite'),
+    'fr-g3-lecture-ordre':             _sk('fr-g3-lecture-elements', 'fr-g4-lecture-idee-principale', 'fr-g4-lecture-inference', 'fr-g3-lecture-elements'),
+    'fr-g4-lecture-idee-principale':   _sk('fr-g3-lecture-explicite', 'fr-g4-lecture-inference', 'fr-g5-lecture-details', 'fr-g3-lecture-explicite'),
+    'fr-g4-lecture-inference':         _sk('fr-g4-lecture-idee-principale', 'fr-g4-lecture-mot-contexte', 'fr-g5-lecture-details', 'fr-g3-lecture-elements'),
+    'fr-g4-lecture-mot-contexte':      _sk('fr-g4-lecture-idee-principale', 'fr-g5-lecture-referent', 'fr-g6-lecture-interpretation', 'fr-g3-mot-definition'),
+    'fr-g5-lecture-referent':          _sk('fr-g4-lecture-inference', 'fr-g5-lecture-details', 'fr-g6-lecture-interpretation', 'fr-g4-pronom'),
+    'fr-g5-lecture-details':           _sk('fr-g4-lecture-inference', 'fr-g6-lecture-interpretation', None, 'fr-g4-lecture-idee-principale'),
+    'fr-g5-litterature-genres':        _sk('fr-g3-lecture-elements', 'fr-g6-litterature-procedes', 'fr-g6-litterature-quebec', 'fr-g3-lecture-elements'),
+    'fr-g6-lecture-interpretation':    _sk('fr-g5-lecture-details', None, None, 'fr-g4-lecture-inference'),
+    'fr-g6-litterature-procedes':      _sk('fr-g5-litterature-genres', 'fr-g6-litterature-quebec', None, 'fr-g5-litterature-genres'),
+    'fr-g6-litterature-quebec':        _sk('fr-g5-litterature-genres', None, None, 'fr-g5-litterature-genres'),
 }

@@ -377,6 +377,14 @@ def index(request):
                            if g in applications.MISSION_GRADES and applications.live_missions(grade=g)), None)
                      if subject == 'math' else None)
 
+    # Reading Missions card (French only): appears once a Lecture/Littérature skill is live
+    lecture_grade = None
+    if subject == 'fr':
+        from . import lecture_views as _lv
+        live_lg = _lv.live_lecture_grades()
+        if live_lg:
+            lecture_grade = next((g for g in (grade_filter, student and student.grade) if g in live_lg), live_lg[0])
+
     # The home panel's tabs: homework, the whole catalogue of the chosen grade, recent skills.
     open_assignments = sum(1 for a in parent_assignments if not a.completed_at)
     tab = request.GET.get('tab')
@@ -396,6 +404,7 @@ def index(request):
         'recent_cards':       recent_cards,
         'recommended':        recommended,
         'mission_grade':      mission_grade,
+        'lecture_grade':      lecture_grade,
         'home_tab':           tab,
         'competition':        competitions.current(),
         'student_level':      level,

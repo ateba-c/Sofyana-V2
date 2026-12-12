@@ -294,10 +294,16 @@ Other agents may be active in `sofyana-v2` (e.g. on `clock-wave2`). To avoid col
 
 ---
 
-#### 6.6 Phase 3 — Lecture & Littérature (Missions-Style Passages)
-**Status:** `[ ] Pending Phase 2`
-- [ ] Generalize `quiz/applications/missions.py` multi-checkpoint shell for Reading passages: immutable Québec French text + 3–5 sequential checkpoints (repérage explicite, inférence, idée principale, référent, vocabulaire en contexte), recording skill-tagged `ProblemInteraction`s and accommodation flag if read-aloud used.
-- [ ] ~20–30 curated passages vetted through QA Studio.
+#### 6.6 Phase 3 — Lecture & Littérature (Missions-Style Passages, +12 skills → 83 total)
+**Status:** `[x] Implemented & tested`
+- [x] Curated **20 original Québec French reading passages** (`quiz/french/data/passages.json`, 5 per grade across Grades 3–6, all ≤ `PASSAGE_STORY_MAX` = 1600 chars, OQLF typography, variant-tagged, covering *récit narratif*, *texte informatif*, *conte*, *légende québécoise*, *poème*, *dialogue*, *lettre*) with 80 comprehension checkpoints + 20 chronological ordering sets.
+- [x] **12 standalone Lecture & Littérature skills** (`quiz/french/lecture.py`, seeded via `0041_seed_french_phase3.py`) — every question renders the immutable passage card + `🔊 Écouter le texte` button recording `accommodation='read_aloud'` when used.
+- [x] **Missions-style multi-checkpoint Reading Hub** (`/lecture/`, `/lecture/<passage_id>/`, `/lecture/answer/` via `quiz/lecture_views.py`, `lecture_hub.html`, `lecture_passage.html`):
+  - Strictly gated behind `SOFYANA_FRENCH` + at least one certified Lecture/Littérature skill for that grade (403 otherwise).
+  - Sticky collapsible passage, sequential checkpoints (2 tries on 3+ choices), stars + perfect bonus, skill-tagged `ProblemInteraction`s with `review['accommodation'] = 'read_aloud'` when read-aloud is used, zero daily free-quota deduction (Decision 6), and `📖 Missions de lecture` Home banner shown only on French subject when live.
+- [x] **Curriculum documentation:** `docs/french/curriculum_mapping.csv` (all 83 Grades 3–6 skills marked `candidate_pending_human_pfeq_audit`) and `docs/french/coverage_report.md` (grade/module totals + transparent partial coverage / parked Phase 4 scope).
+- [x] **Bonus hardening:** Fixed `variant.py` to accept explicit `"variant": "all"` alongside omitted variant tags, and removed a circular import in `quiz/french/kit.py` when `quiz.french` is imported before `quiz.generators`.
+- [x] **Tests (`quiz/test_french_phase3.py` + all French/QA/asset suites):** 40/40 passing (all 83 Grades 3–6 skills lint-clean, deterministic, answerable, acyclic prereq graph; multi-checkpoint Reading Mission end-to-end verified).
 
 ---
 
@@ -319,5 +325,6 @@ Other agents may be active in `sofyana-v2` (e.g. on `clock-wave2`). To avoid col
 | 2026-12-12 | Phase 0b | `french-upgrade` (`ad17d77`) | Sticky `Maths \| Français` switcher across Home, Practice drawer, Progress, Parent Dashboard, Assignment picker, and Sidebar search (zero diff when off) + `test_french_phase0b.py` | Done |
 | 2026-12-12 | Phase 0c | `french-upgrade` (`c05400e`) | QA Studio French taxonomy, OQLF subject-aware linting, French AI prompts, §5.7 AI certification (`0004_ai_certification`), student-report degradation, `qa_french_cert` revocation command + `test_french_qa.py` | Done |
 | 2026-12-12 | Phase 1 | `french-upgrade` (`e5f8c79`) | `select_tokens` widget, multi-order `ordering`, French error codes & tips, curated Québec datasets (`quiz/french/data/`), 41 Grades 3–6 skills (`0039_seed_french_phase1`) + `test_french_phase1.py` | Done |
-| 2026-12-12 | Phase 2 | `french-upgrade` (`..\sofyana-french`) | +30 Grades 3–6 skills (Syntaxe, Ponctuation OQLF, Vocabulaire, self-hosted Dictée; `0040_seed_french_phase2`), dictation UI + accommodation logging, subject-scoped AI search + `ai_enrich_skills --subject fr` + `test_french_phase2.py` | Done |
+| 2026-12-12 | Phase 2 | `french-upgrade` (`5f0554a`) | +30 Grades 3–6 skills (Syntaxe, Ponctuation OQLF, Vocabulaire, self-hosted Dictée; `0040_seed_french_phase2`), dictation UI + accommodation logging, subject-scoped AI search + `ai_enrich_skills --subject fr` + `test_french_phase2.py` | Done |
+| 2026-12-12 | Phase 3 | `french-upgrade` (`..\sofyana-french`) | 20 curated Québec passages (`passages.json`), +12 Lecture & Littérature skills (`0041_seed_french_phase3`, 83 total), Missions-style `/lecture/` hub & multi-checkpoint flow, `docs/french/` CSV & coverage report + `test_french_phase3.py` | Done |
 

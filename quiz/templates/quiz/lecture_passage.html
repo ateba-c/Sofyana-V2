@@ -1,0 +1,193 @@
+{% extends 'quiz/base.html' %}
+{% block title %}Lecture · {{ passage.title }}{% endblock %}
+
+{% block content %}
+<div class="mx-auto max-w-3xl space-y-4 pb-8"
+     x-data="lectureMission()" x-init="init()">
+
+  <!-- Top bar -->
+  <div class="flex items-center gap-3">
+    <a href="{{ back_url }}"
+       class="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl border border-slate-200 bg-white text-xl font-black text-brand shadow-card"
+       aria-label="{% if lang == 'fr' %}Retour{% else %}Back{% endif %}">←</a>
+    <div class="min-w-0 flex-1">
+      <p class="text-[11px] font-extrabold uppercase tracking-[0.18em] text-brand">
+        📖 {% if lang == 'fr' %}Mission de lecture · {{ passage.grade }}e année · {{ passage.genre }}{% else %}Reading Mission · Grade {{ passage.grade }} · {{ passage.genre }}{% endif %}
+      </p>
+      <h1 class="truncate font-display text-xl font-extrabold text-ink">{{ passage.title }}</h1>
+    </div>
+    <span class="shrink-0 rounded-full border border-slate-200 bg-white px-3.5 py-1.5 text-sm font-black text-ink">
+      ⭐ <span x-text="stars">{{ student.total_stars }}</span>
+    </span>
+  </div>
+
+  <!-- Step bar -->
+  <div class="flex gap-1.5" aria-hidden="true">
+    <template x-for="(cp, idx) in cfg.checkpoints" :key="cp.n">
+      <div class="h-2 flex-1 rounded-full transition-colors"
+           :class="{
+             'bg-lime': results[idx] === 'first' || results[idx] === 'second',
+             'bg-coral': results[idx] === 'shown',
+             'bg-brand': !results[idx] && idx === current,
+             'bg-slate-200': !results[idx] && idx !== current
+           }"></div>
+    </template>
+  </div>
+
+  <!-- Sticky immutable passage card -->
+  <section class="sticky top-2 z-10 rounded-2xl border-2 border-amber/30 bg-white shadow-card">
+    <div class="flex items-center justify-between gap-2 px-4 py-2.5 border-b border-amber/20 bg-amber-light/40 rounded-t-2xl">
+      <button type="button" @click="folded = !folded"
+              class="flex items-center gap-2 text-xs font-black uppercase tracking-wider text-brand min-h-[36px]">
+        <span>📖 {{ passage.title }}</span>
+        <span x-text="folded ? '▸' : '▾'"></span>
+      </button>
+      <button type="button"
+              data-say="{{ passage.text }}"
+              @click="accommodation = 'read_aloud'; sayDictation($el.dataset.say, '')"
+              class="min-h-[40px] rounded-xl border border-amber/40 bg-white px-3 py-1.5 text-xs font-black text-brand hover:bg-brand-light transition">
+        🔊 {% if lang == 'fr' %}Écouter le texte{% else %}Listen{% endif %}
+      </button>
+    </div>
+    <div x-show="!folded" class="max-h-[38vh] overflow-y-auto px-4 py-3.5 text-sm sm:text-base font-bold leading-relaxed text-ink whitespace-pre-line">{{ passage.text }}</div>
+  </section>
+
+  <!-- Sequential checkpoints -->
+  <div class="space-y-3">
+    <template x-for="(cp, idx) in cfg.checkpoints" :key="cp.n">
+      <div class="rounded-2xl border-2 bg-white p-4 transition"
+           :class="{
+             'border-brand shadow-card': idx === current && !done,
+             'border-lime/50 bg-lime-light/20': results[idx] === 'first' || results[idx] === 'second',
+             'border-coral/40 bg-coral-light/20': results[idx] === 'shown',
+             'border-slate-200 bg-slate-50 opacity-60': idx > current && !results[idx]
+           }">
+        <div class="flex items-start gap-3">
+          <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-sm font-black"
+                :class="{
+                  'bg-lime text-white': results[idx] === 'first' || results[idx] === 'second',
+                  'bg-coral text-white': results[idx] === 'shown',
+                  'bg-brand-light text-brand': !results[idx]
+                }"
+                x-text="results[idx] ? (results[idx] === 'shown' ? '!' : '✓') : (idx + 1)"></span>
+          <div class="min-w-0 flex-1">
+            <p class="font-extrabold text-ink text-base" x-text="cp.prompt_fr"></p>
+
+            <!-- Active checkpoint choices -->
+            <template x-if="idx === current && !done">
+              <div class="mt-3 space-y-2">
+                <template x-for="(label, cIdx) in cp.choices" :key="cIdx">
+                  <button type="button"
+                          :disabled="busy || wrongPicked.includes(cIdx)"
+                          @click="pick(idx, cIdx)"
+                          :class="wrongPicked.includes(cIdx)
+                            ? 'border-coral bg-coral-light/40 text-coral-dark line-through opacity-60'
+                            : 'border-brand-light bg-white hover:border-brand hover:bg-brand-light text-ink'"
+                          class="w-full min-h-[48px] rounded-xl border-2 px-4 py-2.5 text-left text-sm font-bold transition active:scale-[0.99]">
+                    <span x-text="label"></span>
+                  </button>
+                </template>
+                <p x-show="retryMsg" class="rounded-xl bg-coral-light px-3 py-2 text-xs font-extrabold text-coral-dark" x-text="retryMsg"></p>
+                <div class="pt-1">
+                  <button type="button" @click="showHint = !showHint"
+                          class="min-h-[40px] rounded-xl border border-coral/30 bg-coral-light px-3 py-1.5 text-xs font-bold text-coral">
+                    💡 {% if lang == 'fr' %}Indice{% else %}Hint{% endif %}
+                  </button>
+                  <p x-show="showHint" x-transition class="mt-2 rounded-xl bg-coral-light p-3 text-xs font-bold text-coral-dark" x-text="cp.hint"></p>
+                </div>
+              </div>
+            </template>
+
+            <!-- Settled feedback -->
+            <template x-if="settled[idx]">
+              <div class="mt-2 rounded-xl p-3 text-sm font-bold"
+                   :class="results[idx] === 'shown' ? 'bg-coral-light text-coral-dark' : 'bg-lime-light text-lime-dark'">
+                <p><strong x-text="settled[idx].value"></strong></p>
+                <p class="mt-1 text-xs opacity-90" x-text="settled[idx].explain"></p>
+              </div>
+            </template>
+          </div>
+        </div>
+      </div>
+    </template>
+  </div>
+
+  <!-- Completion card -->
+  <section x-show="done" x-transition class="rounded-[1.6rem] border-2 border-lime/40 bg-white p-6 text-center shadow-card space-y-3">
+    <p class="text-4xl">🎉</p>
+    <h2 class="font-display text-2xl font-extrabold text-ink">
+      {% if lang == 'fr' %}Mission de lecture terminée !{% else %}Reading mission complete!{% endif %}
+    </h2>
+    <p x-show="perfect" class="text-sm font-extrabold text-lime-dark">
+      🌟 {% if lang == 'fr' %}Sans faute dès le premier essai (+2 étoiles bonus) !{% else %}Perfect on the first try (+2 bonus stars)!{% endif %}
+    </p>
+    <div class="flex flex-wrap justify-center gap-3 pt-2">
+      <a :href="cfg.back_url"
+         class="min-h-[48px] inline-flex items-center rounded-xl bg-gradient-to-r from-brand to-coral px-5 py-3 text-sm font-black text-white shadow-card">
+        📖 {% if lang == 'fr' %}Choisir un autre texte{% else %}Pick another passage{% endif %}
+      </a>
+      <a :href="cfg.again_url"
+         class="min-h-[48px] inline-flex items-center rounded-xl border-2 border-brand-light bg-white px-5 py-3 text-sm font-black text-brand hover:bg-brand-light">
+        ↻ {% if lang == 'fr' %}Relire ce texte{% else %}Replay passage{% endif %}
+      </a>
+    </div>
+  </section>
+</div>
+
+{{ config|json_script:"lecture-config" }}
+<script>
+function lectureMission() {
+  return {
+    cfg: { checkpoints: [], progress: [], current: 0 },
+    current: 0,
+    folded: false,
+    busy: false,
+    showHint: false,
+    retryMsg: '',
+    wrongPicked: [],
+    results: {},
+    settled: {},
+    done: false,
+    perfect: false,
+    accommodation: '',
+    stars: {{ student.total_stars }},
+    init() {
+      this.cfg = JSON.parse(document.getElementById('lecture-config').textContent);
+      this.current = this.cfg.current || 0;
+      (this.cfg.progress || []).forEach(p => {
+        this.results[p.n] = p.result;
+        this.settled[p.n] = p;
+      });
+      if (this.current >= this.cfg.checkpoints.length) this.done = true;
+    },
+    async pick(stepIdx, choiceIdx) {
+      if (this.busy) return;
+      this.busy = true;
+      this.retryMsg = '';
+      try {
+        const resp = await fetch(this.cfg.answer_url, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', 'X-CSRFToken': this.cfg.csrf },
+          body: JSON.stringify({ n: stepIdx, answer: choiceIdx, accommodation: this.accommodation }),
+        });
+        const data = await resp.json();
+        if (data.settled) {
+          this.results[stepIdx] = data.result;
+          this.settled[stepIdx] = { value: data.value, explain: data.explain };
+          this.current = stepIdx + 1;
+          this.wrongPicked = [];
+          this.showHint = false;
+          if (typeof data.total_stars === 'number') this.stars = data.total_stars;
+          if (data.done) { this.done = true; this.perfect = !!data.perfect; }
+        } else if (data.feedback) {
+          this.wrongPicked = [...this.wrongPicked, choiceIdx];
+          this.retryMsg = data.feedback;
+        }
+      } finally {
+        this.busy = false;
+      }
+    }
+  };
+}
+</script>
+{% endblock %}

@@ -82,6 +82,18 @@
   </a>
   {% endif %}
 
+  {% if french_enabled and lecture_grade %}
+  <a href="{% url 'quiz:lecture_hub' %}?lang={{ lang }}&grade={{ lecture_grade }}"
+     style="display:flex;align-items:center;gap:.9rem;border-radius:1.6rem;padding:1rem 1.2rem;color:#fff;background:linear-gradient(135deg,#EA580C,#F97316 60%,#FB923C);box-shadow:0 12px 28px rgba(234,88,12,.25)">
+    <span style="font-size:2.2rem;line-height:1">📖</span>
+    <span style="min-width:0">
+      <b style="display:block;font-size:1.15rem;font-weight:900">{% if lang == 'fr' %}Missions de lecture : textes à explorer{% else %}Reading Missions: passages to explore{% endif %}</b>
+      <span style="display:block;font-weight:700;opacity:.92;font-size:.9rem">{% if lang == 'fr' %}Lis une histoire ou un texte informatif, puis relève les étapes de compréhension !{% else %}Read a Québec French story or article, then complete each comprehension step!{% endif %}</span>
+    </span>
+    <span style="margin-left:auto;font-weight:900;font-size:1.4rem">→</span>
+  </a>
+  {% endif %}
+
   {% include 'partials/recommended.html' %}
 
 

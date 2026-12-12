@@ -6,8 +6,32 @@ while showing bilingual hint_en / explanation_en per upgrades.md §5.4 Decision 
 and uses _tagged_shuffle_mc (never numeric-padding _shuffle_mc).
 """
 import random
+import unicodedata
 
-from quiz.generators.base import _tagged_shuffle_mc
+
+def _french_shuffle_mc(correct_label, distractors):
+    """Build and deterministically shuffle French MC choices (case-sensitive NFC dedup, no numeric padding)."""
+    correct_s = str(correct_label).strip()
+    seen = {unicodedata.normalize('NFC', correct_s)}
+    choices = [{'label': correct_s, 'correct': True, 'error_type': '', 'feedback_en': '', 'feedback_fr': ''}]
+    for d in distractors:
+        if isinstance(d, tuple):
+            lbl = str(d[0]).strip()
+            err = d[1] if len(d) > 1 else ''
+            fb_fr = d[2] if len(d) > 2 else ''
+            fb_en = d[3] if len(d) > 3 else ''
+        else:
+            lbl, err, fb_fr, fb_en = str(d).strip(), '', '', ''
+        key = unicodedata.normalize('NFC', lbl)
+        if not lbl or key in seen:
+            continue
+        seen.add(key)
+        choices.append({
+            'label': lbl, 'correct': False,
+            'error_type': err, 'feedback_en': fb_en, 'feedback_fr': fb_fr,
+        })
+    random.shuffle(choices)
+    return choices
 
 
 def fr_mc(prompt_fr, correct_label, distractors, hint_fr, hint_en,
@@ -15,19 +39,8 @@ def fr_mc(prompt_fr, correct_label, distractors, hint_fr, hint_en,
     """Multiple choice question in French.
 
     distractors: list of (label, error_type, fb_fr, fb_en) or plain strings.
-    Note _tagged_shuffle_mc expects (label, error_type, fb_en, fb_fr).
     """
-    tagged = []
-    for d in distractors:
-        if isinstance(d, tuple):
-            lbl = str(d[0])
-            err = d[1] if len(d) > 1 else ''
-            fb_fr = d[2] if len(d) > 2 else ''
-            fb_en = d[3] if len(d) > 3 else ''
-            tagged.append((lbl, err, fb_en, fb_fr))
-        else:
-            tagged.append(str(d))
-    choices = _tagged_shuffle_mc(str(correct_label), tagged)
+    choices = _french_shuffle_mc(correct_label, distractors)
     q = {
         'q_type': 'multiple_choice',
         'content_lang': 'fr',

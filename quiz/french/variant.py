@@ -23,7 +23,7 @@ def filter_variant(items, variant=None):
     out = []
     for item in items:
         iv = item.get('variant') if isinstance(item, dict) else None
-        if not iv or iv == v or (isinstance(iv, list) and v in iv):
+        if not iv or iv == 'all' or iv == v or (isinstance(iv, list) and v in iv):
             out.append(item)
     return out
 
