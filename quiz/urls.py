@@ -1,5 +1,5 @@
 from django.urls import path
-from . import competition_views as cv, views
+from . import competition_views as cv, game_views as gv, pwa, views
 
 app_name = 'quiz'
 
@@ -32,6 +32,16 @@ urlpatterns = [
     path('competitions/<int:pk>/question/',            cv.competition_question,      name='competition_question'),
     path('competitions/<int:pk>/answer/',              cv.competition_answer,        name='competition_answer'),
     path('competitions/<int:pk>/review/',              cv.competition_review,        name='competition_review'),
+    path('games/',                                     gv.hub,                       name='games'),
+    path('games/leap/',                                gv.leap,                      name='game_leap'),
+    path('games/leap/batch/',                          gv.leap_batch,                name='game_leap_batch'),
+    path('games/leap/answer/',                         gv.leap_answer,               name='game_leap_answer'),
+    path('games/leap/summary/',                        gv.leap_summary,              name='game_leap_summary'),
+    # Installable app (PWA) and the Android wrapper (docs/android/README.md)
+    path('manifest.webmanifest',                       pwa.manifest,                 name='manifest'),
+    path('sw.js',                                      pwa.service_worker,           name='service_worker'),
+    path('offline/',                                   pwa.offline,                  name='offline'),
+    path('.well-known/assetlinks.json',                pwa.assetlinks,               name='assetlinks'),
     path('prizes/',                                    views.prizes_view,            name='prizes'),
     path('profile/',                                   views.profile_view,           name='profile'),
     # Parent / guardian routes

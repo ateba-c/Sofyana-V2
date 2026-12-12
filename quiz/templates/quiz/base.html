@@ -6,7 +6,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
   <title>{% block title %}Sofyana{% endblock %}</title>
   <link rel="icon" type="image/svg+xml" href="/static/quiz/img/favicon.svg">
-  <link rel="apple-touch-icon" href="/static/quiz/img/favicon.svg">
+  <link rel="apple-touch-icon" href="/static/quiz/img/icons/apple-touch-icon.png">
+  <link rel="manifest" href="/manifest.webmanifest?lang={{ cur_lang }}">
   <meta name="theme-color" content="#F97316">
   {% include 'partials/head_assets.html' %}
 </head>
@@ -151,6 +152,10 @@
             <span class="sidebar-icon">📈</span>
             <span>{% if cur_lang == 'fr' %}Progrès{% else %}Progress{% endif %}</span>
           </a>
+          <a href="{% url 'quiz:games' %}?lang={{ cur_lang }}" class="sidebar-link {% if 'game' in request.resolver_match.url_name %}active{% endif %}">
+            <span class="sidebar-icon">🎮</span>
+            <span>{% if cur_lang == 'fr' %}Jeux{% else %}Games{% endif %}</span>
+          </a>
           <a href="{% url 'quiz:competitions' %}?lang={{ cur_lang }}" class="sidebar-link {% if 'competition' in request.resolver_match.url_name %}active{% endif %}">
             <span class="sidebar-icon">🏆</span>
             <span>{% if cur_lang == 'fr' %}Compétitions{% else %}Competitions{% endif %}</span>
@@ -265,8 +270,8 @@
       <a href="{% url 'quiz:progress' %}?lang={{ cur_lang }}" class="flex flex-col items-center gap-0.5 px-1 py-3 rounded-2xl transition {% if request.resolver_match.url_name == 'progress' or request.resolver_match.url_name == 'dashboard' %}text-brand{% else %}text-slate-400{% endif %}">
         <span class="text-2xl">📈</span><span class="text-[10px] font-extrabold">{% if cur_lang == 'fr' %}Progrès{% else %}Progress{% endif %}</span>
       </a>
-      <a href="{% url 'quiz:prizes' %}?lang={{ cur_lang }}" class="flex flex-col items-center gap-0.5 px-1 py-3 rounded-2xl transition {% if request.resolver_match.url_name == 'prizes' %}text-brand{% else %}text-slate-400{% endif %}">
-        <span class="text-2xl">🎁</span><span class="text-[10px] font-extrabold">{% if cur_lang == 'fr' %}Prix{% else %}Prizes{% endif %}</span>
+      <a href="{% url 'quiz:games' %}?lang={{ cur_lang }}" class="flex flex-col items-center gap-0.5 px-1 py-3 rounded-2xl transition {% if 'game' in request.resolver_match.url_name %}text-brand{% else %}text-slate-400{% endif %}">
+        <span class="text-2xl">🎮</span><span class="text-[10px] font-extrabold">{% if cur_lang == 'fr' %}Jeux{% else %}Games{% endif %}</span>
       </a>
       <a href="{% url 'quiz:profile' %}?lang={{ cur_lang }}" class="flex flex-col items-center gap-0.5 px-1 py-3 rounded-2xl transition {% if request.resolver_match.url_name == 'profile' %}text-brand{% else %}text-slate-400{% endif %}">
         <span class="text-2xl">{{ student.avatar_emoji }}</span><span class="text-[10px] font-extrabold">{% if cur_lang == 'fr' %}Profil{% else %}Profile{% endif %}</span>
@@ -341,5 +346,6 @@
       setTimeout(() => el.remove(), 3200);
     }
   </script>
+  <script>if ('serviceWorker' in navigator) window.addEventListener('load', () => navigator.serviceWorker.register('/sw.js').catch(() => {}));</script>
 </body>
 </html>{% endwith %}

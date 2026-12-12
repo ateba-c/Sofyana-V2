@@ -1,0 +1,98 @@
+{% extends 'quiz/base.html' %}
+{% load static %}
+{% block title %}{% if lang == 'fr' %}Saute-Îles{% else %}Island Hop{% endif %} · {{ skill_label }}{% endblock %}
+
+{% block content %}
+<style>
+  .leap-wrap { max-width: 1100px; margin: 0 auto; }
+  .leap-top { display: flex; align-items: center; gap: .6rem; margin-bottom: .6rem; }
+  .leap-btn-round { display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; border-radius: 14px;
+                    background: #fff; border: 1.5px solid var(--stroke); font-size: 1.2rem; font-weight: 900; color: #C2410C; }
+  .leap-title { font-weight: 900; color: #0F172A; line-height: 1.1; }
+  .leap-title small { display: block; font-size: .72rem; letter-spacing: .14em; text-transform: uppercase; color: #F97316; }
+  .leap-hud { margin-left: auto; display: flex; align-items: center; gap: .5rem; font-weight: 900; }
+  .leap-pill { border-radius: 999px; background: #fff; border: 1.5px solid var(--stroke); padding: .35rem .75rem; white-space: nowrap; }
+  .leap-bar { height: 8px; border-radius: 999px; background: #E2E8F0; overflow: hidden; margin-bottom: .6rem; }
+  .leap-bar > div { height: 100%; width: 0; background: linear-gradient(90deg, #F97316, #FACC15); transition: width .4s ease; }
+  .leap-stage { position: relative; width: 100%; height: clamp(340px, calc(100vh - 300px), 640px); height: clamp(340px, calc(100dvh - 300px), 640px); border-radius: 1.75rem; overflow: hidden;
+                box-shadow: 0 10px 30px rgba(14, 116, 144, .25); touch-action: manipulation; user-select: none; -webkit-user-select: none; }
+  .leap-stage canvas { display: block; cursor: pointer; }
+  .leap-question { position: absolute; top: 14px; left: 50%; transform: translateX(-50%); padding: .5rem 1.4rem; border-radius: 1.2rem;
+                   background: rgba(255,255,255,.95); box-shadow: 0 6px 18px rgba(15,23,42,.15); font-weight: 900;
+                   font-size: clamp(1.6rem, 6vw, 2.6rem); color: #0F172A; white-space: nowrap; transition: opacity .2s ease; pointer-events: none; }
+  .is-hidden { opacity: 0; pointer-events: none !important; }
+  .leap-overlay { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; padding: 1rem;
+                  background: rgba(15, 23, 42, .35); transition: opacity .25s ease; }
+  .leap-card { width: 100%; max-width: 430px; border-radius: 1.75rem; background: #fff; padding: 1.5rem; text-align: center;
+               box-shadow: 0 20px 50px rgba(15,23,42,.3); max-height: 100%; overflow-y: auto; }
+  .leap-card h2 { font-size: 1.7rem; font-weight: 900; color: #0F172A; }
+  .leap-card p { font-weight: 700; color: #475569; margin-top: .4rem; }
+  .leap-go { display: inline-flex; align-items: center; justify-content: center; min-height: 52px; padding: 0 1.6rem; border-radius: 1.1rem;
+             background: linear-gradient(135deg, #F97316, #FB923C); color: #fff; font-weight: 900; font-size: 1.1rem;
+             box-shadow: 0 8px 20px rgba(249,115,22,.35); border: 0; cursor: pointer; }
+  .leap-ghost { display: inline-flex; align-items: center; justify-content: center; min-height: 48px; padding: 0 1.1rem; border-radius: 1rem;
+                background: #FFF7ED; color: #C2410C; font-weight: 900; }
+  .leap-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: .5rem; margin-top: 1rem; }
+  .leap-stats div { border-radius: 1rem; background: #F8FAFC; padding: .6rem .3rem; }
+  .leap-stats b { display: block; font-size: 1.4rem; color: #0F172A; }
+  .leap-stats span { font-size: .7rem; font-weight: 900; text-transform: uppercase; letter-spacing: .08em; color: #64748B; }
+  .leap-chip { display: inline-block; margin: .2rem; border-radius: .8rem; background: #FEF3C7; color: #92400E; padding: .3rem .6rem; font-weight: 900; }
+  .leap-how { display: flex; justify-content: center; gap: 1rem; margin: 1rem 0; font-size: 2rem; }
+  @media (min-width: 1024px) { .leap-stage { height: clamp(380px, calc(100vh - 130px), 680px); } }
+  @media (max-width: 640px) { .leap-title { display: none; } }
+</style>
+
+<div class="leap-wrap">
+  <div class="leap-top">
+    <a href="{% url 'quiz:games' %}?lang={{ lang }}" class="leap-btn-round" aria-label="{% if lang == 'fr' %}Retour{% else %}Back{% endif %}">←</a>
+    <div class="leap-title"><small>{% if lang == 'fr' %}Saute-Îles{% else %}Island Hop{% endif %}</small>{{ skill_label }}</div>
+    <div class="leap-hud">
+      <span class="leap-pill" id="leap-hearts" aria-label="{% if lang == 'fr' %}Cœurs{% else %}Hearts{% endif %}">❤️❤️❤️</span>
+      <span class="leap-pill" id="leap-streak" style="border:none;background:none;padding:0"></span>
+      <span class="leap-pill">⭐ <span id="leap-stars">{{ student.total_stars }}</span></span>
+      <button type="button" class="leap-btn-round" id="leap-mute" aria-label="Son">🔊</button>
+    </div>
+  </div>
+  <div class="leap-bar"><div id="leap-progress"></div></div>
+
+  <div class="leap-stage" id="leap-stage">
+    <canvas id="leap-canvas" aria-label="{% if lang == 'fr' %}Jeu : choisis l’île avec la bonne réponse{% else %}Game: pick the island with the right answer{% endif %}"></canvas>
+    <div class="leap-question is-hidden" id="leap-question" aria-live="polite"></div>
+
+    <div class="leap-overlay" id="leap-intro">
+      <div class="leap-card">
+        <div style="font-size:3.2rem">🏝️ {{ student.avatar_emoji }}</div>
+        <h2>{% if lang == 'fr' %}Saute-Îles{% else %}Island Hop{% endif %}</h2>
+        <p>{% if lang == 'fr' %}Touche l’île qui porte la <b>bonne réponse</b> pour sauter dessus. Ne traîne pas : ton île s’enfonce doucement !{% else %}Tap the island with the <b>right answer</b> to jump on it. Don’t wait too long: your island slowly sinks!{% endif %}</p>
+        <div class="leap-how"><span>👆</span><span>❤️❤️❤️</span><span>🏁</span></div>
+        <p style="font-size:.85rem">{% if lang == 'fr' %}20 sauts · 3 cœurs · clavier : 1, 2, 3{% else %}20 jumps · 3 hearts · keyboard: 1, 2, 3{% endif %}</p>
+        <div style="margin-top:1.1rem"><button type="button" class="leap-go" data-leap-start>{% if lang == 'fr' %}Jouer !{% else %}Play!{% endif %}</button></div>
+      </div>
+    </div>
+
+    <div class="leap-overlay is-hidden" id="leap-end">
+      <div class="leap-card">
+        <h2 data-title></h2>
+        <p data-best></p>
+        <div class="leap-stats">
+          <div><b data-correct></b><span>{% if lang == 'fr' %}Réussis{% else %}Correct{% endif %}</span></div>
+          <div><b data-stars></b><span>{% if lang == 'fr' %}Étoiles{% else %}Stars{% endif %}</span></div>
+          <div><b data-streak></b><span>{% if lang == 'fr' %}Meilleure série{% else %}Best streak{% endif %}</span></div>
+        </div>
+        <div data-review-box style="margin-top:1rem">
+          <p style="font-size:.9rem">{% if lang == 'fr' %}À revoir :{% else %}To review:{% endif %}</p>
+          <div data-review></div>
+        </div>
+        <div style="margin-top:1.2rem; display:flex; flex-wrap:wrap; gap:.6rem; justify-content:center">
+          <button type="button" class="leap-go" data-leap-start>{% if lang == 'fr' %}Rejouer{% else %}Play again{% endif %}</button>
+          <a class="leap-ghost" href="/practice/{{ topic }}/?lang={{ lang }}">{% if lang == 'fr' %}S’entraîner{% else %}Practice{% endif %}</a>
+          <a class="leap-ghost" href="{% url 'quiz:games' %}?lang={{ lang }}">{% if lang == 'fr' %}Autres jeux{% else %}More games{% endif %}</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+{{ config|json_script:"leap-config" }}
+<script src="{% static 'quiz/js/leap.js' %}" defer></script>
+{% endblock %}

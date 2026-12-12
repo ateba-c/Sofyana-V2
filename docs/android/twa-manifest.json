@@ -1,0 +1,26 @@
+{
+  "packageId": "app.sofyana.twa",
+  "host": "sofyana.app",
+  "name": "Sofyana",
+  "launcherName": "Sofyana",
+  "display": "standalone",
+  "orientation": "default",
+  "themeColor": "#F97316",
+  "navigationColor": "#FFFFFF",
+  "backgroundColor": "#FFF7ED",
+  "enableNotifications": false,
+  "startUrl": "/?source=app",
+  "iconUrl": "https://sofyana.app/static/quiz/img/icons/icon-512.png",
+  "maskableIconUrl": "https://sofyana.app/static/quiz/img/icons/maskable-512.png",
+  "webManifestUrl": "https://sofyana.app/manifest.webmanifest",
+  "fallbackType": "customtabs",
+  "signingKey": { "path": "./sofyana-upload.keystore", "alias": "sofyana" },
+  "appVersionName": "1.0.0",
+  "appVersionCode": 1,
+  "shortcuts": [
+    { "name": "Jeux", "shortName": "Jeux", "url": "/games/?source=app",
+      "chosenIconUrl": "https://sofyana.app/static/quiz/img/icons/icon-192.png" }
+  ],
+  "generatorApp": "bubblewrap-cli",
+  "minSdkVersion": 21
+}

@@ -1,0 +1,56 @@
+{% extends 'quiz/base.html' %}
+{% block title %}{% if lang == 'fr' %}Jeux{% else %}Games{% endif %}{% endblock %}
+
+{% block content %}
+<style>
+  .game-card { border-radius: 2rem; padding: 1.5rem; background: #fff; border: 1.5px solid var(--stroke); box-shadow: 0 2px 16px rgba(15,23,42,.06); }
+  .game-card.live { background: linear-gradient(135deg, #0EA5E9 0%, #22C55E 100%); color: #fff; border: none; }
+  .game-emoji { font-size: 3rem; line-height: 1; }
+  .skill-pick { display: flex; align-items: center; gap: .6rem; border-radius: 1.2rem; padding: .9rem 1rem; font-weight: 900;
+                background: rgba(255,255,255,.95); color: #0F172A; min-height: 56px; transition: transform .12s ease; }
+  .skill-pick:hover { transform: translateY(-2px); }
+  .lvl { display: inline-flex; gap: .35rem; margin-left: auto; }
+  .lvl a { border-radius: .8rem; padding: .45rem .7rem; font-size: .8rem; font-weight: 900; background: #F1F5F9; color: #334155; }
+  .lvl a:hover { background: #F97316; color: #fff; }
+  .skill-pick { flex-wrap: wrap; }
+  @media (max-width: 520px) { .lvl { width: 100%; margin-left: 0; } .lvl a { flex: 1; text-align: center; padding: .7rem .4rem; } }
+  .soon { display: inline-block; border-radius: 999px; padding: .2rem .7rem; font-size: .7rem; font-weight: 900;
+          letter-spacing: .12em; text-transform: uppercase; background: #FFF7ED; color: #C2410C; }
+</style>
+<div class="mx-auto max-w-5xl space-y-6">
+  <section class="card-solid rounded-[2rem] p-6 sm:p-8">
+    <p class="text-xs font-extrabold uppercase tracking-[0.24em] text-brand">{% if lang == 'fr' %}Arcade Sofyana{% else %}Sofyana arcade{% endif %}</p>
+    <h1 class="mt-2 font-display text-4xl font-extrabold text-ink">{% if lang == 'fr' %}Jeux{% else %}Games{% endif %}</h1>
+    <p class="mt-2 max-w-2xl text-sm font-bold text-slate-600 sm:text-base">
+      {% if lang == 'fr' %}Joue et gagne des étoiles : chaque bonne réponse compte dans tes progrès, comme en pratique.{% else %}Play and earn stars: every right answer counts in your progress, just like practice.{% endif %}
+    </p>
+  </section>
+
+  {% for g in games %}
+  <section class="game-card {% if g.live %}live{% endif %}">
+    <div class="flex items-start gap-4">
+      <div class="game-emoji">{{ g.emoji }}</div>
+      <div class="flex-1">
+        <h2 class="font-display text-2xl font-extrabold">{{ g.name }} {% if not g.live %}<span class="soon">{% if lang == 'fr' %}Bientôt{% else %}Soon{% endif %}</span>{% endif %}</h2>
+        <p class="mt-1 text-sm font-bold {% if not g.live %}text-slate-600{% endif %}">{{ g.blurb }}</p>
+      </div>
+    </div>
+    {% if g.live %}
+    <div class="mt-5 grid gap-3 sm:grid-cols-1">
+      {% for s in skills %}
+      <div class="skill-pick">
+        <span class="text-2xl">{{ s.emoji }}</span>
+        <span>{{ s.label }}</span>
+        <span class="lvl">
+          <a href="{% url 'quiz:game_leap' %}?topic={{ s.slug }}&level=easy&lang={{ lang }}">{% if lang == 'fr' %}Facile{% else %}Easy{% endif %}</a>
+          <a href="{% url 'quiz:game_leap' %}?topic={{ s.slug }}&level=medium&lang={{ lang }}">{% if lang == 'fr' %}Moyen{% else %}Medium{% endif %}</a>
+          <a href="{% url 'quiz:game_leap' %}?topic={{ s.slug }}&level=hard&lang={{ lang }}">{% if lang == 'fr' %}Difficile{% else %}Hard{% endif %}</a>
+        </span>
+      </div>
+      {% endfor %}
+    </div>
+    {% endif %}
+  </section>
+  {% endfor %}
+</div>
+{% endblock %}

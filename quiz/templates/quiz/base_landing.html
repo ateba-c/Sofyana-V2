@@ -5,7 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
   <title>{% block title %}Sofyana{% endblock %}</title>
   <link rel="icon" type="image/svg+xml" href="/static/quiz/img/favicon.svg">
-  <link rel="apple-touch-icon" href="/static/quiz/img/favicon.svg">
+  <link rel="apple-touch-icon" href="/static/quiz/img/icons/apple-touch-icon.png">
+  <link rel="manifest" href="/manifest.webmanifest?lang={{ cur_lang }}">
   <meta name="theme-color" content="#F97316">
   {% load static %}<link rel="stylesheet" href="{% static 'quiz/vendor/fonts.css' %}">
   <style>
@@ -75,5 +76,6 @@
       © 2026 Sofyana · <a href="{% url 'quiz:legal' %}?lang={{ lang|default:'fr' }}" class="underline hover:text-brand">{% if lang == 'en' %}Privacy and terms{% else %}Confidentialité et conditions{% endif %}</a>
     </footer>
   </main>
+  <script>if ('serviceWorker' in navigator) window.addEventListener('load', () => navigator.serviceWorker.register('/sw.js').catch(() => {}));</script>
 </body>
 </html>{% endwith %}
