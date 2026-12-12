@@ -1451,7 +1451,7 @@
       "en": "Help {p1}’s team get the sugar ready for the contest"
     },
     "story": {
-      "fr": "Au concours de cuisine de l’école, chaque équipe prépare des muffins. Pour une fournée, l’équipe de {p1} met {s:frac} de tasse de sucre, l’équipe des Étoiles en met {e:frac} de tasse et l’équipe des Comètes, {c:frac} de tasse. Le four est réglé à {temp} °C. L’équipe de {p1} prépare {k} fournées.",
+      "fr": "Au concours de cuisine de l’école, chaque équipe prépare des muffins. Pour une fournée, l’équipe de {p1} met {s:frac} tasse de sucre, l’équipe des Étoiles en met {e:frac} tasse et l’équipe des Comètes, {c:frac} tasse. Le four est réglé à {temp} °C. L’équipe de {p1} prépare {k} fournées.",
       "en": "At the school cooking contest, each team bakes muffins. For one batch, {p1}’s team uses {s:frac} cup of sugar, the Stars team uses {e:frac} cup and the Comets team, {c:frac} cup. The oven is set to {temp} °C. {p1}’s team bakes {k} batches."
     },
     "looking_for": [
@@ -1526,7 +1526,7 @@
           {
             "value": "k + s",
             "error_type": "added_not_multiplied",
-            "fr": "Tu as additionné. Il y a {k} fournées de {s:frac} de tasse : c’est {k} × {s:frac}.",
+            "fr": "Tu as additionné. Il y a {k} fournées de {s:frac} tasse : c’est {k} × {s:frac}.",
             "en": "You added. There are {k} batches of {s:frac} cup: that is {k} × {s:frac}."
           },
           {
@@ -1607,7 +1607,7 @@
         "type": "number",
         "skill": "g6-fraction-add-related",
         "ask": {
-          "fr": "Le sac de l’équipe contenait {bag} tasses de sucre, et l’équipe en a déjà pris {g:frac} de tasse pour le glaçage. Combien de tasses de sucre restera-t-il dans le sac après les {k} fournées ?",
+          "fr": "Le sac de l’équipe contenait {bag} tasses de sucre, et l’équipe en a déjà pris {g:frac} tasse pour le glaçage. Combien de tasses de sucre restera-t-il dans le sac après les {k} fournées ?",
           "en": "The team’s bag held {bag} cups of sugar, and the team has already taken {g:frac} cup for the icing. How many cups of sugar will be left in the bag after the {k} batches?"
         },
         "value": "left",
@@ -1617,7 +1617,7 @@
           "en": "cups"
         },
         "hint": {
-          "fr": "Que reste-t-il de {bag} tasses quand on enlève {g:frac} de tasse, puis {total:mixed} tasses ?",
+          "fr": "Que reste-t-il de {bag} tasses quand on enlève {g:frac} tasse, puis {total:mixed} tasses ?",
           "en": "What is left of {bag} cups when you take away {g:frac} cup, then {total:mixed} cups?"
         },
         "explain": {
@@ -1628,7 +1628,7 @@
           {
             "value": "bag - total",
             "error_type": "forgot_part",
-            "fr": "Tu as oublié le sucre déjà pris pour le glaçage ({g:frac} de tasse).",
+            "fr": "Tu as oublié le sucre déjà pris pour le glaçage ({g:frac} tasse).",
             "en": "You forgot the sugar already taken for the icing ({g:frac} cup)."
           },
           {
