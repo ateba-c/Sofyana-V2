@@ -1,0 +1,112 @@
+{
+  "meta": {
+    "source": "Curated original Sofyana Québec French vocabulary bank (Grades 3-6, PFEQ)",
+    "version": "1.0"
+  },
+  "definitions": [
+    {"word": "un verger", "def": "Un terrain planté d’arbres fruitiers, comme des pommiers.", "wrong": ["Un endroit où l’on prête des livres.", "Un chemin glacé pour patiner.", "Un outil pour mesurer la température."]},
+    {"word": "une bibliothèque", "def": "Un lieu où l’on consulte et emprunte des livres.", "wrong": ["Un magasin de fruits et légumes.", "Une grande forêt de sapins.", "Un vêtement chaud pour l’hiver."]},
+    {"word": "un archipel", "def": "Un groupe d’îles rapprochées dans la mer ou un fleuve.", "wrong": ["Une montagne très haute.", "Un instrument de musique à cordes.", "Un vent violent d’hiver."]},
+    {"word": "une cabane à sucre", "def": "Un bâtiment où l’on fabrique le sirop d’érable au printemps.", "variant": "qc", "wrong": ["Une maison faite en neige.", "Une boulangerie de village.", "Un abri pour les oiseaux."]},
+    {"word": "un herbivore", "def": "Un animal qui se nourrit principalement de plantes.", "wrong": ["Un animal qui chasse d’autres animaux.", "Un animal qui vit uniquement dans l’eau.", "Un animal qui dort tout l’hiver."]},
+    {"word": "un itinéraire", "def": "Le chemin prévu pour se rendre d’un endroit à un autre.", "wrong": ["La liste des ingrédients d’une recette.", "Un album de photographies.", "Un dictionnaire illustré."]}
+  ],
+  "synonymes": [
+    {"word": "joyeux", "syn": "heureux", "wrong": ["triste", "lent", "lourd"]},
+    {"word": "rapide", "syn": "véloce", "wrong": ["lent", "calme", "sombre"]},
+    {"word": "immense", "syn": "gigantesque", "wrong": ["minuscule", "étroit", "court"]},
+    {"word": "craintif", "syn": "peureux", "wrong": ["courageux", "bruyant", "joyeux"]},
+    {"word": "bavarder", "syn": "discuter", "wrong": ["se taire", "dormir", "courir"]},
+    {"word": "observer", "syn": "regarder", "wrong": ["ignorer", "cacher", "oublier"]},
+    {"word": "délicieux", "syn": "savoureux", "wrong": ["amer", "froid", "fade"]},
+    {"word": "terminer", "syn": "achever", "wrong": ["commencer", "ouvrir", "perdre"]}
+  ],
+  "antonymes": [
+    {"word": "grand", "ant": "petit", "wrong": ["haut", "large", "fort"]},
+    {"word": "chaud", "ant": "froid", "wrong": ["tiède", "doux", "sec"]},
+    {"word": "rapide", "ant": "lent", "wrong": ["vif", "agile", "fort"]},
+    {"word": "généreux", "ant": "avare", "wrong": ["gentil", "heureux", "calme"]},
+    {"word": "commencer", "ant": "terminer", "wrong": ["débuter", "essayer", "préparer"]},
+    {"word": "visible", "ant": "invisible", "wrong": ["clair", "brillant", "proche"]},
+    {"word": "courageux", "ant": "peureux", "wrong": ["fort", "vaillant", "rapide"]},
+    {"word": "construire", "ant": "détruire", "wrong": ["bâtir", "réparer", "monter"]}
+  ],
+  "alpha_sets": [
+    ["abricot", "banane", "cerise", "fraise"],
+    ["castor", "cheval", "hibou", "renard"],
+    ["cahier", "crayon", "gomme", "règle"],
+    ["érable", "neige", "patin", "tuque"],
+    ["chanson", "chapeau", "chat", "chemin"],
+    ["maison", "manteau", "mardi", "matin"],
+    ["parapluie", "parc", "parent", "parole"]
+  ],
+  "familles": [
+    {"root": "dent", "family": ["dentiste", "dentifrice", "dentaire"], "intruder": "danser"},
+    {"root": "terre", "family": ["terrestre", "terrier", "atterrir"], "intruder": "terrible"},
+    {"root": "fleur", "family": ["fleuriste", "fleurir", "floraison"], "intruder": "fleuve"},
+    {"root": "lait", "family": ["laitier", "laiterie", "allaiter"], "intruder": "laid"},
+    {"root": "neige", "family": ["neiger", "enneigé", "neigeux"], "intruder": "nager"},
+    {"root": "chant", "family": ["chanter", "chanteur", "chanson"], "intruder": "champ"}
+  ],
+  "prefixes": [
+    {"word": "refaire", "prefix": "re-", "meaning": "faire de nouveau", "wrong": ["ne pas faire", "faire avant", "faire mal"]},
+    {"word": "impossible", "prefix": "im-", "meaning": "qui n’est pas possible (contraire)", "wrong": ["très possible", "possible encore", "possible avant"]},
+    {"word": "défaire", "prefix": "dé-", "meaning": "faire le contraire de faire", "wrong": ["faire deux fois", "faire ensemble", "faire trop"]},
+    {"word": "prévoir", "prefix": "pré-", "meaning": "voir à l’avance", "wrong": ["ne plus voir", "voir mal", "revoir"]},
+    {"word": "relire", "prefix": "re-", "meaning": "lire une nouvelle fois", "wrong": ["ne pas lire", "lire vite", "mal lire"]},
+    {"word": "invisible", "prefix": "in-", "meaning": "qu’on ne peut pas voir (contraire)", "wrong": ["qu’on voit de loin", "qu’on revoit", "qu’on voit avant"]},
+    {"word": "maladroit", "prefix": "mal-", "meaning": "qui manque d’adresse (contraire)", "wrong": ["très adroit", "adroit deux fois", "adroit avant"]}
+  ],
+  "suffixes": [
+    {"word": "boulangerie", "base": "boulanger", "suffix": "-ie", "meaning": "le lieu où travaille le boulanger", "wrong": ["le contraire de boulanger", "un petit pain", "faire du pain de nouveau"]},
+    {"word": "fleuriste", "base": "fleur", "suffix": "-iste", "meaning": "la personne dont le métier est lié aux fleurs", "wrong": ["une très petite fleur", "sans fleur", "le lieu où poussent les fleurs"]},
+    {"word": "chaton", "base": "chat", "suffix": "-on", "meaning": "le petit du chat (diminutif)", "wrong": ["un très gros chat", "un métier lié aux chats", "le contraire de chat"]},
+    {"word": "lentement", "base": "lent", "suffix": "-ment", "meaning": "d’une manière lente (adverbe)", "wrong": ["le contraire de lent", "un lieu lent", "très rapide"]},
+    {"word": "lavable", "base": "laver", "suffix": "-able", "meaning": "qui peut être lavé", "wrong": ["qui ne peut jamais être lavé", "la personne qui lave", "laver de nouveau"]},
+    {"word": "pianiste", "base": "piano", "suffix": "-iste", "meaning": "la personne qui joue du piano", "wrong": ["un petit piano", "un magasin de pianos", "sans piano"]}
+  ],
+  "polysemie": [
+    {"word": "glace", "sentence": "Les joueurs glissent rapidement sur la **glace** de la patinoire.", "variant": "qc",
+     "meaning": "Eau gelée formant une surface solide.", "wrong": ["Un miroir accroché au mur.", "Un dessert sucré au chocolat.", "La vitre d’une voiture."]},
+    {"word": "glace", "sentence": "Elle s’admire dans la **glace** de la salle de bain.",
+     "meaning": "Un miroir.", "wrong": ["Une patinoire extérieure.", "De l’eau congelée.", "Un cornet glacé."]},
+    {"word": "feuille", "sentence": "L’élève écrit son nom en haut de la **feuille**.",
+     "meaning": "Un morceau de papier rectangulaire.", "wrong": ["Une partie verte d’un arbre.", "Une couche de neige.", "Un pétale de fleur."]},
+    {"word": "feuille", "sentence": "En automne, chaque **feuille** d’érable devient rouge ou orange.", "variant": "qc",
+     "meaning": "Une partie plate et verte (ou colorée) qui pousse sur les branches d’un arbre.", "wrong": ["Une page d’un cahier.", "Un billet de spectacle.", "Un panneau routier."]},
+    {"word": "avocat", "sentence": "Samir ajoute des tranches d’**avocat** dans sa salade.",
+     "meaning": "Un fruit vert à noyau.", "wrong": ["Une personne qui défend quelqu’un au tribunal.", "Un juge.", "Un oiseau tropical."]},
+    {"word": "souris", "sentence": "Clique deux fois avec la **souris** pour ouvrir le dossier.",
+     "meaning": "Un périphérique informatique servant à déplacer le curseur.", "wrong": ["Un petit rongeur gris.", "Un oiseau nocturne.", "Un jeu de société."]}
+  ],
+  "mot_precis": [
+    {"sentence": "Au lieu de « faire un gâteau », quel verbe est le plus précis?",
+     "correct": "cuisiner", "wrong": ["marcher", "écouter", "regarder"],
+     "expl_fr": "« cuisiner » (ou « préparer ») est beaucoup plus précis que le verbe passe-partout « faire ».", "expl_en": "'cuisiner' is much more precise than generic 'faire'."},
+    {"sentence": "Au lieu de « dire tout bas à l’oreille », quel verbe est le plus précis?",
+     "correct": "chuchoter", "wrong": ["crier", "hurler", "chanter"],
+     "expl_fr": "« chuchoter » signifie parler à voix très basse.", "expl_en": "'chuchoter' means to whisper."},
+    {"sentence": "Au lieu de « marcher très vite pour arriver à temps », quel verbe est le plus précis?",
+     "correct": "se hâter", "wrong": ["flâner", "dormir", "s’arrêter"],
+     "expl_fr": "« se hâter » signifie avancer rapidement pour ne pas être en retard.", "expl_en": "'se hâter' means to hurry."},
+    {"sentence": "Au lieu de « regarder attentivement les étoiles avec un télescope », quel verbe est le plus précis?",
+     "correct": "observer", "wrong": ["fermer", "oublier", "toucher"],
+     "expl_fr": "« observer » signifie regarder avec grande attention.", "expl_en": "'observer' means to look closely / observe."}
+  ],
+  "sens_propre_figure": [
+    {"sentence": "Il fait un froid de canard dehors aujourd’hui.", "ans": "Sens figuré",
+     "expl_fr": "C’est une expression imagée qui veut dire qu’il fait très froid (sens figuré).", "expl_en": "Idiomatic figurative expression meaning 'freezing cold'."},
+    {"sentence": "Le canard nage tranquillement sur l’étang.", "ans": "Sens propre",
+     "expl_fr": "On parle réellement de l’oiseau qui nage (sens propre).", "expl_en": "Literal meaning: an actual duck swimming."},
+    {"sentence": "Maya a la tête dans les nuages pendant la leçon.", "ans": "Sens figuré",
+     "expl_fr": "Expression imagée qui signifie qu’elle est distraite ou rêveuse (sens figuré).", "expl_en": "Figurative idiom meaning 'daydreaming'."},
+    {"sentence": "L’avion vole au-dessus des nuages blancs.", "ans": "Sens propre",
+     "expl_fr": "On parle des vrais nuages dans le ciel (sens propre).", "expl_en": "Literal clouds in the sky."},
+    {"sentence": "Ce problème de maths m’a donné du fil à retordre.", "ans": "Sens figuré",
+     "expl_fr": "« Donner du fil à retordre » signifie causer de la difficulté (sens figuré).", "expl_en": "Figurative idiom meaning 'gave me a hard time'."},
+    {"sentence": "J’ai un chat dans la gorge ce matin.", "ans": "Sens figuré",
+     "expl_fr": "Expression imagée qui signifie avoir la voix enrouée (sens figuré).", "expl_en": "Figurative idiom meaning 'a frog in my throat'."},
+    {"sentence": "Le chat noir dort près de la fenêtre.", "ans": "Sens propre",
+     "expl_fr": "On parle réellement de l’animal (sens propre).", "expl_en": "Literal cat sleeping near the window."}
+  ]
+}

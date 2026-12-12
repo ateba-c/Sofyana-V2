@@ -889,6 +889,9 @@ def practice_check(request, topic):
     # homework time counts the feedback reading too, like the journal (quiz/activity.py)
     spent = activity.seconds_since_last(request.user) or time_taken
     widget_shape = [widgets.feedback_shape(q_data, answer, lang)] if q_type in ('build_bars', 'place_point') else None
+    accommodation = request.POST.get('accommodation', '').strip()
+    if accommodation not in ('transcript', 'read_aloud'):
+        accommodation = ''
     ProblemInteraction.objects.create(
         user=request.user, topic=topic, level=level,
         is_correct=correct,
@@ -896,7 +899,8 @@ def practice_check(request, topic):
         error_type=error_type,
         time_taken_seconds=time_taken,
         item=q_data.get('fact') or (q_data.get('template') or '')[:20],
-        review=_review_snapshot(q_data, lang, answer, answer_index, answer_data, widget_shape, misconception_feedback),
+        review=_review_snapshot(q_data, lang, answer, answer_index, answer_data, widget_shape,
+                                misconception_feedback, accommodation=accommodation),
     )
     for pa in ParentAssignment.objects.filter(student=request.user, topic_slug=topic, completed_at__isnull=True):
         pa.record_answer(correct, spent)
@@ -1105,11 +1109,14 @@ def _answer_data(q_data, answer):
 REVIEW_DROP = ('served_at', 'seed', 'input', 'fact', 'hint_en', 'hint_fr')
 
 
-def _review_snapshot(q_data, lang, answer, answer_index, answer_data, widget_shape, feedback):
+def _review_snapshot(q_data, lang, answer, answer_index, answer_data, widget_shape, feedback, accommodation=''):
     """What the day review needs to show this answer again exactly as the child saw it."""
     q = {k: v for k, v in q_data.items() if k not in REVIEW_DROP}
-    return {'q': q, 'lang': lang, 'answer': answer[:500], 'answer_index': answer_index,
+    snap = {'q': q, 'lang': lang, 'answer': answer[:500], 'answer_index': answer_index,
             'answer_data': answer_data, 'widget_shape': widget_shape, 'feedback': feedback}
+    if accommodation:
+        snap['accommodation'] = accommodation
+    return snap
 
 
 def _check_practice(q_data, answer):
@@ -2026,6 +2033,12 @@ SEARCH_EXAMPLES = {
 }
 
 
+SEARCH_EXAMPLES_FR = {
+    'fr': ['conjuguer à l’imparfait', 'homophones a ou à', 'accorder l’adjectif', 'trouver le sujet de la phrase', 'ponctuation et virgules'],
+    'en': ['imperfect tense conjugation', 'homophones a vs à', 'adjective agreement', 'find the subject of a sentence', 'punctuation and commas'],
+}
+
+
 def _search_context(request, lang):
     parent = getattr(request.user, 'parent_profile', None) if request.user.is_authenticated else None
     children = list(parent.children.all().order_by('username')) if parent else []
@@ -2034,9 +2047,13 @@ def _search_context(request, lang):
 
 @login_required
 def search_page(request):
+    from django.conf import settings as _dj
     lang = resolve_lang(request)
     ctx = _search_context(request, lang)
-    ctx['examples'] = SEARCH_EXAMPLES.get(lang, SEARCH_EXAMPLES['en'])
+    search_subject = resolve_subject(request) if getattr(_dj, 'FRENCH_ENABLED', False) else 'math'
+    ctx['search_subject'] = search_subject
+    examples_map = SEARCH_EXAMPLES_FR if search_subject == 'fr' else SEARCH_EXAMPLES
+    ctx['examples'] = examples_map.get(lang, examples_map['en'])
     return render(request, 'quiz/search.html', ctx)
 
 
@@ -2044,13 +2061,17 @@ def search_page(request):
 @require_POST
 def search_run(request):
     """htmx POST — text and/or photo → ranked skills partial."""
+    from django.conf import settings as _dj
     from .ai.search import search_skills
     from .models import SearchQuery
     import base64
 
     lang  = resolve_lang(request)
     query = request.POST.get('q', '').strip()[:600]
+    raw_subj = request.POST.get('subject', '').strip()
+    search_subject = ('fr' if (getattr(_dj, 'FRENCH_ENABLED', False) and raw_subj == 'fr') else 'math')
     ctx   = _search_context(request, lang)
+    ctx['search_subject'] = search_subject
 
     from .ai.upload import UploadError, read_upload
     image, doc_text = None, ''
@@ -2078,7 +2099,7 @@ def search_run(request):
         label = 'Texte du document' if lang == 'fr' else 'Document text'
         query = f'{query}\n\n{label} : {doc_text}' if query else doc_text
 
-    results, engine = search_skills(query, lang, image=image)
+    results, engine = search_skills(query, lang, image=image, subject=search_subject)
 
     SearchQuery.objects.create(
         user=request.user, lang=lang, query=query[:2000], has_image=bool(image or upload),
@@ -2096,7 +2117,10 @@ def search_run(request):
         if gen:
             try:
                 q = gen('medium')
-                sample = q.get('prompt_fr' if lang == 'fr' else 'prompt_en', '') or ''
+                if m.get('subject') == 'fr':
+                    sample = q.get('prompt_fr', '') or ''
+                else:
+                    sample = q.get('prompt_fr' if lang == 'fr' else 'prompt_en', '') or ''
             except Exception:
                 sample = ''
         enriched.append({

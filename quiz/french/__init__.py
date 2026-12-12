@@ -5,7 +5,7 @@ Exports FRENCH_GENERATORS, FRENCH_SKILL_MAP, and PHASE1_DOMAINS/PHASE1_SKILLS
 (plus Phase 2/3 extensions as they are added). All French skills are gated behind
 SOFYANA_FRENCH and the always-on French QA certification gate (upgrades.md §5).
 """
-from . import accords, classes, conjugaison, orthographe
+from . import accords, classes, conjugaison, dictee, orthographe, ponctuation, syntaxe, vocabulaire
 
 _L3 = ['easy', 'medium', 'hard']
 
@@ -286,7 +286,184 @@ PHASE1_SKILLS = [
      'révision, correction, erreur, orthographe, accord', 'proofreading, spot error', orthographe.fr_g6_reviser_orthographe_gen),
 ]
 
-FRENCH_GENERATORS = {row[0]: row[10] for row in PHASE1_SKILLS}
+
+# ── Phase 2 Domains (Grades 3-6: Syntaxe, Ponctuation, Vocabulaire, Dictée) ───
+PHASE2_DOMAINS = [
+    # Grade 3
+    {'slug': 'fr-g3-syntaxe', 'subject': 'fr', 'grade': 3, 'icon': '🧩', 'order': 1050,
+     'name_fr': '3e année — Syntaxe', 'name_en': 'Grade 3 — Syntax'},
+    {'slug': 'fr-g3-ponctuation', 'subject': 'fr', 'grade': 3, 'icon': '❗', 'order': 1060,
+     'name_fr': '3e année — Ponctuation', 'name_en': 'Grade 3 — Punctuation'},
+    {'slug': 'fr-g3-vocabulaire', 'subject': 'fr', 'grade': 3, 'icon': '📚', 'order': 1070,
+     'name_fr': '3e année — Vocabulaire', 'name_en': 'Grade 3 — Vocabulary'},
+    {'slug': 'fr-g3-dictee', 'subject': 'fr', 'grade': 3, 'icon': '🎧', 'order': 1080,
+     'name_fr': '3e année — Dictée', 'name_en': 'Grade 3 — Dictation'},
+    # Grade 4
+    {'slug': 'fr-g4-syntaxe', 'subject': 'fr', 'grade': 4, 'icon': '🧩', 'order': 1150,
+     'name_fr': '4e année — Syntaxe', 'name_en': 'Grade 4 — Syntax'},
+    {'slug': 'fr-g4-ponctuation', 'subject': 'fr', 'grade': 4, 'icon': '❗', 'order': 1160,
+     'name_fr': '4e année — Ponctuation', 'name_en': 'Grade 4 — Punctuation'},
+    {'slug': 'fr-g4-vocabulaire', 'subject': 'fr', 'grade': 4, 'icon': '📚', 'order': 1170,
+     'name_fr': '4e année — Vocabulaire', 'name_en': 'Grade 4 — Vocabulary'},
+    {'slug': 'fr-g4-dictee', 'subject': 'fr', 'grade': 4, 'icon': '🎧', 'order': 1180,
+     'name_fr': '4e année — Dictée', 'name_en': 'Grade 4 — Dictation'},
+    # Grade 5
+    {'slug': 'fr-g5-syntaxe', 'subject': 'fr', 'grade': 5, 'icon': '🧩', 'order': 1250,
+     'name_fr': '5e année — Syntaxe', 'name_en': 'Grade 5 — Syntax'},
+    {'slug': 'fr-g5-ponctuation', 'subject': 'fr', 'grade': 5, 'icon': '❗', 'order': 1260,
+     'name_fr': '5e année — Ponctuation', 'name_en': 'Grade 5 — Punctuation'},
+    {'slug': 'fr-g5-vocabulaire', 'subject': 'fr', 'grade': 5, 'icon': '📚', 'order': 1270,
+     'name_fr': '5e année — Vocabulaire', 'name_en': 'Grade 5 — Vocabulary'},
+    {'slug': 'fr-g5-dictee', 'subject': 'fr', 'grade': 5, 'icon': '🎧', 'order': 1280,
+     'name_fr': '5e année — Dictée', 'name_en': 'Grade 5 — Dictation'},
+    # Grade 6
+    {'slug': 'fr-g6-syntaxe', 'subject': 'fr', 'grade': 6, 'icon': '🧩', 'order': 1350,
+     'name_fr': '6e année — Syntaxe', 'name_en': 'Grade 6 — Syntax'},
+    {'slug': 'fr-g6-ponctuation', 'subject': 'fr', 'grade': 6, 'icon': '❗', 'order': 1360,
+     'name_fr': '6e année — Ponctuation', 'name_en': 'Grade 6 — Punctuation'},
+    {'slug': 'fr-g6-vocabulaire', 'subject': 'fr', 'grade': 6, 'icon': '📚', 'order': 1370,
+     'name_fr': '6e année — Vocabulaire', 'name_en': 'Grade 6 — Vocabulary'},
+    {'slug': 'fr-g6-dictee', 'subject': 'fr', 'grade': 6, 'icon': '🎧', 'order': 1380,
+     'name_fr': '6e année — Dictée', 'name_en': 'Grade 6 — Dictation'},
+]
+
+
+PHASE2_SKILLS = [
+    # ── Grade 3 — Syntaxe
+    ('fr-g3-reconnaitre-phrase', 'fr-g3-syntaxe', 'Reconnaître une phrase complète', 'Recognize a Complete Sentence',
+     'FR-SYN-001', 'french_word',
+     'Distinguer une phrase complète d’une suite de mots incomplète.', 'Distinguish a complete sentence from a fragment.',
+     'phrase complète, majuscule, point, verbe', 'complete sentence, fragment', syntaxe.fr_g3_reconnaitre_phrase_gen),
+    ('fr-g3-ordonner-mots', 'fr-g3-syntaxe', 'Ordonner les mots d’une phrase', 'Order Words into a Sentence',
+     'FR-SYN-002', 'french_sentence',
+     'Remettre des groupes de mots en ordre pour former une phrase correcte.', 'Reorder word chunks to form a valid sentence.',
+     'ordre des mots, construire une phrase, syntaxe', 'word order, build sentence', syntaxe.fr_g3_ordonner_mots_gen),
+    ('fr-g3-groupe-du-nom', 'fr-g3-syntaxe', 'Repérer le groupe du nom (GN)', 'Spot the Noun Phrase (GN)',
+     'FR-SYN-003', 'french_word',
+     'Sélectionner tous les mots qui composent un groupe du nom dans une phrase.', 'Tap all words belonging to a noun phrase.',
+     'groupe du nom, GN, noyau, déterminant', 'noun phrase, GN', syntaxe.fr_g3_groupe_du_nom_gen),
+    ('fr-g3-sujet-phrase', 'fr-g3-syntaxe', 'Identifier le sujet de la phrase', 'Identify the Subject',
+     'FR-SYN-004', 'french_word',
+     'Repérer le groupe sujet dans une phrase.', 'Tap the subject of the sentence.',
+     'sujet, constituant de la phrase, c’est qui', 'subject, sentence parts', syntaxe.fr_g3_sujet_phrase_gen),
+    # ── Grade 4 — Syntaxe
+    ('fr-g4-predicat', 'fr-g4-syntaxe', 'Identifier le prédicat', 'Identify the Predicate',
+     'FR-SYN-005', 'french_word',
+     'Repérer le prédicat (groupe du verbe) dans une phrase.', 'Tap the predicate (verb phrase) in a sentence.',
+     'prédicat, groupe du verbe, constituant', 'predicate, verb phrase', syntaxe.fr_g4_predicat_gen),
+    ('fr-g4-complement-phrase', 'fr-g4-syntaxe', 'Identifier le complément de phrase', 'Identify the Sentence Complement',
+     'FR-SYN-006', 'french_word',
+     'Repérer le complément de phrase effaçable et déplaçable.', 'Tap the movable, optional sentence complement.',
+     'complément de phrase, temps, lieu, déplaçable', 'sentence complement, adverbial', syntaxe.fr_g4_complement_phrase_gen),
+    ('fr-g4-phrase-decl-interro', 'fr-g4-syntaxe', 'Phrase déclarative et interrogative', 'Declarative & Interrogative Sentences',
+     'FR-SYN-011, FR-SYN-012', 'french_sentence',
+     'Transformer une phrase déclarative en phrase interrogative.', 'Transform a declarative sentence into a question.',
+     'phrase interrogative, phrase déclarative, est-ce que', 'interrogative sentence, questions', syntaxe.fr_g4_phrase_decl_interro_gen),
+    ('fr-g4-phrase-negative', 'fr-g4-syntaxe', 'Construire une phrase négative', 'Build Negative Sentences',
+     'FR-SYN-013', 'french_sentence',
+     'Transformer une phrase affirmative en phrase négative (ne … pas).', 'Turn an affirmative sentence into a negative sentence.',
+     'phrase négative, ne pas, négation', 'negative sentence, ne pas', syntaxe.fr_g4_phrase_negative_gen),
+    # ── Grade 5 — Syntaxe
+    ('fr-g5-enrichir-gn', 'fr-g5-syntaxe', 'Enrichir un groupe du nom', 'Expand a Noun Phrase',
+     'FR-SYN-007', 'french_word',
+     'Ajouter des expansions valides à un groupe du nom sans créer une phrase.', 'Expand a noun phrase with adjectives or modifiers.',
+     'enrichir groupe du nom, expansion, GN', 'expand noun phrase', syntaxe.fr_g5_enrichir_gn_gen),
+    ('fr-g5-manipulations-syntaxiques', 'fr-g5-syntaxe', 'Manipulations syntaxiques', 'Syntactic Tests',
+     'FR-SYN-008, FR-SYN-009, FR-SYN-010', 'french_word',
+     'Utiliser le remplacement, l’effacement et le déplacement pour analyser une phrase.',
+     'Use replacement, deletion and movement tests to analyze a sentence.',
+     'manipulations syntaxiques, remplacement, effacement, déplacement', 'syntactic tests', syntaxe.fr_g5_manipulations_syntaxiques_gen),
+    # ── Grade 6 — Syntaxe
+    ('fr-g6-corriger-phrase', 'fr-g6-syntaxe', 'Corriger une phrase mal construite', 'Fix a Poorly Built Sentence',
+     'FR-SYN-014', 'french_sentence',
+     'Choisir la version correctement construite d’une phrase contenant une erreur de syntaxe.',
+     'Choose the corrected version of a sentence with a syntax error.',
+     'corriger phrase, syntaxe, révision', 'fix sentence, syntax editing', syntaxe.fr_g6_corriger_phrase_gen),
+
+    # ── Ponctuation (Grades 3-6)
+    ('fr-g3-majuscule', 'fr-g3-ponctuation', 'Utiliser la majuscule', 'Capitalization Rules',
+     'FR-PUNC-001', 'french_word',
+     'Appliquer la majuscule au début des phrases et aux noms propres.', 'Use capital letters at sentence starts and for proper nouns.',
+     'majuscule, nom propre, début de phrase', 'capitalization, uppercase', ponctuation.fr_g3_majuscule_gen),
+    ('fr-g3-points-fin-phrase', 'fr-g3-ponctuation', 'Point, point d’interrogation et d’exclamation', 'End-of-Sentence Punctuation (., ?, !)',
+     'FR-PUNC-002, FR-PUNC-003, FR-PUNC-004', 'french_strict',
+     'Choisir le bon signe de ponctuation pour terminer une phrase.', 'Pick the right ending punctuation mark (., ?, !).',
+     'point, point d’interrogation, point d’exclamation, ponctuation', 'period, question mark, exclamation', ponctuation.fr_g3_points_fin_phrase_gen),
+    ('fr-g4-virgule-enumeration', 'fr-g4-ponctuation', 'Virgule dans une énumération', 'Commas in Lists',
+     'FR-PUNC-005', 'french_sentence',
+     'Placer les virgules correctement dans une énumération.', 'Place commas accurately in a list.',
+     'virgule, énumération, liste, ponctuation', 'comma, list, enumeration', ponctuation.fr_g4_virgule_enumeration_gen),
+    ('fr-g5-virgule-complement', 'fr-g5-ponctuation', 'Virgule après un complément de phrase', 'Comma After Fronted Complement',
+     'FR-PUNC-005', 'french_sentence',
+     'Détacher par une virgule un complément de phrase placé en tête.', 'Use a comma after a sentence complement placed at the start.',
+     'virgule, complément de phrase, détachement', 'comma, fronted adverbial', ponctuation.fr_g5_virgule_complement_gen),
+    ('fr-g6-ponctuer-texte', 'fr-g6-ponctuation', 'Ponctuer un court texte', 'Punctuate a Short Passage',
+     'FR-PUNC-006', 'french_sentence',
+     'Choisir la version correctement ponctuée d’un court paragraphe.', 'Choose the accurately punctuated version of a short paragraph.',
+     'ponctuer texte, ponctuation, paragraphe', 'punctuate text, paragraph', ponctuation.fr_g6_ponctuer_texte_gen),
+
+    # ── Vocabulaire (Grades 3-6)
+    ('fr-g3-mot-definition', 'fr-g3-vocabulaire', 'Associer un mot à sa définition', 'Match Word to Definition',
+     'FR-VOC-001', 'french_word',
+     'Trouver la bonne définition d’un mot courant.', 'Match a common French word to its definition.',
+     'définition, vocabulaire, sens des mots', 'definition, vocabulary', vocabulaire.fr_g3_mot_definition_gen),
+    ('fr-g3-synonymes', 'fr-g3-vocabulaire', 'Trouver un synonyme', 'Find a Synonym',
+     'FR-VOC-002', 'french_word',
+     'Choisir un mot de sens semblable (synonyme).', 'Pick a word with a similar meaning (synonym).',
+     'synonyme, sens proche, vocabulaire', 'synonym, similar meaning', vocabulaire.fr_g3_synonymes_gen),
+    ('fr-g3-antonymes', 'fr-g3-vocabulaire', 'Trouver un antonyme (contraire)', 'Find an Antonym (Opposite)',
+     'FR-VOC-003', 'french_word',
+     'Choisir un mot de sens contraire (antonyme).', 'Pick a word with the opposite meaning (antonym).',
+     'antonyme, contraire, vocabulaire', 'antonym, opposite', vocabulaire.fr_g3_antonymes_gen),
+    ('fr-g3-ordre-alphabetique', 'fr-g3-vocabulaire', 'Ordre alphabétique et dictionnaire', 'Alphabetical Order & Dictionary',
+     'FR-VOC-011', 'french_word',
+     'Classer des mots en ordre alphabétique comme dans le dictionnaire.', 'Put words in alphabetical dictionary order.',
+     'ordre alphabétique, dictionnaire, classer', 'alphabetical order, dictionary', vocabulaire.fr_g3_ordre_alphabetique_gen),
+    ('fr-g4-familles-mots', 'fr-g4-vocabulaire', 'Familles de mots (trouver l’intrus)', 'Word Families (Spot the Intruder)',
+     'FR-VOC-005', 'french_word',
+     'Repérer le mot qui n’appartient pas à la même famille de mots.', 'Spot the word that does not belong to the word family.',
+     'famille de mots, radical, intrus', 'word family, root word', vocabulaire.fr_g4_familles_mots_gen),
+    ('fr-g4-prefixes', 'fr-g4-vocabulaire', 'Comprendre les préfixes', 'Understand Prefixes',
+     'FR-VOC-006', 'french_word',
+     'Déduire le sens d’un mot à l’aide de son préfixe (re-, dé-, in-, pré-…).', 'Infer a word’s meaning from its prefix.',
+     'préfixe, formation des mots, vocabulaire', 'prefix, word formation', vocabulaire.fr_g4_prefixes_gen),
+    ('fr-g4-suffixes', 'fr-g4-vocabulaire', 'Comprendre les suffixes', 'Understand Suffixes',
+     'FR-VOC-007', 'french_word',
+     'Déduire le sens d’un mot à l’aide de son suffixe (-ier, -ette, -able, -eur…).', 'Infer a word’s meaning from its suffix.',
+     'suffixe, formation des mots, vocabulaire', 'suffix, word formation', vocabulaire.fr_g4_suffixes_gen),
+    ('fr-g5-polysemie', 'fr-g5-vocabulaire', 'Sens d’un mot en contexte (polysémie)', 'Word Meaning in Context (Polysemy)',
+     'FR-VOC-008', 'french_word',
+     'Identifier le sens précis d’un mot qui a plusieurs sens selon la phrase.', 'Identify the right meaning of a multi-meaning word in context.',
+     'polysémie, sens en contexte, plusieurs sens', 'polysemy, context clues', vocabulaire.fr_g5_polysemie_gen),
+    ('fr-g5-mot-precis', 'fr-g5-vocabulaire', 'Choisir le mot précis', 'Choose the Precise Word',
+     'FR-VOC-010, FR-VOC-012', 'french_word',
+     'Remplacer un verbe passe-partout (faire, dire, mettre) par un mot précis.', 'Replace vague verbs with a more precise French word.',
+     'mot précis, vocabulaire, verbe précis', 'precise word, word choice', vocabulaire.fr_g5_mot_precis_gen),
+    ('fr-g6-sens-propre-figure', 'fr-g6-vocabulaire', 'Sens propre et sens figuré', 'Literal vs Figurative Meaning',
+     'FR-VOC-009', 'french_word',
+     'Distinguer si une expression est employée au sens propre ou au sens figuré.', 'Tell whether an expression is literal or figurative.',
+     'sens propre, sens figuré, expression', 'literal vs figurative, idiom', vocabulaire.fr_g6_sens_propre_figure_gen),
+
+    # ── Dictée (Grades 3-6, self-hosted audio + fr-CA Web Speech fallback)
+    ('fr-g3-dictee-mots', 'fr-g3-dictee', 'Dictée de mots fréquents', 'Frequent Words Dictation',
+     'FR-ORTH-001', 'french_word',
+     'Écouter puis écrire correctement un mot fréquent de 3e année.', 'Listen and spell a Grade 3 frequent French word.',
+     'dictée, mots fréquents, orthographe, écoute', 'dictation, spelling, listening', dictee.fr_g3_dictee_mots_gen),
+    ('fr-g4-dictee-accords', 'fr-g4-dictee', 'Dictée de groupes du nom accordés', 'Noun Phrase Agreement Dictation',
+     'FR-ORTH-001, FR-AGR-010', 'french_word',
+     'Écouter puis écrire correctement un groupe du nom avec ses accords.', 'Listen and write an agreed French noun phrase.',
+     'dictée, groupe du nom, accords, écoute', 'dictation, noun phrase agreement', dictee.fr_g4_dictee_accords_gen),
+    ('fr-g5-dictee-homophones', 'fr-g5-dictee', 'Dictée courte avec homophones', 'Short Homophone Dictation',
+     'FR-ORTH-014, FR-ORTH-015, FR-ORTH-016, FR-ORTH-017', 'french_sentence',
+     'Écouter puis écrire une courte phrase contenant des homophones.', 'Listen and write a short French sentence with homophones.',
+     'dictée, homophones, phrase, orthographe', 'dictation, homophones', dictee.fr_g5_dictee_homophones_gen),
+    ('fr-g6-dictee-phrases', 'fr-g6-dictee', 'Dictée de phrases complètes', 'Full Sentence Dictation',
+     'FR-ORTH-018', 'french_sentence',
+     'Écouter puis écrire une phrase complète en respectant accords et ponctuation.', 'Listen and write a complete French sentence accurately.',
+     'dictée, phrase complète, accords, révision', 'sentence dictation, spelling', dictee.fr_g6_dictee_phrases_gen),
+]
+
+FRENCH_GENERATORS = {row[0]: row[10] for row in (PHASE1_SKILLS + PHASE2_SKILLS)}
 
 FRENCH_SKILL_MAP = {
     # Conjugaison progression
@@ -334,4 +511,38 @@ FRENCH_SKILL_MAP = {
     'fr-g5-apostrophe-trait-union':    _sk('fr-g4-consonnes-doubles', 'fr-g6-reviser-orthographe', None, 'fr-g4-consonnes-doubles'),
     'fr-g6-homophones-avances':        _sk('fr-g5-homophones-son-on', 'fr-g6-reviser-orthographe', None, 'fr-g5-homophones-son-on'),
     'fr-g6-reviser-orthographe':       _sk('fr-g6-homophones-avances', None, None, 'fr-g5-homophones-son-on'),
+    # Syntaxe progression (Phase 2)
+    'fr-g3-reconnaitre-phrase':        _sk(None, 'fr-g3-ordonner-mots', 'fr-g3-sujet-phrase', None),
+    'fr-g3-ordonner-mots':             _sk('fr-g3-reconnaitre-phrase', 'fr-g3-groupe-du-nom', 'fr-g4-phrase-decl-interro', 'fr-g3-reconnaitre-phrase'),
+    'fr-g3-groupe-du-nom':             _sk('fr-g3-reconnaitre-phrase', 'fr-g3-sujet-phrase', 'fr-g5-enrichir-gn', 'fr-g3-reconnaitre-phrase'),
+    'fr-g3-sujet-phrase':              _sk('fr-g3-groupe-du-nom', 'fr-g4-predicat', 'fr-g4-complement-phrase', 'fr-g3-groupe-du-nom'),
+    'fr-g4-predicat':                  _sk('fr-g3-sujet-phrase', 'fr-g4-complement-phrase', 'fr-g5-manipulations-syntaxiques', 'fr-g3-sujet-phrase'),
+    'fr-g4-complement-phrase':         _sk('fr-g4-predicat', 'fr-g5-manipulations-syntaxiques', 'fr-g6-corriger-phrase', 'fr-g4-predicat'),
+    'fr-g4-phrase-decl-interro':       _sk('fr-g3-ordonner-mots', 'fr-g4-phrase-negative', 'fr-g6-corriger-phrase', 'fr-g3-reconnaitre-phrase'),
+    'fr-g4-phrase-negative':           _sk('fr-g4-phrase-decl-interro', 'fr-g6-corriger-phrase', None, 'fr-g4-phrase-decl-interro'),
+    'fr-g5-enrichir-gn':               _sk('fr-g3-groupe-du-nom', 'fr-g5-manipulations-syntaxiques', 'fr-g6-corriger-phrase', 'fr-g3-groupe-du-nom'),
+    'fr-g5-manipulations-syntaxiques': _sk('fr-g4-complement-phrase', 'fr-g6-corriger-phrase', None, 'fr-g4-predicat'),
+    'fr-g6-corriger-phrase':           _sk('fr-g5-manipulations-syntaxiques', None, None, 'fr-g4-phrase-negative'),
+    # Ponctuation progression (Phase 2)
+    'fr-g3-majuscule':                 _sk(None, 'fr-g3-points-fin-phrase', 'fr-g4-virgule-enumeration', None),
+    'fr-g3-points-fin-phrase':         _sk('fr-g3-majuscule', 'fr-g4-virgule-enumeration', 'fr-g5-virgule-complement', 'fr-g3-majuscule'),
+    'fr-g4-virgule-enumeration':       _sk('fr-g3-points-fin-phrase', 'fr-g5-virgule-complement', 'fr-g6-ponctuer-texte', 'fr-g3-points-fin-phrase'),
+    'fr-g5-virgule-complement':        _sk('fr-g4-virgule-enumeration', 'fr-g6-ponctuer-texte', None, 'fr-g4-virgule-enumeration'),
+    'fr-g6-ponctuer-texte':            _sk('fr-g5-virgule-complement', None, None, 'fr-g5-virgule-complement'),
+    # Vocabulaire progression (Phase 2)
+    'fr-g3-mot-definition':            _sk(None, 'fr-g3-synonymes', 'fr-g4-familles-mots', None),
+    'fr-g3-synonymes':                 _sk('fr-g3-mot-definition', 'fr-g3-antonymes', 'fr-g5-mot-precis', 'fr-g3-mot-definition'),
+    'fr-g3-antonymes':                 _sk('fr-g3-synonymes', 'fr-g3-ordre-alphabetique', 'fr-g4-prefixes', 'fr-g3-synonymes'),
+    'fr-g3-ordre-alphabetique':        _sk('fr-g3-mot-definition', 'fr-g4-familles-mots', None, 'fr-g3-mot-definition'),
+    'fr-g4-familles-mots':             _sk('fr-g3-mot-definition', 'fr-g4-prefixes', 'fr-g4-suffixes', 'fr-g3-mot-definition'),
+    'fr-g4-prefixes':                  _sk('fr-g4-familles-mots', 'fr-g4-suffixes', 'fr-g5-polysemie', 'fr-g4-familles-mots'),
+    'fr-g4-suffixes':                  _sk('fr-g4-prefixes', 'fr-g5-polysemie', 'fr-g5-mot-precis', 'fr-g4-prefixes'),
+    'fr-g5-polysemie':                 _sk('fr-g4-suffixes', 'fr-g5-mot-precis', 'fr-g6-sens-propre-figure', 'fr-g4-familles-mots'),
+    'fr-g5-mot-precis':                _sk('fr-g3-synonymes', 'fr-g6-sens-propre-figure', None, 'fr-g3-synonymes'),
+    'fr-g6-sens-propre-figure':        _sk('fr-g5-polysemie', None, None, 'fr-g5-polysemie'),
+    # Dictée progression (Phase 2)
+    'fr-g3-dictee-mots':               _sk('fr-g3-accents', 'fr-g4-dictee-accords', 'fr-g5-dictee-homophones', 'fr-g3-accents'),
+    'fr-g4-dictee-accords':            _sk('fr-g3-dictee-mots', 'fr-g5-dictee-homophones', 'fr-g6-dictee-phrases', 'fr-g3-dictee-mots'),
+    'fr-g5-dictee-homophones':         _sk('fr-g4-dictee-accords', 'fr-g6-dictee-phrases', None, 'fr-g4-homophones-a-et'),
+    'fr-g6-dictee-phrases':            _sk('fr-g5-dictee-homophones', None, None, 'fr-g5-dictee-homophones'),
 }

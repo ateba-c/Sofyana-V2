@@ -26,7 +26,7 @@
     <form id="ai-search-form" class="mt-6 space-y-4"
           hx-post="{% url 'quiz:search_run' %}" hx-target="#search-results" hx-swap="innerHTML"
           hx-encoding="multipart/form-data" hx-indicator="#search-spinner"
-          x-data="{ q: '', file: null, preview: null, fname: '',
+          x-data="{ q: '', subject: '{{ search_subject|default:'math' }}', file: null, preview: null, fname: '',
                     pick(e) { const f = e.target.files[0]; this.file = f || null;
                               const other = e.target === $refs.photo ? $refs.doc : $refs.photo; other.value = '';
                               this.fname = f ? f.name : '';
@@ -35,11 +35,30 @@
                     get ready() { return this.q.trim().length >= 3 || this.file; } }">
       {% csrf_token %}
       <input type="hidden" name="lang" value="{{ lang }}">
+      <input type="hidden" name="subject" :value="subject">
+
+      {% if french_enabled %}
+      <div class="inline-flex rounded-2xl border border-brand-light bg-white p-1 gap-1" role="radiogroup"
+           aria-label="{% if lang == 'fr' %}Matière{% else %}Subject{% endif %}">
+        <button type="button" @click="subject = 'math'"
+                :class="subject === 'math' ? 'bg-brand text-white shadow-card' : 'text-ink hover:bg-brand-light'"
+                class="min-h-[40px] rounded-xl px-4 py-1.5 text-xs font-black transition">
+          📐 {% if lang == 'fr' %}Maths{% else %}Math{% endif %}
+        </button>
+        <button type="button" @click="subject = 'fr'"
+                :class="subject === 'fr' ? 'bg-brand text-white shadow-card' : 'text-ink hover:bg-brand-light'"
+                class="min-h-[40px] rounded-xl px-4 py-1.5 text-xs font-black transition">
+          📖 {% if lang == 'fr' %}Français{% else %}French{% endif %}
+        </button>
+      </div>
+      {% endif %}
 
       <div class="rounded-2xl border-2 border-brand-light bg-white p-2 focus-within:border-brand focus-within:shadow-glow transition">
         <textarea name="q" x-model="q" rows="3" maxlength="600"
                   class="w-full resize-none bg-transparent px-3 py-2 text-base font-bold text-ink placeholder-brand/40 outline-none"
-                  placeholder="{% if lang == 'fr' %}Ex. : « il faut trouver le nombre qui manque dans 12 + ___ = 20 » ou « des fractions avec des pizzas »{% else %}e.g. “find the missing number in 12 + ___ = 20” or “fractions with pizzas”{% endif %}"></textarea>
+                  {% if french_enabled %}:placeholder="subject === 'fr'
+                    ? '{% if lang == 'fr' %}Ex. : « conjuguer à l’imparfait », « homophones a ou à », « trouver le sujet »{% else %}e.g. “imperfect tense”, “homophones a vs à”, “subject-verb agreement”{% endif %}'
+                    : '{% if lang == 'fr' %}Ex. : « il faut trouver le nombre qui manque dans 12 + ___ = 20 » ou « des fractions avec des pizzas »{% else %}e.g. “find the missing number in 12 + ___ = 20” or “fractions with pizzas”{% endif %}'"{% else %}placeholder="{% if lang == 'fr' %}Ex. : « il faut trouver le nombre qui manque dans 12 + ___ = 20 » ou « des fractions avec des pizzas »{% else %}e.g. “find the missing number in 12 + ___ = 20” or “fractions with pizzas”{% endif %}"{% endif %}></textarea>
         <div class="flex flex-wrap items-center gap-2 px-2 pb-1">
           <label class="inline-flex cursor-pointer items-center gap-2 rounded-xl bg-brand-light px-3 py-2 text-xs font-black text-brand hover:bg-brand/20 transition min-h-[40px]">
             <span>📷</span>

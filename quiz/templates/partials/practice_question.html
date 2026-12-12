@@ -6,6 +6,7 @@
      class="card-glass rounded-2xl p-3 sm:p-4 animate-slide-up"
      x-data="{
        selected: null, submitted: false, showHint: false,
+       showTranscript: false, accommodation: '',
        submit() {
          if (this.submitted) return;
          if ('{{ question.q_type }}' === 'multiple_choice' && this.selected === null) return;
@@ -16,8 +17,41 @@
 
   {% if question.passage %}
   <div class="mb-3 rounded-xl border border-amber/30 bg-amber-light/40 p-4 text-sm sm:text-base font-bold leading-relaxed text-ink whitespace-pre-line">
-    {% if question.passage_title %}<p class="mb-1.5 font-display text-base sm:text-lg font-extrabold text-brand">{{ question.passage_title }}</p>{% endif %}
+    <div class="mb-1.5 flex items-start justify-between gap-2">
+      {% if question.passage_title %}<p class="font-display text-base sm:text-lg font-extrabold text-brand">{{ question.passage_title }}</p>{% else %}<span></span>{% endif %}
+      <button type="button"
+              data-say="{{ question.passage }}"
+              @click="accommodation = 'read_aloud'; sayDictation($el.dataset.say, '')"
+              class="shrink-0 min-h-[44px] rounded-xl border border-amber/40 bg-white px-3 py-1.5 text-xs font-black text-brand hover:bg-brand-light transition"
+              aria-label="{% if lang == 'fr' %}Écouter le texte{% else %}Listen to the passage{% endif %}">
+        🔊 {% if lang == 'fr' %}Écouter le texte{% else %}Listen{% endif %}
+      </button>
+    </div>
     {{ question.passage|md_bold }}
+  </div>
+  {% endif %}
+
+  {% if question.dictation %}
+  <div class="mb-3 rounded-xl border-2 border-brand/25 bg-brand-light/40 p-3.5 space-y-2">
+    <div class="flex flex-wrap items-center gap-2">
+      <button type="button"
+              data-spoken="{{ question.dictation.spoken }}"
+              data-audio="{{ question.dictation.audio_url|default:'' }}"
+              @click="sayDictation($el.dataset.spoken, $el.dataset.audio)"
+              class="min-h-[44px] inline-flex items-center gap-2 rounded-xl bg-brand px-4 py-2.5 text-sm font-black text-white shadow-card hover:opacity-90 active:scale-[0.98] transition">
+        <span>🔊</span>
+        <span>{% if lang == 'fr' %}Écouter / Réécouter la dictée{% else %}Play / Replay dictation{% endif %}</span>
+      </button>
+      <button type="button"
+              @click="showTranscript = !showTranscript; if (showTranscript) accommodation = 'transcript';"
+              class="min-h-[44px] inline-flex items-center gap-1.5 rounded-xl border border-brand/30 bg-white px-3 py-2 text-xs font-bold text-brand hover:bg-brand-light transition">
+        <span>👁️</span>
+        <span x-text="showTranscript ? '{% if lang == 'fr' %}Masquer le texte{% else %}Hide text{% endif %}' : '{% if lang == 'fr' %}Afficher le texte (mode adapté){% else %}Show text (accommodation){% endif %}'"></span>
+      </button>
+    </div>
+    <p x-show="showTranscript" x-transition class="rounded-lg bg-white px-3 py-2 text-sm font-bold text-ink border border-brand-light">
+      📝 {{ question.dictation.spoken }}
+    </p>
   </div>
   {% endif %}
 
@@ -39,11 +73,12 @@
   <form id="pq-form"
         hx-post="{% if post_url %}{{ post_url }}{% else %}{% url 'quiz:practice_check' topic %}{% endif %}"
         hx-target="{{ hx_target|default:'#practice-area' }}" hx-swap="outerHTML"
-        hx-include="[name='csrfmiddlewaretoken'],[name='lang'],[name='level'],[name='answer']"
+        hx-include="[name='csrfmiddlewaretoken'],[name='lang'],[name='level'],[name='answer'],[name='accommodation']"
         class="space-y-2">
     {% csrf_token %}
     <input type="hidden" name="lang"  value="{{ lang }}">
     <input type="hidden" name="level" value="{{ level }}">
+    <input type="hidden" name="accommodation" :value="accommodation">
 
     {% if question.q_type == 'multiple_choice' %}
       {% for choice in question.choices %}
@@ -135,6 +170,7 @@
        dragging: null,
        submitted: false,
        showHint: false,
+       accommodation: "",
        init() {
          {# Fisher–Yates; items arrive in answer order, so never hand them back unshuffled #}
          const a = [...this.items], key = a.map(i => i.label).join("|");
@@ -171,6 +207,22 @@
          htmx.trigger("#pq-form", "submit");
        }
      }'>
+
+  {% if question.passage %}
+  <div class="mb-3 rounded-xl border border-amber/30 bg-amber-light/40 p-4 text-sm sm:text-base font-bold leading-relaxed text-ink whitespace-pre-line">
+    <div class="mb-1.5 flex items-start justify-between gap-2">
+      {% if question.passage_title %}<p class="font-display text-base sm:text-lg font-extrabold text-brand">{{ question.passage_title }}</p>{% else %}<span></span>{% endif %}
+      <button type="button"
+              data-say="{{ question.passage }}"
+              @click="accommodation = 'read_aloud'; sayDictation($el.dataset.say, '')"
+              class="shrink-0 min-h-[44px] rounded-xl border border-amber/40 bg-white px-3 py-1.5 text-xs font-black text-brand hover:bg-brand-light transition"
+              aria-label="{% if lang == 'fr' %}Écouter le texte{% else %}Listen to the passage{% endif %}">
+        🔊 {% if lang == 'fr' %}Écouter le texte{% else %}Listen{% endif %}
+      </button>
+    </div>
+    {{ question.passage|md_bold }}
+  </div>
+  {% endif %}
 
   <div class="flex items-start gap-2 mb-1">
     <p class="flex-1 text-base font-extrabold leading-snug text-ink">
@@ -222,11 +274,12 @@
   <form id="pq-form"
         hx-post="{% if post_url %}{{ post_url }}{% else %}{% url 'quiz:practice_check' topic %}{% endif %}"
         hx-target="{{ hx_target|default:'#practice-area' }}" hx-swap="outerHTML"
-        hx-include="[name='csrfmiddlewaretoken'],[name='lang'],[name='level'],[name='answer']">
+        hx-include="[name='csrfmiddlewaretoken'],[name='lang'],[name='level'],[name='answer'],[name='accommodation']">
     {% csrf_token %}
     <input type="hidden" name="lang"  value="{{ lang }}">
     <input type="hidden" name="level" value="{{ level }}">
     <input type="hidden" name="answer" id="pq-order-answer">
+    <input type="hidden" name="accommodation" :value="accommodation">
   </form>
 
   <button type="button" @click="submit()" :disabled="submitted"

@@ -280,11 +280,17 @@ Other agents may be active in `sofyana-v2` (e.g. on `clock-wave2`). To avoid col
 
 ---
 
-#### 6.5 Phase 2 — Syntaxe, Ponctuation, Vocabulaire & Self-Hosted Dictation (Grades 3–6)
-**Status:** `[ ] Pending Phase 1`
-- [ ] Expand to ~75–90 verified Grades 3–6 skills across Syntaxe (remplacement, effacement, déplacement), Ponctuation (OQLF variant-aware), Vocabulaire (familles, préfixes/suffixes, synonymes/antonymes, polysémie).
-- [ ] Self-hosted Québec French (`fr-CA`) audio clips under static/media (passes `test_no_third_party.py`) for Orthographe/Dictation with replay & accommodation flags.
-- [ ] Subject-scoped AI search (`quiz/ai/search.py`) and `ai_enrich_skills` support for French.
+#### 6.5 Phase 2 — Syntaxe, Ponctuation, Vocabulaire & Self-Hosted Dictation (Grades 3–6, +30 skills → 71 total)
+**Status:** `[x] Implemented & tested`
+- [x] Expanded to **71 Grades 3–6 French skills** (+30 Phase 2 skills seeded via `0040_seed_french_phase2.py`, all gated behind `SOFYANA_FRENCH` + always-on French QA gate):
+  - **Syntaxe** (11 skills: phrase complète, ordre des mots multi-order, GN, sujet, prédicat, complément de phrase, déclarative/interrogative, négative, enrichir GN, manipulations syntaxiques, corriger une phrase).
+  - **Ponctuation** (5 skills, OQLF Québec rules: majuscule, points de fin de phrase, virgule dans une énumération, virgule après complément de phrase, ponctuer un court texte).
+  - **Vocabulaire** (10 skills: définitions, synonymes, antonymes, ordre alphabétique, familles de mots, préfixes, suffixes, polysémie, mot précis, sens propre/figuré).
+  - **Dictée** (4 skills, Grades 3–6: mots fréquents, accords GN, homophones, phrases complètes) — target word never leaked in prompt before submission.
+- [x] Self-hosted Dictation player (`practice_question.html` + `speech_js.html`): local `<audio>` playback when static clip exists with `fr-CA` Web Speech API fallback (passes `test_no_third_party.py`), plus accessible accommodation toggle (`Afficher le texte / mode adapté`) recorded in `ProblemInteraction.review['accommodation']`.
+- [x] Subject-scoped AI search (`quiz/ai/search.py`, `quiz/views.py`, `quiz/templates/quiz/search.html` — hides uncertified French skills and hides toggle when `SOFYANA_FRENCH=off`) + `--subject fr` in `ai_enrich_skills.py`.
+- [x] Case-sensitive NFC choice uniqueness check for French skills in `qastudio/lint.py` (`LINT-03`) and domain-first French Tier 2 classification in `qastudio/taxonomy.py`.
+- [x] Tests (`quiz/test_french_phase2.py` + Phase 1 + QA + third-party): 17/17 passing (900+ Phase 2 seeded samples lint-clean, deterministic, answerable; dictation accommodation recorded; subject-scoped search verified).
 
 ---
 
@@ -312,5 +318,6 @@ Other agents may be active in `sofyana-v2` (e.g. on `clock-wave2`). To avoid col
 | 2026-12-12 | Phase 0a | `french-phase-0a` (`5fcd554`) | Implemented invisible guard rails (`0038_skilldomain_subject`, `SOFYANA_FRENCH`, always-on French gate, math-only isolation, quota exclusion, NFC French answers, `translate_label` bypass, `fr-CA` read-aloud, hint/template fixes) + 14 tests | Done |
 | 2026-12-12 | Phase 0b | `french-upgrade` (`ad17d77`) | Sticky `Maths \| Français` switcher across Home, Practice drawer, Progress, Parent Dashboard, Assignment picker, and Sidebar search (zero diff when off) + `test_french_phase0b.py` | Done |
 | 2026-12-12 | Phase 0c | `french-upgrade` (`c05400e`) | QA Studio French taxonomy, OQLF subject-aware linting, French AI prompts, §5.7 AI certification (`0004_ai_certification`), student-report degradation, `qa_french_cert` revocation command + `test_french_qa.py` | Done |
-| 2026-12-12 | Phase 1 | `french-upgrade` (`..\sofyana-french`) | `select_tokens` widget, multi-order `ordering`, French error codes & tips, curated Québec datasets (`quiz/french/data/`), 41 Grades 3–6 skills (`0039_seed_french_phase1`) + `test_french_phase1.py` | Done |
+| 2026-12-12 | Phase 1 | `french-upgrade` (`e5f8c79`) | `select_tokens` widget, multi-order `ordering`, French error codes & tips, curated Québec datasets (`quiz/french/data/`), 41 Grades 3–6 skills (`0039_seed_french_phase1`) + `test_french_phase1.py` | Done |
+| 2026-12-12 | Phase 2 | `french-upgrade` (`..\sofyana-french`) | +30 Grades 3–6 skills (Syntaxe, Ponctuation OQLF, Vocabulaire, self-hosted Dictée; `0040_seed_french_phase2`), dictation UI + accommodation logging, subject-scoped AI search + `ai_enrich_skills --subject fr` + `test_french_phase2.py` | Done |
 

@@ -1,0 +1,74 @@
+{
+  "meta": {
+    "source": "Curated original Sofyana Québec French punctuation bank (Grades 3-6, OQLF)",
+    "version": "1.0"
+  },
+  "majuscule": [
+    {"prompt_fr": "Choisis la phrase où les **majuscules** sont bien placées.",
+     "correct": "Samedi, Léa visite la ville de Québec.",
+     "wrong": ["samedi, Léa visite la ville de Québec.", "Samedi, léa visite la ville de québec.", "Samedi, Léa Visite La Ville De Québec."],
+     "expl_fr": "On met une majuscule au début de la phrase (« Samedi ») et aux noms propres (« Léa », « Québec »).",
+     "expl_en": "Capitalize the first word of the sentence ('Samedi') and proper nouns ('Léa', 'Québec')."},
+    {"prompt_fr": "Choisis la phrase où les **majuscules** sont bien placées.",
+     "correct": "Mon ami Samir habite près du fleuve Saint-Laurent.",
+     "wrong": ["mon ami Samir habite près du fleuve Saint-Laurent.", "Mon ami samir habite près du fleuve saint-laurent.", "Mon Ami Samir Habite Près Du Fleuve Saint-Laurent."],
+     "expl_fr": "Majuscule en début de phrase (« Mon ») et aux noms propres (« Samir », « Saint-Laurent »).",
+     "expl_en": "Capitalize the sentence start and proper nouns ('Samir', 'Saint-Laurent')."},
+    {"prompt_fr": "Choisis la phrase où les **majuscules** sont bien placées.",
+     "correct": "En juillet, nous partons en Gaspésie.",
+     "wrong": ["En Juillet, nous partons en gaspésie.", "en juillet, nous partons en Gaspésie.", "En juillet, nous partons en gaspésie."],
+     "expl_fr": "En français, les mois (« juillet ») ne prennent pas de majuscule, mais les noms de régions (« Gaspésie ») en prennent une.",
+     "expl_en": "In French, months ('juillet') are lowercase, while region names ('Gaspésie') are capitalized."},
+    {"prompt_fr": "Choisis la phrase où les **majuscules** sont bien placées.",
+     "correct": "Mardi, la classe lit un conte québécois.",
+     "wrong": ["mardi, la classe lit un conte québécois.", "Mardi, la classe lit un conte Québécois.", "Mardi, La Classe lit un conte québécois."],
+     "expl_fr": "Majuscule en début de phrase (« Mardi »); l’adjectif « québécois » reste en minuscule.",
+     "expl_en": "Capitalize sentence start; nationality adjectives ('québécois') stay lowercase in French."}
+  ],
+  "points_fin": [
+    {"sentence": "Les érables rougissent en automne___", "answer": ".", "kind": "déclarative",
+     "expl_fr": "C’est une phrase déclarative (elle donne une information) : elle se termine par un point (.).", "expl_en": "Declarative sentence → period (.)."},
+    {"sentence": "Où as-tu rangé tes mitaines___", "answer": "?", "kind": "interrogative", "variant": "qc",
+     "expl_fr": "C’est une question (phrase interrogative) : elle se termine par un point d’interrogation (?).", "expl_en": "Question → question mark (?)."},
+    {"sentence": "Quelle magnifique tempête de neige___", "answer": "!", "kind": "exclamative",
+     "expl_fr": "Cette phrase exprime l’admiration (phrase exclamative) : elle se termine par un point d’exclamation (!).", "expl_en": "Exclamation → exclamation mark (!)."},
+    {"sentence": "Est-ce que tu veux jouer au soccer avec nous___", "answer": "?", "kind": "interrogative", "variant": "qc",
+     "expl_fr": "« Est-ce que… » introduit une question → point d’interrogation (?).", "expl_en": "'Est-ce que…' introduces a question → question mark (?)."},
+    {"sentence": "Le train arrive à la gare à huit heures___", "answer": ".", "kind": "déclarative",
+     "expl_fr": "Phrase déclarative simple → point (.).", "expl_en": "Simple statement → period (.)."},
+    {"sentence": "Bravo, tu as réussi tous les défis___", "answer": "!", "kind": "exclamative",
+     "expl_fr": "Phrase qui exprime la joie / l’enthousiasme → point d’exclamation (!).", "expl_en": "Enthusiastic exclamation → exclamation mark (!)."}
+  ],
+  "virgule_enum": [
+    {"correct": "Dans mon sac, j’ai un crayon, une règle et une gomme.",
+     "wrong": ["Dans mon sac, j’ai un crayon une règle et une gomme.", "Dans mon sac, j’ai un crayon, une règle, et, une gomme.", "Dans mon sac j’ai, un crayon, une règle et une gomme."],
+     "expl_fr": "Dans une énumération, on sépare les éléments par une virgule, sauf devant « et ».", "expl_en": "Separate list items with commas, with no comma before 'et'."},
+    {"correct": "Nous aimons les pommes, les poires, les bleuets et les fraises.", "variant": "qc",
+     "wrong": ["Nous aimons les pommes les poires les bleuets et les fraises.", "Nous aimons, les pommes, les poires, les bleuets et les fraises.", "Nous aimons les pommes, les poires, les bleuets, et, les fraises."],
+     "expl_fr": "Les éléments de l’énumération sont séparés par des virgules et le dernier est relié par « et ».", "expl_en": "List items take commas, and the last item is joined with 'et'."},
+    {"correct": "En hiver, Léa porte une tuque, un foulard et des mitaines.", "variant": "qc",
+     "wrong": ["En hiver Léa porte une tuque un foulard et des mitaines.", "En hiver, Léa, porte, une tuque, un foulard et des mitaines.", "En hiver, Léa porte une tuque, un foulard, et, des mitaines."],
+     "expl_fr": "On met une virgule entre « une tuque » et « un foulard », puis « et » devant le dernier élément.", "expl_en": "Use commas between items and 'et' before the last item."}
+  ],
+  "virgule_complement": [
+    {"correct": "Chaque matin, l’autobus scolaire passe à sept heures.", "variant": "qc",
+     "wrong": ["Chaque matin l’autobus, scolaire passe à sept heures.", "Chaque, matin l’autobus scolaire passe à sept heures.", "Chaque matin l’autobus scolaire, passe à sept heures."],
+     "expl_fr": "Quand le complément de phrase (« Chaque matin ») est placé au début, on le détache par une virgule.", "expl_en": "A fronted sentence complement ('Chaque matin') is followed by a comma."},
+    {"correct": "Après la récréation, les élèves commencent la dictée.",
+     "wrong": ["Après la récréation les élèves, commencent la dictée.", "Après, la récréation les élèves commencent la dictée.", "Après la récréation les élèves commencent, la dictée."],
+     "expl_fr": "Le complément de phrase « Après la récréation » en début de phrase est suivi d’une virgule.", "expl_en": "Fronted time phrase 'Après la récréation' takes a comma."},
+    {"correct": "Dans la forêt enneigée, un renard avance silencieusement.",
+     "wrong": ["Dans la forêt enneigée un renard, avance silencieusement.", "Dans, la forêt enneigée un renard avance silencieusement.", "Dans la forêt, enneigée un renard avance silencieusement."],
+     "expl_fr": "Le complément de phrase de lieu en tête de phrase est suivi d’une virgule.", "expl_en": "Fronted location phrase takes a comma."}
+  ],
+  "ponctuer_texte": [
+    {"correct": "Ce matin, il neige beaucoup. Es-tu prêt pour sortir? Prends ta tuque!", "variant": "qc",
+     "wrong": ["Ce matin il neige beaucoup es-tu prêt pour sortir prends ta tuque.", "Ce matin, il neige beaucoup? Es-tu prêt pour sortir. Prends ta tuque?", "Ce matin il neige beaucoup. es-tu prêt pour sortir? prends ta tuque!"],
+     "expl_fr": "Phrase déclarative (.), question (?), puis impérative enthousiaste (!), avec majuscule après chaque point.",
+     "expl_en": "Statement (.), question (?), exclamation (!), with a capital letter after each sentence-ending mark."},
+    {"correct": "Léa ouvre son cahier, choisit un crayon et commence à écrire. Quelle belle histoire!",
+     "wrong": ["Léa ouvre son cahier choisit un crayon et commence à écrire quelle belle histoire.", "Léa ouvre son cahier, choisit un crayon, et commence à écrire? Quelle belle histoire.", "Léa ouvre son cahier, choisit un crayon et commence à écrire. quelle belle histoire!"],
+     "expl_fr": "Virgule dans l’énumération, point à la fin de la première phrase, puis majuscule et point d’exclamation.",
+     "expl_en": "Comma in list, period after first sentence, then capitalized exclamation."}
+  ]
+}

@@ -1,0 +1,34 @@
+{
+  "meta": {
+    "source": "Curated original Sofyana Québec French dictation bank (Grades 3-6, OQLF)",
+    "version": "1.0",
+    "note": "Audio plays via local self-hosted static clip when available, with fr-CA Web Speech API fallback (zero third-party calls)."
+  },
+  "mots_g3": [
+    {"spoken": "école", "clue_fr": "Écoute le mot (endroit où l’on étudie) et écris-le correctement.", "clue_en": "Listen to the word (place where you study) and spell it.", "answer": "école", "hint_fr": "Commence par un é avec accent aigu.", "hint_en": "Starts with é (acute accent)."},
+    {"spoken": "forêt", "clue_fr": "Écoute le mot (grand ensemble d’arbres) et écris-le.", "clue_en": "Listen to the word (forest) and spell it.", "answer": "forêt", "hint_fr": "Attention à l’accent circonflexe sur le ê.", "hint_en": "Remember the circumflex on ê."},
+    {"spoken": "garçon", "clue_fr": "Écoute le mot (enfant masculin) et écris-le.", "clue_en": "Listen to the word (boy) and spell it.", "answer": "garçon", "hint_fr": "N’oublie pas la cédille devant le o.", "hint_en": "Remember the cedilla ç before o."},
+    {"spoken": "maison", "clue_fr": "Écoute le mot (habitation) et écris-le.", "clue_en": "Listen to the word (house) and spell it.", "answer": "maison", "hint_fr": "Le son [ɛ] s’écrit ai, puis un seul s entre deux voyelles pour [z].", "hint_en": "Spelled with ai and a single s for [z]."},
+    {"spoken": "oiseau", "clue_fr": "Écoute le mot (animal à plumes) et écris-le.", "clue_en": "Listen to the word (bird) and spell it.", "answer": "oiseau", "hint_fr": "Se termine par -eau.", "hint_en": "Ends with -eau."},
+    {"spoken": "élève", "clue_fr": "Écoute le mot (enfant à l’école) et écris-le.", "clue_en": "Listen to the word (student) and spell it.", "answer": "élève", "hint_fr": "Accent aigu au début (é), accent grave au milieu (è).", "hint_en": "Acute é first, grave è second."}
+  ],
+  "accords_g4": [
+    {"spoken": "des fleurs rouges", "clue_fr": "Écoute ce groupe du nom au pluriel et écris-le.", "clue_en": "Listen to this plural noun phrase and write it.", "answer": "des fleurs rouges", "hint_fr": "Tous les mots du groupe du nom prennent la marque du pluriel.", "hint_en": "Both noun and adjective take plural -s."},
+    {"spoken": "les petits chats", "clue_fr": "Écoute ce groupe du nom au pluriel et écris-le.", "clue_en": "Listen to this plural noun phrase and write it.", "answer": "les petits chats", "hint_fr": "N’oublie pas le -s à « petits » et à « chats ».", "hint_en": "Plural -s on both 'petits' and 'chats'."},
+    {"spoken": "une grande maison", "clue_fr": "Écoute ce groupe du nom au féminin et écris-le.", "clue_en": "Listen to this feminine noun phrase and write it.", "answer": "une grande maison", "hint_fr": "« maison » est féminin : accorde « grande ».", "hint_en": "'maison' is feminine: agree 'grande'."},
+    {"spoken": "des chevaux blancs", "clue_fr": "Écoute ce groupe du nom au pluriel et écris-le.", "clue_en": "Listen to this plural noun phrase and write it.", "answer": "des chevaux blancs", "hint_fr": "Pluriel de « cheval » en -aux, plus -s à « blancs ».", "hint_en": "Plural of 'cheval' is 'chevaux', plus -s on 'blancs'."},
+    {"spoken": "une tuque bleue", "clue_fr": "Écoute ce groupe du nom au féminin et écris-le.", "clue_en": "Listen to this feminine noun phrase and write it.", "answer": "une tuque bleue", "variant": "qc", "hint_fr": "« tuque » est féminin : « bleue » prend un -e.", "hint_en": "'tuque' is feminine: 'bleue' takes -e."}
+  ],
+  "homophones_g5": [
+    {"spoken": "Léa a son cahier.", "clue_fr": "Écoute la phrase et écris-la avec les bons homophones.", "clue_en": "Listen to the sentence and write it with the right homophones.", "answer": "Léa a son cahier.", "hint_fr": "On peut dire « Léa avait mon cahier » → « a » et « son ».", "hint_en": "Substitute 'avait' and 'mon' → 'a' and 'son'."},
+    {"spoken": "Les amis sont prêts.", "clue_fr": "Écoute la phrase et écris-la correctement.", "clue_en": "Listen and write the sentence.", "answer": "Les amis sont prêts.", "hint_fr": "« étaient » → « sont »; n’oublie pas l’accent circonflexe et le -s à « prêts ».", "hint_en": "'étaient' → 'sont'; circumflex and plural -s on 'prêts'."},
+    {"spoken": "On va à la patinoire.", "clue_fr": "Écoute la phrase et écris-la correctement.", "clue_en": "Listen and write the sentence.", "answer": "On va à la patinoire.", "variant": "qc", "hint_fr": "« Il va… » → « On »; devant un lieu → « à ».", "hint_en": "'Il va' → 'On'; before a place → 'à'."},
+    {"spoken": "Le chat et le chien dorment.", "clue_fr": "Écoute la phrase et écris-la correctement.", "clue_en": "Listen and write the sentence.", "answer": "Le chat et le chien dorment.", "hint_fr": "« et puis » → « et »; deux sujets → « dorment ».", "hint_en": "'and' → 'et'; plural subject → 'dorment'."}
+  ],
+  "phrases_g6": [
+    {"spoken": "En hiver, nous patinons sur la glace.", "clue_fr": "Écoute attentivement la phrase et écris-la (majuscule, virgule et point).", "clue_en": "Listen carefully and write the complete sentence.", "answer": "En hiver, nous patinons sur la glace.", "variant": "qc", "hint_fr": "Virgule après le complément de phrase « En hiver », et -ons avec « nous ».", "hint_en": "Comma after 'En hiver', -ons ending with 'nous'."},
+    {"spoken": "Les élèves ont terminé leur projet.", "clue_fr": "Écoute la phrase et écris-la correctement.", "clue_en": "Listen and write the sentence.", "answer": "Les élèves ont terminé leur projet.", "hint_fr": "« avaient » → « ont », participe passé en -é (« vendu »).", "hint_en": "'avaient' → 'ont', past participle -é."},
+    {"spoken": "Maya est arrivée tôt à l’école.", "clue_fr": "Écoute la phrase et écris-la correctement.", "clue_en": "Listen and write the sentence.", "answer": "Maya est arrivée tôt à l’école.", "hint_fr": "Participe passé avec « être » accordé avec Maya (féminin) : « arrivée ».", "hint_en": "Past participle with 'être' agrees with Maya → 'arrivée'."},
+    {"spoken": "Où as-tu rangé mes livres?", "clue_fr": "Écoute la question et écris-la correctement.", "clue_en": "Listen to the question and write it.", "answer": "Où as-tu rangé mes livres?", "hint_fr": "« Où » (lieu) avec accent grave, trait d’union « as-tu », et point d’interrogation.", "hint_en": "'Où' with grave accent, hyphen 'as-tu', and '?'."}
+  ]
+}

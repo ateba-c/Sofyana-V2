@@ -39,4 +39,26 @@
         synth.speak(u);
       });
     }
+    let _dictationAudio = null;
+    function sayDictation(spoken, audioUrl) {
+      if (audioUrl) {
+        try {
+          if (_dictationAudio) { _dictationAudio.pause(); _dictationAudio.currentTime = 0; }
+          _dictationAudio = new Audio(audioUrl);
+          _dictationAudio.play().catch(() => sayDictation(spoken, ''));
+          return;
+        } catch (e) {}
+      }
+      if (!('speechSynthesis' in window) || !spoken) return;
+      const synth = window.speechSynthesis;
+      if (synth.speaking) { synth.cancel(); }
+      const voices = synth.getVoices();
+      const want = ['fr-CA', 'fr-FR', 'fr'];
+      const voice = want.map(w => voices.find(v => v.lang && v.lang.startsWith(w))).find(Boolean);
+      const u = new SpeechSynthesisUtterance(spoken);
+      u.lang = voice ? voice.lang : 'fr-CA';
+      if (voice) u.voice = voice;
+      u.rate = 0.85;
+      synth.speak(u);
+    }
 </script>

@@ -12,6 +12,7 @@ to the reviewer but don't block it.  Each rule maps to one of the six rubric
 criteria so the Studio can pre-fill the checklist.
 """
 import re
+import unicodedata
 from difflib import SequenceMatcher
 
 from quiz.answers import check_answer
@@ -154,7 +155,12 @@ def rule_options(q, lang):
             found.append(_f('LINT-03', ERROR, f'{len(choices)} choices (expected 2–5)', lang))
         if any(not l for l in labels):
             found.append(_f('LINT-03', ERROR, 'empty choice label', lang))
-        if len({l.lower() for l in labels}) != len(labels):
+        if q.get('content_lang') == 'fr':
+            # Capitalization is pedagogically tested in French punctuation/editing skills
+            dedup = {unicodedata.normalize('NFC', l) for l in labels}
+        else:
+            dedup = {l.lower() for l in labels}
+        if len(dedup) != len(labels):
             found.append(_f('LINT-03', ERROR, f'two identical choices: {labels}', lang))
         n_correct = sum(1 for c in choices if c.get('correct'))
         if n_correct != 1:

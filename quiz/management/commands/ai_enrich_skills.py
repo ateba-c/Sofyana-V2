@@ -22,6 +22,14 @@ Write, for each skill:
 Return a JSON object: {"<slug>": {"description_en": "...", "description_fr": "...", "keywords_en": "...", "keywords_fr": "..."}, ...}"""
 
 
+SYSTEM_FR = """You are a curriculum editor for Sofyana, a Québec elementary-school French (français langue d’enseignement, PFEQ grades 3 to 6) practice app with bilingual French/English UI.
+For each skill you receive its name, grade, domain and a few sample French exercises.
+Write, for each skill:
+- description_en / description_fr: 1–2 sentences, concrete, describing what the exercise asks the child to do (conjugation, agreements, word classes, spelling, syntax, punctuation, vocabulary, dictation, reading). Written for a parent.
+- keywords_en / keywords_fr: 8–15 short comma-separated phrases a child or parent might type when looking for this kind of exercise, using Québec PFEQ grammar terms (e.g. "groupe du nom", "prédicat", "complément de phrase", "homophones", "passé composé").
+Return a JSON object: {"<slug>": {"description_en": "...", "description_fr": "...", "keywords_en": "...", "keywords_fr": "..."}, ...}"""
+
+
 def _samples(slug, n=3):
     gen = GENERATORS.get(slug)
     if not gen:
@@ -56,13 +64,16 @@ class Command(BaseCommand):
     def add_arguments(self, parser):
         parser.add_argument('--all', action='store_true', help='Regenerate even when a description exists')
         parser.add_argument('--slug', action='append', default=[], help='Only these skill slugs (repeatable)')
+        parser.add_argument('--subject', choices=('math', 'fr'), default='math',
+                            help='Subject to enrich (default: math)')
         parser.add_argument('--batch', type=int, default=5, help='Skills per LLM call')
         parser.add_argument('--dry-run', action='store_true')
 
     def handle(self, *args, **opts):
         if not llm.is_configured():
             raise CommandError('LLM_API_KEY / DEEPSEEK_API_KEY is not set')
-        qs = Skill.objects.filter(domain__subject='math').select_related('domain').order_by('domain__order', 'order')
+        subject = opts['subject']
+        qs = Skill.objects.filter(domain__subject=subject).select_related('domain').order_by('domain__order', 'order')
         if opts['slug']:
             qs = qs.filter(slug__in=opts['slug'])
         elif not opts['all']:
@@ -71,9 +82,10 @@ class Command(BaseCommand):
         if not skills:
             self.stdout.write('Nothing to do.')
             return
-        self.stdout.write(f'Enriching {len(skills)} skill(s) with {llm.settings.LLM_MODEL} …')
+        self.stdout.write(f'Enriching {len(skills)} {subject} skill(s) with {llm.settings.LLM_MODEL} …')
 
         batch = max(1, opts['batch'])
+        system_prompt = SYSTEM_FR if subject == 'fr' else SYSTEM
         done = 0
         for i in range(0, len(skills), batch):
             chunk = skills[i:i + batch]
@@ -86,7 +98,7 @@ class Command(BaseCommand):
             } for s in chunk]
             import json
             try:
-                result = llm.complete_json(SYSTEM, json.dumps(payload, ensure_ascii=False),
+                result = llm.complete_json(system_prompt, json.dumps(payload, ensure_ascii=False),
                                            max_tokens=8192)
             except Exception as exc:          # keep going; report at the end
                 self.stderr.write(f'  batch {i // batch + 1}: LLM error: {exc}')

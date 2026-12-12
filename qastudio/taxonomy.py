@@ -61,7 +61,11 @@ def _field_meta(key):
 
 def field_of(skill):
     if getattr(skill.domain, 'subject', 'math') == 'fr':
-        hay = f'{skill.domain.slug} {skill.slug} {skill.curriculum_ref}'.lower()
+        dom_slug = (skill.domain.slug or '').lower()
+        for hint, key in _FR_HINTS:
+            if hint in dom_slug:
+                return _FR_FIELDS[key]
+        hay = f'{skill.slug} {skill.curriculum_ref}'.lower()
         for hint, key in _FR_HINTS:
             if hint in hay:
                 return _FR_FIELDS[key]
