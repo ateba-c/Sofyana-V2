@@ -42,3 +42,5 @@ the git hook live in `ops/` in this repo.
 - After a prod deploy, push the same commit to GitHub `master` (fast-forward
   only, after checking the new commits contain no secrets).
 - Never write passwords, tokens or keys into the repo, notes or logs.
+- French subject upgrade: the plan is `upgrades.md` §5 (authoritative over the
+  original design doc and earlier sections). Follow its phase order and stop points.
