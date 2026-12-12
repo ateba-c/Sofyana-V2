@@ -27,9 +27,9 @@ SUBJECTS = ('math', 'fr')
 
 
 def resolve_subject(request):
-    """Sticky active subject ('math' | 'fr'). Always 'math' while SOFYANA_FRENCH is off."""
-    from django.conf import settings
-    if not getattr(settings, 'FRENCH_ENABLED', False):
+    """Sticky active subject ('math' | 'fr'). Always 'math' until French is on and has a live skill."""
+    from .taxonomy import french_available
+    if not french_available():
         return DEFAULT_SUBJECT
     raw = request.POST.get('subject') if request.method == 'POST' else None
     if raw is None:

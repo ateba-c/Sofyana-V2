@@ -31,6 +31,7 @@ class Phase3GeneratorsAndPassagesTest(TestCase):
             gp = fr_lecture.all_passages(grade=grade)
             self.assertEqual(len(gp), 5, f'Expected 5 passages for grade {grade}')
             for p in gp:
+                self.assertLessEqual(len(p['id']), 20, p['id'])        # ProblemInteraction.item holds 20 characters
                 self.assertLessEqual(len(p['text']), PASSAGE_STORY_MAX, p['id'])
                 self.assertGreaterEqual(len(p['checkpoints']), 4, p['id'])
                 self.assertEqual(len(p['order_events']), 4, p['id'])

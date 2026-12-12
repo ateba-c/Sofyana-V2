@@ -40,8 +40,9 @@
        class="card-glass group flex flex-col justify-between rounded-[1.6rem] p-5 transition hover:-translate-y-0.5 hover:border-brand/40">
       <div>
         <div class="flex items-center justify-between gap-2">
+          {# the genre is a question in some missions: named only once the passage is read #}
           <span class="rounded-full bg-amber-light px-3 py-1 text-[11px] font-black uppercase tracking-wider text-amber-dark">
-            {{ card.genre }}
+            {% if card.completed %}{{ card.genre }}{% elif lang == 'fr' %}{{ card.steps }} questions{% else %}{{ card.steps }} questions{% endif %}
           </span>
           {% if card.completed %}
           <span class="rounded-full bg-lime-light px-2.5 py-1 text-[11px] font-black text-lime-dark">✓ {% if lang == 'fr' %}Lu{% else %}Done{% endif %}</span>

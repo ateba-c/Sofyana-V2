@@ -59,6 +59,45 @@ def complete(system: str, user, *, max_tokens: int = 1024, temperature: float = 
     return ''.join(block.text for block in resp.content if getattr(block, 'type', '') == 'text')
 
 
+_certifier = None
+CERTIFIER_PREFIX = 'anthropic:'
+
+
+def certifier_configured() -> bool:
+    """French AI certification runs only on Anthropic proper (QA_FR_CERT_*), never on the general provider."""
+    return bool(getattr(settings, 'QA_FR_CERT_API_KEY', '')) and \
+        'anthropic.com' in (getattr(settings, 'QA_FR_CERT_BASE_URL', '') or '')
+
+
+def certifier_model() -> str:
+    """The model id as stored on reviews, e.g. 'anthropic:claude-opus-5-5' (empty when not configured)."""
+    return CERTIFIER_PREFIX + settings.QA_FR_CERT_MODEL if certifier_configured() else ''
+
+
+def complete_certifier_json(system: str, user, *, max_tokens: int = 16000, model: str = '', timeout: float = 0):
+    """JSON completion on the French certifier (Anthropic). Current Claude models reject ``temperature``,
+    so none is sent; thinking stays adaptive (the default) and effort is raised to ``high``."""
+    global _certifier
+    if not certifier_configured():
+        raise RuntimeError('French certifier is not configured (QA_FR_CERT_API_KEY / ANTHROPIC_API_KEY missing)')
+    if _certifier is None:
+        import anthropic
+        _certifier = anthropic.Anthropic(api_key=settings.QA_FR_CERT_API_KEY, base_url=settings.QA_FR_CERT_BASE_URL,
+                                         timeout=getattr(settings, 'LLM_TIMEOUT', 60.0), max_retries=2)
+    client = _certifier.with_options(timeout=timeout) if timeout else _certifier
+    system = (system.rstrip() + '\n\nRespond with a single valid JSON value and nothing else: '
+              'no prose, no markdown fences.')
+    content = user if isinstance(user, list) else [{'type': 'text', 'text': user}]
+    with client.messages.stream(model=model or settings.QA_FR_CERT_MODEL, max_tokens=max_tokens, system=system,
+                                messages=[{'role': 'user', 'content': content}],
+                                extra_body={'output_config': {'effort': 'high'}}) as stream:
+        resp = stream.get_final_message()
+    if resp.stop_reason == 'refusal':
+        raise RuntimeError('certifier refused the request')
+    text = ''.join(block.text for block in resp.content if getattr(block, 'type', '') == 'text')
+    return parse_json_reply(text)
+
+
 def complete_json(system: str, user, *, max_tokens: int = 2048, temperature: float = 0.1, model: str = '',
                   timeout: float = 0):
     """

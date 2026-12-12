@@ -180,8 +180,23 @@ def available_grades():
     return sorted({g['grade'] for g in topic_groups() if g.get('grade')})
 
 
+def french_available():
+    """French is on (SOFYANA_FRENCH) and at least one French skill is live: only then is the subject offered."""
+    if not getattr(settings, 'FRENCH_ENABLED', False):
+        return False
+    return any(g.get('subject') == 'fr' for g in topic_groups())
+
+
+def _code_french_slugs():
+    """French skills declared in code (quiz/french): French even before their Skill rows are seeded."""
+    from .french import FRENCH_GENERATORS
+    return frozenset(FRENCH_GENERATORS)
+
+
 def subject_of(slug):
-    """'math' or 'fr' for any skill slug (works even when the skill is hidden or uncertified)."""
+    """'math' or 'fr' for any skill slug (works even when the skill is hidden, uncertified or not seeded)."""
+    if slug in _code_french_slugs():
+        return 'fr'
     _load()
     return _cache.get('subjects', {}).get(slug, 'math')
 
@@ -189,7 +204,8 @@ def subject_of(slug):
 def french_slugs():
     """All skill slugs belonging to the French subject (including hidden / uncertified)."""
     _load()
-    return frozenset(slug for slug, subj in _cache.get('subjects', {}).items() if subj == 'fr')
+    db = frozenset(slug for slug, subj in _cache.get('subjects', {}).items() if subj == 'fr')
+    return db | _code_french_slugs()
 
 
 def connect_signals():

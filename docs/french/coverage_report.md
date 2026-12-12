@@ -1,41 +1,46 @@
-# Sofyana French Curriculum Coverage Report (Grades 3–6, Québec PFEQ)
+# French subject — coverage report (Grades 3–6)
 
-> **Audit transparency:** Every PFEQ reference (FR-XXX-NNN) below is mapped as candidate_pending_human_pfeq_audit until a human curriculum reviewer signs off on the final official *Progression des apprentissages* alignment. All French skills remain hidden behind SOFYANA_FRENCH and the always-on French QA certification gate (upgrades.md §5).
+Generated from the code catalogue (`quiz/french/__init__.py`); regenerate after any catalogue change.
 
-## 1. Summary
+> **Curriculum status.** The `catalogue_ids` (FR-CONJ-001…) are this product's own backlog ids from
+> `sofyana_french_implementation_design.md` §3, **not official PFEQ codes**. Grade placement follows the PFEQ
+> *Progression des apprentissages* as understood by the content reviewers, but no mapping has been checked
+> against the Ministry documents yet: every row is `to_verify` in `curriculum_mapping.csv`, and Sofyana makes
+> no claim of official alignment until a human curriculum review signs it off.
 
-- **Total Grades 3–6 French skills implemented:** **83** across **38** domains
-- **Curated Québec French reading passages:** **20** (5 per grade, 80 comprehension checkpoints + 20 chronological ordering sets)
-- **Regional variant:** FRENCH_VARIANT=qc (OQLF Québec typography and vocabulary; France variant r isolated behind ariant.py for future upgrade)
-- **Full skill-by-skill CSV:** docs/french/curriculum_mapping.csv
+## Summary
 
-## 2. Coverage by Grade
+- **Skills:** 83 in 38 domains (one domain per grade and module).
+- **Reading passages:** 20 original texts (5 per grade), 82 comprehension questions, used by the Reading Missions (`/lecture/`) and the Lecture & Littérature skills.
+- **Language variant:** Québec French (OQLF typography, Québec vocabulary), `SOFYANA_FRENCH_VARIANT=qc`. Data items carry no variant tag yet: before a France variant, tag every Québec-specific item `"variant": "qc"` (upgrades.md §5.6).
+- **Answer checking:** deterministic (`quiz/answers.py` French types keep accents; `select_tokens`, `ordering` with every valid order). No LLM at practice time.
 
-| Grade | Skills | Reading Passages |
-|---|---:|---:|
-| 3e année (Grade 3) | 31 | 5 |
-| 4e année (Grade 4) | 23 | 5 |
-| 5e année (Grade 5) | 16 | 5 |
-| 6e année (Grade 6) | 13 | 5 |
+## Skills by grade
 
-## 3. Coverage by Module
+| Grade | Skills |
+|---|---:|
+| 3e année | 31 |
+| 4e année | 23 |
+| 5e année | 16 |
+| 6e année | 13 |
 
-| Module | Phase | Skills | QA Studio Tier 2 Field |
-|---|---|---:|---|
-| Conjugaison | Phase 1 | 13 | conjugaison |
-| Accords | Phase 1 | 10 | accords |
-| Classes | Phase 1 | 9 | classes |
-| Orthographe | Phase 1 | 9 | orthographe |
-| Syntaxe | Phase 2 | 11 | syntaxe |
-| Ponctuation | Phase 2 | 5 | ponctuation |
-| Vocabulaire | Phase 2 | 10 | vocabulaire |
-| Dictee | Phase 2 | 4 | orthographe |
-| Lecture | Phase 3 | 9 | lecture |
-| Litterature | Phase 3 | 3 | litterature |
+## Skills by module
 
-## 4. Partial Coverage & Parked Scope (Intentional per Owner Decisions)
+| Module | Skills |
+|---|---:|
+| accords | 10 |
+| classes | 9 |
+| conjugaison | 13 |
+| dictee | 4 |
+| lecture | 9 |
+| litterature | 3 |
+| orthographe | 9 |
+| ponctuation | 5 |
+| syntaxe | 11 |
+| vocabulaire | 10 |
 
-- **Partial coverage (FR-READ-001, FR-READ-002 — reading fluency / oral phrasing):** Silent comprehension, explicit/inferential reading, referents, sequence, and read-aloud accommodation are covered in Phase 3; oral reading fluency requires child voice recording/STT and is intentionally deferred.
-- **Parked (Phase 4 / Decision 1):** Grades 1–2 early literacy (PHON, decoding) — aligned with SHOW_EARLY_GRADES=0.
-- **Parked (Phase 4 / Decision 4):** Open-ended LLM essay writing rubric and child voice recording / speech-to-text — requires a dedicated Law 25 privacy, consent, retention, and calibration RFC.
-- **Parked (Phase 4 / Decision 8):** France / francophone Africa (FRENCH_VARIANT=fr) curriculum and grade-name mapping.
+## Not covered (intentional)
+
+- Grades 1–2 (phonology, decoding): parked with `SOFYANA_EARLY_GRADES` (decision 1).
+- Open writing and oral communication (reading fluency included): need child text or voice processing — a separate privacy (Law 25) proposal first (decision 4).
+- France / francophone Africa variant: separate curriculum, later (decision 8).

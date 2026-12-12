@@ -6,7 +6,7 @@
      class="card-glass rounded-2xl p-3 sm:p-4 animate-slide-up"
      x-data="{
        selected: null, submitted: false, showHint: false,
-       showTranscript: false, accommodation: '',
+       accommodation: '',
        submit() {
          if (this.submitted) return;
          if ('{{ question.q_type }}' === 'multiple_choice' && this.selected === null) return;
@@ -42,16 +42,15 @@
         <span>🔊</span>
         <span>{% if lang == 'fr' %}Écouter / Réécouter la dictée{% else %}Play / Replay dictation{% endif %}</span>
       </button>
+      {# Accommodation: a slower reading (recorded with the answer). Never show the words: that would be copying, not a dictation. #}
       <button type="button"
-              @click="showTranscript = !showTranscript; if (showTranscript) accommodation = 'transcript';"
+              data-spoken="{{ question.dictation.spoken }}"
+              @click="accommodation = 'slow'; sayDictation($el.dataset.spoken, '', 0.6)"
               class="min-h-[44px] inline-flex items-center gap-1.5 rounded-xl border border-brand/30 bg-white px-3 py-2 text-xs font-bold text-brand hover:bg-brand-light transition">
-        <span>👁️</span>
-        <span x-text="showTranscript ? '{% if lang == 'fr' %}Masquer le texte{% else %}Hide text{% endif %}' : '{% if lang == 'fr' %}Afficher le texte (mode adapté){% else %}Show text (accommodation){% endif %}'"></span>
+        <span>🐢</span>
+        <span>{% if lang == 'fr' %}Plus lentement{% else %}Slower{% endif %}</span>
       </button>
     </div>
-    <p x-show="showTranscript" x-transition class="rounded-lg bg-white px-3 py-2 text-sm font-bold text-ink border border-brand-light">
-      📝 {{ question.dictation.spoken }}
-    </p>
   </div>
   {% endif %}
 

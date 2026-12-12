@@ -56,3 +56,6 @@ Read and follow AGENTS.md (server lock rules included) before touching the produ
 - **Tests:** 40/40 passed across all French phases (0a–3), QA Studio French tests, and `test_no_third_party`.
 - **Full regression verification:** Ran full 713-test Django suite (`manage.py check`, `makemigrations --check --dry-run`, `manage.py test`); updated `quiz/test_language.py` to assert `content_lang='fr'` preserves French labels in EN UI (Decision 2) while keeping strict EN-translation checks on Math. 713/713 green (`test_language`, `test_privacy`, `test_no_third_party` all OK).
 - **Ready for review:** All commits are local on branch `french-upgrade` in isolated worktree `C:\Users\minko\Documents\SOFYANA\sofyana-french` (`sofyana-v2` on `clock-wave2` untouched). No push or prod deploy performed. Phase 4 remains parked per Decisions 1, 4, and 8.
+
+### 2026-12-12 — Claude review of the French branch
+- Content and code reviewed and hardened on `french-upgrade`: see `upgrades.md` §6.9 (supersedes §6.1–6.6 where they differ). Next: owner looks at the screens, then AI certification of the first skill on Anthropic.

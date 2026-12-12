@@ -315,7 +315,7 @@ def rule_length(q, lang, max_len=450, warn_len=260):
 _EN_ONE_PLURAL = re.compile(r'\b1 (?!\w*ss\b)([a-z]+s)\b')
 _EN_A_VOWEL = re.compile(r'(?:^|(?<=[\s(]))a (?!one|once|uni|use|usu|eu|ur)([aeio]\w+)')
 _FR_DE_LE = re.compile(r'\b(de|à) (le|les)\b', re.I)
-_FR_ELISION = re.compile(r"\b(le|la|de|que|je|ne|se|me|te)\s+([aeiouéèêàâîôû]\w*)")
+_FR_ELISION = re.compile(r"(?<![-‑])\b(le|la|de|que|je|ne|se|me|te)\s+([aeiouéèêàâîôû]\w*)")   # not « écris-la avec »
 _FR_ONE_PLURAL = re.compile(r'\b1 ([a-zà-ÿ]+s)\b')
 _FR_SINGULAR_S = {'fois', 'mois', 'pas', 'bus', 'cas', 'prix', 'bras', 'corps', 'souris', 'temps', 'poids', 'jus',
                   'repas', 'colis', 'tapis', 'avis', 'dos', 'os', 'nez', 'gaz', 'pois', 'ours', 'fils', 'cours', 'bois'}
@@ -324,10 +324,15 @@ _EN_SINGULAR_S = {'bus', 'gas', 'plus', 'is', 'was', 'has', 'this', 'its', 'minu
 
 def rule_grammar(q, lang):
     skip_prompt = bool(q.get('intentional_error'))
+    # French-subject wrong choices are often deliberate errors (« la école », « le arbre »): only the key is checked
+    wrong_fr = ({str(c.get('label', '')) for c in q.get('choices') or [] if not c.get('correct')}
+                if q.get('content_lang') == 'fr' else set())
     for where, text in _texts(q, lang):
         if where not in ('prompt', 'hint', 'choice'):
             continue
         if skip_prompt and where == 'prompt':
+            continue
+        if where == 'choice' and text in wrong_fr:
             continue
         if lang == 'en':
             m = _EN_ONE_PLURAL.search(text)

@@ -1,24 +1,43 @@
 """
 Deterministic French vocabulary (Vocabulaire) generators (Grades 3-6, PFEQ).
+
+Bank items may carry a ``level`` tag ('easy' | 'medium' | 'hard' or a list);
+untagged items serve every level.
 """
 import random
 
 from .kit import fr_mc, fr_order
 from .variant import filter_variant, load_data
 
+_LEVELS = ('easy', 'medium', 'hard')
+
 
 def _data():
     return load_data('vocabulaire.json')
 
 
+def _levels_of(item):
+    tag = item.get('level') if isinstance(item, dict) else None
+    if not tag:
+        return _LEVELS
+    return (tag,) if isinstance(tag, str) else tuple(tag)
+
+
+def _pool(items, level):
+    items = filter_variant(items)
+    lv = level if level in _LEVELS else 'medium'
+    pool = [it for it in items if lv in _levels_of(it)]
+    return pool or items
+
+
 def fr_g3_mot_definition_gen(level='medium'):
     """FR-VOC-001 — Associer un mot à sa définition."""
-    item = random.choice(filter_variant(_data()['definitions']))
-    prompt = f'Quelle est la définition de **{item["word"]}**?'
-    hint_fr = 'Lis bien chaque définition et élimine celles qui décrivent un autre objet ou lieu.'
-    hint_en = 'Read each definition carefully and rule out meanings that describe something else.'
+    item = random.choice(_pool(_data()['definitions'], level))
+    prompt = f'Que veut dire **{item["word"]}**?'
+    hint_fr = 'Lis bien chaque définition et élimine celles qui décrivent autre chose.'
+    hint_en = 'Read each definition carefully and rule out the ones that describe something else.'
     expl_fr = f'**{item["word"]}** : {item["def"]}'
-    expl_en = f'**{item["word"]}**: {item["def"]}'
+    expl_en = f'**{item["word"]}**: {item["def_en"]}'
     return fr_mc(prompt, item['def'],
                  [(w, 'voc_meaning', expl_fr, expl_en) for w in item['wrong']],
                  hint_fr, hint_en, expl_fr, expl_en)
@@ -26,12 +45,12 @@ def fr_g3_mot_definition_gen(level='medium'):
 
 def fr_g3_synonymes_gen(level='medium'):
     """FR-VOC-002 — Identifier un synonyme."""
-    item = random.choice(filter_variant(_data()['synonymes']))
-    prompt = f'Quel mot est un **synonyme** de **{item["word"]}**?'
-    hint_fr = 'Un synonyme est un mot qui a un sens très proche (de la même classe de mots).'
-    hint_en = 'A synonym is a word with a very similar meaning.'
-    expl_fr = f'« {item["syn"]} » a le même sens que « {item["word"]} ».'
-    expl_en = f'"{item["syn"]}" means the same as "{item["word"]}".'
+    item = random.choice(_pool(_data()['synonymes'], level))
+    prompt = f'Quel mot est un **synonyme** de « **{item["word"]}** »?'
+    hint_fr = 'Un synonyme est un mot de la même classe qui a un sens très proche. Essaie-le à la place de l’autre dans une phrase.'
+    hint_en = 'A synonym is a word of the same class with a very similar meaning. Try swapping it into a sentence.'
+    expl_fr = f'« {item["syn"]} » a un sens très proche de « {item["word"]} » : ce sont des synonymes.'
+    expl_en = f'"{item["syn"]}" has a very similar meaning to "{item["word"]}" ({item["gloss_en"]}): they are synonyms.'
     return fr_mc(prompt, item['syn'],
                  [(w, 'voc_meaning', expl_fr, expl_en) for w in item['wrong']],
                  hint_fr, hint_en, expl_fr, expl_en)
@@ -39,12 +58,12 @@ def fr_g3_synonymes_gen(level='medium'):
 
 def fr_g3_antonymes_gen(level='medium'):
     """FR-VOC-003 — Identifier un antonyme (contraire)."""
-    item = random.choice(filter_variant(_data()['antonymes']))
-    prompt = f'Quel mot est l’**antonyme** (le contraire) de **{item["word"]}**?'
-    hint_fr = 'Un antonyme est un mot qui veut dire le contraire.'
-    hint_en = 'An antonym is a word with the opposite meaning.'
+    item = random.choice(_pool(_data()['antonymes'], level))
+    prompt = f'Quel mot est l’**antonyme** (le contraire) de « **{item["word"]}** »?'
+    hint_fr = 'Un antonyme est un mot de la même classe qui veut dire le contraire.'
+    hint_en = 'An antonym is a word of the same class with the opposite meaning.'
     expl_fr = f'Le contraire de « {item["word"]} » est **{item["ant"]}**.'
-    expl_en = f'The opposite of "{item["word"]}" is **{item["ant"]}**.'
+    expl_en = f'The opposite of "{item["word"]}" ({item["gloss_en"]}) is **{item["ant"]}**.'
     return fr_mc(prompt, item['ant'],
                  [(w, 'voc_meaning', expl_fr, expl_en) for w in item['wrong']],
                  hint_fr, hint_en, expl_fr, expl_en)
@@ -52,12 +71,13 @@ def fr_g3_antonymes_gen(level='medium'):
 
 def fr_g3_ordre_alphabetique_gen(level='medium'):
     """FR-VOC-011 — Classer des mots en ordre alphabétique (dictionnaire)."""
-    sets = _data()['alpha_sets']
-    pool = sets[:4] if level == 'easy' else sets[3:]
-    ordered = random.choice(pool)
+    lv = level if level in _LEVELS else 'medium'
+    ordered = random.choice(_data()['alpha_sets'][lv])
     prompt = 'Place ces mots en **ordre alphabétique** (comme dans le dictionnaire).'
-    hint_fr = 'Compare la première lettre; si elle est identique, compare la deuxième, puis la troisième.'
-    hint_en = 'Compare the first letter; if tied, compare the second, then third letter.'
+    hint_fr = ('Compare la première lettre. Si elle est pareille, compare la deuxième, puis la troisième. '
+               'Les accents ne changent pas l’ordre.')
+    hint_en = ('Compare the first letter; if it is the same, compare the second, then the third. '
+               'Accents do not change the order.')
     expl_fr = f'Ordre alphabétique : **{" → ".join(ordered)}**.'
     expl_en = f'Alphabetical order: **{" → ".join(ordered)}**.'
     return fr_order(prompt, ordered, hint_fr, hint_en, expl_fr, expl_en)
@@ -65,26 +85,29 @@ def fr_g3_ordre_alphabetique_gen(level='medium'):
 
 def fr_g4_familles_mots_gen(level='medium'):
     """FR-VOC-005 — Reconnaître les familles de mots (repérer l’intrus)."""
-    item = random.choice(_data()['familles'])
-    prompt = f'Parmi ces mots, lequel est l’**intrus** (il ne fait PAS partie de la famille de **{item["root"]}**)?'
-    hint_fr = f'Tous les mots de la famille de « {item["root"]} » partagent le même radical ET un lien de sens.'
-    hint_en = f'Words in the "{item["root"]}" family share both the root and related meaning.'
-    expl_fr = f'« **{item["intruder"]}** » n’a pas de lien de sens avec « {item["root"]} » (contrairement à {", ".join(item["family"])}).'
-    expl_en = f'"**{item["intruder"]}**" is unrelated in meaning to "{item["root"]}".'
-    return fr_mc(prompt, item['intruder'],
-                 [(w, 'voc_meaning', f'« {w} » appartient bien à la famille de « {item["root"]} ».', f'"{w}" belongs to the "{item["root"]}" family.')
+    item = random.choice(_pool(_data()['familles'], level))
+    root, intr = item['root'], item['intruder']
+    prompt = f'Parmi ces mots, lequel est l’**intrus** (il ne fait PAS partie de la famille de « **{root}** »)?'
+    hint_fr = f'Les mots de la famille de « {root} » ont le même radical ET un lien de sens avec « {root} ».'
+    hint_en = f'Words in the "{root}" family share the same root AND are related in meaning to "{root}".'
+    others = ', '.join(f'« {w} »' for w in item['family'])
+    expl_fr = f'« **{intr}** » {item["why_fr"]} Par contre, {others} font partie de la famille de « {root} ».'
+    expl_en = f'"**{intr}**" {item["why_en"]} The other words belong to the "{root}" family.'
+    return fr_mc(prompt, intr,
+                 [(w, 'voc_meaning', f'« {w} » fait bien partie de la famille de « {root} ».',
+                   f'"{w}" does belong to the "{root}" family.')
                   for w in item['family']],
                  hint_fr, hint_en, expl_fr, expl_en)
 
 
 def fr_g4_prefixes_gen(level='medium'):
     """FR-VOC-006 — Comprendre le sens d’un préfixe."""
-    item = random.choice(_data()['prefixes'])
-    prompt = f'Dans le mot **{item["word"]}** (préfixe **{item["prefix"]}**), que signifie ce mot?'
-    hint_fr = f'Le préfixe « {item["prefix"]} » placé au début du mot en modifie le sens.'
-    hint_en = f'The prefix "{item["prefix"]}" at the start of the word changes its meaning.'
-    expl_fr = f'Avec le préfixe « {item["prefix"]} », « {item["word"]} » signifie : **{item["meaning"]}**.'
-    expl_en = f'With prefix "{item["prefix"]}", "{item["word"]}" means: **{item["meaning"]}**.'
+    item = random.choice(_pool(_data()['prefixes'], level))
+    prompt = f'Le mot **{item["word"]}** commence par le préfixe **{item["prefix"]}**. Que signifie ce mot?'
+    hint_fr = f'Cache le préfixe « {item["prefix"]} » : quel mot reste-t-il? Demande-toi ensuite ce que le préfixe ajoute au sens.'
+    hint_en = f'Cover the prefix "{item["prefix"]}": what word is left? Then ask what the prefix adds to the meaning.'
+    expl_fr = f'Le préfixe « {item["prefix"]} » veut dire « {item["prefix_sense_fr"]} » : « {item["word"]} » signifie **{item["meaning"]}**.'
+    expl_en = f'The prefix "{item["prefix"]}" means "{item["prefix_sense_en"]}": "{item["word"]}" means {item["meaning_en"]}.'
     return fr_mc(prompt, item['meaning'],
                  [(w, 'voc_meaning', expl_fr, expl_en) for w in item['wrong']],
                  hint_fr, hint_en, expl_fr, expl_en)
@@ -92,12 +115,13 @@ def fr_g4_prefixes_gen(level='medium'):
 
 def fr_g4_suffixes_gen(level='medium'):
     """FR-VOC-007 — Comprendre le sens d’un suffixe."""
-    item = random.choice(_data()['suffixes'])
-    prompt = f'Dans le mot **{item["word"]}** (suffixe **{item["suffix"]}** ajouté à « {item["base"]} »), que signifie ce mot?'
-    hint_fr = f'Observe ce que le suffixe « {item["suffix"]} » ajoute comme sens au mot de base « {item["base"]} ».'
-    hint_en = f'Notice how the suffix "{item["suffix"]}" modifies the base word "{item["base"]}".'
-    expl_fr = f'Le suffixe « {item["suffix"]} » indique ici : **{item["meaning"]}**.'
-    expl_en = f'The suffix "{item["suffix"]}" here means: **{item["meaning"]}**.'
+    item = random.choice(_pool(_data()['suffixes'], level))
+    prompt = (f'Le mot **{item["word"]}** est formé à partir de « {item["base"]} » et du suffixe '
+              f'**{item["suffix"]}**. Que signifie ce mot?')
+    hint_fr = f'Observe ce que le suffixe « {item["suffix"]} » ajoute au sens de « {item["base"]} ».'
+    hint_en = f'Notice what the suffix "{item["suffix"]}" adds to the meaning of "{item["base"]}".'
+    expl_fr = f'Ici, le suffixe « {item["suffix"]} » {item["suffix_sense_fr"]} : « {item["word"]} » signifie **{item["meaning"]}**.'
+    expl_en = f'Here the suffix "{item["suffix"]}" {item["suffix_sense_en"]}: "{item["word"]}" means {item["meaning_en"]}.'
     return fr_mc(prompt, item['meaning'],
                  [(w, 'voc_meaning', expl_fr, expl_en) for w in item['wrong']],
                  hint_fr, hint_en, expl_fr, expl_en)
@@ -105,12 +129,12 @@ def fr_g4_suffixes_gen(level='medium'):
 
 def fr_g5_polysemie_gen(level='medium'):
     """FR-VOC-008 — Comprendre un mot polysémique en contexte."""
-    item = random.choice(filter_variant(_data()['polysemie']))
-    prompt = f'Dans la phrase : « {item["sentence"]} », que signifie le mot **{item["word"]}**?'
+    item = random.choice(_pool(_data()['polysemie'], level))
+    prompt = f'Dans la phrase « {item["sentence"]} », que signifie le mot **{item["word"]}**?'
     hint_fr = 'Un même mot peut avoir plusieurs sens : relis les mots autour pour choisir le bon sens.'
-    hint_en = 'The same word can have several meanings — use the sentence context to pick the right one.'
-    expl_fr = f'Dans ce contexte, « {item["word"]} » signifie : **{item["meaning"]}**.'
-    expl_en = f'In this context, "{item["word"]}" means: **{item["meaning"]}**.'
+    hint_en = 'The same word can have several meanings: use the words around it to pick the right one.'
+    expl_fr = f'Dans cette phrase, « {item["word"]} » signifie : **{item["meaning"]}**'
+    expl_en = f'In this sentence, "{item["word"]}" means: {item["meaning_en"]}'
     return fr_mc(prompt, item['meaning'],
                  [(w, 'voc_meaning', expl_fr, expl_en) for w in item['wrong']],
                  hint_fr, hint_en, expl_fr, expl_en)
@@ -118,20 +142,23 @@ def fr_g5_polysemie_gen(level='medium'):
 
 def fr_g5_mot_precis_gen(level='medium'):
     """FR-VOC-010/012 — Choisir un mot précis en contexte."""
-    item = random.choice(_data()['mot_precis'])
-    hint_fr = 'Remplace l’expression vague par le verbe qui exprime exactement l’action décrite.'
-    hint_en = 'Pick the verb that expresses the action most precisely.'
-    return fr_mc(item['sentence'], item['correct'],
+    item = random.choice(_pool(_data()['mot_precis'], level))
+    prompt = (f'Quel verbe plus **précis** peut remplacer **{item["vague"]}** dans cette phrase, '
+              f'sans en changer le sens : « {item["sentence"]} »?')
+    hint_fr = 'Remplace le verbe en gras par chaque choix et relis la phrase : le sens doit rester le même, mais plus précis.'
+    hint_en = 'Swap each choice in for the bold verb and reread: the meaning must stay the same, only more precise.'
+    return fr_mc(prompt, item['correct'],
                  [(w, 'voc_meaning', item['expl_fr'], item['expl_en']) for w in item['wrong']],
                  hint_fr, hint_en, item['expl_fr'], item['expl_en'])
 
 
 def fr_g6_sens_propre_figure_gen(level='medium'):
     """FR-VOC-009 — Distinguer le sens propre et le sens figuré."""
-    item = random.choice(_data()['sens_propre_figure'])
+    item = random.choice(_pool(_data()['sens_propre_figure'], level))
     wrong = 'Sens figuré' if item['ans'] == 'Sens propre' else 'Sens propre'
-    prompt = f'Dans « {item["sentence"]} », l’expression est-elle employée au **sens propre** ou au **sens figuré**?'
-    hint_fr = 'Le sens propre correspond au sens réel et concret; le sens figuré est une image.'
-    hint_en = 'Sens propre = literal meaning; sens figuré = figurative / idiomatic meaning.'
+    prompt = (f'Dans la phrase « {item["sentence"]} », ce qui est écrit en gras est-il employé '
+              'au **sens propre** ou au **sens figuré**?')
+    hint_fr = 'Le sens propre est le sens réel et concret des mots. Le sens figuré crée une image : il ne faut pas le prendre au pied de la lettre.'
+    hint_en = 'Sens propre is the real, literal meaning of the words. Sens figuré creates an image and must not be taken literally.'
     return fr_mc(prompt, item['ans'], [(wrong, 'voc_meaning', item['expl_fr'], item['expl_en'])],
                  hint_fr, hint_en, item['expl_fr'], item['expl_en'])

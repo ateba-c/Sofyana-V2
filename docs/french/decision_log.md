@@ -11,3 +11,7 @@
 | 2026-12-12 | Simple `SOFYANA_FRENCH=off\|on` kill switch (no beta list) | Keeps gating simple; turns on after owner inspects vertical slice + switcher. | `upgrades.md` §5.4 #7 |
 | 2026-12-12 | OQLF Québec French (`FRENCH_VARIANT='qc'`) now; France variant later | Variant-specific typography and lexicon entries isolated behind `FRENCH_VARIANT` (`qc`). | `upgrades.md` §5.4 #8, §5.6 |
 | 2026-12-12 | Curated JSON data in `quiz/french/data/` + lightweight `SkillDomain.subject` | Preserves Sofyana's 2-table taxonomy + Git-versioned data architecture instead of 17 parallel tables. | `upgrades.md` §3D, §5 |
+| 2026-12-12 | AI certification runs on Anthropic proper only | Owner decision 5 named Anthropic; the general LLM provider is DeepSeek. A dedicated client (`QA_FR_CERT_*`) certifies; any other model's review is advisory. | `upgrades.md` §6.9 |
+| 2026-12-12 | Dictée accommodation = slower replay, never the text | Showing the words turns a dictée into copying. | `upgrades.md` §6.9 |
+| 2026-12-12 | French offered only once a French skill is live | Flag on + nothing certified must not show an empty « Français » page. | `upgrades.md` §6.9 |
+| 2026-12-12 | One frozen seed migration (`0039_seed_french` + JSON) | Migrations must not change when `quiz/french` evolves; a test guards drift. | `upgrades.md` §6.9 |

@@ -69,6 +69,11 @@ QA_GATE_ENABLED      = os.environ.get('SOFYANA_QA_GATE', '0') == '1'
 QA_WEBHOOK_URL       = os.environ.get('QA_WEBHOOK_URL', '')      # receives EVENT_SUBTOPIC_* as JSON
 QA_WEBHOOK_SECRET    = os.environ.get('QA_WEBHOOK_SECRET', '')   # HMAC-SHA256 → X-Sofyana-Signature
 QA_AI_MODEL          = os.environ.get('QA_AI_MODEL', '')         # AI pre-review model; empty = LLM_MODEL
+# French AI certification (upgrades.md §5.7, owner decision 5): always Anthropic proper, never the general
+# LLM provider. Without a key, French AI reviews stay advisory and never certify anything.
+QA_FR_CERT_MODEL     = os.environ.get('QA_FR_CERT_MODEL', 'claude-opus-5-5')
+QA_FR_CERT_BASE_URL  = os.environ.get('QA_FR_CERT_BASE_URL', 'https://api.anthropic.com')
+QA_FR_CERT_API_KEY   = os.environ.get('QA_FR_CERT_API_KEY') or os.environ.get('ANTHROPIC_API_KEY', '')
 
 LLM_API_KEY  = (os.environ.get('LLM_API_KEY') or os.environ.get('DEEPSEEK_API_KEY')
                 or os.environ.get('ANTHROPIC_API_KEY', ''))

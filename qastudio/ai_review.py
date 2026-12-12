@@ -53,6 +53,25 @@ def model_name():
     return getattr(settings, 'QA_AI_MODEL', '') or settings.LLM_MODEL
 
 
+def model_for(skill):
+    """French skills are reviewed by the Anthropic certifier when it is configured (§5.7); the rest, and French
+    without it, by the general QA model (advisory only)."""
+    if getattr(skill.domain, 'subject', 'math') == 'fr' and llm.certifier_configured():
+        return llm.certifier_model()
+    return model_name()
+
+
+def is_certifier_model(model):
+    return bool(model) and model.startswith(llm.CERTIFIER_PREFIX + 'claude-')
+
+
+def _json_call(system, user, *, max_tokens, model, timeout):
+    if model.startswith(llm.CERTIFIER_PREFIX):
+        return llm.complete_certifier_json(system, user, max_tokens=max_tokens,
+                                           model=model[len(llm.CERTIFIER_PREFIX):], timeout=timeout)
+    return llm.complete_json(system, user, max_tokens=max_tokens, model=model, timeout=timeout)
+
+
 # ── what the model sees ───────────────────────────────────────────────────────
 
 _SHAPE_DROP = {'svg'}
@@ -420,7 +439,7 @@ def _batched(system, key, entries, skill, model, max_tokens):
     Returns ({id: result}, error message or '').
     """
     try:
-        out = _results(llm.complete_json(
+        out = _results(_json_call(
             system, json.dumps({'skill': skill, key: entries}, ensure_ascii=False),
             max_tokens=max_tokens, model=model, timeout=CALL_TIMEOUT))
         missing = [e for e in entries if e['id'] not in out]
@@ -491,7 +510,7 @@ def diagnose(job, reviews, model):
                              'solver': (r['solver'] or {}).get('status')})
     diag_sys = DIAGNOSE_SYSTEM_FR if job.get('subject') == 'fr' else DIAGNOSE_SYSTEM
     try:
-        d = llm.complete_json(
+        d = _json_call(
             _fill(diag_sys, job['grade'] or '3-6'),
             json.dumps({'skill': job['skill'], 'questions': [it['full'] for it in job['items']], 'findings': findings},
                        ensure_ascii=False),
@@ -589,7 +608,8 @@ def save_reviews(samples, reviews, model, pending=None):
                                       note=f"{r['verdict']} · risque {risk} · {r['summary']}"[:2000])
             # §5.7: French-subject AI certification (strict bar; stored separately from human APPROVED)
             if getattr(s.skill.domain, 'subject', 'math') == 'fr':
-                passes = ai_passes_french_bar(s, r)
+                # only the Anthropic certifier may certify; any other model's review stays advisory
+                passes = is_certifier_model(model) and ai_passes_french_bar(s, r)
                 if passes:
                     s.ai_approved = True
                     s.ai_approved_model = model
@@ -635,7 +655,6 @@ def diagnosis_is_current(skill, samples):
 
 def run_skills(skills, workers=4, force=False, with_diagnosis=True, progress=None):
     """Synchronous batch (management command): LLM calls in a thread pool, database writes in this thread."""
-    model = model_name()
     jobs = []
     for skill in skills:
         samples = samples_needing_review(skill, force)
@@ -646,13 +665,13 @@ def run_skills(skills, workers=4, force=False, with_diagnosis=True, progress=Non
                 diag_job = None
         if not samples and diag_job is None:
             continue
-        jobs.append((skill, samples, build_job(skill, samples), diag_job))
+        jobs.append((skill, samples, build_job(skill, samples), diag_job, model_for(skill)))
     done = 0
     with ThreadPoolExecutor(max_workers=max(1, workers)) as pool:
-        futures = {pool.submit(_work, job, diag_job, model): (skill, samples, diag_job)
-                   for skill, samples, job, diag_job in jobs}
+        futures = {pool.submit(_work, job, diag_job, model): (skill, samples, diag_job, model)
+                   for skill, samples, job, diag_job, model in jobs}
         for fut in as_completed(futures):
-            skill, samples, diag_job = futures[fut]
+            skill, samples, diag_job, model = futures[fut]
             try:
                 reviews, diag = fut.result()
             except Exception as exc:          # never lose the whole batch for one skill
@@ -673,7 +692,7 @@ def run_skills(skills, workers=4, force=False, with_diagnosis=True, progress=Non
 
 def start_background(skill, samples, with_diagnosis):
     """Create 'pending' rows now (visible to every gunicorn worker), fill them in a thread."""
-    model = model_name()
+    model = model_for(skill)
     pending = {s.pk: AIReview.objects.create(sample=s, fingerprint=s.fingerprint, model=model,
                                              verdict=AIReview.PENDING, pending=True).pk for s in samples}
     diag_job = build_diag_job(skill) if with_diagnosis else None

@@ -190,7 +190,7 @@ Other agents may be active in `sofyana-v2` (e.g. on `clock-wave2`). To avoid col
 ---
 
 #### 6.1 Phase 0a — Invisible Guard Rails (`branch: french-phase-0a` from `github/master`)
-**Status:** `[x] Implemented & tested` — **STOP GATE: awaiting owner review before starting Phase 0b mock.**
+**Status:** `[x] Implemented & tested` (see 6.9 for the review fixes)
 
 1. **Settings & feature flags (`sofyana/settings.py`)**
    - [x] `SOFYANA_FRENCH` env var (`off` | `on`, default `'off'`), exposed as `FRENCH_ENABLED = os.environ.get('SOFYANA_FRENCH', 'off').strip().lower() in ('on', '1', 'true')`.
@@ -329,3 +329,33 @@ Other agents may be active in `sofyana-v2` (e.g. on `clock-wave2`). To avoid col
 | 2026-12-12 | Phase 3 | `french-upgrade` (`231acee`) | 20 curated Québec passages (`passages.json`), +12 Lecture & Littérature skills (`0041_seed_french_phase3`, 83 total), Missions-style `/lecture/` hub & multi-checkpoint flow, `docs/french/` CSV & coverage report + `test_french_phase3.py` | Done |
 | 2026-12-12 | Verify | `french-upgrade` (`..\sofyana-french`) | Full 713-test Django regression run (`manage.py check`, `makemigrations --check --dry-run`, `test_language` updated for `content_lang='fr'` Decision 2, `test_privacy`, `test_no_third_party` all green); ready locally for owner review | Done |
 
+
+---
+
+#### 6.9 Review & hardening (Claude, 2026-12-12) — supersedes 6.1–6.6 where they differ
+
+Gemini built Phases 0a–3 in one pass, skipping the 0a and 0b stop points. Claude reviewed the whole branch: four parallel content reviews (conjugaison/accords, classes/orthographe/dictée, syntaxe/ponctuation/vocabulaire, lecture/littérature), a code review of the plumbing, and a global sweep (83 skills × 3 levels × 150 seeds). Fixes landed on `french-upgrade` on top of Gemini's commits.
+
+**Content** (every generator and data file was reviewed; most were rewritten):
+- Wrong or ambiguous answer keys fixed. Examples: « Les élèves » accepted only « ils »; « ___ souris » accepted only « mes »; « Elle range ___ livres » (ses or ces); feminine past participles rejected; nonsense distractors (« sommes miss »). Correctly spelled words had been offered as "wrong" spellings (pommes, glaçons, laid). Several "accepted orders" were nonsense, while valid orders were refused.
+- Wrong French: « Touche le adjectif », « Nous sommes prêt », « dents oranges », Il/Elle mismatches between prompt and explanation, « gomme » (chewing gum in Québec) for an eraser.
+- Factual errors in reading passages: freezing-rain physics, an invented chasse-galerie rule, Pointe-au-Père placed in the Gaspésie, frost-risky planting dates. Also, the correct answer was the longest choice in 55 of 82 questions (now 2 of 82).
+- Hints no longer give the answer away (dictées, agreements, auxiliaries). Every skill now really gets harder from easy → medium → hard (most ignored the level).
+
+**Product / code**:
+- Dictée: the "Afficher le texte" accommodation showed the exact answer. It is now a slower replay (`accommodation='slow'`).
+- AI certification (decision 5) now really runs on **Anthropic**. A dedicated client (`QA_FR_CERT_MODEL`, default `claude-opus-5-5`; `QA_FR_CERT_API_KEY` or `ANTHROPIC_API_KEY`; refuses non-anthropic.com endpoints; no `temperature`, effort `high`, streamed). Reviews by any other model (the general provider is DeepSeek) stay advisory and never certify. Reviews are stored as `anthropic:<model>`.
+- The Maths | Français switcher (and the French filters) appear only once a French skill is live (`taxonomy.french_available()`), not merely when the flag is on: no empty French page.
+- `subject_of()` also trusts the code catalogue, so a French skill is French even before it is seeded. Word answers forgive a stray final period.
+- Reading hub:
+  - The genre (a question in five missions) is no longer shown before the passage is read.
+  - « Lu » now means every question was answered, not just one.
+  - Missed questions get real error codes (`read_explicit`, `read_inference`, `voc_meaning`, new `lit_knowledge`) instead of an unlabelled one.
+  - The skill list is derived from the catalogue.
+  - Passage ids are ≤ 20 characters (no truncation).
+- New error codes with labels and tips: `conj_auxiliary`, `syn_negation`, `lit_knowledge`. The `conj_participle` tip was wrong (it said « vendre » ends in -er).
+- QA lint: LINT-10 no longer flags deliberate wrong choices (« la école ») or « écris-la ».
+- Migrations: `0039/0040/0041_seed_french_phase*` (never applied anywhere) are replaced by one `0039_seed_french` that reads a frozen `0039_seed_french.json`. A test fails if the code catalogue drifts from it: a catalogue change needs a new migration.
+- Docs: `docs/french/coverage_report.md` and `curriculum_mapping.csv` were regenerated. The FR-XXX-NNN ids are product backlog ids, **not** PFEQ codes. Every mapping is `to_verify`, and no claim of official alignment is made.
+
+**Still open before turning French on in prod**: (1) owner look at the screens (switcher, practice, reading hub, dashboards); (2) set `ANTHROPIC_API_KEY` (or `QA_FR_CERT_API_KEY`) on the server and run the AI certification on the first conjugation skill, then the owner looks at it (§5.5); (3) small pools to grow before heavy use: `fr-g3-etre-avoir-present`, `fr-g3-temps-passe-present-futur`, `fr-g4-noyau-gn`; (4) before a France variant, tag Québec-specific data items `"variant": "qc"` (none are tagged today).

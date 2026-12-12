@@ -148,3 +148,41 @@ class Phase1VerticalSliceEndToEndTests(TestCase):
         self.assertEqual({s['slug'] for s in r_prog.context['skills']},
                          {'fr-g3-present-reguliers', 'fr-g3-adjectif'})
         self.assertEqual(ProblemInteraction.objects.filter(user=self.kid).count(), 2)
+
+
+class FrenchCatalogueIntegrityTests(TestCase):
+    """Guards for later edits: the seeded catalogue and the code agree; every French error code is explained."""
+
+    def test_seed_migration_matches_the_code_catalogue(self):
+        # Changing a name, description or link in quiz/french needs a new migration (0039 is frozen)
+        from pathlib import Path
+        import quiz.migrations
+        from quiz.french import PHASE1_SKILLS, PHASE2_SKILLS, PHASE3_SKILLS
+        data = json.loads((Path(quiz.migrations.__file__).parent / '0039_seed_french.json').read_text(encoding='utf-8'))
+        frozen = {s['slug']: s for s in data['skills']}
+        rows = PHASE1_SKILLS + PHASE2_SKILLS + PHASE3_SKILLS
+        self.assertEqual(set(frozen), {r[0] for r in rows})
+        for slug, dom, nfr, nen, ref, at, dfr, den, kfr, ken, _ in rows:
+            s = frozen[slug]
+            self.assertEqual((s['domain'], s['name_fr'], s['name_en'], s['answer_type'], s['description_fr'], s['description_en']),
+                             (dom, nfr, nen, at, dfr, den), slug)
+            m = FRENCH_SKILL_MAP[slug]
+            self.assertEqual((s['prereq'], s['next'], s['mastery_next'], s['downgrade']),
+                             (m['prereq'], m['next'], m['mastery_next'], m['downgrade']), slug)
+
+    def test_every_french_error_code_has_a_label_and_a_tip(self):
+        import random
+        from quiz.french import FRENCH_GENERATORS
+        from quiz.progress import TIPS
+        from quiz.views import ERROR_TYPE_LABELS
+        from quiz.lecture_views import ERROR_BY_KIND
+        codes = set(ERROR_BY_KIND.values())
+        for slug, gen in FRENCH_GENERATORS.items():
+            for lv in ('easy', 'medium', 'hard'):
+                for seed in range(15):
+                    random.seed(seed)
+                    q = gen(lv)
+                    codes |= {c.get('error_type') for c in q.get('choices') or []} | {q.get('error_type')}
+        for code in codes - {None, ''}:
+            self.assertIn(code, ERROR_TYPE_LABELS, code)
+            self.assertIn(code, TIPS, code)

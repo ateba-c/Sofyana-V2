@@ -12,7 +12,7 @@
        aria-label="{% if lang == 'fr' %}Retour{% else %}Back{% endif %}">←</a>
     <div class="min-w-0 flex-1">
       <p class="text-[11px] font-extrabold uppercase tracking-[0.18em] text-brand">
-        📖 {% if lang == 'fr' %}Mission de lecture · {{ passage.grade }}e année · {{ passage.genre }}{% else %}Reading Mission · Grade {{ passage.grade }} · {{ passage.genre }}{% endif %}
+        📖 {% if lang == 'fr' %}Mission de lecture · {{ passage.grade }}e année{% else %}Reading Mission · Grade {{ passage.grade }}{% endif %}
       </p>
       <h1 class="truncate font-display text-xl font-extrabold text-ink">{{ passage.title }}</h1>
     </div>

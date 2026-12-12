@@ -112,19 +112,22 @@ class DictationAndSearchTests(TestCase):
         self.assertEqual(r_next.status_code, 200)
         html = r_next.content.decode()
         self.assertIn('Écouter / Réécouter la dictée', html)
-        self.assertIn('mode adapté', html)
+        self.assertIn('Plus lentement', html)
+        # the words to write never appear as visible text (only as the speech source)
+        q0 = self.client.session[f'pq_{slug}']
+        self.assertNotIn(f'>{q0["correct_answers"][0]}<', html)
         self.assertIn('name="accommodation"', html)
 
         q = self.client.session[f'pq_{slug}']
         ans = q['correct_answers'][0]
 
         r_chk = self.client.post(f'/practice/{slug}/check/', {
-            'level': 'medium', 'lang': 'fr', 'answer': ans, 'accommodation': 'transcript',
+            'level': 'medium', 'lang': 'fr', 'answer': ans, 'accommodation': 'slow',
         })
         self.assertEqual(r_chk.status_code, 200)
         pi = ProblemInteraction.objects.filter(user=self.user, topic=slug).latest('pk')
         self.assertTrue(pi.is_correct)
-        self.assertEqual(pi.review.get('accommodation'), 'transcript')
+        self.assertEqual(pi.review.get('accommodation'), 'slow')
 
     def test_subject_scoped_ai_search_hides_uncertified_french_and_finds_certified(self):
         # Uncertified French skill must not show up in French search

@@ -1,118 +1,1407 @@
 {
   "meta": {
     "source": "Curated original Sofyana Québec French syntax bank (Grades 3-6, PFEQ)",
-    "version": "1.0"
+    "version": "2.0",
+    "notes": "level: easy|medium|hard (untagged = all levels). ordonner.orders lists EVERY grammatical order (orders[0] = main); chunks carry no sentence capital or final period. constituants store groups as text; token indices are computed by syntaxe._span."
   },
   "reconnaitre_phrase": [
-    {"text": "Les enfants patinent sur le lac gelé.", "is_sentence": true, "why_fr": "Elle a un sens complet, un verbe conjugué, une majuscule et un point.", "why_en": "Complete meaning, conjugated verb, capital letter, and period."},
-    {"text": "Dans le grand jardin vert.", "is_sentence": false, "why_fr": "Il manque un verbe conjugué : ce n’est pas une phrase complète.", "why_en": "Missing a conjugated verb — not a complete sentence."},
-    {"text": "Léa lit un roman passionnant avant le souper.", "is_sentence": true, "why_fr": "C’est une phrase complète avec un sujet (« Léa ») et un prédicat (« lit… »).", "why_en": "Complete sentence with subject and predicate."},
-    {"text": "Les petits oiseaux bleus dans le ciel.", "is_sentence": false, "why_fr": "Il n’y a aucun verbe conjugué.", "why_en": "There is no conjugated verb."},
-    {"text": "Quand pars-tu en vacances cet été?", "is_sentence": true, "why_fr": "C’est une phrase interrogative complète.", "why_en": "Complete interrogative sentence."},
-    {"text": "Parce que la neige tombe vite.", "is_sentence": false, "why_fr": "Cette subordonnée seule ne forme pas une phrase complète.", "why_en": "A subordinate clause alone is not a complete sentence."},
-    {"text": "Mon frère a construit un château de sable.", "is_sentence": true, "why_fr": "Sujet + verbe conjugué + majuscule + point : phrase complète.", "why_en": "Complete sentence with subject, verb, capital, and period."},
-    {"text": "Manger des pommes au verger.", "is_sentence": false, "why_fr": "« Manger » est à l’infinitif : il manque un sujet et un verbe conjugué.", "why_en": "'Manger' is an infinitive; missing subject and conjugated verb."}
+    {
+      "level": "easy",
+      "text": "Les enfants patinent sur le lac gelé.",
+      "is_sentence": true,
+      "why_fr": "C’est une phrase complète : elle a un sens complet, un sujet (« Les enfants ») et un verbe conjugué (« patinent »).",
+      "why_en": "It is a complete sentence: it makes complete sense and has a subject ('Les enfants') and a conjugated verb ('patinent')."
+    },
+    {
+      "level": "easy",
+      "text": "Dans le grand jardin vert.",
+      "is_sentence": false,
+      "why_fr": "Ce n’est pas une phrase : il n’y a pas de verbe conjugué, on ne sait pas ce qui se passe dans le jardin.",
+      "why_en": "Not a sentence: there is no conjugated verb, so we don't know what happens in the garden."
+    },
+    {
+      "level": "easy",
+      "text": "Les petits oiseaux bleus dans le ciel.",
+      "is_sentence": false,
+      "why_fr": "Ce n’est pas une phrase : il n’y a aucun verbe conjugué. Que font les oiseaux?",
+      "why_en": "Not a sentence: there is no conjugated verb. What are the birds doing?"
+    },
+    {
+      "level": "easy",
+      "text": "Mon frère construit un château de sable.",
+      "is_sentence": true,
+      "why_fr": "C’est une phrase complète : un sujet (« Mon frère ») et un verbe conjugué (« construit »).",
+      "why_en": "It is a complete sentence: a subject ('Mon frère') and a conjugated verb ('construit')."
+    },
+    {
+      "level": "easy",
+      "text": "Une belle journée d’hiver.",
+      "is_sentence": false,
+      "why_fr": "Ce n’est pas une phrase : c’est seulement un groupe du nom, sans verbe conjugué.",
+      "why_en": "Not a sentence: it is only a noun phrase, with no conjugated verb."
+    },
+    {
+      "level": "easy",
+      "text": "Le chat dort sur mon lit.",
+      "is_sentence": true,
+      "why_fr": "C’est une phrase complète : un sujet (« Le chat ») et un verbe conjugué (« dort »).",
+      "why_en": "It is a complete sentence: a subject ('Le chat') and a conjugated verb ('dort')."
+    },
+    {
+      "level": "medium",
+      "text": "Léa lit un roman passionnant avant le souper.",
+      "is_sentence": true,
+      "why_fr": "C’est une phrase complète : un sujet (« Léa ») et un prédicat (« lit un roman passionnant »).",
+      "why_en": "It is a complete sentence: a subject ('Léa') and a predicate ('lit un roman passionnant')."
+    },
+    {
+      "level": "medium",
+      "text": "Manger des pommes au verger.",
+      "is_sentence": false,
+      "why_fr": "Ce n’est pas une phrase : « manger » est à l’infinitif, il n’est pas conjugué. Il manque aussi le sujet : qui mange?",
+      "why_en": "Not a sentence: 'manger' is an infinitive, not a conjugated verb, and there is no subject (who is eating?)."
+    },
+    {
+      "level": "medium",
+      "text": "Courir vite dans la cour d’école.",
+      "is_sentence": false,
+      "why_fr": "Ce n’est pas une phrase : « courir » est à l’infinitif et il n’y a pas de sujet. Qui court?",
+      "why_en": "Not a sentence: 'courir' is an infinitive and there is no subject. Who is running?"
+    },
+    {
+      "level": "medium",
+      "text": "Quand pars-tu en vacances cet été?",
+      "is_sentence": true,
+      "why_fr": "C’est une phrase complète (une question) : un sujet (« tu ») et un verbe conjugué (« pars »).",
+      "why_en": "It is a complete sentence (a question): a subject ('tu') and a conjugated verb ('pars')."
+    },
+    {
+      "level": "medium",
+      "text": "Le gros chien de mon voisin.",
+      "is_sentence": false,
+      "why_fr": "Ce n’est pas une phrase : c’est seulement un groupe du nom. Il n’y a pas de verbe conjugué.",
+      "why_en": "Not a sentence: it is only a noun phrase, with no conjugated verb."
+    },
+    {
+      "level": "medium",
+      "text": "Nous avons visité une ferme.",
+      "is_sentence": true,
+      "why_fr": "C’est une phrase complète : un sujet (« Nous ») et un verbe conjugué (« avons visité »).",
+      "why_en": "It is a complete sentence: a subject ('Nous') and a conjugated verb ('avons visité')."
+    },
+    {
+      "level": "hard",
+      "text": "Parce que la neige tombe vite.",
+      "is_sentence": false,
+      "why_fr": "Ce n’est pas une phrase complète : le sens n’est pas complet. On donne seulement une raison et on attend la suite.",
+      "why_en": "Not a complete sentence: the meaning is incomplete. It only gives a reason and we wait for the rest."
+    },
+    {
+      "level": "hard",
+      "text": "Quand la cloche sonne.",
+      "is_sentence": false,
+      "why_fr": "Ce n’est pas une phrase complète : le sens n’est pas complet. Que se passe-t-il quand la cloche sonne?",
+      "why_en": "Not a complete sentence: the meaning is incomplete. What happens when the bell rings?"
+    },
+    {
+      "level": "hard",
+      "text": "Le garçon qui porte une tuque rouge.",
+      "is_sentence": false,
+      "variant": "qc",
+      "why_fr": "Ce n’est pas une phrase complète : « qui porte une tuque rouge » précise seulement le garçon. On ne dit pas ce que fait le garçon.",
+      "why_en": "Not a complete sentence: 'qui porte une tuque rouge' only describes the boy. We never learn what the boy does."
+    },
+    {
+      "level": "hard",
+      "text": "Le garçon qui porte une tuque rouge joue au hockey.",
+      "is_sentence": true,
+      "variant": "qc",
+      "why_fr": "C’est une phrase complète : le sujet est « Le garçon qui porte une tuque rouge » et le prédicat est « joue au hockey ».",
+      "why_en": "It is a complete sentence: the subject is 'Le garçon qui porte une tuque rouge' and the predicate is 'joue au hockey'."
+    },
+    {
+      "level": "hard",
+      "text": "Après l’école, Samir fait ses devoirs.",
+      "is_sentence": true,
+      "why_fr": "C’est une phrase complète : un complément de phrase (« Après l’école »), un sujet (« Samir ») et un prédicat (« fait ses devoirs »).",
+      "why_en": "It is a complete sentence: a sentence complement ('Après l’école'), a subject ('Samir') and a predicate ('fait ses devoirs')."
+    },
+    {
+      "level": "hard",
+      "text": "Et ensuite dans la forêt.",
+      "is_sentence": false,
+      "why_fr": "Ce n’est pas une phrase : il n’y a ni sujet ni verbe conjugué, et le sens n’est pas complet.",
+      "why_en": "Not a sentence: there is no subject and no conjugated verb, and the meaning is incomplete."
+    }
   ],
   "ordonner": [
-    {"chunks": ["Les enfants", "jouent", "dans la cour."], "accepted": [["Les enfants", "jouent", "dans la cour."]],
-     "hint_fr": "Commence par le sujet (« Les enfants »), puis le verbe.", "hint_en": "Start with the subject ('Les enfants'), then the verb."},
-    {"chunks": ["Léa", "porte", "une tuque rouge."], "accepted": [["Léa", "porte", "une tuque rouge."]], "variant": "qc",
-     "hint_fr": "Sujet (« Léa ») → verbe (« porte ») → complément.", "hint_en": "Subject → verb → object."},
-    {"chunks": ["Ce matin,", "le vent", "souffle fort."], "accepted": [["Ce matin,", "le vent", "souffle fort."], ["le vent", "souffle fort.", "Ce matin,"]],
-     "hint_fr": "Repère le complément de phrase (« Ce matin, ») et le sujet (« le vent »).", "hint_en": "Notice the time phrase and the subject ('le vent')."},
-    {"chunks": ["En hiver,", "nous", "patinons", "au parc."], "accepted": [["En hiver,", "nous", "patinons", "au parc."]], "variant": "qc",
-     "hint_fr": "Place le complément de temps en premier, puis sujet + verbe + lieu.", "hint_en": "Start with 'En hiver,', then subject + verb + place."},
-    {"chunks": ["Mon grand frère", "prépare", "un gâteau", "au chocolat."], "accepted": [["Mon grand frère", "prépare", "un gâteau", "au chocolat."]],
-     "hint_fr": "Commence par le groupe du nom sujet (« Mon grand frère »).", "hint_en": "Start with the subject noun phrase ('Mon grand frère')."},
-    {"chunks": ["Demain,", "la classe", "visitera", "le musée."], "accepted": [["Demain,", "la classe", "visitera", "le musée."]],
-     "hint_fr": "« Demain, » (avec majuscule et virgule) se place au début de cette phrase.", "hint_en": "'Demain,' (capitalized with comma) starts this sentence."}
+    {
+      "level": "easy",
+      "orders": [
+        [
+          "Léa",
+          "porte",
+          "une tuque rouge"
+        ]
+      ],
+      "variant": "qc",
+      "sentences": [
+        "Léa porte une tuque rouge."
+      ]
+    },
+    {
+      "level": "easy",
+      "orders": [
+        [
+          "mon chat",
+          "mange",
+          "des croquettes"
+        ]
+      ],
+      "sentences": [
+        "Mon chat mange des croquettes."
+      ]
+    },
+    {
+      "level": "easy",
+      "orders": [
+        [
+          "les élèves",
+          "écoutent",
+          "une histoire"
+        ]
+      ],
+      "sentences": [
+        "Les élèves écoutent une histoire."
+      ]
+    },
+    {
+      "level": "easy",
+      "orders": [
+        [
+          "Samir",
+          "lance",
+          "le ballon"
+        ]
+      ],
+      "sentences": [
+        "Samir lance le ballon."
+      ]
+    },
+    {
+      "level": "easy",
+      "orders": [
+        [
+          "ma grand-mère",
+          "tricote",
+          "un foulard"
+        ]
+      ],
+      "sentences": [
+        "Ma grand-mère tricote un foulard."
+      ]
+    },
+    {
+      "level": "medium",
+      "orders": [
+        [
+          "mon grand frère",
+          "prépare",
+          "un gâteau",
+          "au chocolat"
+        ]
+      ],
+      "sentences": [
+        "Mon grand frère prépare un gâteau au chocolat."
+      ]
+    },
+    {
+      "level": "medium",
+      "orders": [
+        [
+          "ce matin",
+          "le vent",
+          "souffle très fort"
+        ],
+        [
+          "le vent",
+          "souffle très fort",
+          "ce matin"
+        ]
+      ],
+      "sentences": [
+        "Ce matin, le vent souffle très fort.",
+        "Le vent souffle très fort ce matin."
+      ]
+    },
+    {
+      "level": "medium",
+      "orders": [
+        [
+          "en hiver",
+          "nous",
+          "construisons",
+          "un fort de neige"
+        ],
+        [
+          "nous",
+          "construisons",
+          "un fort de neige",
+          "en hiver"
+        ]
+      ],
+      "variant": "qc",
+      "sentences": [
+        "En hiver, nous construisons un fort de neige.",
+        "Nous construisons un fort de neige en hiver."
+      ]
+    },
+    {
+      "level": "medium",
+      "orders": [
+        [
+          "demain",
+          "la classe",
+          "visitera",
+          "le musée"
+        ],
+        [
+          "la classe",
+          "visitera",
+          "le musée",
+          "demain"
+        ]
+      ],
+      "sentences": [
+        "Demain, la classe visitera le musée.",
+        "La classe visitera le musée demain."
+      ]
+    },
+    {
+      "level": "medium",
+      "orders": [
+        [
+          "après le souper",
+          "Léa",
+          "lit",
+          "une bande dessinée"
+        ],
+        [
+          "Léa",
+          "lit",
+          "une bande dessinée",
+          "après le souper"
+        ]
+      ],
+      "variant": "qc",
+      "sentences": [
+        "Après le souper, Léa lit une bande dessinée.",
+        "Léa lit une bande dessinée après le souper."
+      ]
+    },
+    {
+      "level": "hard",
+      "orders": [
+        [
+          "pendant la récréation",
+          "les élèves de ma classe",
+          "jouent",
+          "au ballon-chasseur"
+        ],
+        [
+          "les élèves de ma classe",
+          "jouent",
+          "au ballon-chasseur",
+          "pendant la récréation"
+        ]
+      ],
+      "variant": "qc",
+      "sentences": [
+        "Pendant la récréation, les élèves de ma classe jouent au ballon-chasseur.",
+        "Les élèves de ma classe jouent au ballon-chasseur pendant la récréation."
+      ]
+    },
+    {
+      "level": "hard",
+      "orders": [
+        [
+          "chaque printemps",
+          "mon oncle",
+          "récolte",
+          "l’eau d’érable"
+        ],
+        [
+          "mon oncle",
+          "récolte",
+          "l’eau d’érable",
+          "chaque printemps"
+        ]
+      ],
+      "variant": "qc",
+      "sentences": [
+        "Chaque printemps, mon oncle récolte l’eau d’érable.",
+        "Mon oncle récolte l’eau d’érable chaque printemps."
+      ]
+    },
+    {
+      "level": "hard",
+      "orders": [
+        [
+          "au bord du lac",
+          "une famille de canards",
+          "cherche",
+          "de la nourriture"
+        ],
+        [
+          "une famille de canards",
+          "cherche",
+          "de la nourriture",
+          "au bord du lac"
+        ]
+      ],
+      "sentences": [
+        "Au bord du lac, une famille de canards cherche de la nourriture.",
+        "Une famille de canards cherche de la nourriture au bord du lac."
+      ]
+    },
+    {
+      "level": "hard",
+      "orders": [
+        [
+          "durant la tempête",
+          "les arbres du parc",
+          "ont perdu",
+          "plusieurs branches"
+        ],
+        [
+          "les arbres du parc",
+          "ont perdu",
+          "plusieurs branches",
+          "durant la tempête"
+        ]
+      ],
+      "sentences": [
+        "Durant la tempête, les arbres du parc ont perdu plusieurs branches.",
+        "Les arbres du parc ont perdu plusieurs branches durant la tempête."
+      ]
+    }
   ],
   "constituants": [
-    {"tokens": ["Les", "élèves", "préparent", "une", "affiche", "en", "classe."],
-     "gn": [0, 1], "sujet": [0, 1], "predicat": [2, 3, 4], "cp": [5, 6],
-     "sujet_txt": "Les élèves", "pred_txt": "préparent une affiche", "cp_txt": "en classe"},
-    {"tokens": ["Ce", "matin,", "le", "petit", "chat", "boit", "son", "lait."],
-     "gn": [2, 3, 4], "sujet": [2, 3, 4], "predicat": [5, 6, 7], "cp": [0, 1],
-     "sujet_txt": "le petit chat", "pred_txt": "boit son lait", "cp_txt": "Ce matin"},
-    {"tokens": ["En", "hiver,", "ma", "soeur", "patine", "très", "vite."], "variant": "qc",
-     "gn": [2, 3], "sujet": [2, 3], "predicat": [4, 5, 6], "cp": [0, 1],
-     "sujet_txt": "ma soeur", "pred_txt": "patine très vite", "cp_txt": "En hiver"},
-    {"tokens": ["Samir", "lit", "un", "roman", "dans", "sa", "chambre."],
-     "gn": [2, 3], "sujet": [0], "predicat": [1, 2, 3], "cp": [4, 5, 6],
-     "sujet_txt": "Samir", "pred_txt": "lit un roman", "cp_txt": "dans sa chambre"},
-    {"tokens": ["Les", "oiseaux", "chantent", "tôt", "au", "printemps."],
-     "gn": [0, 1], "sujet": [0, 1], "predicat": [2, 3], "cp": [4, 5],
-     "sujet_txt": "Les oiseaux", "pred_txt": "chantent tôt", "cp_txt": "au printemps"},
-    {"tokens": ["Après", "l’école,", "les", "amis", "jouent", "au", "soccer."], "variant": "qc",
-     "gn": [2, 3], "sujet": [2, 3], "predicat": [4, 5, 6], "cp": [0, 1],
-     "sujet_txt": "les amis", "pred_txt": "jouent au soccer", "cp_txt": "Après l’école"}
+    {
+      "level": "easy",
+      "sentence": "Les élèves préparent une affiche en classe.",
+      "sujet": "Les élèves",
+      "predicat": "préparent une affiche",
+      "cp": "en classe",
+      "gns": [
+        {
+          "text": "Les élèves",
+          "noyau": "élèves",
+          "level": "easy"
+        },
+        {
+          "text": "une affiche",
+          "noyau": "affiche",
+          "level": "easy"
+        }
+      ]
+    },
+    {
+      "level": "easy",
+      "sentence": "Samir lit un roman dans sa chambre.",
+      "sujet": "Samir",
+      "predicat": "lit un roman",
+      "cp": "dans sa chambre",
+      "gns": [
+        {
+          "text": "un roman",
+          "noyau": "roman",
+          "level": "easy"
+        },
+        {
+          "text": "sa chambre",
+          "noyau": "chambre",
+          "level": "hard"
+        }
+      ]
+    },
+    {
+      "level": "easy",
+      "sentence": "Mon chien dort sous la table.",
+      "sujet": "Mon chien",
+      "predicat": "dort",
+      "cp": "sous la table",
+      "gns": [
+        {
+          "text": "Mon chien",
+          "noyau": "chien",
+          "level": "easy"
+        }
+      ]
+    },
+    {
+      "level": "easy",
+      "sentence": "Les oiseaux chantent dans les arbres.",
+      "sujet": "Les oiseaux",
+      "predicat": "chantent",
+      "cp": "dans les arbres",
+      "gns": [
+        {
+          "text": "Les oiseaux",
+          "noyau": "oiseaux",
+          "level": "easy"
+        },
+        {
+          "text": "les arbres",
+          "noyau": "arbres",
+          "level": "hard"
+        }
+      ]
+    },
+    {
+      "level": "medium",
+      "sentence": "Ce matin, le petit chat boit son lait.",
+      "sujet": "le petit chat",
+      "predicat": "boit son lait",
+      "cp": "Ce matin",
+      "gns": [
+        {
+          "text": "le petit chat",
+          "noyau": "chat",
+          "level": "medium"
+        },
+        {
+          "text": "son lait",
+          "noyau": "lait",
+          "level": "easy"
+        }
+      ]
+    },
+    {
+      "level": "medium",
+      "sentence": "En hiver, ma sœur patine très vite.",
+      "sujet": "ma sœur",
+      "predicat": "patine très vite",
+      "cp": "En hiver",
+      "gns": [
+        {
+          "text": "ma sœur",
+          "noyau": "sœur",
+          "level": "easy"
+        }
+      ]
+    },
+    {
+      "level": "medium",
+      "sentence": "Après l’école, les amis jouent au soccer.",
+      "variant": "qc",
+      "sujet": "les amis",
+      "predicat": "jouent au soccer",
+      "cp": "Après l’école",
+      "gns": [
+        {
+          "text": "les amis",
+          "noyau": "amis",
+          "level": "easy"
+        }
+      ]
+    },
+    {
+      "level": "medium",
+      "sentence": "Chaque samedi, mon père prépare des crêpes.",
+      "sujet": "mon père",
+      "predicat": "prépare des crêpes",
+      "cp": "Chaque samedi",
+      "gns": [
+        {
+          "text": "mon père",
+          "noyau": "père",
+          "level": "easy"
+        },
+        {
+          "text": "des crêpes",
+          "noyau": "crêpes",
+          "level": "easy"
+        }
+      ]
+    },
+    {
+      "level": "medium",
+      "sentence": "Le grand-père de Léa cultive des tomates dans son jardin.",
+      "sujet": "Le grand-père de Léa",
+      "predicat": "cultive des tomates",
+      "cp": "dans son jardin",
+      "gns": [
+        {
+          "text": "Le grand-père de Léa",
+          "noyau": "grand-père",
+          "level": "hard"
+        },
+        {
+          "text": "des tomates",
+          "noyau": "tomates",
+          "level": "easy"
+        }
+      ]
+    },
+    {
+      "level": "medium",
+      "sentence": "Les oies blanches traversent le ciel chaque automne.",
+      "sujet": "Les oies blanches",
+      "predicat": "traversent le ciel",
+      "cp": "chaque automne",
+      "gns": [
+        {
+          "text": "Les oies blanches",
+          "noyau": "oies",
+          "level": "medium"
+        }
+      ]
+    },
+    {
+      "level": "hard",
+      "sentence": "Les joueurs de l’équipe gagnante célèbrent leur victoire dans le vestiaire.",
+      "sujet": "Les joueurs de l’équipe gagnante",
+      "predicat": "célèbrent leur victoire",
+      "cp": "dans le vestiaire",
+      "gns": [
+        {
+          "text": "Les joueurs de l’équipe gagnante",
+          "noyau": "joueurs",
+          "level": "hard"
+        },
+        {
+          "text": "leur victoire",
+          "noyau": "victoire",
+          "level": "easy"
+        }
+      ]
+    },
+    {
+      "level": "hard",
+      "sentence": "Pendant la nuit, une grosse tempête de neige a recouvert la ville.",
+      "sujet": "une grosse tempête de neige",
+      "predicat": "a recouvert la ville",
+      "cp": "Pendant la nuit",
+      "gns": [
+        {
+          "text": "une grosse tempête de neige",
+          "noyau": "tempête",
+          "level": "hard"
+        }
+      ]
+    },
+    {
+      "level": "hard",
+      "sentence": "Au printemps, les érables de notre terrain donnent beaucoup de sève.",
+      "variant": "qc",
+      "sujet": "les érables de notre terrain",
+      "predicat": "donnent beaucoup de sève",
+      "cp": "Au printemps",
+      "gns": [
+        {
+          "text": "les érables de notre terrain",
+          "noyau": "érables",
+          "level": "hard"
+        }
+      ]
+    },
+    {
+      "level": "hard",
+      "sentence": "Mon amie Rosalie joue du violon tous les mercredis.",
+      "sujet": "Mon amie Rosalie",
+      "predicat": "joue du violon",
+      "cp": "tous les mercredis",
+      "gns": []
+    },
+    {
+      "level": "hard",
+      "sentence": "Depuis lundi, la petite fille de nos voisins apprend à nager.",
+      "sujet": "la petite fille de nos voisins",
+      "predicat": "apprend à nager",
+      "cp": "Depuis lundi",
+      "gns": [
+        {
+          "text": "la petite fille de nos voisins",
+          "noyau": "fille",
+          "level": "hard"
+        }
+      ]
+    }
   ],
   "negative": [
-    {"aff": "Léa aime le brocoli.", "neg": "Léa n’aime pas le brocoli.", "wrong": ["Léa ne aime pas le brocoli.", "Léa aime pas le brocoli.", "Léa pas n’aime le brocoli."]},
-    {"aff": "Les enfants jouent dehors.", "neg": "Les enfants ne jouent pas dehors.", "wrong": ["Les enfants jouent pas dehors.", "Les enfants n’jouent pas dehors.", "Les enfants ne pas jouent dehors."]},
-    {"aff": "Nous finissons le devoir.", "neg": "Nous ne finissons pas le devoir.", "wrong": ["Nous finissons pas le devoir.", "Nous ne finissons jamais pas le devoir.", "Ne nous finissons pas le devoir."]},
-    {"aff": "Tu portes tes mitaines.", "neg": "Tu ne portes pas tes mitaines.", "wrong": ["Tu portes pas tes mitaines.", "Tu n’portes pas tes mitaines.", "Tu ne pas portes tes mitaines."], "variant": "qc"},
-    {"aff": "Il a oublié son livre.", "neg": "Il n’a pas oublié son livre.", "wrong": ["Il ne a pas oublié son livre.", "Il a pas oublié son livre.", "Il n’a oublié pas son livre."]},
-    {"aff": "Elles vont à la patinoire.", "neg": "Elles ne vont pas à la patinoire.", "wrong": ["Elles vont pas à la patinoire.", "Elles n’vont pas à la patinoire.", "Elles ne pas vont à la patinoire."], "variant": "qc"}
+    {
+      "level": "easy",
+      "aff": "Les enfants jouent dehors.",
+      "neg": "Les enfants ne jouent pas dehors.",
+      "wrong": [
+        "Les enfants jouent pas dehors.",
+        "Les enfants ne pas jouent dehors.",
+        "Les enfants ne jouent dehors pas."
+      ]
+    },
+    {
+      "level": "easy",
+      "aff": "Tu portes tes mitaines.",
+      "neg": "Tu ne portes pas tes mitaines.",
+      "variant": "qc",
+      "wrong": [
+        "Tu portes pas tes mitaines.",
+        "Tu ne pas portes tes mitaines.",
+        "Tu n’portes pas tes mitaines."
+      ]
+    },
+    {
+      "level": "easy",
+      "aff": "Nous finissons nos devoirs.",
+      "neg": "Nous ne finissons pas nos devoirs.",
+      "wrong": [
+        "Nous finissons pas nos devoirs.",
+        "Ne nous finissons pas nos devoirs.",
+        "Nous ne pas finissons nos devoirs."
+      ]
+    },
+    {
+      "level": "easy",
+      "aff": "Elles vont à la patinoire.",
+      "neg": "Elles ne vont pas à la patinoire.",
+      "wrong": [
+        "Elles vont pas à la patinoire.",
+        "Elles n’vont pas à la patinoire.",
+        "Elles ne pas vont à la patinoire."
+      ]
+    },
+    {
+      "level": "medium",
+      "aff": "Léa aime le brocoli.",
+      "neg": "Léa n’aime pas le brocoli.",
+      "wrong": [
+        "Léa ne aime pas le brocoli.",
+        "Léa aime pas le brocoli.",
+        "Léa n’aime le brocoli pas."
+      ]
+    },
+    {
+      "level": "medium",
+      "aff": "J’écoute la radio.",
+      "neg": "Je n’écoute pas la radio.",
+      "wrong": [
+        "Je ne écoute pas la radio.",
+        "J’écoute pas la radio.",
+        "Je n’écoute la radio pas."
+      ]
+    },
+    {
+      "level": "medium",
+      "aff": "Il habite à Laval.",
+      "neg": "Il n’habite pas à Laval.",
+      "variant": "qc",
+      "wrong": [
+        "Il ne habite pas à Laval.",
+        "Il habite pas à Laval.",
+        "Il n’habite à Laval pas."
+      ]
+    },
+    {
+      "level": "medium",
+      "aff": "Nous avons froid.",
+      "neg": "Nous n’avons pas froid.",
+      "wrong": [
+        "Nous ne avons pas froid.",
+        "Nous avons pas froid.",
+        "Nous n’avons froid pas."
+      ]
+    },
+    {
+      "level": [
+        "medium",
+        "hard"
+      ],
+      "aff": "Il a oublié son livre.",
+      "neg": "Il n’a pas oublié son livre.",
+      "wrong": [
+        "Il ne a pas oublié son livre.",
+        "Il a pas oublié son livre.",
+        "Il n’a oublié pas son livre."
+      ]
+    },
+    {
+      "level": "hard",
+      "aff": "Nous sommes allés au cinéma.",
+      "neg": "Nous ne sommes pas allés au cinéma.",
+      "wrong": [
+        "Nous ne sommes allés pas au cinéma.",
+        "Nous sommes pas allés au cinéma.",
+        "Nous ne pas sommes allés au cinéma."
+      ]
+    },
+    {
+      "level": "hard",
+      "aff": "J’ai mangé ma collation.",
+      "neg": "Je n’ai pas mangé ma collation.",
+      "variant": "qc",
+      "wrong": [
+        "Je n’ai mangé pas ma collation.",
+        "J’ai pas mangé ma collation.",
+        "Je ne ai pas mangé ma collation."
+      ]
+    },
+    {
+      "level": "hard",
+      "aff": "Elle a terminé son casse-tête.",
+      "neg": "Elle n’a pas terminé son casse-tête.",
+      "wrong": [
+        "Elle ne a pas terminé son casse-tête.",
+        "Elle a pas terminé son casse-tête.",
+        "Elle n’a terminé pas son casse-tête."
+      ]
+    },
+    {
+      "level": "hard",
+      "aff": "Tu aimes les épinards.",
+      "neg": "Tu n’aimes pas les épinards.",
+      "wrong": [
+        "Tu ne aimes pas les épinards.",
+        "Tu aimes pas les épinards.",
+        "Tu n’aimes les épinards pas."
+      ]
+    }
   ],
   "types_decl_interro": [
-    {"decl": "Tu aimes lire des bandes dessinées.", "interro": "Est-ce que tu aimes lire des bandes dessinées?", "wrong": ["Tu aimes lire des bandes dessinées.", "Lis des bandes dessinées!", "Comme tu aimes lire des bandes dessinées!"]},
-    {"decl": "Nous irons à la cabane à sucre.", "interro": "Est-ce que nous irons à la cabane à sucre?", "wrong": ["Nous irons à la cabane à sucre.", "Allons à la cabane à sucre!", "Quelle belle cabane à sucre!"], "variant": "qc"},
-    {"decl": "Léa finit son dessin.", "interro": "Est-ce que Léa finit son dessin?", "wrong": ["Léa finit son dessin!", "Finis ton dessin.", "Léa ne finit pas son dessin."]},
-    {"decl": "Les élèves écoutent l’histoire.", "interro": "Est-ce que les élèves écoutent l’histoire?", "wrong": ["Écoutez l’histoire!", "Les élèves écoutent l’histoire.", "Quelle histoire passionnante!"]}
+    {
+      "level": [
+        "easy",
+        "medium"
+      ],
+      "decl": "Tu aimes lire des bandes dessinées.",
+      "interro": "Est-ce que tu aimes lire des bandes dessinées?",
+      "inv": "Aimes-tu lire des bandes dessinées?",
+      "wrong_types": [
+        "Tu aimes lire des bandes dessinées.",
+        "Lis des bandes dessinées!",
+        "Comme tu aimes lire des bandes dessinées!"
+      ],
+      "wrong_near": [
+        [
+          "Est-ce que tu aimes lire des bandes dessinées.",
+          "punc_missing"
+        ],
+        "Est-ce que aimes-tu lire des bandes dessinées?",
+        "Est-ce tu aimes lire des bandes dessinées?"
+      ]
+    },
+    {
+      "level": [
+        "easy",
+        "medium"
+      ],
+      "decl": "Nous irons à la cabane à sucre.",
+      "variant": "qc",
+      "interro": "Est-ce que nous irons à la cabane à sucre?",
+      "inv": "Irons-nous à la cabane à sucre?",
+      "wrong_types": [
+        "Nous irons à la cabane à sucre.",
+        "Allons à la cabane à sucre!",
+        "Quelle belle cabane à sucre!"
+      ],
+      "wrong_near": [
+        [
+          "Est-ce que nous irons à la cabane à sucre.",
+          "punc_missing"
+        ],
+        "Est-ce que irons-nous à la cabane à sucre?",
+        "Est-ce nous irons à la cabane à sucre?"
+      ]
+    },
+    {
+      "level": [
+        "easy",
+        "medium"
+      ],
+      "decl": "Léa finit son dessin.",
+      "interro": "Est-ce que Léa finit son dessin?",
+      "inv": "Léa finit-elle son dessin?",
+      "wrong_types": [
+        "Léa, finis ton dessin!",
+        "Comme le dessin de Léa est beau!",
+        "Léa ne finit pas son dessin."
+      ],
+      "wrong_near": [
+        [
+          "Est-ce que Léa finit son dessin.",
+          "punc_missing"
+        ],
+        "Est-ce que finit Léa son dessin?",
+        "Est-ce Léa finit son dessin?"
+      ]
+    },
+    {
+      "level": [
+        "easy",
+        "medium"
+      ],
+      "decl": "Les élèves écoutent l’histoire.",
+      "interro": "Est-ce que les élèves écoutent l’histoire?",
+      "inv": "Les élèves écoutent-ils l’histoire?",
+      "wrong_types": [
+        "Écoutez l’histoire!",
+        "Les élèves n’écoutent pas l’histoire.",
+        "Quelle histoire passionnante!"
+      ],
+      "wrong_near": [
+        [
+          "Est-ce que les élèves écoutent l’histoire.",
+          "punc_missing"
+        ],
+        "Est-ce que écoutent les élèves l’histoire?",
+        "Est-ce les élèves écoutent l’histoire?"
+      ]
+    },
+    {
+      "level": [
+        "easy",
+        "hard"
+      ],
+      "decl": "Vous jouez au hockey ce soir.",
+      "interro": "Est-ce que vous jouez au hockey ce soir?",
+      "inv": "Jouez-vous au hockey ce soir?",
+      "wrong_types": [
+        "Jouez au hockey ce soir!",
+        "Vous ne jouez pas au hockey ce soir.",
+        "Quel beau match de hockey!"
+      ],
+      "wrong_near": [
+        [
+          "Est-ce que vous jouez au hockey ce soir.",
+          "punc_missing"
+        ],
+        "Est-ce que jouez-vous au hockey ce soir?",
+        "Est-ce vous jouez au hockey ce soir?"
+      ]
+    },
+    {
+      "level": [
+        "medium",
+        "hard"
+      ],
+      "decl": "Il neige à Québec.",
+      "variant": "qc",
+      "interro": "Est-ce qu’il neige à Québec?",
+      "inv": "Neige-t-il à Québec?",
+      "wrong_types": [
+        "Comme il neige à Québec!",
+        "Il ne neige pas à Québec.",
+        "Il neigera à Québec."
+      ],
+      "wrong_near": [
+        "Est-ce que il neige à Québec?",
+        [
+          "Est-ce qu’il neige à Québec.",
+          "punc_missing"
+        ],
+        "Est-ce qu’il neige-t-il à Québec?"
+      ]
+    },
+    {
+      "level": [
+        "medium",
+        "hard"
+      ],
+      "decl": "Elle a terminé son projet.",
+      "interro": "Est-ce qu’elle a terminé son projet?",
+      "inv": "A-t-elle terminé son projet?",
+      "wrong_types": [
+        "Elle n’a pas terminé son projet.",
+        "Termine ton projet!",
+        "Comme son projet est réussi!"
+      ],
+      "wrong_near": [
+        "Est-ce que elle a terminé son projet?",
+        [
+          "Est-ce qu’elle a terminé son projet.",
+          "punc_missing"
+        ],
+        "Est-ce qu’a-t-elle terminé son projet?"
+      ]
+    },
+    {
+      "level": "hard",
+      "decl": "Les oiseaux reviennent au printemps.",
+      "interro": "Est-ce que les oiseaux reviennent au printemps?",
+      "inv": "Les oiseaux reviennent-ils au printemps?",
+      "wrong_types": [
+        "Comme les oiseaux chantent au printemps!",
+        "Les oiseaux ne reviennent pas au printemps.",
+        "Reviens au printemps!"
+      ],
+      "wrong_near": [
+        [
+          "Est-ce que les oiseaux reviennent au printemps.",
+          "punc_missing"
+        ],
+        "Est-ce que reviennent les oiseaux au printemps?",
+        "Est-ce les oiseaux reviennent au printemps?"
+      ]
+    },
+    {
+      "level": "hard",
+      "decl": "Ils ont aimé le spectacle.",
+      "interro": "Est-ce qu’ils ont aimé le spectacle?",
+      "inv": "Ont-ils aimé le spectacle?",
+      "wrong_types": [
+        "Ils n’ont pas aimé le spectacle.",
+        "Quel beau spectacle!",
+        "Aimez ce spectacle!"
+      ],
+      "wrong_near": [
+        "Est-ce que ils ont aimé le spectacle?",
+        [
+          "Est-ce qu’ils ont aimé le spectacle.",
+          "punc_missing"
+        ],
+        "Est-ce qu’ont-ils aimé le spectacle?"
+      ]
+    }
   ],
   "enrichir_gn": [
-    {"base": "un chien", "enriched": "un grand chien brun", "wrong": ["un chien court", "le chien mange", "chien et chat"],
-     "rule_fr": "On enrichit un groupe du nom en ajoutant des adjectifs (« grand », « brun ») sans ajouter de verbe conjugué.", "rule_en": "Expand a noun phrase with adjectives without turning it into a verb clause."},
-    {"base": "une maison", "enriched": "une vieille maison en bois", "wrong": ["la maison est vieille", "elle habite une maison", "maison"],
-     "rule_fr": "L’adjectif « vieille » et le complément du nom « en bois » enrichissent le nom « maison ».", "rule_en": "'vieille' and 'en bois' expand the noun phrase."},
-    {"base": "des pommes", "enriched": "des pommes rouges très sucrées", "wrong": ["des pommes tombent", "nous mangeons des pommes", "pommes"],
-     "rule_fr": "« rouges » et « très sucrées » enrichissent le noyau « pommes ».", "rule_en": "'rouges' and 'très sucrées' expand the head noun 'pommes'."},
-    {"base": "un livre", "enriched": "un livre d’aventures captivant", "wrong": ["ce livre plaît", "il lit un livre", "le livre"],
-     "rule_fr": "Le complément du nom « d’aventures » et l’adjectif « captivant » enrichissent le GN.", "rule_en": "'d’aventures' and 'captivant' expand the noun phrase."}
+    {
+      "level": "easy",
+      "base": "un chien",
+      "enriched": "un grand chien brun",
+      "wrong": [
+        "le chien jappe",
+        "il promène un chien",
+        "chien"
+      ],
+      "rule_fr": "Les adjectifs « grand » et « brun » enrichissent le nom « chien ». Les autres choix forment une phrase ou enlèvent le déterminant.",
+      "rule_en": "The adjectives 'grand' and 'brun' expand the noun 'chien'. The other choices make a sentence or drop the determiner."
+    },
+    {
+      "level": "easy",
+      "base": "des pommes",
+      "enriched": "des pommes rouges et sucrées",
+      "wrong": [
+        "des pommes tombent",
+        "nous mangeons des pommes",
+        "pommes"
+      ],
+      "rule_fr": "Les adjectifs « rouges » et « sucrées » enrichissent le nom « pommes », sans verbe conjugué.",
+      "rule_en": "The adjectives 'rouges' and 'sucrées' expand the noun 'pommes', with no conjugated verb."
+    },
+    {
+      "level": "easy",
+      "base": "une maison",
+      "enriched": "une vieille maison en bois",
+      "wrong": [
+        "la maison est vieille",
+        "elle habite une maison",
+        "maison"
+      ],
+      "rule_fr": "L’adjectif « vieille » et le complément du nom « en bois » enrichissent le nom « maison ».",
+      "rule_en": "The adjective 'vieille' and the noun complement 'en bois' expand the noun 'maison'."
+    },
+    {
+      "level": "medium",
+      "base": "un livre",
+      "enriched": "un livre d’aventures captivant",
+      "wrong": [
+        "ce livre plaît",
+        "il lit un livre",
+        "le livre"
+      ],
+      "rule_fr": "Le complément du nom « d’aventures » et l’adjectif « captivant » enrichissent le nom « livre ».",
+      "rule_en": "The noun complement 'd’aventures' and the adjective 'captivant' expand the noun 'livre'."
+    },
+    {
+      "level": "medium",
+      "base": "une tuque",
+      "enriched": "une tuque de laine rouge",
+      "variant": "qc",
+      "wrong": [
+        "ma tuque est rouge",
+        "elle tricote une tuque",
+        "tuque"
+      ],
+      "rule_fr": "Le complément du nom « de laine » et l’adjectif « rouge » enrichissent le nom « tuque ».",
+      "rule_en": "The noun complement 'de laine' and the adjective 'rouge' expand the noun 'tuque'."
+    },
+    {
+      "level": "medium",
+      "base": "un gâteau",
+      "enriched": "un délicieux gâteau au chocolat",
+      "wrong": [
+        "le gâteau cuit",
+        "papa prépare un gâteau",
+        "gâteau"
+      ],
+      "rule_fr": "L’adjectif « délicieux » et le complément du nom « au chocolat » enrichissent le nom « gâteau ».",
+      "rule_en": "The adjective 'délicieux' and the noun complement 'au chocolat' expand the noun 'gâteau'."
+    },
+    {
+      "level": "hard",
+      "base": "un vélo",
+      "enriched": "un vélo bleu à dix vitesses",
+      "wrong": [
+        [
+          "un vélo bleue à dix vitesses",
+          "agr_gender"
+        ],
+        "un vélo bleu roule vite",
+        "mon vélo est bleu"
+      ],
+      "rule_fr": "« bleu » (masculin, comme « vélo ») et « à dix vitesses » enrichissent le nom. « bleue » est mal accordé, et les autres choix contiennent un verbe conjugué.",
+      "rule_en": "'bleu' (masculine, like 'vélo') and 'à dix vitesses' expand the noun. 'bleue' has the wrong agreement, and the other choices contain a conjugated verb."
+    },
+    {
+      "level": "hard",
+      "base": "une histoire",
+      "enriched": "une longue histoire de pirates",
+      "wrong": [
+        [
+          "une long histoire de pirates",
+          "agr_gender"
+        ],
+        "une histoire de pirates commence",
+        "cette histoire est longue"
+      ],
+      "rule_fr": "« longue » (féminin, comme « histoire ») et « de pirates » enrichissent le nom. « long » est mal accordé, et les autres choix contiennent un verbe conjugué.",
+      "rule_en": "'longue' (feminine, like 'histoire') and 'de pirates' expand the noun. 'long' has the wrong agreement, and the other choices contain a conjugated verb."
+    },
+    {
+      "level": "hard",
+      "base": "des souliers",
+      "enriched": "des souliers neufs en cuir",
+      "variant": "qc",
+      "wrong": [
+        [
+          "des souliers neuf en cuir",
+          "agr_number"
+        ],
+        "des souliers neufs brillent",
+        "mes souliers sont neufs"
+      ],
+      "rule_fr": "« neufs » (pluriel, comme « souliers ») et « en cuir » enrichissent le nom. « neuf » est mal accordé, et les autres choix contiennent un verbe conjugué.",
+      "rule_en": "'neufs' (plural, like 'souliers') and 'en cuir' expand the noun. 'neuf' has the wrong agreement, and the other choices contain a conjugated verb."
+    },
+    {
+      "level": "hard",
+      "base": "un sapin",
+      "enriched": "un immense sapin de Noël décoré",
+      "wrong": [
+        [
+          "un immense sapin de Noël décorée",
+          "agr_gender"
+        ],
+        "le sapin de Noël est décoré",
+        "un immense sapin brille"
+      ],
+      "rule_fr": "« immense », « de Noël » et « décoré » (masculin, comme « sapin ») enrichissent le nom. « décorée » est mal accordé, et les autres choix contiennent un verbe conjugué.",
+      "rule_en": "'immense', 'de Noël' and 'décoré' (masculine, like 'sapin') expand the noun. 'décorée' has the wrong agreement, and the other choices contain a conjugated verb."
+    }
   ],
   "manipulations": [
-    {"kind": "remplacement", "sentence": "Les joueurs de hockey célèbrent leur victoire.", "target": "Les joueurs de hockey",
-     "prompt_fr": "Quelle manipulation prouve que **« Les joueurs de hockey »** est le sujet dans : « Les joueurs de hockey célèbrent leur victoire. »?",
-     "correct": "Le remplacement par « Ils » : « Ils célèbrent leur victoire. »",
-     "wrong": ["L’effacement : « célèbrent leur victoire. »", "Le déplacement à la fin : « célèbrent leur victoire les joueurs de hockey. »", "L’ajout de « ne… pas » autour du nom"],
-     "expl_fr": "Pour vérifier un sujet, on utilise le **remplacement** par un pronom (il, elle, ils, elles) ou l’encadrement par « c’est… qui ».",
-     "expl_en": "Confirm a subject using pronoun replacement ('Ils') or 'c’est… qui'."},
-    {"kind": "effacement", "sentence": "Chaque samedi, Maya va à la bibliothèque.", "target": "Chaque samedi",
-     "prompt_fr": "Que prouve l’**effacement** de « Chaque samedi » dans : « Chaque samedi, Maya va à la bibliothèque. »?",
-     "correct": "« Chaque samedi » est un complément de phrase (on peut l’effacer).",
-     "wrong": ["« Chaque samedi » est le sujet de la phrase.", "« Chaque samedi » est le verbe conjugué.", "La phrase devient incorrecte sans « Chaque samedi »."],
-     "expl_fr": "On peut effacer et déplacer un **complément de phrase** : « Maya va à la bibliothèque. » reste correcte.",
-     "expl_en": "A sentence complement (complément de phrase) can be deleted and moved while keeping the sentence grammatical."},
-    {"kind": "deplacement", "sentence": "Nous jouons dehors après le dîner.", "target": "après le dîner", "variant": "qc",
-     "prompt_fr": "Où peut-on **déplacer** le complément de phrase « après le dîner » dans : « Nous jouons dehors après le dîner. »?",
-     "correct": "En tête de phrase : « Après le dîner, nous jouons dehors. »",
-     "wrong": ["Entre « Nous » et « jouons » sans virgules", "Après le point final", "On ne peut jamais déplacer un complément de phrase."],
-     "expl_fr": "Le complément de phrase « après le dîner » se déplace en début de phrase suivi d’une virgule.",
-     "expl_en": "The sentence complement moves to the front followed by a comma."},
-    {"kind": "effacement", "sentence": "Le petit chat noir dort sur le tapis.", "target": "petit",
-     "prompt_fr": "Si on **efface** le mot « petit » dans « Le petit chat noir dort sur le tapis. », la phrase reste correcte. Quelle classe de mot est « petit »?",
-     "correct": "Un adjectif (expansion effaçable du nom)",
-     "wrong": ["Le noyau du groupe du nom", "Le verbe conjugué", "Le déterminant obligatoire"],
-     "expl_fr": "L’adjectif est une expansion du nom qu’on peut généralement effacer sans briser la phrase.",
-     "expl_en": "An adjective is an optional modifier of a noun that can be deleted."}
+    {
+      "level": "easy",
+      "prompt_fr": "Quelle manipulation montre que « Les joueurs de hockey » est le sujet dans : « Les joueurs de hockey célèbrent leur victoire. »?",
+      "correct": "Le remplacement par « Ils » : « Ils célèbrent leur victoire. »",
+      "wrong": [
+        "L’effacement : « Célèbrent leur victoire. »",
+        "Le déplacement à la fin : « Célèbrent leur victoire les joueurs de hockey. »",
+        "L’encadrement par « ne … pas » : « Les joueurs de hockey ne célèbrent pas leur victoire. »"
+      ],
+      "expl_fr": "Pour repérer le sujet, on le **remplace** par un pronom (il, elle, ils, elles) ou on l’encadre par « C’est … qui ». L’encadrement par « ne … pas » sert plutôt à trouver le verbe conjugué.",
+      "expl_en": "To find the subject, replace it with a pronoun (il, elle, ils, elles) or frame it with 'C’est … qui'. Framing with 'ne … pas' is used to find the conjugated verb instead."
+    },
+    {
+      "level": "easy",
+      "prompt_fr": "Dans « Chaque samedi, Maya va à la bibliothèque. », que montre l’**effacement** de « Chaque samedi »?",
+      "correct": "La phrase reste correcte sans lui : « Maya va à la bibliothèque. »",
+      "wrong": [
+        "« Chaque samedi » est le sujet de la phrase.",
+        "La phrase devient incorrecte sans « Chaque samedi ».",
+        "« Chaque samedi » contient le verbe conjugué."
+      ],
+      "expl_fr": "« Maya va à la bibliothèque. » est encore correcte : « Chaque samedi » est effaçable. Comme on peut aussi le déplacer, c’est un **complément de phrase**.",
+      "expl_en": "'Maya va à la bibliothèque.' is still correct, so 'Chaque samedi' can be deleted. Since it can also be moved, it is a sentence complement (complément de phrase)."
+    },
+    {
+      "level": "easy",
+      "variant": "qc",
+      "prompt_fr": "Où peut-on **déplacer** le complément de phrase « après le dîner » dans : « Nous jouons dehors après le dîner. »?",
+      "correct": "Au début de la phrase : « Après le dîner, nous jouons dehors. »",
+      "wrong": [
+        "Entre « Nous » et « jouons », sans virgules : « Nous après le dîner jouons dehors. »",
+        "Nulle part : on ne peut pas déplacer un complément de phrase.",
+        "Il doit toujours rester à la fin de la phrase."
+      ],
+      "expl_fr": "Un complément de phrase est déplaçable. Placé au début, il est suivi d’une virgule : « Après le dîner, nous jouons dehors. »",
+      "expl_en": "A sentence complement can be moved. At the start of the sentence it is followed by a comma: 'Après le dîner, nous jouons dehors.'"
+    },
+    {
+      "level": "medium",
+      "prompt_fr": "Par quel pronom peut-on remplacer le sujet « Ma sœur et moi » dans : « Ma sœur et moi préparons le souper. »?",
+      "correct": "Nous",
+      "wrong": [
+        [
+          "Elles",
+          "conj_person"
+        ],
+        [
+          "Ils",
+          "conj_person"
+        ],
+        [
+          "Vous",
+          "conj_person"
+        ]
+      ],
+      "variant": "qc",
+      "expl_fr": "« Ma sœur et moi » inclut la personne qui parle : on le remplace par **nous** (« Nous préparons le souper. »). Le verbe « préparons » le confirme.",
+      "expl_en": "'Ma sœur et moi' includes the speaker, so it is replaced by 'nous' ('Nous préparons le souper.'). The verb ending '-ons' confirms it."
+    },
+    {
+      "level": "medium",
+      "prompt_fr": "Dans « Les élèves de 5e année visitent le musée. », quelle manipulation montre que « de 5e année » n’est pas obligatoire?",
+      "correct": "L’effacement : « Les élèves visitent le musée. »",
+      "wrong": [
+        "Le déplacement : « De 5e année, les élèves visitent le musée. »",
+        "Le remplacement par « Ils » : « Ils visitent le musée. »",
+        "L’encadrement par « ne … pas » : « Les élèves de 5e année ne visitent pas le musée. »"
+      ],
+      "expl_fr": "On **efface** « de 5e année » et la phrase reste correcte : c’est une expansion (un complément du nom « élèves »). Le remplacement par « Ils » efface tout le sujet, pas seulement « de 5e année ».",
+      "expl_en": "Deleting 'de 5e année' leaves a correct sentence: it is an optional expansion (a complement of the noun 'élèves'). Replacing with 'Ils' removes the whole subject, not just 'de 5e année'."
+    },
+    {
+      "level": "medium",
+      "prompt_fr": "Dans « Samuel mange sa pomme. », quelle manipulation montre que « mange » est le verbe conjugué?",
+      "correct": "L’encadrement par « ne … pas » : « Samuel ne mange pas sa pomme. »",
+      "wrong": [
+        "L’effacement : « Samuel sa pomme. »",
+        "Le déplacement : « Mange Samuel sa pomme. »",
+        "Le remplacement par « Il » : « Il mange sa pomme. »"
+      ],
+      "expl_fr": "Le verbe conjugué est le mot qu’on peut **encadrer** par « ne … pas ». Le remplacement par « Il » sert à repérer le sujet, pas le verbe.",
+      "expl_en": "The conjugated verb is the word that can be framed by 'ne … pas'. Replacing with 'Il' finds the subject, not the verb."
+    },
+    {
+      "level": "hard",
+      "prompt_fr": "Dans « Nous allons à la piscine. », peut-on **effacer** « à la piscine »?",
+      "correct": "Non : « Nous allons. » n’est pas correcte, donc « à la piscine » n’est pas un complément de phrase.",
+      "wrong": [
+        "Oui : c’est un complément de phrase, on peut l’effacer.",
+        "Oui, mais seulement si on ajoute une virgule.",
+        "Non, parce que « à la piscine » est le sujet."
+      ],
+      "expl_fr": "Le verbe « aller » a besoin d’un complément (aller où?). Sans « à la piscine », la phrase est incomplète : ce groupe fait partie du **prédicat**, ce n’est pas un complément de phrase.",
+      "expl_en": "The verb 'aller' needs a complement (go where?). Without 'à la piscine' the sentence is incomplete, so this group belongs to the predicate; it is not a sentence complement."
+    },
+    {
+      "level": "hard",
+      "prompt_fr": "Dans « Chaque samedi, Maya va à la bibliothèque. », quel groupe est le complément de phrase?",
+      "correct": "« Chaque samedi » : on peut l’effacer et le déplacer.",
+      "wrong": [
+        "« à la bibliothèque » : on peut l’effacer.",
+        "« Maya » : on peut le remplacer par « elle ».",
+        "« va à la bibliothèque » : c’est ce qu’on dit du sujet."
+      ],
+      "expl_fr": "« Chaque samedi » s’efface (« Maya va à la bibliothèque. ») et se déplace (« Maya va à la bibliothèque chaque samedi. »). « à la bibliothèque » ne s’efface pas : « Maya va. » est incomplète.",
+      "expl_en": "'Chaque samedi' can be deleted and moved. 'à la bibliothèque' cannot be deleted: 'Maya va.' is incomplete."
+    },
+    {
+      "level": "hard",
+      "prompt_fr": "Dans « Le petit chat noir dort sur le tapis. », on peut effacer « petit » et « noir », mais pas « chat ». Pourquoi?",
+      "correct": "« chat » est le noyau du groupe du nom; « petit » et « noir » sont des expansions.",
+      "wrong": [
+        [
+          "« chat » est un adjectif.",
+          "class_confusion"
+        ],
+        [
+          "« chat » est le verbe de la phrase.",
+          "class_confusion"
+        ],
+        [
+          "« petit » et « noir » sont des déterminants.",
+          "class_confusion"
+        ]
+      ],
+      "expl_fr": "Le **noyau** du groupe du nom ne peut pas être effacé. Les adjectifs « petit » et « noir » sont des expansions : on peut les effacer et la phrase reste correcte.",
+      "expl_en": "The head noun of a noun phrase cannot be deleted. The adjectives 'petit' and 'noir' are expansions: deleting them leaves a correct sentence."
+    },
+    {
+      "level": "hard",
+      "prompt_fr": "Dans « Mon père lave la voiture le samedi. », quel déplacement est correct?",
+      "correct": "« Le samedi, mon père lave la voiture. »",
+      "wrong": [
+        "« La voiture, mon père lave le samedi. »",
+        [
+          "« Mon père, le samedi lave la voiture. »",
+          "punc_missing"
+        ],
+        "« Lave la voiture mon père le samedi. »"
+      ],
+      "expl_fr": "Seul le complément de phrase « le samedi » se déplace librement. Au début, il est suivi d’une virgule. Placé entre le sujet et le verbe, il faudrait deux virgules : « Mon père, le samedi, lave la voiture. »",
+      "expl_en": "Only the sentence complement 'le samedi' moves freely. At the start it is followed by a comma. Between subject and verb it would need two commas: 'Mon père, le samedi, lave la voiture.'"
+    }
   ],
   "corriger_phrase": [
-    {"bad": "Les enfants joue pas dans la cour.", "good": "Les enfants ne jouent pas dans la cour.",
-     "wrong": ["Les enfants ne joue pas dans la cour.", "Les enfants jouent pas dans la cour.", "Le enfants ne jouent pas dans la cour."],
-     "expl_fr": "La négation complète utilise « ne … pas » et le verbe s’accorde avec « Les enfants » → « ne jouent pas ».",
-     "expl_en": "Standard negation needs 'ne … pas' and plural verb agreement → 'ne jouent pas'."},
-    {"bad": "Est-ce que tu viens au parc demain.", "good": "Est-ce que tu viens au parc demain?",
-     "wrong": ["Est-ce que tu viens au parc demain!", "est-ce que tu viens au parc demain?", "Est-ce que tu vien au parc demain?"],
-     "expl_fr": "Une phrase interrogative commence par une majuscule et se termine par un point d’interrogation (?).",
-     "expl_en": "An interrogative sentence ends with a question mark (?)."},
-    {"bad": "Hier, nous irons à la piscine.", "good": "Hier, nous sommes allés à la piscine.",
-     "wrong": ["Hier, nous irons à la piscine!", "Hier, nous allons à la piscine demain.", "Demain, nous sommes allés à la piscine."],
-     "expl_fr": "« Hier » demande un temps du passé (ex. passé composé « sommes allés »), pas le futur.",
-     "expl_en": "'Hier' (yesterday) requires a past tense, not the future."},
-    {"bad": "Le chien que j’ai vu il court vite.", "good": "Le chien que j’ai vu court vite.",
-     "wrong": ["Le chien que j’ai vu il cour vite.", "Le chien j’ai vu il court vite.", "Le chien que j’ai vu court vite"],
-     "expl_fr": "On évite de doubler le sujet (« Le chien … il ») à l’écrit : « Le chien que j’ai vu court vite. »",
-     "expl_en": "Avoid duplicating the subject ('Le chien … il') in written French."}
+    {
+      "level": "easy",
+      "bad": "Les enfants joue pas dans la cour.",
+      "good": "Les enfants ne jouent pas dans la cour.",
+      "wrong": [
+        [
+          "Les enfants ne joue pas dans la cour.",
+          "agr_subject_verb"
+        ],
+        "Les enfants jouent pas dans la cour.",
+        [
+          "Le enfants ne jouent pas dans la cour.",
+          "agr_number"
+        ]
+      ],
+      "expl_fr": "La négation écrite demande « ne … pas », et le verbe s’accorde avec « Les enfants » : « ne jouent pas ».",
+      "expl_en": "Written negation needs both 'ne … pas', and the verb agrees with 'Les enfants': 'ne jouent pas'."
+    },
+    {
+      "level": "easy",
+      "bad": "Le chien que j’ai vu il court vite.",
+      "good": "Le chien que j’ai vu court vite.",
+      "wrong": [
+        "Le chien que j’ai vu il cour vite.",
+        "Le chien j’ai vu il court vite.",
+        [
+          "Le chien que j’ai vu court vite",
+          "punc_missing"
+        ]
+      ],
+      "expl_fr": "Le sujet est déjà « Le chien que j’ai vu » : on n’ajoute pas « il ». À l’écrit, on ne répète pas le sujet.",
+      "expl_en": "The subject is already 'Le chien que j’ai vu', so 'il' must not be added. In writing, the subject is not repeated."
+    },
+    {
+      "level": "easy",
+      "bad": "Est-ce que tu viens au parc demain.",
+      "good": "Est-ce que tu viens au parc demain?",
+      "wrong": [
+        [
+          "Est-ce que tu viens au parc demain!",
+          "punc_missing"
+        ],
+        [
+          "est-ce que tu viens au parc demain?",
+          "punc_missing"
+        ],
+        "Est-ce que tu vien au parc demain?"
+      ],
+      "expl_fr": "Une phrase interrogative commence par une majuscule et se termine par un point d’interrogation (?).",
+      "expl_en": "An interrogative sentence starts with a capital letter and ends with a question mark (?)."
+    },
+    {
+      "level": "medium",
+      "bad": "Je vois pas personne dans la cour.",
+      "good": "Je ne vois personne dans la cour.",
+      "wrong": [
+        "Je ne vois pas personne dans la cour.",
+        "Je vois personne dans la cour.",
+        "Je ne vois pas de personne dans la cour."
+      ],
+      "expl_fr": "« Personne » est déjà un mot de négation : on écrit « ne … personne », sans « pas ».",
+      "expl_en": "'Personne' (nobody) is already a negative word: write 'ne … personne', without 'pas'."
+    },
+    {
+      "level": "medium",
+      "bad": "Où que tu vas après l’école?",
+      "good": "Où vas-tu après l’école?",
+      "variant": "qc",
+      "wrong": [
+        "Où tu vas-tu après l’école?",
+        [
+          "Où vas-tu après l’école.",
+          "punc_missing"
+        ],
+        "Où que tu vas-tu après l’école?"
+      ],
+      "expl_fr": "À l’écrit, on ne met pas « que » après le mot interrogatif. On fait l’inversion du sujet : « Où vas-tu? » (ou on utilise « est-ce que » : « Où est-ce que tu vas? »). Le « -tu » ajouté (« tu vas-tu ») est une forme orale.",
+      "expl_en": "In writing, do not add 'que' after the question word. Invert the subject: 'Où vas-tu?' (or use 'est-ce que': 'Où est-ce que tu vas?'). The extra '-tu' ('tu vas-tu') is a spoken form."
+    },
+    {
+      "level": "medium",
+      "bad": "Je me demande qu’est-ce que tu fais.",
+      "good": "Je me demande ce que tu fais.",
+      "wrong": [
+        "Je me demande qu’est-ce que tu fais?",
+        "Je me demande quoi tu fais.",
+        [
+          "Je me demande ce que tu fais?",
+          "punc_missing"
+        ]
+      ],
+      "expl_fr": "Après « Je me demande », la question est indirecte : on écrit « ce que » (et non « qu’est-ce que »), et la phrase se termine par un point.",
+      "expl_en": "After 'Je me demande' the question is indirect: write 'ce que' (not 'qu’est-ce que') and end with a period."
+    },
+    {
+      "level": "hard",
+      "bad": "Est-ce que tu veux-tu venir jouer?",
+      "good": "Est-ce que tu veux venir jouer?",
+      "variant": "qc",
+      "wrong": [
+        "Tu veux-tu venir jouer?",
+        "Est-ce que veux-tu venir jouer?",
+        [
+          "Est-ce que tu veux venir jouer.",
+          "punc_missing"
+        ]
+      ],
+      "expl_fr": "Avec « Est-ce que », on garde l’ordre sujet + verbe, sans ajouter « -tu » : « Est-ce que tu veux venir jouer? » On pourrait aussi écrire « Veux-tu venir jouer? ».",
+      "expl_en": "With 'Est-ce que', keep subject + verb order and do not add '-tu'. 'Veux-tu venir jouer?' would also be correct."
+    },
+    {
+      "level": "hard",
+      "bad": "Ils ont pas rien mangé.",
+      "good": "Ils n’ont rien mangé.",
+      "wrong": [
+        "Ils n’ont pas rien mangé.",
+        "Ils ont rien mangé.",
+        "Ils n’ont mangé rien."
+      ],
+      "expl_fr": "« Rien » est déjà un mot de négation : on écrit « ne … rien », sans « pas ». Au passé composé, « rien » se place avant le participe : « n’ont rien mangé ».",
+      "expl_en": "'Rien' (nothing) is already a negative word: write 'ne … rien', without 'pas'. In the passé composé, 'rien' goes before the participle: 'n’ont rien mangé'."
+    },
+    {
+      "level": "hard",
+      "bad": "Je sais pas qu’est-ce qui est arrivé.",
+      "good": "Je ne sais pas ce qui est arrivé.",
+      "wrong": [
+        "Je ne sais pas qu’est-ce qui est arrivé.",
+        "Je sais pas ce qui est arrivé.",
+        [
+          "Je ne sais pas ce qui est arrivé?",
+          "punc_missing"
+        ]
+      ],
+      "expl_fr": "Deux corrections : la négation complète « ne … pas », et « ce qui » (et non « qu’est-ce qui ») dans une question indirecte, qui se termine par un point.",
+      "expl_en": "Two fixes: full negation 'ne … pas', and 'ce qui' (not 'qu’est-ce qui') in an indirect question, which ends with a period."
+    },
+    {
+      "level": "hard",
+      "bad": "Si j’aurais su, je serais venu.",
+      "good": "Si j’avais su, je serais venu.",
+      "wrong": [
+        [
+          "Si j’aurais su, je viendrais.",
+          "conj_tense"
+        ],
+        [
+          "Si je savais, je serais venu.",
+          "conj_tense"
+        ],
+        [
+          "Si j’avais su, je serai venu.",
+          "conj_tense"
+        ]
+      ],
+      "expl_fr": "Après le « si » qui exprime une condition, on n’emploie jamais le conditionnel : « Si j’avais su (plus-que-parfait), je serais venu (conditionnel passé). »",
+      "expl_en": "After 'si' expressing a condition, never use the conditional: 'Si j’avais su (pluperfect), je serais venu (past conditional).'"
+    }
   ]
 }

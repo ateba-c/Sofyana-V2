@@ -1,7 +1,7 @@
 {
   "meta": {
     "source": "Curated original Sofyana PFEQ primary verb table (Grades 3-6, OQLF)",
-    "version": "1.0",
+    "version": "1.1",
     "persons": ["je", "tu", "il", "nous", "vous", "ils"]
   },
   "verbs": [
@@ -12,7 +12,7 @@
       "futur": ["aimerai", "aimeras", "aimera", "aimerons", "aimerez", "aimeront"],
       "conditionnel": ["aimerais", "aimerais", "aimerait", "aimerions", "aimeriez", "aimeraient"],
       "imperatif": {"tu": "aime", "nous": "aimons", "vous": "aimez"},
-      "object": "le hockey"
+      "object": "jouer dehors", "obj_inf": "jouer", "no_imp": true
     },
     {
       "infinitive": "jouer", "group": 1, "regular": true, "aux": "avoir", "pp": "joué", "min_grade": 3,
@@ -84,7 +84,7 @@
       "futur": ["finirai", "finiras", "finira", "finirons", "finirez", "finiront"],
       "conditionnel": ["finirais", "finirais", "finirait", "finirions", "finiriez", "finiraient"],
       "imperatif": {"tu": "finis", "nous": "finissons", "vous": "finissez"},
-      "object": "le devoir"
+      "object": "le casse-tête"
     },
     {
       "infinitive": "choisir", "group": 2, "regular": true, "aux": "avoir", "pp": "choisi", "min_grade": 3,
@@ -102,7 +102,7 @@
       "futur": ["grandirai", "grandiras", "grandira", "grandirons", "grandirez", "grandiront"],
       "conditionnel": ["grandirais", "grandirais", "grandirait", "grandirions", "grandiriez", "grandiraient"],
       "imperatif": {"tu": "grandis", "nous": "grandissons", "vous": "grandissez"},
-      "object": "vite"
+      "object": "vite", "no_imp": true
     },
     {
       "infinitive": "réussir", "group": 2, "regular": true, "aux": "avoir", "pp": "réussi", "min_grade": 4,
@@ -111,7 +111,7 @@
       "futur": ["réussirai", "réussiras", "réussira", "réussirons", "réussirez", "réussiront"],
       "conditionnel": ["réussirais", "réussirais", "réussirait", "réussirions", "réussiriez", "réussiraient"],
       "imperatif": {"tu": "réussis", "nous": "réussissons", "vous": "réussissez"},
-      "object": "le défi"
+      "object": "l’examen"
     },
     {
       "infinitive": "être", "group": 3, "regular": false, "aux": "avoir", "pp": "été", "min_grade": 3,
@@ -120,7 +120,7 @@
       "futur": ["serai", "seras", "sera", "serons", "serez", "seront"],
       "conditionnel": ["serais", "serais", "serait", "serions", "seriez", "seraient"],
       "imperatif": {"tu": "sois", "nous": "soyons", "vous": "soyez"},
-      "object": "prêt"
+      "object": "à l’heure"
     },
     {
       "infinitive": "avoir", "group": 3, "regular": false, "aux": "avoir", "pp": "eu", "min_grade": 3,
@@ -129,7 +129,7 @@
       "futur": ["aurai", "auras", "aura", "aurons", "aurez", "auront"],
       "conditionnel": ["aurais", "aurais", "aurait", "aurions", "auriez", "auraient"],
       "imperatif": {"tu": "aie", "nous": "ayons", "vous": "ayez"},
-      "object": "un sac"
+      "object": "un chat", "imp_object": "du courage"
     },
     {
       "infinitive": "aller", "group": 3, "regular": false, "aux": "être", "pp": "allé", "min_grade": 3,
@@ -174,7 +174,7 @@
       "futur": ["verrai", "verras", "verra", "verrons", "verrez", "verront"],
       "conditionnel": ["verrais", "verrais", "verrait", "verrions", "verriez", "verraient"],
       "imperatif": {"tu": "vois", "nous": "voyons", "vous": "voyez"},
-      "object": "un oiseau"
+      "object": "un oiseau", "no_imp": true
     },
     {
       "infinitive": "pouvoir", "group": 3, "regular": false, "aux": "avoir", "pp": "pu", "min_grade": 4,
@@ -183,7 +183,7 @@
       "futur": ["pourrai", "pourras", "pourra", "pourrons", "pourrez", "pourront"],
       "conditionnel": ["pourrais", "pourrais", "pourrait", "pourrions", "pourriez", "pourraient"],
       "imperatif": null,
-      "object": "aider"
+      "object": "aider", "obj_inf": "aider"
     },
     {
       "infinitive": "vouloir", "group": 3, "regular": false, "aux": "avoir", "pp": "voulu", "min_grade": 4,
@@ -192,7 +192,7 @@
       "futur": ["voudrai", "voudras", "voudra", "voudrons", "voudrez", "voudront"],
       "conditionnel": ["voudrais", "voudrais", "voudrait", "voudrions", "voudriez", "voudraient"],
       "imperatif": null,
-      "object": "lire"
+      "object": "lire", "obj_inf": "lire"
     },
     {
       "infinitive": "prendre", "group": 3, "regular": false, "aux": "avoir", "pp": "pris", "min_grade": 4,
@@ -210,7 +210,7 @@
       "futur": ["saurai", "sauras", "saura", "saurons", "saurez", "sauront"],
       "conditionnel": ["saurais", "saurais", "saurait", "saurions", "sauriez", "sauraient"],
       "imperatif": {"tu": "sache", "nous": "sachons", "vous": "sachez"},
-      "object": "la réponse"
+      "object": "la réponse", "no_imp": true
     },
     {
       "infinitive": "devoir", "group": 3, "regular": false, "aux": "avoir", "pp": "dû", "min_grade": 5,
@@ -219,7 +219,7 @@
       "futur": ["devrai", "devras", "devra", "devrons", "devrez", "devront"],
       "conditionnel": ["devrais", "devrais", "devrait", "devrions", "devriez", "devraient"],
       "imperatif": null,
-      "object": "étudier"
+      "object": "étudier", "obj_inf": "étudier"
     },
     {
       "infinitive": "mettre", "group": 3, "regular": false, "aux": "avoir", "pp": "mis", "min_grade": 4,

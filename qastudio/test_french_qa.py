@@ -136,17 +136,23 @@ class FrenchAICertificationGuardRailsTests(TestCase):
         # 1) Failing solver mismatch must NOT AI-certify
         bad_rev = self._clean_review()
         bad_rev['solver'] = {'status': 'mismatch', 'ai_answer': 'finisons', 'key': 'finissons'}
-        ai_review.save_reviews([s1], {s1.pk: bad_rev}, model='claude-test')
+        ai_review.save_reviews([s1], {s1.pk: bad_rev}, model='anthropic:claude-opus-5-5')
         s1.refresh_from_db()
         self.assertFalse(s1.ai_approved)
 
-        # 2) Passing strict bar on both samples certifies the skill as certified_by='ai'
-        ai_review.save_reviews([s1, s2], {s1.pk: self._clean_review(), s2.pk: self._clean_review()}, model='claude-test')
+        # 2a) A clean review from the general provider (not the Anthropic certifier) stays advisory
+        ai_review.save_reviews([s1, s2], {s1.pk: self._clean_review(), s2.pk: self._clean_review()}, model='deepseek-flash')
+        s1.refresh_from_db()
+        self.assertFalse(s1.ai_approved)
+
+        # 2b) The Anthropic certifier passing the strict bar on both samples certifies the skill as certified_by='ai'
+        cert_model = 'anthropic:claude-opus-5-5'
+        ai_review.save_reviews([s1, s2], {s1.pk: self._clean_review(), s2.pk: self._clean_review()}, model=cert_model)
         s1.refresh_from_db()
         s2.refresh_from_db()
         self.assertTrue(s1.ai_approved)
         self.assertEqual(s1.status, QuestionSample.UNREVIEWED)   # kept distinct from human APPROVED
-        self.assertEqual(s1.ai_approved_model, 'claude-test')
+        self.assertEqual(s1.ai_approved_model, cert_model)
         self.assertEqual(s1.ai_approved_prompt_version, ai_review.FRENCH_PROMPT_VERSION)
 
         self.cert.refresh_from_db()
@@ -182,7 +188,63 @@ class FrenchAICertificationGuardRailsTests(TestCase):
                      'explanation_fr': '2 + 2 = 4', 'explanation_en': '2 + 2 = 4'},
             fingerprint='math-fp-999', status=QuestionSample.UNREVIEWED,
         )
-        ai_review.save_reviews([s], {s.pk: self._clean_review()}, model='claude-test')
+        ai_review.save_reviews([s], {s.pk: self._clean_review()}, model='anthropic:claude-opus-5-5')
         s.refresh_from_db()
         self.assertFalse(s.ai_approved)
         self.assertEqual(certification.ai_approved_count(math_skill), 0)
+
+
+class FrenchCertifierRoutingTests(TestCase):
+    """§5.7 / owner decision 5: French is certified by Anthropic proper, never by the general LLM provider."""
+
+    def setUp(self):
+        self.fr_skill = Skill.objects.filter(domain__subject='fr').select_related('domain').first()
+        self.math_skill = Skill.objects.filter(domain__subject='math').select_related('domain').first()
+
+    @override_settings(QA_FR_CERT_API_KEY='', QA_AI_MODEL='deepseek-flash')
+    def test_without_anthropic_key_french_reviews_are_advisory(self):
+        self.assertEqual(ai_review.model_for(self.fr_skill), 'deepseek-flash')
+        self.assertFalse(ai_review.is_certifier_model(ai_review.model_for(self.fr_skill)))
+
+    @override_settings(QA_FR_CERT_API_KEY='k', QA_FR_CERT_BASE_URL='https://api.anthropic.com',
+                       QA_FR_CERT_MODEL='claude-opus-5-5', QA_AI_MODEL='deepseek-flash')
+    def test_french_goes_to_the_certifier_math_does_not(self):
+        self.assertEqual(ai_review.model_for(self.fr_skill), 'anthropic:claude-opus-5-5')
+        self.assertEqual(ai_review.model_for(self.math_skill), 'deepseek-flash')
+
+    @override_settings(QA_FR_CERT_API_KEY='k', QA_FR_CERT_BASE_URL='https://api.deepseek.com/anthropic')
+    def test_certifier_refuses_a_non_anthropic_endpoint(self):
+        from quiz.ai import client as llm
+        self.assertFalse(llm.certifier_configured())
+
+    @override_settings(QA_FR_CERT_API_KEY='k', QA_FR_CERT_BASE_URL='https://api.anthropic.com',
+                       QA_FR_CERT_MODEL='claude-opus-5-5')
+    def test_certifier_call_sends_no_temperature(self):
+        from quiz.ai import client as llm
+
+        class _Msg:
+            stop_reason = 'end_turn'
+            content = [type('B', (), {'type': 'text', 'text': '{"results": []}'})()]
+
+        class _Stream:
+            def __enter__(self): return self
+            def __exit__(self, *a): return False
+            def get_final_message(self): return _Msg()
+
+        seen = {}
+
+        class _Messages:
+            def stream(self, **kw):
+                seen.update(kw)
+                return _Stream()
+
+        class _Client:
+            messages = _Messages()
+            def with_options(self, **kw): return self
+
+        with patch.object(llm, '_certifier', _Client()):
+            out = llm.complete_certifier_json('sys', 'user', model='claude-opus-5-5', timeout=5)
+        self.assertEqual(out, {'results': []})
+        self.assertNotIn('temperature', seen)
+        self.assertNotIn('temperature', seen.get('extra_body', {}))
+        self.assertEqual(seen['model'], 'claude-opus-5-5')

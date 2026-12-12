@@ -19,6 +19,9 @@ from .models import ParentAssignment, ParentProfile, Student
 NEG = re.compile(r'(?<![\w\d])[-−]\s?\d')
 
 
+from quiz.french import FRENCH_GENERATORS  # noqa: E402
+
+
 class NoNegativesNoRootsTests(SimpleTestCase):
     def test_every_generator(self):
         for slug, gen in GENERATORS.items():
@@ -32,8 +35,8 @@ class NoNegativesNoRootsTests(SimpleTestCase):
                     texts += [i['label'] for i in q.get('items', [])]
                     blob = '\n'.join(texts)
                     self.assertNotIn('√', blob, f'{slug}/{level}: square root shown')
-                    if slug in SIGNED_SKILLS:
-                        continue
+                    if slug in SIGNED_SKILLS or slug in FRENCH_GENERATORS:
+                        continue                    # French answers like « -é » are word endings, not negative numbers
                     for a in q.get('correct_answers', []):
                         self.assertFalse(str(a).strip().startswith(('-', '−')), f'{slug}/{level}: negative answer {a!r}')
                     for c in q.get('choices', []):

@@ -16,7 +16,7 @@ from django.db.models import Count, Q
 from .models import QuizSet, Question, StudentSession, Student, ProblemInteraction, ParentProfile, ParentAssignment, ParentLinkRequest, AVATAR_SLUGS, AVATAR_EMOJIS
 from . import applications
 from .generators import GENERATORS, LEVEL_NAMES, generator_for
-from .taxonomy import topic_groups, topic_meta, skill_map, answer_type_for, available_grades, subject_of, french_slugs
+from .taxonomy import topic_groups, topic_meta, skill_map, answer_type_for, available_grades, subject_of, french_slugs, french_available
 from .answers import check_answer, infer_answer_type, input_spec
 from .diagnose import diagnose, prompt_numbers
 from .labels import resolve_lang, resolve_subject, localize_problem
@@ -103,6 +103,7 @@ ERROR_TYPE_LABELS = {
     'agr_subject_verb':     {'en': 'Subject-verb agreement error',  'fr': 'Erreur d’accord sujet-verbe'},
     'conj_person':          {'en': 'Wrong grammatical person',      'fr': 'Erreur de personne'},
     'conj_tense':           {'en': 'Wrong verb tense',              'fr': 'Erreur de temps de verbe'},
+    'conj_auxiliary':       {'en': 'Wrong auxiliary (avoir / être)', 'fr': 'Erreur d’auxiliaire (avoir / être)'},
     'conj_radical':         {'en': 'Verb stem error',               'fr': 'Erreur de radical'},
     'conj_participle':      {'en': 'Infinitive vs past participle', 'fr': 'Confusion infinitif / participe passé'},
     'orth_accent':          {'en': 'Missing or wrong accent',       'fr': 'Erreur d’accent'},
@@ -111,10 +112,12 @@ ERROR_TYPE_LABELS = {
     'orth_homophone':       {'en': 'Homophone confusion',           'fr': 'Confusion d’homophone'},
     'class_confusion':      {'en': 'Word class confusion',          'fr': 'Confusion de classe de mots'},
     'syn_word_order':       {'en': 'Sentence word order error',     'fr': 'Erreur d’ordre des mots'},
+    'syn_negation':         {'en': 'Negation error (ne … pas)',     'fr': 'Erreur de négation (ne … pas)'},
     'punc_missing':         {'en': 'Punctuation error',             'fr': 'Erreur de ponctuation'},
     'read_explicit':        {'en': 'Missed explicit detail',        'fr': 'Information explicite manquée'},
     'read_inference':       {'en': 'Unsupported inference',         'fr': 'Inférence non appuyée par le texte'},
     'voc_meaning':          {'en': 'Vocabulary meaning error',      'fr': 'Erreur de sens du mot'},
+    'lit_knowledge':        {'en': 'Genre or literary device',      'fr': 'Genre ou procédé littéraire'},
     # Misc
     'distractor':           {'en': 'Random error',             'fr': 'Erreur aléatoire'},
 }
@@ -899,7 +902,7 @@ def practice_check(request, topic):
     spent = activity.seconds_since_last(request.user) or time_taken
     widget_shape = [widgets.feedback_shape(q_data, answer, lang)] if q_type in ('build_bars', 'place_point') else None
     accommodation = request.POST.get('accommodation', '').strip()
-    if accommodation not in ('transcript', 'read_aloud'):
+    if accommodation not in ('slow', 'read_aloud'):
         accommodation = ''
     ProblemInteraction.objects.create(
         user=request.user, topic=topic, level=level,
@@ -1226,7 +1229,7 @@ def dashboard(request):
     from django.conf import settings as dj
 
     lang = resolve_lang(request)
-    french_on = bool(getattr(dj, 'FRENCH_ENABLED', False))
+    french_on = french_available()
     dash_subject = request.GET.get('subject', 'all')
     if not french_on or dash_subject not in ('all', 'math', 'fr'):
         dash_subject = 'all'
@@ -1688,7 +1691,7 @@ def parent_dashboard_view(request):
     except Exception:
         return redirect('quiz:index')
 
-    french_on = bool(getattr(dj, 'FRENCH_ENABLED', False))
+    french_on = french_available()
     parent_subject = request.GET.get('subject', 'all')
     if not french_on or parent_subject not in ('all', 'math', 'fr'):
         parent_subject = 'all'

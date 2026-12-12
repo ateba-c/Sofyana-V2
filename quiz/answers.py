@@ -178,6 +178,9 @@ def normalize_french(s, *, case_sensitive=False, sentence=False) -> str:
     s = s.replace('\u2011', '-')                    # non-breaking hyphen → regular hyphen
     s = re.sub(r"[’‘ʼ]", "'", s)
     s = re.sub(r'\s+', ' ', s).strip()
+    if not case_sensitive and not sentence:
+        # a word answer: a stray final period or « ! » typed by the child is not part of the word
+        s = re.sub(r'\s*[.!?;:,]+$', '', s)
     if sentence:
         # Tolerate space/no-space differences before : ; ? ! and inside « » (OQLF vs keyboard typing)
         s = re.sub(r'\s*([:;?!])', r'\1', s)

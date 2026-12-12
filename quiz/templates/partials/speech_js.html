@@ -40,8 +40,8 @@
       });
     }
     let _dictationAudio = null;
-    function sayDictation(spoken, audioUrl) {
-      if (audioUrl) {
+    function sayDictation(spoken, audioUrl, rate) {
+      if (audioUrl && !rate) {
         try {
           if (_dictationAudio) { _dictationAudio.pause(); _dictationAudio.currentTime = 0; }
           _dictationAudio = new Audio(audioUrl);
@@ -58,7 +58,7 @@
       const u = new SpeechSynthesisUtterance(spoken);
       u.lang = voice ? voice.lang : 'fr-CA';
       if (voice) u.voice = voice;
-      u.rate = 0.85;
+      u.rate = rate || 0.85;
       synth.speak(u);
     }
 </script>

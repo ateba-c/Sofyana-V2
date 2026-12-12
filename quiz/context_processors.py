@@ -30,10 +30,11 @@ def taxonomy_context(request):
 
 def lang_context(request):
     """Session-sticky UI language & active subject for templates whose view does not pass them."""
-    from django.conf import settings
     from .labels import resolve_lang, resolve_subject
+    from .taxonomy import french_available
     return {
         'lang': resolve_lang(request),
         'subject': resolve_subject(request),
-        'french_enabled': bool(getattr(settings, 'FRENCH_ENABLED', False)),
+        # the Maths | Français switcher and French filters appear only once a French skill is live
+        'french_enabled': french_available(),
     }

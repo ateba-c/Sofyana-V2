@@ -35,12 +35,20 @@ MAX_SECONDS = 1800
 STARS_PER_CHECKPOINT = 1
 PERFECT_BONUS = 2
 
-LECTURE_SKILLS_BY_GRADE = {
-    3: ('fr-g3-lecture-explicite', 'fr-g3-lecture-elements', 'fr-g3-lecture-ordre'),
-    4: ('fr-g4-lecture-idee-principale', 'fr-g4-lecture-inference', 'fr-g4-lecture-mot-contexte'),
-    5: ('fr-g5-lecture-referent', 'fr-g5-lecture-details', 'fr-g5-litterature-genres'),
-    6: ('fr-g6-lecture-interpretation', 'fr-g6-litterature-procedes', 'fr-g6-litterature-quebec'),
-}
+def _skills_by_grade():
+    """{grade: (slug, ...)} of the Lecture & Littérature skills, from the French catalogue (quiz/french)."""
+    from .french import PHASE3_DOMAINS, PHASE3_SKILLS
+    grade_of = {d['slug']: d['grade'] for d in PHASE3_DOMAINS}
+    out = {}
+    for row in PHASE3_SKILLS:
+        out.setdefault(grade_of[row[1]], []).append(row[0])
+    return {g: tuple(s) for g, s in sorted(out.items())}
+
+
+LECTURE_SKILLS_BY_GRADE = _skills_by_grade()
+
+# What a missed checkpoint says about the reading (ERROR_TYPE_LABELS in views, TIPS in progress)
+ERROR_BY_KIND = lecture.ERROR_BY_KIND
 
 
 def live_lecture_grades():
@@ -147,9 +155,11 @@ def hub(request):
         grade = student.grade if student.grade in grades else grades[0]
 
     passages = lecture.all_passages(grade=grade)
-    done_ids = set(
-        ProblemInteraction.objects.filter(user=request.user, level='lecture', is_correct=True)
-        .values_list('item', flat=True)
+    # a passage is read once each of its checkpoints has been answered (in one or several sittings)
+    from django.db.models import Count
+    answered = dict(
+        ProblemInteraction.objects.filter(user=request.user, level='lecture')
+        .values('item').annotate(n=Count('id')).values_list('item', 'n')
     )
     cards = [{
         'id': p['id'],
@@ -157,7 +167,7 @@ def hub(request):
         'genre': p['genre'],
         'grade': p['grade'],
         'steps': len(p['checkpoints']),
-        'completed': p['id'][:20] in done_ids,
+        'completed': answered.get(p['id'], 0) >= len(p['checkpoints']),
     } for p in passages]
 
     request.session['ui_subject'] = 'fr'
@@ -288,9 +298,9 @@ def answer(request):
             level='lecture',
             is_correct=correct,
             points_earned=stars_earned,
-            error_type='' if correct else 'read_explicit_miss',
+            error_type='' if correct else ERROR_BY_KIND.get(cp['kind'], 'read_explicit'),
             time_taken_seconds=elapsed,
-            item=state['passage_id'][:20],
+            item=state['passage_id'],                 # ≤ 20 characters (checked by the tests)
             review=review,
         )
         for pa in ParentAssignment.objects.filter(
