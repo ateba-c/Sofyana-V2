@@ -242,24 +242,23 @@ Other agents may be active in `sofyana-v2` (e.g. on `clock-wave2`). To avoid col
 
 ---
 
-#### 6.3 Phase 0c — QA Studio Subject Support & AI Certification (§5.7) (`branch: french-qa`)
-**Status:** `[ ] Blocked on Phase 0b`
+#### 6.3 Phase 0c — QA Studio Subject Support & AI Certification (§5.7) (`branch: french-upgrade`)
+**Status:** `[x] Implemented & tested`
 
-- [ ] `qastudio/models.py`:
-  - Generalize `CRITERIA` accuracy label (`Exactitude du contenu` / `Content accuracy`).
-  - Add distinct AI certification tracking (e.g. `QuestionSample.ai_approved` / `ai_approved_model` / `ai_approved_prompt_version` / `ai_approved_at`, or dedicated fields on `SkillCertification` + `QuestionSample`) so AI approvals are **never** conflated with human `APPROVED`, and AI-only certifications can be audited or revoked in one query/command.
-- [ ] `qastudio/taxonomy.py`: Subject-aware Tier 2 domain resolution for French modules (`conjugaison`, `accords`, `classes`, `orthographe`, `syntaxe`, `ponctuation`, `vocabulaire`, `lecture`, `litterature`) instead of falling back to `arithmetic`.
-- [ ] `qastudio/lint.py`:
-  - Subject-aware `lint_payload()`: for French-subject skills, render prompt/choices in French only (do NOT run EN `LINT-07` on French prompt/choices; still lint `hint_en` / `explanation_en` in EN).
-  - `LINT-06` behind `FRENCH_VARIANT`: OQLF rules for `'qc'` (thin/non-breaking space before `:`, `« »`, `%`, `$`; no space before `; ? !` in strict OQLF or exact OQLF spacing policy — math unchanged).
-  - Subject-aware `LINT-09` (reading passages), `LINT-10` (exempt intentional-error prompts when tagged), `LINT-12` (skip math-only `√`/negatives).
-- [ ] `qastudio/ai_review.py` & `qastudio/certification.py`:
-  - Subject-aware French `SOLVE_SYSTEM`, `REVIEW_SYSTEM`, `DIAGNOSE_SYSTEM` with explicit `PROMPT_VERSION` constant.
-  - Strict AI pass rule (§5.7): `solver.status == 'match'` (checked via French `check_answer`) **AND** all 6 review criteria `ok == True` **AND** zero lint `ERROR`s.
-  - Only generated samples sent to LLM (never student answers/report text).
-  - Student `🚩` reports on a French question immediately flag/reopen the sample and recompute/degrade certification; AI never auto-dismisses student reports.
-  - Management command / helper to list and revoke AI-only certifications cleanly.
-- [ ] Tests covering AI certification pass/fail, revocation, student report degradation, and OQLF lint rules.
+- [x] `qastudio/models.py` + `qastudio/migrations/0004_ai_certification.py`:
+  - Generalized `CRITERIA` accuracy label (`Exactitude du contenu` / `Content accuracy`).
+  - Added distinct AI approval fields on `QuestionSample` (`ai_approved`, `ai_approved_model`, `ai_approved_prompt_version`, `ai_approved_at`) + `SkillCertification.certified_by` (`human` | `ai` | `mixed`).
+- [x] `qastudio/taxonomy.py`: Subject-aware Tier 2 domain resolution for French modules (`conjugaison`, `accords`, `classes`, `orthographe`, `syntaxe`, `ponctuation`, `vocabulaire`, `lecture`, `litterature`) instead of falling back to `arithmetic`.
+- [x] `qastudio/lint.py`:
+  - Subject-aware `lint_french()` for French skills (French-only prompt/choices + EN check on bilingual hints/explanations).
+  - `LINT-06` behind `FRENCH_VARIANT` (`'qc'` OQLF rules: space before `:` only; math unchanged).
+  - Subject-aware `LINT-09` (`PASSAGE_STORY_MAX = 1600`), `LINT-10` (`intentional_error=True` exemption), `LINT-12` (skipped for French), plus `select_tokens` and `accepted_orders` lint rules.
+- [x] `qastudio/ai_review.py`, `qastudio/certification.py`, `qastudio/services.py`:
+  - French solver/reviewer/diagnose prompts (`FRENCH_PROMPT_VERSION = 'fr-v1'`), `select_tokens` & `accepted_orders` support.
+  - Strict §5.7 AI certification bar (`ai_passes_french_bar`: solver match + all 6 criteria OK + verdict `clean` + zero lint ERRORs + zero student reports); never touches math skills.
+  - Student `🚩` report on a French sample clears `ai_approved`, flags sample, and degrades AI-certified skill immediately (`has_unresolved_french_reports`).
+  - One-step listing & revocation management command: `python manage.py qa_french_cert --list | --revoke | --revoke-skill <slug>`.
+- [x] Tests (`qastudio/test_french_qa.py` + existing `qastudio` suite): 33/33 passing.
 
 ---
 
@@ -311,5 +310,6 @@ Other agents may be active in `sofyana-v2` (e.g. on `clock-wave2`). To avoid col
 | 2026-12-12 | Audit | `github/master` (`f0ccb7e`, `f7f58a6`) | Initial critique (Gemini), code cross-check & §5 amendments (Claude), 8 owner decisions locked | Done |
 | 2026-12-12 | Plan | Working tree (`upgrades.md` §6) | Created file-by-file §6 Execution Plan & Live Build Tracker aligned with §5 | Done |
 | 2026-12-12 | Phase 0a | `french-phase-0a` (`5fcd554`) | Implemented invisible guard rails (`0038_skilldomain_subject`, `SOFYANA_FRENCH`, always-on French gate, math-only isolation, quota exclusion, NFC French answers, `translate_label` bypass, `fr-CA` read-aloud, hint/template fixes) + 14 tests | Done |
-| 2026-12-12 | Phase 0b | `french-upgrade` (`..\sofyana-french`) | Sticky `Maths \| Français` switcher across Home, Practice drawer, Progress, Parent Dashboard, Assignment picker, and Sidebar search (zero diff when off) + `test_french_phase0b.py` | Done |
+| 2026-12-12 | Phase 0b | `french-upgrade` (`ad17d77`) | Sticky `Maths \| Français` switcher across Home, Practice drawer, Progress, Parent Dashboard, Assignment picker, and Sidebar search (zero diff when off) + `test_french_phase0b.py` | Done |
+| 2026-12-12 | Phase 0c | `french-upgrade` (`..\sofyana-french`) | QA Studio French taxonomy, OQLF subject-aware linting, French AI prompts, §5.7 AI certification (`0004_ai_certification`), student-report degradation, `qa_french_cert` revocation command + `test_french_qa.py` | Done |
 

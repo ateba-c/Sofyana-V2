@@ -23,6 +23,34 @@ _FIELD_HINTS = [('geometr', 'geometry'), ('shape', 'geometry'), ('space', 'geome
                 ('time', 'measurement'), ('money', 'measurement'), ('conversion', 'measurement'),
                 ('statist', 'statistics'), ('data', 'statistics'), ('probab', 'probability'), ('chance', 'probability')]
 
+_FR_FIELDS = {
+    'conjugaison': ('conjugaison', 'Conjugaison', 'Conjugation'),
+    'accords':     ('accords',     'Accords', 'Agreements'),
+    'classes':     ('classes',     'Classes de mots', 'Word classes'),
+    'orthographe': ('orthographe', 'Orthographe', 'Spelling'),
+    'syntaxe':     ('syntaxe',     'Syntaxe', 'Syntax'),
+    'ponctuation': ('ponctuation', 'Ponctuation', 'Punctuation'),
+    'vocabulaire': ('vocabulaire', 'Vocabulaire', 'Vocabulary'),
+    'lecture':     ('lecture',     'Lecture', 'Reading'),
+    'litterature': ('litterature', 'Littérature', 'Literature'),
+    'francais':    ('francais',    'Français', 'French'),
+}
+_FR_HINTS = [
+    ('conj', 'conjugaison'), ('verb', 'conjugaison'), ('present', 'conjugaison'), ('imparfait', 'conjugaison'),
+    ('futur', 'conjugaison'), ('passe-compose', 'conjugaison'), ('participe', 'conjugaison'),
+    ('agr', 'accords'), ('accord', 'accords'), ('feminin', 'accords'), ('pluriel', 'accords'), ('genre', 'accords'),
+    ('class', 'classes'), ('nom-', 'classes'), ('determinant', 'classes'), ('adjectif', 'classes'),
+    ('adverbe', 'classes'), ('pronom', 'classes'), ('preposition', 'classes'), ('conjonction', 'classes'),
+    ('orth', 'orthographe'), ('homoph', 'orthographe'), ('accent', 'orthographe'), ('cedille', 'orthographe'),
+    ('trema', 'orthographe'), ('dictee', 'orthographe'), ('muett', 'orthographe'),
+    ('syn', 'syntaxe'), ('phrase', 'syntaxe'), ('sujet', 'syntaxe'), ('predicat', 'syntaxe'), ('complement', 'syntaxe'),
+    ('punc', 'ponctuation'), ('ponct', 'ponctuation'), ('virgule', 'ponctuation'), ('majuscule', 'ponctuation'),
+    ('voc', 'vocabulaire'), ('synonym', 'vocabulaire'), ('antonym', 'vocabulaire'), ('prefix', 'vocabulaire'),
+    ('suffix', 'vocabulaire'), ('famille', 'vocabulaire'), ('dictionn', 'vocabulaire'), ('polysem', 'vocabulaire'),
+    ('lit', 'litterature'), ('genre-lit', 'litterature'), ('procede', 'litterature'),
+    ('read', 'lecture'), ('lect', 'lecture'), ('infer', 'lecture'), ('passage', 'lecture'),
+]
+
 
 def _field_meta(key):
     for lo, hi, k, fr, en in _FIELDS:
@@ -32,6 +60,12 @@ def _field_meta(key):
 
 
 def field_of(skill):
+    if getattr(skill.domain, 'subject', 'math') == 'fr':
+        hay = f'{skill.domain.slug} {skill.slug} {skill.curriculum_ref}'.lower()
+        for hint, key in _FR_HINTS:
+            if hint in hay:
+                return _FR_FIELDS[key]
+        return _FR_FIELDS['francais']
     refs = CURRICULUM_REFS.get(skill.slug) or []
     counts = {}
     for r in refs:

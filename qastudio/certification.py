@@ -38,8 +38,37 @@ def cert_for(skill):
     return cert
 
 
-def approved_count(skill):
+def human_approved_count(skill):
     return QuestionSample.objects.filter(skill=skill, status=QuestionSample.APPROVED, stale=False).count()
+
+
+def ai_approved_count(skill):
+    """AI-certified samples for French skills only (upgrades.md §5.7).
+
+    Excludes any sample that is stale, human-flagged/rejected, or has a student report.
+    """
+    if getattr(skill.domain, 'subject', 'math') != 'fr':
+        return 0
+    return QuestionSample.objects.filter(
+        skill=skill,
+        ai_approved=True,
+        status=QuestionSample.UNREVIEWED,
+        stale=False,
+        student_reports=0,
+    ).count()
+
+
+def approved_count(skill):
+    return human_approved_count(skill) + ai_approved_count(skill)
+
+
+def has_unresolved_french_reports(skill):
+    """Any student-reported French sample still flagged for human review (§5.7.4)."""
+    if getattr(skill.domain, 'subject', 'math') != 'fr':
+        return False
+    return QuestionSample.objects.filter(
+        skill=skill, status=QuestionSample.FLAGGED, student_reports__gt=0,
+    ).exists()
 
 
 def recompute(skill):
@@ -47,15 +76,26 @@ def recompute(skill):
     with transaction.atomic():
         cert = cert_for(skill)
         before_state, before_live = cert.state, cert.is_live
-        cert.approved_count = approved_count(skill)
-        if cert.approved_count >= cert.threshold:
+        human = human_approved_count(skill)
+        ai = ai_approved_count(skill)
+        cert.approved_count = human + ai
+        blocked_by_report = has_unresolved_french_reports(skill) and human < cert.threshold
+        if cert.approved_count >= cert.threshold and not blocked_by_report:
             cert.state = SkillCertification.CERTIFIED
             if before_state != SkillCertification.CERTIFIED:
                 cert.certified_at = timezone.now()
+            if human >= cert.threshold or ai == 0:
+                cert.certified_by = 'human'
+            elif human == 0:
+                cert.certified_by = 'ai'
+            else:
+                cert.certified_by = 'mixed'
         elif before_state in (SkillCertification.CERTIFIED, SkillCertification.DEGRADED):
             cert.state = SkillCertification.DEGRADED
+            cert.certified_by = ''
         else:
             cert.state = SkillCertification.LOCKED
+            cert.certified_by = ''
         cert.save()
     if cert.state != before_state:
         event = EVENT_CERTIFIED if cert.state == SkillCertification.CERTIFIED else (
@@ -65,6 +105,23 @@ def recompute(skill):
     if cert.is_live != before_live:
         _invalidate_taxonomy()
     return cert
+
+
+def revoke_ai_certifications(skill_slugs=None):
+    """Revoke AI-only approvals in one step and recompute affected skills (upgrades.md §5.7.1)."""
+    from quiz.models import Skill
+    qs = QuestionSample.objects.filter(ai_approved=True)
+    if skill_slugs:
+        qs = qs.filter(skill__slug__in=list(skill_slugs))
+    skill_ids = list(qs.values_list('skill_id', flat=True).distinct())
+    if not skill_ids:
+        return []
+    qs.update(ai_approved=False, ai_approved_model='', ai_approved_prompt_version='', ai_approved_at=None)
+    out = []
+    for sk in Skill.objects.filter(pk__in=skill_ids).select_related('domain'):
+        cert = recompute(sk)
+        out.append((sk.slug, cert.state))
+    return out
 
 
 def set_override(cert, override, user=None):

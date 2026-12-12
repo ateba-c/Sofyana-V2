@@ -20,7 +20,7 @@ CRITERIA = [
     ('rendering',    'Affichage & rendu',        'Rendering'),
     ('clarity',      'Clarté & vocabulaire',     'Clarity & vocabulary'),
     ('structure',    'Structure des données',    'Data structure'),
-    ('accuracy',     'Exactitude mathématique',  'Mathematical accuracy'),
+    ('accuracy',     'Exactitude du contenu',    'Content accuracy'),
     ('ambiguity',    "Absence d'ambiguïté",      'No ambiguity'),
     ('hint_quality', "Pertinence de l'indice",   'Hint quality'),
 ]
@@ -57,11 +57,13 @@ class SkillCertification(models.Model):
     LOCKED, CERTIFIED, DEGRADED = 'LOCKED', 'CERTIFIED', 'DEGRADED'
     STATES = [(LOCKED, 'Locked'), (CERTIFIED, 'Certified'), (DEGRADED, 'Degraded')]
     OVERRIDES = [('', 'None (automatic)'), ('unlock', 'Force unlock'), ('lock', 'Force lock')]
+    CERT_SOURCES = [('', 'None'), ('human', 'Human'), ('ai', 'AI only'), ('mixed', 'Human + AI')]
 
     skill           = models.OneToOneField(Skill, on_delete=models.CASCADE, related_name='qa_cert')
     threshold       = models.PositiveSmallIntegerField(default=default_threshold)
     approved_count  = models.PositiveIntegerField(default=0)
     state           = models.CharField(max_length=10, choices=STATES, default=LOCKED)
+    certified_by    = models.CharField(max_length=12, choices=CERT_SOURCES, blank=True, default='')
     override        = models.CharField(max_length=10, choices=OVERRIDES, blank=True, default='')
     certified_at    = models.DateTimeField(null=True, blank=True)
     updated_at      = models.DateTimeField(auto_now=True)
@@ -98,6 +100,12 @@ class QuestionSample(models.Model):
                        help_text='Times a student tester flagged this exact question from the practice page')
     stale        = models.BooleanField(default=False,
                                        help_text='The generator now gives a different problem for this seed (code changed)')
+    # AI certification (upgrades.md §5.7): stored separately from human status=APPROVED so AI-only
+    # certifications can be audited or revoked in one step and layered with human review later.
+    ai_approved                = models.BooleanField(default=False, db_index=True)
+    ai_approved_model          = models.CharField(max_length=80, blank=True, default='')
+    ai_approved_prompt_version = models.CharField(max_length=30, blank=True, default='')
+    ai_approved_at             = models.DateTimeField(null=True, blank=True)
     reviewed_by  = models.ForeignKey(User, null=True, blank=True, on_delete=models.SET_NULL, related_name='+')
     reviewed_at  = models.DateTimeField(null=True, blank=True)
     created_at   = models.DateTimeField(auto_now_add=True)

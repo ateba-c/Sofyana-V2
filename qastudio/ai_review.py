@@ -42,6 +42,7 @@ CHUNK = 4                       # samples per solve / review call (halved automa
 MAX_TOKENS = 16000              # reasoning models (deepseek-flash) think before answering: leave room
 CALL_TIMEOUT = 240              # seconds; long thinking must not hit the client's 60 s default and retry
 PENDING_TIMEOUT = timedelta(minutes=10)
+FRENCH_PROMPT_VERSION = 'fr-v1'
 
 
 def is_enabled():
@@ -121,19 +122,25 @@ def _shuffled(labels, seed):
 
 
 def describe(sample, with_key):
-    """The sample as the child sees it, in both languages. ``with_key=False`` hides every trace of the answer."""
+    """The sample as the child sees it. ``with_key=False`` hides every trace of the answer."""
     slug = sample.skill.slug
+    is_french = getattr(sample.skill.domain, 'subject', 'math') == 'fr'
     fr = sampling.render_question(sample.payload, slug, 'fr')
     en = sampling.render_question(sample.payload, slug, 'en')
     d = {'id': sample.code, 'level': sample.level, 'type': fr.get('q_type')}
-    for lang, q in (('fr', fr), ('en', en)):
+    lang_pairs = (('fr', fr),) if is_french else (('fr', fr), ('en', en))
+    for lang, q in lang_pairs:
         v = {'prompt': q.get(f'prompt_{lang}', '')}
+        if q.get('passage'):
+            v['passage'] = q['passage']
         if q.get('table'):
             v['table'] = q['table']
         if q.get('bullets'):
             v['list'] = q['bullets']
         if q.get('choices'):
             v['choices'] = [f"{i + 1}. {c.get('label', '')}" for i, c in enumerate(q['choices'])]
+        if q.get('tokens'):
+            v['tokens'] = [{'id': t['id'], 'text': t['text']} for t in q['tokens']]
         if q.get('items'):
             labels = [it['label'] for it in q['items']]
             v['items_to_order'] = labels if with_key else _shuffled(labels, sample.code)
@@ -155,6 +162,8 @@ def describe(sample, with_key):
             v['hint'] = q.get(f'hint_{lang}', '')
             v['explanation'] = q.get(f'explanation_{lang}', '')
         d[lang] = v
+    if is_french and with_key and (en.get('hint_en') or en.get('explanation_en')):
+        d['en_help'] = {'hint': en.get('hint_en', ''), 'explanation': en.get('explanation_en', '')}
     if fr.get('shape_data'):
         d['illustration'] = _shape_summary(fr['shape_data'])
     if with_key:
@@ -165,8 +174,12 @@ def describe(sample, with_key):
             key['distractor_rationales'] = {
                 str(i + 1): c.get('error_type') or c.get('feedback_fr') or ''
                 for i, c in enumerate(fr.get('choices') or []) if not c.get('correct')}
+        if fr.get('tokens'):
+            key['correct_token_ids'] = fr.get('correct_token_ids', [])
         if fr.get('items'):
             key['correct_order'] = [it['label'] for it in sorted(fr['items'], key=lambda x: x['order'])]
+            if fr.get('accepted_orders'):
+                key['accepted_orders'] = fr['accepted_orders']
         if fr.get('pairs'):
             key['correct_matches'] = {p['left']: p['right'] for p in fr['pairs']}
         d['answer_key'] = key
@@ -246,6 +259,51 @@ Return {{"summary": "2-3 sentences in French on the overall quality of this gene
 Return an empty issues list when the generator is fine. Do not report something that only appears in one sample unless
 it is a math error or a broken question."""
 
+SOLVE_SYSTEM_FR = """You are a careful Québec elementary-school French teacher (PFEQ, français langue d'enseignement,
+grade {grade}). Solve each exercise strictly in Québec French using only what the student sees (passage if any, prompt,
+tokens, choices, items, pairs). Accents, cedillas, agreement and spelling matter strictly.
+
+For each exercise return:
+- "id": the exercise id
+- "answer": your final answer as exact French text (accents included; for choices: the label of the correct choice)
+- "correct_choices": for multiple choice, the NUMBERS (1-based) of EVERY defensible choice. Empty for other types.
+- "selected_tokens": for select_tokens, the list of token IDs (strings or ints matching tokens[].id) to select.
+- "order": for ordering, the items in a valid grammatical order (exact labels).
+- "matches": for mix_match, an object {left label: right option}.
+- "confident": true/false
+- "ambiguous": true if the exercise has more than one defensible interpretation or missing context
+- "note": one short sentence in French when ambiguous, not confident, or broken; otherwise ""
+
+Return {"results": [ ... ]}."""
+
+REVIEW_SYSTEM_FR = """You review generated Québec elementary French exercises (PFEQ, français langue d'enseignement,
+grade {grade}, OQLF typography) for Sofyana. The exercise itself is strictly in Québec French; optional English hints and
+explanations (en_help) are provided for English-speaking parents helping their children.
+
+Judge each exercise on these 6 criteria (true = OK):
+- rendering: no raw delimiters (| \\n {{ }} **), no markup leaks, clean UTF-8 accents.
+- clarity: clear instruction for grade {grade}, natural idiomatic Québec French (OQLF), official PFEQ grammar terms
+  (groupe du nom, prédicat, complément de phrase, donneur/receveur d'accord), no unintended grammar errors.
+- structure: lists, tables, passages or tokens are cleanly structured.
+- accuracy: linguistically and orthographically exact (accents, conjugation, agreements, word class vs function);
+  distractors are plausible primary-school errors and clearly wrong in context.
+- ambiguity: exactly one defensible answer (or all valid orders listed in accepted_orders); homophones disambiguated
+  by context. Take the independent solver result seriously.
+- hint_quality: hint guides reasoning without giving away the answer; explanation clearly states the French rule.
+
+Return {{"results": [{{"id": "...", "criteria": {{"rendering": {{"ok": bool, "reason": "..."}}, ... all 6 ...}},
+         "verdict": "clean" | "minor" | "major", "summary": "...", "suggestion": null}}]}}."""
+
+DIAGNOSE_SYSTEM_FR = """You are a senior developer and Québec elementary French educator (PFEQ, grade {grade}) reviewing
+ONE French exercise generator of Sofyana. Look for RECURRING generator defects across the sampled questions.
+
+Return {{"summary": "2-3 sentences in French on the overall quality of this generator",
+         "issues": [{{"title": "short French title",
+                      "criterion": one of rendering|clarity|structure|accuracy|ambiguity|hint_quality,
+                      "severity": "major" | "minor",
+                      "samples": ["Q-…", …],
+                      "fix": "precise instruction for the developer in French"}}]}}"""
+
 
 def _fill(template, grade):
     return template.replace('{grade}', str(grade)).replace('{{', '{').replace('}}', '}')
@@ -295,10 +353,18 @@ def compare(q, res):
             status = 'match' if ok else 'mismatch'
     elif qt in ('ordering', 'sorting'):
         key = [it['label'] for it in sorted(q.get('items') or [], key=lambda x: x['order'])]
+        accepted = [key] + [list(a) for a in (q.get('accepted_orders') or [])]
         out['key'] = ' < '.join(key)
         got = [str(x) for x in res.get('order') or []]
         out['ai_answer'] = ' < '.join(got) or out['ai_answer']
-        status = 'unsure' if not got else ('match' if got == key else 'mismatch')
+        status = 'unsure' if not got else ('match' if got in accepted else 'mismatch')
+    elif qt == 'select_tokens':
+        key_ids = [str(x) for x in (q.get('correct_token_ids') or [])]
+        tok_text = {str(t['id']): t['text'] for t in (q.get('tokens') or []) if isinstance(t, dict)}
+        out['key'] = ', '.join(tok_text.get(tid, tid) for tid in key_ids)
+        got_ids = [str(x) for x in (res.get('selected_tokens') or [])]
+        out['ai_answer'] = ', '.join(tok_text.get(tid, tid) for tid in got_ids) or out['ai_answer']
+        status = 'unsure' if not got_ids else ('match' if set(got_ids) == set(key_ids) else 'mismatch')
     elif qt == 'mix_match':
         key = {p['left']: p['right'] for p in q.get('pairs') or []}
         out['key'] = '; '.join(f'{k} → {v}' for k, v in key.items())
@@ -373,18 +439,21 @@ def _batched(system, key, entries, skill, model, max_tokens):
 
 
 def analyse(job, model):
-    """job = {'grade', 'skill', 'items': [{'id', 'pk', 'blind', 'full', 'q', 'lint'}]} → {pk: review dict}"""
+    """job = {'grade', 'skill', 'subject'?, 'items': [{'id', 'pk', 'blind', 'full', 'q', 'lint'}]} → {pk: review dict}"""
     grade = job['grade'] or '3-6'
+    is_fr = job.get('subject') == 'fr'
+    solve_sys = SOLVE_SYSTEM_FR if is_fr else SOLVE_SYSTEM
+    review_sys = REVIEW_SYSTEM_FR if is_fr else REVIEW_SYSTEM
     reviews = {}
     for start in range(0, len(job['items']), CHUNK):
         chunk = job['items'][start:start + CHUNK]
-        solved, solve_error = _batched(_fill(SOLVE_SYSTEM, grade), 'problems', [it['blind'] for it in chunk],
+        solved, solve_error = _batched(_fill(solve_sys, grade), 'problems', [it['blind'] for it in chunk],
                                        job['skill'], model, MAX_TOKENS)
         comparisons = {it['id']: compare(it['q'], solved.get(it['id'])) for it in chunk}
         payload = [dict(it['full'], independent_solver=comparisons[it['id']],
                         automatic_lint=[f"{f['rule']}: {f['message']}" for f in it['lint']])
                    for it in chunk]
-        reviewed, review_error = _batched(_fill(REVIEW_SYSTEM, grade), 'questions', payload,
+        reviewed, review_error = _batched(_fill(review_sys, grade), 'questions', payload,
                                           job['skill'], model, MAX_TOKENS)
         for it in chunk:
             r = reviewed.get(it['id'])
@@ -420,9 +489,10 @@ def diagnose(job, reviews, model):
             findings.append({'id': it['id'], 'verdict': r['verdict'], 'summary': r['summary'],
                              'failed': [k for k, c in (r['criteria'] or {}).items() if not c.get('ok', True)],
                              'solver': (r['solver'] or {}).get('status')})
+    diag_sys = DIAGNOSE_SYSTEM_FR if job.get('subject') == 'fr' else DIAGNOSE_SYSTEM
     try:
         d = llm.complete_json(
-            _fill(DIAGNOSE_SYSTEM, job['grade'] or '3-6'),
+            _fill(diag_sys, job['grade'] or '3-6'),
             json.dumps({'skill': job['skill'], 'questions': [it['full'] for it in job['items']], 'findings': findings},
                        ensure_ascii=False),
             max_tokens=MAX_TOKENS, model=model, timeout=CALL_TIMEOUT)
@@ -458,7 +528,12 @@ def build_job(skill, samples):
         blind, _ = describe(s, with_key=False)
         full, fr = describe(s, with_key=True)
         items.append({'id': s.code, 'pk': s.pk, 'blind': blind, 'full': full, 'q': fr, 'lint': s.lint})
-    return {'skill': f'{skill.slug} — {skill.name_fr or skill.name_en}', 'grade': skill.domain.grade, 'items': items}
+    return {
+        'skill': f'{skill.slug} — {skill.name_fr or skill.name_en}',
+        'grade': skill.domain.grade,
+        'subject': getattr(skill.domain, 'subject', 'math'),
+        'items': items,
+    }
 
 
 def live_samples(skill):
@@ -476,9 +551,29 @@ def build_diag_job(skill):
     return job
 
 
+def ai_passes_french_bar(sample, review_dict):
+    """Strict §5.7.2 bar for AI certification of a French-subject sample."""
+    if getattr(sample.skill.domain, 'subject', 'math') != 'fr':
+        return False
+    if sample.status != QuestionSample.UNREVIEWED or sample.stale or sample.student_reports > 0:
+        return False
+    if sample.lint_errors:
+        return False
+    if review_dict.get('verdict') != AIReview.CLEAN:
+        return False
+    if (review_dict.get('solver') or {}).get('status') != 'match':
+        return False
+    criteria = review_dict.get('criteria') or {}
+    return len(criteria) == len(CRITERIA_KEYS) and all(
+        isinstance(criteria.get(k), dict) and criteria[k].get('ok') is True for k in CRITERIA_KEYS
+    )
+
+
 def save_reviews(samples, reviews, model, pending=None):
+    from . import certification
     by_pk = {s.pk: s for s in samples}
     pending = pending or {}
+    recompute_skills = {}
     for pk, r in reviews.items():
         s = by_pk[pk]
         risk = 0 if r['verdict'] == AIReview.ERROR else risk_of(r['verdict'], r['criteria'], r['solver'], s.lint)
@@ -492,6 +587,25 @@ def save_reviews(samples, reviews, model, pending=None):
         if r['verdict'] != AIReview.ERROR:
             AuditEntry.objects.create(sample=s, user=None, action='ai_review',
                                       note=f"{r['verdict']} · risque {risk} · {r['summary']}"[:2000])
+            # §5.7: French-subject AI certification (strict bar; stored separately from human APPROVED)
+            if getattr(s.skill.domain, 'subject', 'math') == 'fr':
+                passes = ai_passes_french_bar(s, r)
+                if passes:
+                    s.ai_approved = True
+                    s.ai_approved_model = model
+                    s.ai_approved_prompt_version = FRENCH_PROMPT_VERSION
+                    s.ai_approved_at = timezone.now()
+                    s.save(update_fields=['ai_approved', 'ai_approved_model', 'ai_approved_prompt_version',
+                                          'ai_approved_at', 'updated_at'])
+                    AuditEntry.objects.create(sample=s, user=None, action='ai_approved',
+                                              note=f'{model} · {FRENCH_PROMPT_VERSION}')
+                    recompute_skills[s.skill_id] = s.skill
+                elif s.ai_approved:
+                    s.ai_approved = False
+                    s.save(update_fields=['ai_approved', 'updated_at'])
+                    recompute_skills[s.skill_id] = s.skill
+    for sk in recompute_skills.values():
+        certification.recompute(sk)
 
 
 def save_diagnosis(skill, diag_job, diag, model, pending_pk=None):

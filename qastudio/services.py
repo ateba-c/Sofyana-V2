@@ -136,9 +136,11 @@ def refresh(sample):
     if fp == sample.fingerprint:
         return False
     previous = sample.status
+    was_ai_approved = sample.ai_approved
     findings = lint_payload(payload, sample.skill.slug)
     sample.payload, sample.fingerprint, sample.lint = payload, fp, findings
     sample.stale = True
+    sample.ai_approved = False
     sample.checklist = checklist_from_lint(findings)
     if any(f['severity'] == 'error' for f in findings):
         sample.status = QuestionSample.FLAGGED
@@ -147,7 +149,7 @@ def refresh(sample):
     sample.save()
     AuditEntry.objects.create(sample=sample, user=None, action='generator_changed',
                               note=f'Le générateur a changé : la question a été régénérée (statut précédent : {previous}).')
-    if previous == QuestionSample.APPROVED:
+    if previous == QuestionSample.APPROVED or was_ai_approved:
         certification.recompute(sample.skill)
     return True
 
@@ -201,6 +203,7 @@ def vote(sample, user, action, checklist=None, note=''):
         raise QAError(f'Action inconnue : {action}')
     sample.checklist = checklist
     sample.stale = False
+    sample.ai_approved = False
     sample.reviewed_by, sample.reviewed_at = user, timezone.now()
     sample.save()
     AuditEntry.objects.create(sample=sample, user=user, action=action, note=note)
@@ -281,6 +284,20 @@ def student_report(slug, level, seed, payload, user, reason, text=''):
     label = REPORT_REASONS.get(reason, REPORT_REASONS['other'])[0]
     AuditEntry.objects.create(sample=sample, user=user, action='student_report',
                               note=(label + (f' — « {text.strip()[:300]} »' if text and text.strip() else '')))
+    # §5.7.4: Student 🚩 report on a French question sends the sample back to human review
+    # and degrades the skill if it drops below threshold (never auto-dismissed by AI).
+    if getattr(skill.domain, 'subject', 'math') == 'fr':
+        sample.refresh_from_db()
+        changed_fields = []
+        if sample.ai_approved:
+            sample.ai_approved = False
+            changed_fields.append('ai_approved')
+        if sample.status in (QuestionSample.UNREVIEWED, QuestionSample.APPROVED):
+            sample.status = QuestionSample.FLAGGED
+            changed_fields.append('status')
+        if changed_fields:
+            sample.save(update_fields=changed_fields + ['updated_at'])
+        certification.recompute(skill)
     return sample
 
 

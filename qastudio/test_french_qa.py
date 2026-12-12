@@ -1,0 +1,188 @@
+"""
+Tests for Phase 0c — QA Studio French subject support & §5.7 AI certification guard rails.
+"""
+from io import StringIO
+from unittest.mock import patch
+
+from django.contrib.auth.models import User
+from django.core.management import call_command
+from django.test import TestCase, override_settings
+
+from qastudio import ai_review, certification, lint, services, taxonomy as qa_tax
+from qastudio.models import CRITERIA_KEYS, AIReview, QuestionSample, SkillCertification
+from quiz import taxonomy
+from quiz.generators import GENERATORS
+from quiz.models import Skill, SkillDomain
+
+
+def _clean_fr_gen(level='medium'):
+    return {
+        'q_type': 'text_input',
+        'content_lang': 'fr',
+        'prompt_fr': 'Complète : Nous ___ (finir, présent).',
+        'prompt_en': '',
+        'correct_answers': ['finissons'],
+        'answer_type': 'french_word',
+        'hint_fr': 'Les verbes réguliers en -ir prennent -issons avec nous.',
+        'hint_en': 'Regular -ir verbs take -issons with nous.',
+        'explanation_fr': 'Au présent, le verbe finir avec nous donne : nous finissons.',
+        'explanation_en': 'In the present tense, finir with nous is nous finissons.',
+    }
+
+
+class FrenchQALintAndTaxonomyTests(TestCase):
+    def setUp(self):
+        taxonomy.invalidate()
+        self.dom = SkillDomain.objects.create(
+            slug='fr-g3-conjugaison-qa', subject='fr',
+            name_en='Conjugation (G3)', name_fr='Conjugaison (3e)',
+            icon='📖', grade=3, order=990,
+        )
+        self.skill = Skill.objects.create(
+            slug='fr-g3-present-ir-qa', domain=self.dom,
+            name_en='Present (-ir)', name_fr='Présent des verbes en -ir',
+            curriculum_ref='FR-CONJ-010', answer_type='french_word', is_active=True, order=1,
+        )
+        taxonomy.invalidate()
+
+    def tearDown(self):
+        taxonomy.invalidate()
+
+    def test_qa_taxonomy_classifies_french_skill_not_arithmetic(self):
+        key, fr_title, _ = qa_tax.field_of(self.skill)
+        self.assertEqual(key, 'conjugaison')
+        self.assertEqual(fr_title, 'Conjugaison')
+
+    @override_settings(FRENCH_VARIANT='qc')
+    def test_french_lint_respects_oqlf_and_skips_math_rules(self):
+        payload = _clean_fr_gen()
+        # OQLF: no space before ? is clean in qc; space before : is required
+        payload['prompt_fr'] = 'Complète : Quelle forme convient?'
+        findings = lint.lint_payload(payload, self.skill.slug)
+        errors = [f for f in findings if f['severity'] == 'error']
+        self.assertEqual(errors, [], findings)
+        self.assertFalse(any(f['rule'] == 'LINT-06' for f in findings), findings)
+
+        # Missing space before colon still warns under OQLF
+        bad_colon = dict(payload, prompt_fr='Complète: Nous ___ (finir).')
+        findings_colon = lint.lint_payload(bad_colon, self.skill.slug)
+        self.assertTrue(any(f['rule'] == 'LINT-06' for f in findings_colon))
+
+        # Intentional grammar error in prompt is allowed when flagged
+        err_prompt = dict(payload, prompt_fr='Corrige cette phrase : Je vais à le parc.', intentional_error=True)
+        findings_err = lint.lint_payload(err_prompt, self.skill.slug)
+        self.assertFalse(any(f['rule'] == 'LINT-10' for f in findings_err), findings_err)
+
+    def test_select_tokens_lint_and_solver_compare(self):
+        q = {
+            'q_type': 'select_tokens',
+            'content_lang': 'fr',
+            'prompt_fr': 'Touche tous les adjectifs.',
+            'tokens': [
+                {'id': 't0', 'text': 'Les'},
+                {'id': 't1', 'text': 'petits'},
+                {'id': 't2', 'text': 'chats'},
+                {'id': 't3', 'text': 'noirs'},
+                {'id': 't4', 'text': 'dorment.'},
+            ],
+            'correct_token_ids': ['t1', 't3'],
+            'hint_fr': 'Cherche les mots qui décrivent les chats.',
+            'hint_en': 'Find the words that describe the cats.',
+            'explanation_fr': '« petits » et « noirs » sont des adjectifs.',
+            'explanation_en': '"petits" and "noirs" are adjectives.',
+        }
+        findings = lint.lint_payload(q, self.skill.slug)
+        self.assertEqual([f for f in findings if f['severity'] == 'error'], [], findings)
+        self.assertEqual(ai_review.compare(q, {'selected_tokens': ['t3', 't1'], 'confident': True})['status'], 'match')
+        self.assertEqual(ai_review.compare(q, {'selected_tokens': ['t1'], 'confident': True})['status'], 'mismatch')
+
+
+class FrenchAICertificationGuardRailsTests(TestCase):
+    def setUp(self):
+        taxonomy.invalidate()
+        self.dom = SkillDomain.objects.create(
+            slug='fr-g4-conj-cert', subject='fr',
+            name_en='Conjugation (G4)', name_fr='Conjugaison (4e)',
+            icon='📖', grade=4, order=991,
+        )
+        self.skill = Skill.objects.create(
+            slug='fr-g4-cert-test', domain=self.dom,
+            name_en='Present (-ir)', name_fr='Présent (-ir)',
+            answer_type='french_word', is_active=True, order=1,
+        )
+        self.cert = certification.cert_for(self.skill)
+        self.cert.threshold = 2
+        self.cert.save(update_fields=['threshold'])
+        self.kid = User.objects.create_user('kid_qa', password='secret')
+        taxonomy.invalidate()
+
+    def tearDown(self):
+        taxonomy.invalidate()
+
+    def _clean_review(self):
+        return {
+            'verdict': AIReview.CLEAN,
+            'criteria': {k: {'ok': True, 'reason': ''} for k in CRITERIA_KEYS},
+            'solver': {'status': 'match', 'ai_answer': 'finissons', 'key': 'finissons', 'confident': True, 'ambiguous': False},
+            'summary': 'Conforme au PFEQ.',
+            'suggestion': None,
+            'error': '',
+        }
+
+    def test_ai_certification_strict_bar_revocation_and_student_report_degradation(self):
+        s1 = services._store(self.skill, 'easy', 101, _clean_fr_gen('easy'), 'fp-101', None)
+        s2 = services._store(self.skill, 'medium', 102, _clean_fr_gen('medium'), 'fp-102', None)
+
+        # 1) Failing solver mismatch must NOT AI-certify
+        bad_rev = self._clean_review()
+        bad_rev['solver'] = {'status': 'mismatch', 'ai_answer': 'finisons', 'key': 'finissons'}
+        ai_review.save_reviews([s1], {s1.pk: bad_rev}, model='claude-test')
+        s1.refresh_from_db()
+        self.assertFalse(s1.ai_approved)
+
+        # 2) Passing strict bar on both samples certifies the skill as certified_by='ai'
+        ai_review.save_reviews([s1, s2], {s1.pk: self._clean_review(), s2.pk: self._clean_review()}, model='claude-test')
+        s1.refresh_from_db()
+        s2.refresh_from_db()
+        self.assertTrue(s1.ai_approved)
+        self.assertEqual(s1.status, QuestionSample.UNREVIEWED)   # kept distinct from human APPROVED
+        self.assertEqual(s1.ai_approved_model, 'claude-test')
+        self.assertEqual(s1.ai_approved_prompt_version, ai_review.FRENCH_PROMPT_VERSION)
+
+        self.cert.refresh_from_db()
+        self.assertEqual(self.cert.state, SkillCertification.CERTIFIED)
+        self.assertEqual(self.cert.certified_by, 'ai')
+        self.assertEqual(self.cert.approved_count, 2)
+
+        # 3) Student 🚩 report clears ai_approved, flags the sample, and degrades the skill (§5.7.4)
+        p2 = dict(_clean_fr_gen('medium'), prompt_fr='Complète : Nous ___ (choisir, présent).', correct_answers=['choisissons'])
+        s2.payload = p2
+        s2.fingerprint = services.sampling.fingerprint(p2)
+        s2.save(update_fields=['payload', 'fingerprint'])
+        services.student_report(self.skill.slug, 'medium', None, p2, self.kid, 'unclear', '')
+        s2.refresh_from_db()
+        self.assertFalse(s2.ai_approved)
+        self.assertEqual(s2.status, QuestionSample.FLAGGED)
+        self.cert.refresh_from_db()
+        self.assertEqual(self.cert.state, SkillCertification.DEGRADED)
+
+        # 4) One-step revocation command clears remaining AI approvals (§5.7.1)
+        out = StringIO()
+        call_command('qa_french_cert', '--revoke-skill', self.skill.slug, stdout=out)
+        s1.refresh_from_db()
+        self.assertFalse(s1.ai_approved)
+        self.assertIn(self.skill.slug, out.getvalue())
+
+    def test_math_skills_are_never_ai_certified(self):
+        math_skill = Skill.objects.filter(domain__subject='math').first()
+        s = QuestionSample.objects.create(
+            skill=math_skill, level='easy', seed=999,
+            payload={'q_type': 'text_input', 'prompt_fr': '2 + 2', 'prompt_en': '2 + 2',
+                     'correct_answers': ['4'], 'hint_fr': 'Compte.', 'hint_en': 'Count.',
+                     'explanation_fr': '2 + 2 = 4', 'explanation_en': '2 + 2 = 4'},
+            fingerprint='math-fp-999', status=QuestionSample.UNREVIEWED,
+        )
+        ai_review.save_reviews([s], {s.pk: self._clean_review()}, model='claude-test')
+        s.refresh_from_db()
+        self.assertFalse(s.ai_approved)
+        self.assertEqual(certification.ai_approved_count(math_skill), 0)

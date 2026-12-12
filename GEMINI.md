@@ -35,3 +35,8 @@ Read and follow AGENTS.md (server lock rules included) before touching the produ
 - **Implemented:** `resolve_subject()` in `quiz/labels.py`, `french_enabled`/`subject` in `context_processors.py`, subject-filtered `skill_summaries()` in `progress.py`, sticky `Maths | Français` switcher preserving `grade_filter` across Home, Practice drawer, Progress, Parent Dashboard, Assignment Picker, and Sidebar Search (all hidden when `SOFYANA_FRENCH=off`).
 - **Tests:** 30/30 passed (`test_french_phase0a`, `test_french_phase0b`, `test_home_catalog`, `test_language`, `test_no_third_party`).
 - **Next step:** Phase 0c — QA Studio subject support & §5.7 AI certification.
+
+### 2026-12-12 — Completed Phase 0c (QA Studio Subject Support & §5.7 AI Certification) on `french-upgrade`
+- **Implemented:** `qastudio/migrations/0004_ai_certification.py` (`ai_approved*` on `QuestionSample`, `certified_by` on `SkillCertification`), French Tier 2 fields in `qastudio/taxonomy.py`, OQLF & French-subject lint rules in `qastudio/lint.py`, French solver/reviewer/diagnose prompts + strict §5.7 AI certification bar in `qastudio/ai_review.py` & `qastudio/certification.py`, student-report degradation for French samples in `qastudio/services.py`, and `qa_french_cert` list/revoke management command.
+- **Tests:** 33/33 passed (`qastudio.test_french_qa`, `qastudio.test_ai`, `qastudio.tests`).
+- **Next step:** Phase 1 — PFEQ Grades 3–6 mapping, `select_tokens` widget, multi-order `ordering`, curated Québec French datasets, and ~40 core deterministic skills.

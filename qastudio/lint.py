@@ -180,6 +180,17 @@ def rule_options(q, lang):
         labels = [str(i.get('label', '')) for i in q.get('items') or []]
         if len(labels) < 2 or len(set(labels)) != len(labels):
             found.append(_f('LINT-03', ERROR, f'ordering items missing or duplicated: {labels}', lang))
+        for alt in q.get('accepted_orders') or []:
+            if sorted(str(x) for x in alt) != sorted(labels):
+                found.append(_f('LINT-13', ERROR, f'accepted_orders entry does not match items: {alt}', lang))
+    elif qt == 'select_tokens':
+        tokens = q.get('tokens') or []
+        ids = [t.get('id') for t in tokens if isinstance(t, dict) and t.get('id') is not None]
+        correct_ids = q.get('correct_token_ids') or []
+        if len(ids) < 2 or len(set(ids)) != len(ids):
+            found.append(_f('LINT-03', ERROR, 'select_tokens: tokens missing or duplicated IDs', lang))
+        if not correct_ids or not set(correct_ids).issubset(set(ids)):
+            found.append(_f('LINT-03', ERROR, f'select_tokens: invalid correct_token_ids {correct_ids}', lang))
     elif qt == 'mix_match':
         pairs = q.get('pairs') or []
         lefts, rights = [p.get('left') for p in pairs], [p.get('right') for p in pairs]
@@ -224,14 +235,19 @@ def rule_inline_data(q, lang):
 
 
 _FR_PUNCT = re.compile(r'(?<=[^\s\d  /=(_×+÷-])([:;?!])(?=\s|$)|(?<=\d)([;!])(?=\s|$)')
+# OQLF (Québec, upgrades.md §5.6): space before colon only; no mandatory space before ; ? !
+_QC_PUNCT = re.compile(r'(?<=[^\s\d  /=(_×+÷-])(:)(?=\s|$)')
 
 
-def rule_fr_typography(q, lang):
+def rule_fr_typography(q, lang, french_subject=False):
     if lang != 'fr':
         return []
+    from django.conf import settings
+    variant = getattr(settings, 'FRENCH_VARIANT', 'qc') if french_subject else 'fr'
+    pat = _QC_PUNCT if (french_subject and variant == 'qc') else _FR_PUNCT
     for where, text in _texts(q, 'fr'):
         if where in ('prompt', 'hint'):
-            m = _FR_PUNCT.search(text)
+            m = pat.search(text)
             if m:
                 ctx = text[max(0, m.start() - 15):m.end() + 5]
                 return [_f('LINT-06', WARN, f'{where}: missing space before « {m.group(0)} » — « …{ctx}… »', lang)]
@@ -280,12 +296,12 @@ def rule_explanation(q, lang):
     return []
 
 
-def rule_length(q, lang):
+def rule_length(q, lang, max_len=450, warn_len=260):
     prompt = _plain(q.get(f'prompt_{lang}'))
     n_sent = len([s for s in _SENT.split(prompt) if s.strip()])
-    if len(prompt) > 450:
+    if len(prompt) > max_len:
         return [_f('LINT-09', ERROR, f'prompt is {len(prompt)} characters', lang)]
-    if len(prompt) > 260 or n_sent > 4:
+    if len(prompt) > warn_len or (max_len == 450 and n_sent > 4):
         return [_f('LINT-09', WARN, f'prompt is {len(prompt)} characters / {n_sent} sentences', lang)]
     return []
 
@@ -301,8 +317,11 @@ _EN_SINGULAR_S = {'bus', 'gas', 'plus', 'is', 'was', 'has', 'this', 'its', 'minu
 
 
 def rule_grammar(q, lang):
+    skip_prompt = bool(q.get('intentional_error'))
     for where, text in _texts(q, lang):
         if where not in ('prompt', 'hint', 'choice'):
+            continue
+        if skip_prompt and where == 'prompt':
             continue
         if lang == 'en':
             m = _EN_ONE_PLURAL.search(text)
@@ -392,8 +411,45 @@ def lint_mission(payload, signed=False):
     return found
 
 
+PASSAGE_STORY_MAX = 1600
+
+
+def lint_french(payload, slug):
+    """Subject-aware linting for French-subject skills (upgrades.md §5.3 & §5.6).
+
+    Prompts/choices/items are linted in French only (OQLF typography under FRENCH_VARIANT='qc');
+    bilingual EN hints/explanations (when supplied for EN-UI parents) are still checked in EN.
+    """
+    q_fr = render_question(payload, slug, 'fr')
+    found = []
+    has_passage = bool(q_fr.get('passage'))
+    max_len = PASSAGE_STORY_MAX if has_passage else 450
+    warn_len = PASSAGE_STORY_MAX if has_passage else 260
+    for rule in ALL_RULES:
+        if rule is rule_primary:
+            continue                                       # LINT-12 is math-only (√, negatives)
+        elif rule is rule_fr_typography:
+            found += rule(q_fr, 'fr', french_subject=True)
+        elif rule is rule_length:
+            found += rule(q_fr, 'fr', max_len=max_len, warn_len=warn_len)
+        else:
+            found += rule(q_fr, 'fr')
+    # Bilingual parent help: if hint_en / explanation_en are present, check for markup leaks & EN language
+    hint_en = _plain(q_fr.get('hint_en')).strip()
+    expl_en = _plain(q_fr.get('explanation_en')).strip()
+    for where, text in (('hint', hint_en), ('explanation', expl_en)):
+        if not text:
+            continue
+        for pat, what in _LEAKS:
+            if pat.search(text):
+                found.append(_f('LINT-01', ERROR, f'{where}: {what} — « {text[:80]} »', 'en'))
+                break
+    return found
+
+
 def lint_payload(payload, slug):
     from quiz.generators.resolution_plus import SIGNED_SKILLS
+    from quiz.taxonomy import subject_of
     if (payload or {}).get('q_type') == 'mission':
         findings = lint_mission(payload, signed=slug in SIGNED_SKILLS)
         out, seen = [], set()
@@ -403,10 +459,14 @@ def lint_payload(payload, slug):
                 seen.add(key)
                 out.append(f)
         return out
-    findings = []
-    for lang in ('fr', 'en'):
-        q = render_question(payload, slug, lang)
-        findings += lint_question(q, lang, signed=slug in SIGNED_SKILLS)
+    is_french = subject_of(slug) == 'fr' or (payload or {}).get('content_lang') == 'fr'
+    if is_french:
+        findings = lint_french(payload, slug)
+    else:
+        findings = []
+        for lang in ('fr', 'en'):
+            q = render_question(payload, slug, lang)
+            findings += lint_question(q, lang, signed=slug in SIGNED_SKILLS)
     # one finding per (rule, message) — the same structural problem shows in both languages
     out, seen = [], set()
     for f in findings:
