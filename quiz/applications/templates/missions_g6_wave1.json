@@ -431,7 +431,7 @@
     },
     "story": {
       "fr": "{p1} organise une soirée cinéma avec {p2} et {p3}. {p1} apporte {a} sachets de maïs soufflé. {p2} en apporte {m} de moins que {p1}. {p3} en apporte deux fois plus que {p2}.",
-      "en": "{p1} is hosting a movie night with {p2} and {p3}. {p1} brings {a} bags of popcorn. {p2} brings {m} fewer bags than {p1}. {p3} brings twice as many bags as {p2}."
+      "en": "{p1} is hosting a movie night with {p2} and {p3}. {p1} brings {a} bags of popcorn. {p2} brings {m} fewer {m|bag|bags} than {p1}. {p3} brings twice as many bags as {p2}."
     },
     "looking_for": [
       {
