@@ -531,7 +531,7 @@ def mission_sample_check(t, n=300, seed=1):
             if stop:
                 break
             if i < 40:
-                for f in lint_mission(p):
+                for f in lint_mission(p, signed=t.signed):
                     if f['severity'] == 'error':
                         lint_errors[f"{f['rule']}: {f['message'][:90]}"] += 1
         if len(stories) < min(30, n // 3):

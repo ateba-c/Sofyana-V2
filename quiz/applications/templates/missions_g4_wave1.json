@@ -1,0 +1,1157 @@
+[
+  {
+    "id": "m4-bake-sale",
+    "kind": "mission",
+    "title": "Bake sale: trays, kept for family, money from sales",
+    "schema": "multi-step",
+    "grades": [4],
+    "level": "easy",
+    "theme": "bake-sale",
+    "skills": ["g4-times-tables", "g4-before-after", "applications-g4"],
+    "people": ["p1"],
+    "pick": {
+      "item": [
+        {"fr": {"s": "muffin", "p": "muffins"}, "en": {"s": "muffin", "p": "muffins"}},
+        {"fr": {"s": "biscuit", "p": "biscuits"}, "en": {"s": "cookie", "p": "cookies"}},
+        {"fr": {"s": "petit gâteau", "p": "petits gâteaux"}, "en": {"s": "cupcake", "p": "cupcakes"}}
+      ]
+    },
+    "params": {
+      "trays": [3, 6],
+      "per": {"from": [6, 8, 12]},
+      "kept": [3, 9],
+      "price": {"from": [2, 3]}
+    },
+    "let": {
+      "made": "trays * per",
+      "sold": "made - kept",
+      "money": "sold * price"
+    },
+    "require": ["sold >= 10"],
+    "goal": {"fr": "Calcule ce que rapporte la vente de pâtisseries", "en": "Work out what the bake sale brings in"},
+    "story": {
+      "fr": "Pour la vente de pâtisseries de l’école, {p1} prépare {trays} plaques de {item.p}. Chaque plaque contient {per#item}. {p1.Il} garde {kept#item} pour sa famille et vend tous les autres à {price:$} chacun.",
+      "en": "For the school bake sale, {p1} bakes {trays} trays of {item.p}. Each tray holds {per#item}. {p1.He} keeps {kept#item} for {p1.his} family and sells all the others for {price:$} each."
+    },
+    "looking_for": [
+      {"fr": "Combien d’argent {p1} reçoit pour ses ventes", "en": "How much money {p1} gets from the sales", "correct": true},
+      {"fr": "Combien de plaques {p1} prépare", "en": "How many trays {p1} bakes"},
+      {"fr": "Combien de {item.p} {p1} garde pour sa famille", "en": "How many {item.p} {p1} keeps for the family"}
+    ],
+    "checkpoints": [
+      {
+        "id": "made", "type": "number", "skill": "g4-times-tables",
+        "ask": {"fr": "Combien de {item.p} {p1} prépare-t-{p1.il} en tout ?", "en": "How many {item.p} does {p1} bake altogether?"},
+        "value": "made", "unit": {"fr": "{item.p}", "en": "{item.p}"},
+        "hint": {"fr": "Combien y a-t-il de plaques, et combien de {item.p} sur chaque plaque ?", "en": "How many trays are there, and how many {item.p} are on each tray?"},
+        "explain": {"fr": "{trays} × {per} = {made}", "en": "{trays} × {per} = {made}"},
+        "mistakes": [
+          {"value": "trays + per", "error_type": "added_not_multiplied",
+           "fr": "Tu as additionné. Il y a {trays} plaques de {per} : il faut {trays} fois {per}.",
+           "en": "You added. There are {trays} trays of {per}: it is {trays} times {per}."},
+          {"value": "sold", "error_type": "too_far",
+           "fr": "Tu as déjà enlevé ce que {p1} garde. Ici, on demande tout ce qui est préparé.",
+           "en": "You already took away the ones {p1} keeps. This step asks for everything that was baked."}
+        ]
+      },
+      {
+        "id": "sold", "type": "number", "skill": "g4-before-after",
+        "ask": {"fr": "Combien de {item.p} {p1} vend-{p1.il} ?", "en": "How many {item.p} does {p1} sell?"},
+        "value": "sold", "unit": {"fr": "{item.p}", "en": "{item.p}"},
+        "hint": {"fr": "Combien en a-t-on préparé, et combien en garde-t-on pour la famille ?", "en": "How many were baked, and how many are kept for the family?"},
+        "explain": {"fr": "{made} − {kept} = {sold}", "en": "{made} − {kept} = {sold}"},
+        "mistakes": [
+          {"value": "made", "error_type": "forgot_part",
+           "fr": "Tu as oublié d’enlever les {kept} que {p1} garde pour sa famille.",
+           "en": "You forgot to take away the {kept} that {p1} keeps for the family."},
+          {"value": "made + kept", "error_type": "added_not_subtracted",
+           "fr": "Les {item.p} gardés ne sont pas vendus : on les enlève, on ne les ajoute pas.",
+           "en": "The kept {item.p} are not sold: take them away, do not add them."}
+        ]
+      },
+      {
+        "id": "money", "type": "number", "skill": "g4-times-tables",
+        "ask": {"fr": "Combien d’argent {p1} reçoit-{p1.il} pour ses ventes ?", "en": "How much money does {p1} get from the sales?"},
+        "value": "money", "answer_type": "money",
+        "hint": {"fr": "Combien en vend-on, et combien coûte chacun ?", "en": "How many are sold, and how much does each one cost?"},
+        "explain": {"fr": "{sold} × {price:$} = {money:$}", "en": "{sold} × {price:$} = {money:$}"},
+        "mistakes": [
+          {"value": "made * price", "error_type": "used_all",
+           "fr": "Seuls les {sold} {item.p} vendus rapportent de l’argent, pas ceux que {p1} garde.",
+           "en": "Only the {sold} {item.p} that are sold bring in money, not the ones {p1} keeps."},
+          {"value": "sold + price", "error_type": "added_not_multiplied",
+           "fr": "Chaque vente rapporte {price:$} : il faut {sold} fois {price:$}.",
+           "en": "Each sale brings in {price:$}: it is {sold} times {price:$}."}
+        ]
+      }
+    ]
+  },
+  {
+    "id": "m4-garden-seeds",
+    "kind": "mission",
+    "title": "School garden: rows of plants, seed packets, cost",
+    "schema": "multi-step",
+    "grades": [4],
+    "level": "easy",
+    "theme": "garden",
+    "skills": ["g4-arrays", "g4-missing-factor", "applications-g4"],
+    "people": ["p1"],
+    "pick": {
+      "veg": [
+        {"fr": {"p": "carottes"}, "en": {"p": "carrots"}},
+        {"fr": {"p": "laitues"}, "en": {"p": "lettuces"}},
+        {"fr": {"p": "radis"}, "en": {"p": "radishes"}},
+        {"fr": {"p": "betteraves"}, "en": {"p": "beets"}}
+      ]
+    },
+    "params": {
+      "rows": [3, 8],
+      "per": [4, 9],
+      "pp": {"from": [4, 5, 6, 8, 10]},
+      "price": {"from": [2, 3, 4]}
+    },
+    "let": {
+      "plants": "rows * per",
+      "packets": "plants / pp",
+      "cost": "packets * price"
+    },
+    "require": ["plants % pp == 0", "packets >= 2"],
+    "goal": {"fr": "Prépare les semis du jardin de l’école", "en": "Get the school garden ready to plant"},
+    "story": {
+      "fr": "{p1} sème des {veg.p} dans le jardin de l’école. {p1.Il} veut faire {rows} rangées de {per} plants chacune. Un sachet contient juste assez de graines pour {pp} plants et coûte {price:$}.",
+      "en": "{p1} is planting {veg.p} in the school garden. {p1.He} wants to make {rows} rows with {per} plants in each row. One seed packet has just enough seeds for {pp} plants and costs {price:$}."
+    },
+    "looking_for": [
+      {"fr": "Combien coûtent les sachets de graines", "en": "How much the seed packets cost", "correct": true},
+      {"fr": "Combien de rangées {p1} veut faire", "en": "How many rows {p1} wants to make"},
+      {"fr": "Combien de graines il y a dans un sachet", "en": "How many seeds are in one packet"}
+    ],
+    "checkpoints": [
+      {
+        "id": "plants", "type": "number", "skill": "g4-arrays",
+        "ask": {"fr": "Combien de plants {p1} veut-{p1.il} semer en tout ?", "en": "How many plants does {p1} want to grow altogether?"},
+        "value": "plants", "unit": {"fr": "plants", "en": "plants"},
+        "hint": {"fr": "Combien y a-t-il de rangées, et combien de plants dans chaque rangée ?", "en": "How many rows are there, and how many plants are in each row?"},
+        "explain": {"fr": "{rows} rangées × {per} plants = {plants} plants", "en": "{rows} rows × {per} plants = {plants} plants"},
+        "mistakes": [
+          {"value": "rows + per", "error_type": "added_not_multiplied",
+           "fr": "Tu as additionné. Il y a {rows} rangées de {per} plants : il faut {rows} fois {per}.",
+           "en": "You added. There are {rows} rows of {per} plants: it is {rows} times {per}."},
+          {"value": "per", "error_type": "one_group_only",
+           "fr": "Ça, c’est une seule rangée. Il y en a {rows}.",
+           "en": "That is only one row. There are {rows} of them."}
+        ]
+      },
+      {
+        "id": "packets", "type": "number", "skill": "g4-missing-factor",
+        "ask": {"fr": "Combien de sachets de graines {p1} doit-{p1.il} acheter ?", "en": "How many seed packets does {p1} need to buy?"},
+        "value": "packets", "unit": {"fr": "sachets", "en": "packets"},
+        "hint": {"fr": "Combien de groupes de {pp} plants peut-on faire avec {plants} plants ?", "en": "How many groups of {pp} plants can you make with {plants} plants?"},
+        "explain": {"fr": "{plants} ÷ {pp} = {packets}, car {packets} × {pp} = {plants}", "en": "{plants} ÷ {pp} = {packets}, because {packets} × {pp} = {plants}"},
+        "mistakes": [
+          {"value": "plants * pp", "error_type": "multiplied_not_divided",
+           "fr": "Tu as multiplié. Un sachet sert pour {pp} plants : cherche combien de fois {pp} entre dans {plants}.",
+           "en": "You multiplied. One packet is for {pp} plants: find how many times {pp} goes into {plants}."},
+          {"value": "plants", "error_type": "intermediate_answer",
+           "fr": "{plants}, c’est le nombre de plants. On demande le nombre de sachets.",
+           "en": "{plants} is the number of plants. The question asks for the number of packets."}
+        ]
+      },
+      {
+        "id": "cost", "type": "number", "skill": "g4-times-tables",
+        "ask": {"fr": "Combien coûtent les sachets de graines en tout ?", "en": "How much do the seed packets cost altogether?"},
+        "value": "cost", "answer_type": "money",
+        "hint": {"fr": "Combien de sachets faut-il, et combien coûte un sachet ?", "en": "How many packets are needed, and how much does one packet cost?"},
+        "explain": {"fr": "{packets} × {price:$} = {cost:$}", "en": "{packets} × {price:$} = {cost:$}"},
+        "mistakes": [
+          {"value": "plants * price", "error_type": "wrong_quantity",
+           "fr": "Le prix est pour un sachet, pas pour un plant : utilise les {packets} sachets.",
+           "en": "The price is for one packet, not for one plant: use the {packets} packets."},
+          {"value": "packets + price", "error_type": "added_not_multiplied",
+           "fr": "Chaque sachet coûte {price:$} : il faut {packets} fois {price:$}.",
+           "en": "Each packet costs {price:$}: it is {packets} times {price:$}."}
+        ]
+      }
+    ]
+  },
+  {
+    "id": "m4-library-books",
+    "kind": "mission",
+    "title": "School library: new books, lent out, shared on shelves",
+    "schema": "multi-step",
+    "grades": [4],
+    "level": "easy",
+    "theme": "library",
+    "skills": ["g4-count-groups", "g4-missing-factor", "applications-g4"],
+    "people": ["p1"],
+    "params": {
+      "boxes": [3, 8],
+      "per": {"from": [10, 12, 15, 20, 24]},
+      "lent": [6, 30],
+      "shelves": {"from": [3, 4, 5, 6]}
+    },
+    "let": {
+      "newb": "boxes * per",
+      "left": "newb - lent",
+      "each": "left / shelves"
+    },
+    "require": ["left % shelves == 0", "left >= 20"],
+    "goal": {"fr": "Aide à ranger les nouveaux livres de la bibliothèque", "en": "Help shelve the library’s new books"},
+    "story": {
+      "fr": "La bibliothèque de l’école reçoit {boxes} boîtes de {per} nouveaux livres. {p1} aide la bibliothécaire. Le premier jour, {lent} de ces nouveaux livres sont prêtés. Les autres nouveaux livres sont placés en parts égales sur {shelves} tablettes.",
+      "en": "The school library gets {boxes} boxes of {per} new books. {p1} helps the librarian. On the first day, {lent} of the new books are lent out. The other new books are shared equally among {shelves} shelves."
+    },
+    "looking_for": [
+      {"fr": "Combien de livres vont sur chaque tablette", "en": "How many books go on each shelf", "correct": true},
+      {"fr": "Combien de boîtes la bibliothèque reçoit", "en": "How many boxes the library gets"},
+      {"fr": "Combien de livres sont prêtés", "en": "How many books are lent out"}
+    ],
+    "checkpoints": [
+      {
+        "id": "newb", "type": "number", "skill": "g4-count-groups",
+        "ask": {"fr": "Combien de nouveaux livres la bibliothèque reçoit-elle en tout ?", "en": "How many new books does the library get altogether?"},
+        "value": "newb", "unit": {"fr": "livres", "en": "books"},
+        "hint": {"fr": "Combien y a-t-il de boîtes, et combien de livres dans chaque boîte ?", "en": "How many boxes are there, and how many books are in each box?"},
+        "explain": {"fr": "{boxes} × {per} = {newb}", "en": "{boxes} × {per} = {newb}"},
+        "mistakes": [
+          {"value": "boxes + per", "error_type": "added_not_multiplied",
+           "fr": "Tu as additionné. Il y a {boxes} boîtes de {per} livres : il faut {boxes} fois {per}.",
+           "en": "You added. There are {boxes} boxes of {per} books: it is {boxes} times {per}."},
+          {"value": "left", "error_type": "too_far",
+           "fr": "Tu as déjà enlevé les livres prêtés. Ici, on demande tous les livres reçus.",
+           "en": "You already took away the books lent out. This step asks for all the books received."}
+        ]
+      },
+      {
+        "id": "left", "type": "number", "skill": "g4-before-after",
+        "ask": {"fr": "Combien de nouveaux livres reste-t-il après le premier jour ?", "en": "How many new books are left after the first day?"},
+        "value": "left", "unit": {"fr": "livres", "en": "books"},
+        "hint": {"fr": "Combien de livres sont arrivés, et combien sont partis le premier jour ?", "en": "How many books arrived, and how many went out on the first day?"},
+        "explain": {"fr": "{newb} − {lent} = {left}", "en": "{newb} − {lent} = {left}"},
+        "mistakes": [
+          {"value": "newb + lent", "error_type": "added_not_subtracted",
+           "fr": "Les livres prêtés quittent la bibliothèque : on les enlève.",
+           "en": "The books lent out leave the library: take them away."},
+          {"value": "newb", "error_type": "forgot_part",
+           "fr": "Tu as oublié d’enlever les {lent} livres prêtés.",
+           "en": "You forgot to take away the {lent} books lent out."}
+        ]
+      },
+      {
+        "id": "each", "type": "number", "skill": "g4-missing-factor",
+        "ask": {"fr": "Combien de livres sont placés sur chaque tablette ?", "en": "How many books go on each shelf?"},
+        "value": "each", "unit": {"fr": "livres", "en": "books"},
+        "hint": {"fr": "Si on partage {left} livres en parts égales sur {shelves} tablettes, combien y en a-t-il sur une tablette ?", "en": "If you share {left} books equally among {shelves} shelves, how many are on one shelf?"},
+        "explain": {"fr": "{left} ÷ {shelves} = {each}, car {each} × {shelves} = {left}", "en": "{left} ÷ {shelves} = {each}, because {each} × {shelves} = {left}"},
+        "mistakes": [
+          {"value": "left * shelves", "error_type": "multiplied_not_divided",
+           "fr": "Tu as multiplié. On partage les livres entre les tablettes : on divise.",
+           "en": "You multiplied. The books are shared among the shelves: divide."},
+          {"value": "left - shelves", "error_type": "subtracted_not_divided",
+           "fr": "Partager en parts égales, c’est diviser : {left} ÷ {shelves}.",
+           "en": "Sharing equally means dividing: {left} ÷ {shelves}."}
+        ]
+      }
+    ]
+  },
+  {
+    "id": "m4-bike-ride",
+    "kind": "mission",
+    "title": "Weekend bike rides: adding decimals, rounding the total",
+    "schema": "measure",
+    "grades": [4],
+    "level": "easy",
+    "theme": "bike",
+    "skills": ["g4-decimal-grid", "g4-round-decimal", "applications-g4"],
+    "people": ["p1"],
+    "params": {
+      "d1": {"decimal": [1.2, 6.8], "step": 0.1},
+      "d2": {"decimal": [1.2, 6.8], "step": 0.1},
+      "d3": {"decimal": [2.1, 9.8], "step": 0.1}
+    },
+    "let": {
+      "sat": "d1 + d2",
+      "total": "sat + d3",
+      "rounded": "round(total)",
+      "tenth": "(total * 10) % 10",
+      "carry": "floor(d1) + floor(d2) + (10 * (d1 - floor(d1)) + 10 * (d2 - floor(d2))) / 100"
+    },
+    "require": [
+      "d1 != floor(d1)", "d2 != floor(d2)", "d3 != floor(d3)",
+      "(d1 - floor(d1)) + (d2 - floor(d2)) >= 1",
+      "tenth != 5", "tenth != 0"
+    ],
+    "goal": {"fr": "Calcule la distance de vélo de la fin de semaine", "en": "Work out the weekend’s cycling distance"},
+    "story": {
+      "fr": "Samedi, {p1} fait deux sorties à vélo : {d1:d1} km le matin et {d2:d1} km l’après-midi. Dimanche, {p1.il} roule {d3:d1} km.",
+      "en": "On Saturday, {p1} goes on two bike rides: {d1:d1} km in the morning and {d2:d1} km in the afternoon. On Sunday, {p1.he} rides {d3:d1} km."
+    },
+    "looking_for": [
+      {"fr": "Environ combien de kilomètres {p1} roule pendant la fin de semaine", "en": "About how many kilometres {p1} rides over the weekend", "correct": true},
+      {"fr": "Combien de sorties à vélo {p1} fait samedi", "en": "How many bike rides {p1} goes on on Saturday"}
+    ],
+    "checkpoints": [
+      {
+        "id": "sat", "type": "number", "skill": "g4-decimal-grid",
+        "ask": {"fr": "Combien de kilomètres {p1} roule-t-{p1.il} samedi en tout ?", "en": "How many kilometres does {p1} ride on Saturday altogether?"},
+        "value": "sat", "answer_type": "decimal", "unit": {"fr": "km", "en": "km"},
+        "hint": {"fr": "Quelles sont les deux distances de samedi, et que font 10 dixièmes ?", "en": "What are Saturday’s two distances, and what do 10 tenths make?"},
+        "explain": {"fr": "{d1:d1} + {d2:d1} = {sat:d1}", "en": "{d1:d1} + {d2:d1} = {sat:d1}"},
+        "mistakes": [
+          {"value": "carry", "error_type": "decimal_no_regroup",
+           "fr": "Attention aux dixièmes : 10 dixièmes font 1 unité. Il faut faire une retenue vers les unités.",
+           "en": "Watch the tenths: 10 tenths make 1 whole. Carry 1 to the ones."},
+          {"value": "sat - 1", "error_type": "lost_carry",
+           "fr": "Tu as oublié la retenue : les dixièmes ensemble font plus que 1 unité.",
+           "en": "You forgot to carry: the tenths together make more than 1 whole."}
+        ]
+      },
+      {
+        "id": "total", "type": "number", "skill": "g4-decimal-grid",
+        "ask": {"fr": "Combien de kilomètres {p1} roule-t-{p1.il} pendant les deux jours en tout ?", "en": "How many kilometres does {p1} ride over the two days altogether?"},
+        "value": "total", "answer_type": "decimal", "unit": {"fr": "km", "en": "km"},
+        "hint": {"fr": "Qu’est-ce qu’il faut ajouter à la distance de samedi ?", "en": "What must you add to Saturday’s distance?"},
+        "explain": {"fr": "{sat:d1} + {d3:d1} = {total:d1}", "en": "{sat:d1} + {d3:d1} = {total:d1}"},
+        "mistakes": [
+          {"value": "sat", "error_type": "intermediate_answer",
+           "fr": "{sat:d1} km, c’est seulement samedi. Ajoute la sortie de dimanche.",
+           "en": "{sat:d1} km is only Saturday. Add Sunday’s ride."},
+          {"value": "d1 + d3", "error_type": "forgot_part",
+           "fr": "Tu as oublié la sortie de samedi après-midi ({d2:d1} km).",
+           "en": "You forgot Saturday afternoon’s ride ({d2:d1} km)."}
+        ]
+      },
+      {
+        "id": "rounded", "type": "number", "skill": "g4-round-decimal",
+        "ask": {"fr": "Arrondie au kilomètre près, quelle est la distance totale de la fin de semaine ?", "en": "Rounded to the nearest kilometre, what is the total distance for the weekend?"},
+        "value": "rounded", "unit": {"fr": "km", "en": "km"},
+        "hint": {"fr": "Quel est le chiffre des dixièmes : est-il plus petit que 5, ou 5 et plus ?", "en": "What is the tenths digit: is it less than 5, or 5 or more?"},
+        "explain": {"fr": "Dans {total:d1}, le chiffre des dixièmes est {tenth} : moins de 5, on arrondit vers le bas ; 5 ou plus, vers le haut. {total:d1} km ≈ {rounded} km.", "en": "In {total:d1}, the tenths digit is {tenth}: below 5, round down; 5 or more, round up. {total:d1} km ≈ {rounded} km."},
+        "mistakes": [
+          {"value": "ceil(total) if rounded == floor(total) else floor(total)", "error_type": "wrong_round_direction",
+           "fr": "Regarde le chiffre des dixièmes ({tenth}) : il décide si on arrondit vers le haut ou vers le bas.",
+           "en": "Look at the tenths digit ({tenth}): it decides whether to round up or down."}
+        ]
+      }
+    ]
+  },
+  {
+    "id": "m4-tourney-vans",
+    "kind": "mission",
+    "title": "Soccer tournament: passengers, vans (round up), empty seats, cost",
+    "schema": "division-remainder",
+    "grades": [4],
+    "level": "medium",
+    "theme": "tournament",
+    "skills": ["g4-division-remainder", "applications-g4"],
+    "people": ["p1"],
+    "params": {
+      "players": [12, 20],
+      "adults": [2, 5],
+      "cap": {"from": [5, 6, 7, 8]},
+      "rent": {"int": [40, 90], "step": 5}
+    },
+    "let": {
+      "people": "players + adults",
+      "q": "floor(people / cap)",
+      "r": "people % cap",
+      "vans": "ceil(people / cap)",
+      "seats": "vans * cap",
+      "empty": "seats - people",
+      "cost": "vans * rent"
+    },
+    "require": ["r != 0"],
+    "goal": {"fr": "Organise le transport vers le tournoi", "en": "Plan the ride to the tournament"},
+    "story": {
+      "fr": "L’équipe de soccer de {p1} va à un tournoi. {players} joueurs et {adults} adultes accompagnateurs y vont. Des parents conduisent des fourgonnettes : chaque fourgonnette transporte au plus {cap} passagers, sans compter le chauffeur. La location d’une fourgonnette coûte {rent:$} pour la journée.",
+      "en": "{p1}’s soccer team is going to a tournament. {players} players and {adults} adult helpers are going. Parents drive vans: each van carries at most {cap} passengers, not counting the driver. Renting one van costs {rent:$} for the day."
+    },
+    "looking_for": [
+      {"fr": "Combien coûte la location des fourgonnettes", "en": "How much renting the vans costs", "correct": true},
+      {"fr": "Combien de joueurs il y a dans l’équipe", "en": "How many players are on the team"},
+      {"fr": "Combien de passagers une fourgonnette peut transporter", "en": "How many passengers one van can carry"}
+    ],
+    "checkpoints": [
+      {
+        "id": "people", "type": "number", "skill": "applications-g4",
+        "ask": {"fr": "Combien de passagers y a-t-il en tout ?", "en": "How many passengers are there altogether?"},
+        "value": "people", "unit": {"fr": "passagers", "en": "passengers"},
+        "hint": {"fr": "Qui monte dans les fourgonnettes, à part les joueurs ?", "en": "Who rides in the vans besides the players?"},
+        "explain": {"fr": "{players} joueurs + {adults} adultes = {people} passagers", "en": "{players} players + {adults} adults = {people} passengers"},
+        "mistakes": [
+          {"value": "players", "error_type": "forgot_part",
+           "fr": "Tu as oublié les {adults} adultes accompagnateurs.",
+           "en": "You forgot the {adults} adult helpers."}
+        ]
+      },
+      {
+        "id": "vans", "type": "number", "skill": "g4-division-remainder",
+        "ask": {"fr": "Combien de fourgonnettes faut-il au minimum ?", "en": "What is the smallest number of vans needed?"},
+        "value": "vans", "unit": {"fr": "fourgonnettes", "en": "vans"},
+        "hint": {"fr": "Combien de groupes de {cap} passagers peut-on faire, et que fait-on des passagers qui restent ?", "en": "How many groups of {cap} passengers can you make, and what about the passengers left over?"},
+        "explain": {"fr": "{people} ÷ {cap} = {q} reste {r}. Il reste {r} {r|passager|passagers} : il faut une fourgonnette de plus, donc {q} + 1 = {vans}.", "en": "{people} ÷ {cap} = {q} remainder {r}. {r} {r|passenger is|passengers are} left over: one more van is needed, so {q} + 1 = {vans}."},
+        "mistakes": [
+          {"value": "q", "error_type": "remainder_ignored",
+           "fr": "Avec {q} {q|fourgonnette|fourgonnettes}, {r} {r|passager reste|passagers restent} sans place ! Il faut une fourgonnette de plus.",
+           "en": "With {q} {q|van|vans}, {r} {r|passenger is|passengers are} left without a seat! One more van is needed."},
+          {"value": "r", "error_type": "gave_remainder",
+           "fr": "{r}, c’est le reste de la division. On demande le nombre de fourgonnettes.",
+           "en": "{r} is the remainder of the division. The question asks for the number of vans."}
+        ]
+      },
+      {
+        "id": "empty", "type": "number", "skill": "g4-division-remainder",
+        "ask": {"fr": "Combien de places de passagers resteront libres ?", "en": "How many passenger seats will be empty?"},
+        "value": "empty", "unit": {"fr": "{empty|place|places}", "en": "{empty|seat|seats}"},
+        "hint": {"fr": "Combien de places y a-t-il dans toutes les fourgonnettes, et combien de passagers les occupent ?", "en": "How many seats are there in all the vans, and how many passengers fill them?"},
+        "explain": {"fr": "{vans} × {cap} = {seats} places ; {seats} − {people} = {empty}", "en": "{vans} × {cap} = {seats} seats; {seats} − {people} = {empty}"},
+        "mistakes": [
+          {"value": "r", "error_type": "gave_remainder",
+           "fr": "{r}, c’est le nombre de passagers dans la dernière fourgonnette. On demande les places vides.",
+           "en": "{r} is the number of passengers in the last van. The question asks for the empty seats."},
+          {"value": "seats", "error_type": "intermediate_answer",
+           "fr": "{seats}, c’est le nombre de places en tout. Enlève les places occupées.",
+           "en": "{seats} is the number of seats in all. Take away the seats that are filled."}
+        ]
+      },
+      {
+        "id": "cost", "type": "number", "skill": "g4-times-tables",
+        "ask": {"fr": "Combien coûte la location des fourgonnettes en tout ?", "en": "How much does renting the vans cost altogether?"},
+        "value": "cost", "answer_type": "money",
+        "hint": {"fr": "Combien de fourgonnettes faut-il, et combien coûte une fourgonnette ?", "en": "How many vans are needed, and how much does one van cost?"},
+        "explain": {"fr": "{vans} × {rent:$} = {cost:$}", "en": "{vans} × {rent:$} = {cost:$}"},
+        "mistakes": [
+          {"value": "q * rent", "error_type": "remainder_ignored",
+           "fr": "Il faut payer toutes les fourgonnettes, y compris la dernière, même si elle n’est pas pleine.",
+           "en": "You must pay for every van, including the last one, even if it is not full."},
+          {"value": "vans + rent", "error_type": "added_not_multiplied",
+           "fr": "Chaque fourgonnette coûte {rent:$} : il faut {vans} fois {rent:$}.",
+           "en": "Each van costs {rent:$}: it is {vans} times {rent:$}."}
+        ]
+      }
+    ]
+  },
+  {
+    "id": "m4-dog-food",
+    "kind": "mission",
+    "title": "Dog sitting: kg to g, days per bag, bags (round up), cost",
+    "schema": "multi-step",
+    "grades": [4],
+    "level": "medium",
+    "theme": "pets",
+    "skills": ["g4-division-remainder", "g4-missing-factor", "applications-g4"],
+    "people": ["p1"],
+    "facts": ["g_per_kg"],
+    "params": {
+      "n": {"from": [14, 20, 21, 28, 30, 40, 45, 60]},
+      "g": {"from": [100, 200, 250, 300, 400, 500]},
+      "kg": {"from": [2, 3, 4, 5, 6]},
+      "price": [12, 30]
+    },
+    "let": {
+      "grams": "kg * g_per_kg",
+      "days": "grams / g",
+      "bq": "floor(n / days)",
+      "rest": "n % days",
+      "bags": "ceil(n / days)",
+      "cost": "bags * price"
+    },
+    "require": ["grams % g == 0", "days >= 5", "days <= 30", "n % days != 0", "bags >= 2", "bags <= 5"],
+    "goal": {"fr": "Achète la nourriture du chien pour toute la garde", "en": "Buy the dog food for the whole stay"},
+    "story": {
+      "fr": "{p1} va garder le chien de sa voisine pendant {n} jours. Le chien mange {g} g de nourriture par jour. Un sac de nourriture pour chien contient {kg} kg et coûte {price:$}.",
+      "en": "{p1} is going to look after the neighbour’s dog for {n} days. The dog eats {g} g of food each day. One bag of dog food holds {kg} kg and costs {price:$}."
+    },
+    "looking_for": [
+      {"fr": "Combien coûte la nourriture pour toute la garde", "en": "How much the food costs for the whole stay", "correct": true},
+      {"fr": "Combien de grammes le chien mange par jour", "en": "How many grams the dog eats each day"},
+      {"fr": "Combien de jours dure la garde", "en": "How many days the stay lasts"}
+    ],
+    "checkpoints": [
+      {
+        "id": "grams", "type": "number", "skill": "g4-times-tables",
+        "ask": {"fr": "Combien de grammes de nourriture un sac contient-il ?", "en": "How many grams of food does one bag hold?"},
+        "value": "grams", "unit": {"fr": "g", "en": "g"},
+        "hint": {"fr": "Combien de grammes y a-t-il dans 1 kg ?", "en": "How many grams are in 1 kg?"},
+        "explain": {"fr": "1 kg = 1000 g, donc {kg} kg = {kg} × 1000 g = {grams} g", "en": "1 kg = 1000 g, so {kg} kg = {kg} × 1000 g = {grams} g"},
+        "mistakes": [
+          {"value": "kg * 100", "error_type": "wrong_conversion",
+           "fr": "1 kg, c’est 1000 g, pas 100 g.",
+           "en": "1 kg is 1000 g, not 100 g."},
+          {"value": "kg", "error_type": "not_converted",
+           "fr": "{kg}, ce sont des kilogrammes. On demande des grammes.",
+           "en": "{kg} is in kilograms. The question asks for grams."}
+        ]
+      },
+      {
+        "id": "days", "type": "number", "skill": "g4-missing-factor",
+        "ask": {"fr": "Pendant combien de jours un sac nourrit-il le chien ?", "en": "For how many days does one bag feed the dog?"},
+        "value": "days", "unit": {"fr": "jours", "en": "days"},
+        "hint": {"fr": "Combien de fois {g} g entrent-ils dans {grams} g ?", "en": "How many times does {g} g go into {grams} g?"},
+        "explain": {"fr": "{grams} ÷ {g} = {days}, car {days} × {g} = {grams}", "en": "{grams} ÷ {g} = {days}, because {days} × {g} = {grams}"},
+        "mistakes": [
+          {"value": "g * kg", "error_type": "multiplied_not_divided",
+           "fr": "Tu as multiplié. Cherche combien de portions de {g} g il y a dans {grams} g : on divise.",
+           "en": "You multiplied. Find how many {g} g servings are in {grams} g: divide."}
+        ]
+      },
+      {
+        "id": "bags", "type": "number", "skill": "g4-division-remainder",
+        "ask": {"fr": "Au minimum, combien de sacs faut-il acheter pour nourrir le chien pendant les {n} jours ?", "en": "What is the smallest number of bags needed to feed the dog for the {n} days?"},
+        "value": "bags", "unit": {"fr": "sacs", "en": "bags"},
+        "hint": {"fr": "Un sac dure {days} jours. Combien de sacs couvrent {n} jours, sans en manquer ?", "en": "One bag lasts {days} days. How many bags cover {n} days without running out?"},
+        "explain": {"fr": "{n} ÷ {days} = {bq} reste {rest} : il manquerait de la nourriture pour {rest} jours, donc il faut {bags} sacs.", "en": "{n} ÷ {days} = {bq} remainder {rest}: there would be no food for {rest} days, so {bags} bags are needed."},
+        "mistakes": [
+          {"value": "bq", "error_type": "remainder_ignored",
+           "fr": "Avec {bq} {bq|sac|sacs}, le chien n’aurait rien à manger pendant les derniers jours. Il faut un sac de plus.",
+           "en": "With {bq} {bq|bag|bags}, the dog would have nothing to eat on the last days. One more bag is needed."}
+        ]
+      },
+      {
+        "id": "cost", "type": "number", "skill": "g4-times-tables",
+        "ask": {"fr": "Combien coûte la nourriture pour toute la garde ?", "en": "How much does the food cost for the whole stay?"},
+        "value": "cost", "answer_type": "money",
+        "hint": {"fr": "Combien de sacs faut-il, et combien coûte un sac ?", "en": "How many bags are needed, and how much does one bag cost?"},
+        "explain": {"fr": "{bags} × {price:$} = {cost:$}", "en": "{bags} × {price:$} = {cost:$}"},
+        "mistakes": [
+          {"value": "bq * price", "error_type": "remainder_ignored",
+           "fr": "Il faut payer {bags} sacs, pas {bq}.",
+           "en": "You must pay for {bags} bags, not {bq}."},
+          {"value": "bags + price", "error_type": "added_not_multiplied",
+           "fr": "Chaque sac coûte {price:$} : il faut {bags} fois {price:$}.",
+           "en": "Each bag costs {price:$}: it is {bags} times {price:$}."}
+        ]
+      }
+    ]
+  },
+  {
+    "id": "m4-field-day",
+    "kind": "mission",
+    "title": "Field day relays: race time, breaks between races, time left",
+    "schema": "measure",
+    "grades": [4],
+    "level": "medium",
+    "theme": "field-day",
+    "skills": ["g4-elapsed-time", "g4-time-units", "applications-g4"],
+    "people": ["p1"],
+    "facts": ["min_per_hour"],
+    "params": {
+      "k": [4, 8],
+      "r": {"from": [6, 8, 10, 12, 15]},
+      "b": {"from": [3, 4, 5]},
+      "H": {"from": [2, 3]}
+    },
+    "let": {
+      "races": "k * r",
+      "nb": "k - 1",
+      "breaks": "nb * b",
+      "total": "races + breaks",
+      "avail": "H * min_per_hour",
+      "left": "avail - total"
+    },
+    "require": ["left >= 10", "left <= 100"],
+    "goal": {"fr": "Organise l’horaire des relais de la journée sportive", "en": "Plan the field day relay schedule"},
+    "story": {
+      "fr": "À la journée sportive, la classe de {p1} court {k} relais, l’un après l’autre. Chaque relais dure {r} min. Entre deux relais qui se suivent, il y a une pause de {b} min (aucune pause avant le premier relais ni après le dernier). La classe a le terrain pendant {H} h, et le premier relais commence dès son arrivée.",
+      "en": "At field day, {p1}’s class runs {k} relay races, one after the other. Each race lasts {r} min. Between two races in a row there is a {b}-minute break (no break before the first race or after the last one). The class has the field for {H} h, and the first race starts as soon as it arrives."
+    },
+    "looking_for": [
+      {"fr": "Combien de minutes il reste sur le terrain après le dernier relais", "en": "How many minutes are left on the field after the last race", "correct": true},
+      {"fr": "Combien de relais la classe court", "en": "How many races the class runs"},
+      {"fr": "Combien de temps dure un relais", "en": "How long one race lasts"}
+    ],
+    "checkpoints": [
+      {
+        "id": "races", "type": "number", "skill": "g4-times-tables",
+        "ask": {"fr": "Combien de minutes durent les relais en tout, sans compter les pauses ?", "en": "How many minutes do the races last altogether, not counting the breaks?"},
+        "value": "races", "unit": {"fr": "min", "en": "min"},
+        "hint": {"fr": "Combien y a-t-il de relais, et combien de minutes dure chacun ?", "en": "How many races are there, and how many minutes does each one last?"},
+        "explain": {"fr": "{k} × {r} min = {races} min", "en": "{k} × {r} min = {races} min"},
+        "mistakes": [
+          {"value": "k + r", "error_type": "added_not_multiplied",
+           "fr": "Tu as additionné. Il y a {k} relais de {r} min : il faut {k} fois {r}.",
+           "en": "You added. There are {k} races of {r} min: it is {k} times {r}."},
+          {"value": "total", "error_type": "too_far",
+           "fr": "Tu as déjà ajouté les pauses. Ici, on demande seulement les relais.",
+           "en": "You already added the breaks. This step asks only for the races."}
+        ]
+      },
+      {
+        "id": "breaks", "type": "number", "skill": "g4-times-tables",
+        "ask": {"fr": "Combien de minutes durent les pauses en tout ?", "en": "How many minutes do the breaks last altogether?"},
+        "value": "breaks", "unit": {"fr": "min", "en": "min"},
+        "hint": {"fr": "Avec {k} relais, combien y a-t-il d’espaces entre deux relais qui se suivent ?", "en": "With {k} races, how many gaps are there between races in a row?"},
+        "explain": {"fr": "{k} relais → {nb} pauses ; {nb} × {b} min = {breaks} min", "en": "{k} races → {nb} breaks; {nb} × {b} min = {breaks} min"},
+        "mistakes": [
+          {"value": "k * b", "error_type": "one_too_many",
+           "fr": "Il n’y a pas de pause après le dernier relais : avec {k} relais, il y a {nb} pauses.",
+           "en": "There is no break after the last race: with {k} races, there are {nb} breaks."},
+          {"value": "b", "error_type": "one_group_only",
+           "fr": "{b} min, c’est une seule pause. Combien y en a-t-il ?",
+           "en": "{b} min is just one break. How many breaks are there?"}
+        ]
+      },
+      {
+        "id": "total", "type": "number", "skill": "g4-elapsed-time",
+        "ask": {"fr": "Combien de minutes s’écoulent entre le début du premier relais et la fin du dernier ?", "en": "How many minutes pass from the start of the first race to the end of the last one?"},
+        "value": "total", "unit": {"fr": "min", "en": "min"},
+        "hint": {"fr": "Quelles deux durées faut-il additionner ?", "en": "Which two lengths of time must you add?"},
+        "explain": {"fr": "{races} min + {breaks} min = {total} min", "en": "{races} min + {breaks} min = {total} min"},
+        "mistakes": [
+          {"value": "races", "error_type": "forgot_part",
+           "fr": "Tu as oublié les pauses ({breaks} min).",
+           "en": "You forgot the breaks ({breaks} min)."},
+          {"value": "races + k * b", "error_type": "one_too_many",
+           "fr": "Il y a {nb} pauses, pas {k} : aucune pause après le dernier relais.",
+           "en": "There are {nb} breaks, not {k}: no break after the last race."}
+        ]
+      },
+      {
+        "id": "left", "type": "number", "skill": "g4-time-units",
+        "ask": {"fr": "Combien de minutes restera-t-il sur le terrain après la fin du dernier relais ?", "en": "How many minutes will be left on the field after the last race ends?"},
+        "value": "left", "unit": {"fr": "min", "en": "min"},
+        "hint": {"fr": "Combien de minutes y a-t-il dans {H} h ?", "en": "How many minutes are in {H} h?"},
+        "explain": {"fr": "{H} h = {H} × 60 min = {avail} min ; {avail} − {total} = {left} min", "en": "{H} h = {H} × 60 min = {avail} min; {avail} − {total} = {left} min"},
+        "mistakes": [
+          {"value": "H * 100 - total", "error_type": "hour_as_100",
+           "fr": "Une heure, c’est 60 minutes, pas 100.",
+           "en": "One hour is 60 minutes, not 100."},
+          {"value": "total", "error_type": "intermediate_answer",
+           "fr": "{total} min, c’est la durée des relais. On demande ce qui reste du temps sur le terrain.",
+           "en": "{total} min is how long the races take. The question asks how much field time is left."}
+        ]
+      }
+    ]
+  },
+  {
+    "id": "m4-recipe-milk",
+    "kind": "mission",
+    "title": "Pancake recipe: quarter cups, several batches, enough milk?",
+    "schema": "multi-step",
+    "grades": [4],
+    "level": "medium",
+    "theme": "recipe",
+    "skills": ["g4-equivalent-fractions", "g4-compare", "applications-g4"],
+    "people": ["p1"],
+    "params": {
+      "k": {"from": [2, 3, 4]},
+      "milk": {"from": [0.5, 1.25, 1.5, 1.75, 2.5]},
+      "jug": [2, 7]
+    },
+    "let": {
+      "qb": "milk * 4",
+      "tq": "qb * k",
+      "jq": "jug * 4",
+      "skipped": "(milk - floor(milk)) * 4"
+    },
+    "require": ["abs(tq - jq) >= 2"],
+    "goal": {"fr": "Vérifie s’il y a assez de lait pour les crêpes", "en": "Check whether there is enough milk for the pancakes"},
+    "story": {
+      "fr": "{p1} veut faire {k} fois la recette de crêpes de son grand-père. Une recette demande {milk:mixed} {milk|tasse|tasses} de lait. {p1.Il} n’a qu’une petite mesure de 1/4 de tasse. Il reste {jug} tasses de lait dans le frigo.",
+      "en": "{p1} wants to make {p1.his} grandfather’s pancake recipe {k} times. One batch takes {milk:mixed} {milk|cup|cups} of milk. {p1.He} only has a small 1/4-cup measure. There are {jug} cups of milk left in the fridge."
+    },
+    "looking_for": [
+      {"fr": "S’il y a assez de lait dans le frigo pour toutes les crêpes", "en": "Whether there is enough milk in the fridge for all the pancakes", "correct": true},
+      {"fr": "Combien de crêpes donne une recette", "en": "How many pancakes one batch makes"},
+      {"fr": "Combien de fois {p1} fait la recette", "en": "How many times {p1} makes the recipe"}
+    ],
+    "checkpoints": [
+      {
+        "id": "qb", "type": "number", "skill": "g4-equivalent-fractions",
+        "ask": {"fr": "Combien de mesures de 1/4 de tasse faut-il pour le lait d’une recette ?", "en": "How many 1/4-cup measures of milk does one batch take?"},
+        "value": "qb", "unit": {"fr": "mesures", "en": "measures"},
+        "hint": {"fr": "Combien de quarts de tasse font une tasse entière ?", "en": "How many quarter cups make one whole cup?"},
+        "explain": {"fr": "1 tasse = 4/4 de tasse, donc {milk:mixed} {milk|tasse|tasses} = {qb}/4 de tasse : {qb} mesures.", "en": "1 cup = 4/4 of a cup, so {milk:mixed} {milk|cup|cups} = {qb}/4 of a cup: {qb} measures."},
+        "mistakes": [
+          {"value": "skipped", "error_type": "forgot_whole",
+           "fr": "Tu as oublié les tasses entières : chaque tasse entière, c’est 4 mesures de 1/4.",
+           "en": "You forgot the whole cups: each whole cup is 4 measures of 1/4."},
+          {"value": "milk * 2", "error_type": "counted_halves",
+           "fr": "Tu as compté des demi-tasses. La mesure, c’est 1/4 de tasse : il en faut 4 pour une tasse.",
+           "en": "You counted half cups. The measure is 1/4 cup: it takes 4 of them to make one cup."}
+        ]
+      },
+      {
+        "id": "tq", "type": "number", "skill": "g4-times-tables",
+        "ask": {"fr": "Combien de mesures de 1/4 de tasse de lait faut-il pour les {k} recettes ?", "en": "How many 1/4-cup measures of milk do the {k} batches take?"},
+        "value": "tq", "unit": {"fr": "mesures", "en": "measures"},
+        "hint": {"fr": "Combien de mesures faut-il pour une recette, et combien de recettes {p1} fait-{p1.il} ?", "en": "How many measures does one batch take, and how many batches does {p1} make?"},
+        "explain": {"fr": "{qb} × {k} = {tq} mesures", "en": "{qb} × {k} = {tq} measures"},
+        "mistakes": [
+          {"value": "qb + k", "error_type": "added_not_multiplied",
+           "fr": "Tu as additionné. Chaque recette demande {qb} mesures : il faut {qb} fois {k}.",
+           "en": "You added. Each batch takes {qb} measures: it is {qb} times {k}."},
+          {"value": "milk * k", "error_type": "cups_not_measures",
+           "fr": "Ça, ce sont des tasses. On demande des mesures de 1/4 de tasse.",
+           "en": "Those are cups. The question asks for 1/4-cup measures."}
+        ]
+      },
+      {
+        "id": "jq", "type": "number", "skill": "g4-equivalent-fractions",
+        "ask": {"fr": "Combien de mesures de 1/4 de tasse y a-t-il dans le lait qui reste au frigo ?", "en": "How many 1/4-cup measures are in the milk left in the fridge?"},
+        "value": "jq", "unit": {"fr": "mesures", "en": "measures"},
+        "hint": {"fr": "Combien de mesures de 1/4 y a-t-il dans une tasse, et combien de tasses reste-t-il ?", "en": "How many 1/4 measures are in one cup, and how many cups are left?"},
+        "explain": {"fr": "{jug} × 4 = {jq} mesures", "en": "{jug} × 4 = {jq} measures"},
+        "mistakes": [
+          {"value": "jug", "error_type": "not_converted",
+           "fr": "{jug}, ce sont des tasses entières. Chaque tasse contient 4 mesures de 1/4.",
+           "en": "{jug} is whole cups. Each cup holds 4 measures of 1/4."},
+          {"value": "jug * 2", "error_type": "counted_halves",
+           "fr": "Une tasse contient 4 quarts, pas 2.",
+           "en": "One cup holds 4 quarters, not 2."}
+        ]
+      },
+      {
+        "id": "enough", "type": "choice", "skill": "g4-compare",
+        "ask": {"fr": "Y a-t-il assez de lait dans le frigo pour les {k} recettes ?", "en": "Is there enough milk in the fridge for the {k} batches?"},
+        "options": [
+          {"fr": "Oui, il y en a assez", "en": "Yes, there is enough", "correct": "jq >= tq",
+           "why_fr": "Compare les mesures nécessaires et les mesures dans le frigo : lequel est le plus grand ?", "why_en": "Compare the measures needed and the measures in the fridge: which is greater?"},
+          {"fr": "Non, il en manque", "en": "No, some is missing", "correct": "jq < tq",
+           "why_fr": "Compare les mesures nécessaires et les mesures dans le frigo : lequel est le plus grand ?", "why_en": "Compare the measures needed and the measures in the fridge: which is greater?"}
+        ],
+        "hint": {"fr": "Lequel est le plus grand : les mesures nécessaires ou les mesures dans le frigo ?", "en": "Which is greater: the measures needed or the measures in the fridge?"},
+        "explain": {"fr": "On compare {tq} mesures nécessaires et {jq} mesures dans le frigo.", "en": "Compare the {tq} measures needed with the {jq} measures in the fridge."}
+      }
+    ]
+  },
+  {
+    "id": "m4-allowance",
+    "kind": "mission",
+    "title": "Saving allowance: money short, weeks (round up), savings, left over",
+    "schema": "multi-step",
+    "grades": [4],
+    "level": "medium",
+    "theme": "savings",
+    "skills": ["g4-division-remainder", "g4-skip-sequence", "applications-g4"],
+    "people": ["p1"],
+    "pick": {
+      "thing": [
+        {"fr": {"x": "un jeu de société"}, "en": {"x": "a board game"}},
+        {"fr": {"x": "un ballon de basketball"}, "en": {"x": "a basketball"}},
+        {"fr": {"x": "une paire de patins à roues alignées"}, "en": {"x": "a pair of inline skates"}},
+        {"fr": {"x": "un ensemble de dessin"}, "en": {"x": "a drawing kit"}}
+      ]
+    },
+    "params": {
+      "price": {"int": [40, 95], "step": 5},
+      "start": [5, 25],
+      "week": {"from": [3, 4, 5, 6, 7, 8]}
+    },
+    "let": {
+      "missing": "price - start",
+      "q": "floor(missing / week)",
+      "r": "missing % week",
+      "weeks": "ceil(missing / week)",
+      "gain": "weeks * week",
+      "saved": "start + gain",
+      "left": "saved - price"
+    },
+    "require": ["missing > 0", "r != 0", "weeks >= 3", "weeks <= 9"],
+    "goal": {"fr": "Aide {p1} à planifier son achat", "en": "Help {p1} plan the purchase"},
+    "story": {
+      "fr": "{p1} veut s’acheter {thing.x} qui coûte {price:$}. {p1.Il} a déjà {start:$} dans sa tirelire. Chaque semaine, {p1.il} reçoit {week:$} d’argent de poche et met tout dans sa tirelire.",
+      "en": "{p1} wants to buy {thing.x} that costs {price:$}. {p1.He} already has {start:$} in {p1.his} piggy bank. Every week, {p1.he} gets {week:$} of allowance and puts all of it in the piggy bank."
+    },
+    "looking_for": [
+      {"fr": "Combien de semaines {p1} doit économiser, et ce qui lui restera", "en": "How many weeks {p1} must save, and what will be left", "correct": true},
+      {"fr": "Combien d’argent de poche {p1} reçoit par semaine", "en": "How much allowance {p1} gets each week"}
+    ],
+    "checkpoints": [
+      {
+        "id": "missing", "type": "number", "skill": "g4-compare",
+        "ask": {"fr": "Combien d’argent manque-t-il à {p1} aujourd’hui ?", "en": "How much money is {p1} short today?"},
+        "value": "missing", "answer_type": "money",
+        "hint": {"fr": "Quel est l’écart entre le prix et l’argent déjà dans la tirelire ?", "en": "What is the difference between the price and the money already in the piggy bank?"},
+        "explain": {"fr": "{price:$} − {start:$} = {missing:$}", "en": "{price:$} − {start:$} = {missing:$}"},
+        "mistakes": [
+          {"value": "price + start", "error_type": "added_not_subtracted",
+           "fr": "Pour trouver ce qui manque, on cherche l’écart : on soustrait.",
+           "en": "To find what is missing, find the difference: subtract."},
+          {"value": "price", "error_type": "forgot_part",
+           "fr": "Tu as oublié les {start:$} déjà dans la tirelire.",
+           "en": "You forgot the {start:$} already in the piggy bank."}
+        ]
+      },
+      {
+        "id": "weeks", "type": "number", "skill": "g4-division-remainder",
+        "ask": {"fr": "Au minimum, combien de semaines {p1} doit-{p1.il} économiser pour avoir assez d’argent ?", "en": "What is the smallest number of weeks {p1} must save to have enough money?"},
+        "value": "weeks", "unit": {"fr": "semaines", "en": "weeks"},
+        "hint": {"fr": "Combien de fois {week:$} entre dans {missing:$}, et que fait-on s’il reste un peu d’argent à trouver ?", "en": "How many times does {week:$} go into {missing:$}, and what if a little money is still missing?"},
+        "explain": {"fr": "{missing:$} ÷ {week:$} = {q} reste {r:$}. Après {q} semaines, il manque encore {r:$}, donc il faut {weeks} semaines.", "en": "{missing:$} ÷ {week:$} = {q} remainder {r:$}. After {q} weeks, {r:$} is still missing, so {weeks} weeks are needed."},
+        "mistakes": [
+          {"value": "q", "error_type": "remainder_ignored",
+           "fr": "Après {q} semaines, il manque encore {r:$}. Il faut une semaine de plus.",
+           "en": "After {q} weeks, {r:$} is still missing. One more week is needed."},
+          {"value": "ceil(price / week)", "error_type": "forgot_savings",
+           "fr": "{p1} a déjà {start:$} : il faut seulement économiser ce qui manque ({missing:$}).",
+           "en": "{p1} already has {start:$}: only the missing {missing:$} has to be saved."}
+        ]
+      },
+      {
+        "id": "saved", "type": "number", "skill": "g4-skip-sequence",
+        "ask": {"fr": "Combien d’argent y aura-t-il dans la tirelire après ces {weeks} semaines ?", "en": "How much money will be in the piggy bank after those {weeks} weeks?"},
+        "value": "saved", "answer_type": "money",
+        "hint": {"fr": "Combien {p1} reçoit-{p1.il} en {weeks} semaines, et qu’avait-{p1.il} au départ ?", "en": "How much does {p1} get in {weeks} weeks, and how much was there at the start?"},
+        "explain": {"fr": "{weeks} × {week:$} = {gain:$} ; {start:$} + {gain:$} = {saved:$}", "en": "{weeks} × {week:$} = {gain:$}; {start:$} + {gain:$} = {saved:$}"},
+        "mistakes": [
+          {"value": "weeks * week", "error_type": "forgot_part",
+           "fr": "Tu as oublié les {start:$} qui étaient déjà dans la tirelire.",
+           "en": "You forgot the {start:$} that was already in the piggy bank."},
+          {"value": "start + q * week", "error_type": "remainder_ignored",
+           "fr": "Compte les {weeks} semaines, pas {q}.",
+           "en": "Count all {weeks} weeks, not {q}."}
+        ]
+      },
+      {
+        "id": "left", "type": "number", "skill": "g4-compare",
+        "ask": {"fr": "Combien d’argent restera-t-il dans la tirelire après l’achat ?", "en": "How much money will be left in the piggy bank after buying it?"},
+        "value": "left", "answer_type": "money",
+        "hint": {"fr": "Combien y a-t-il dans la tirelire, et combien coûte l’achat ?", "en": "How much is in the piggy bank, and how much does the purchase cost?"},
+        "explain": {"fr": "{saved:$} − {price:$} = {left:$}", "en": "{saved:$} − {price:$} = {left:$}"},
+        "mistakes": [
+          {"value": "saved", "error_type": "intermediate_answer",
+           "fr": "{saved:$}, c’est ce qu’il y a avant l’achat. Enlève le prix.",
+           "en": "{saved:$} is what there is before buying. Take away the price."},
+          {"value": "r", "error_type": "gave_remainder",
+           "fr": "{r:$}, c’est le reste de la division. Calcule plutôt l’argent de la tirelire moins le prix.",
+           "en": "{r:$} is the remainder of the division. Work out the piggy bank money minus the price instead."}
+        ]
+      }
+    ]
+  },
+  {
+    "id": "m4-birthday-pizza",
+    "kind": "mission",
+    "title": "Birthday party: children with the host, slices, pizzas (round up), cost, money left",
+    "schema": "multi-step",
+    "grades": [4],
+    "level": "hard",
+    "theme": "party",
+    "skills": ["g4-division-remainder", "g4-times-tables", "applications-g4"],
+    "people": ["p1"],
+    "params": {
+      "guests": [6, 11],
+      "hours": {"from": [2, 3]},
+      "balloons": {"int": [10, 30], "step": 5},
+      "sl": {"from": [2, 3]},
+      "per": {"from": [8, 10]},
+      "price": [12, 18],
+      "budget": {"from": [60, 70, 80, 90, 100]}
+    },
+    "unused": ["hours", "balloons"],
+    "let": {
+      "kids": "guests + 1",
+      "slices": "kids * sl",
+      "pq": "floor(slices / per)",
+      "pr": "slices % per",
+      "pizzas": "ceil(slices / per)",
+      "cost": "pizzas * price",
+      "left": "budget - cost"
+    },
+    "require": ["pr != 0", "left >= 4", "left <= 50"],
+    "goal": {"fr": "Commande les pizzas de la fête", "en": "Order the pizzas for the party"},
+    "story": {
+      "fr": "{p1} fête son anniversaire et invite {guests} amis. La fête dure {hours} heures et il y aura {balloons} ballons. Chaque enfant de la fête, {p1} compris, mangera {sl} pointes de pizza. Une pizza est coupée en {per} pointes et coûte {price:$}. Les parents de {p1} ont {budget:$} pour les pizzas.",
+      "en": "{p1} is having a birthday party and invites {guests} friends. The party lasts {hours} hours and there will be {balloons} balloons. Every child at the party, {p1} included, will eat {sl} slices of pizza. A pizza is cut into {per} slices and costs {price:$}. {p1}’s parents have {budget:$} for the pizzas."
+    },
+    "looking_for": [
+      {"fr": "Combien d’argent il restera après l’achat des pizzas", "en": "How much money will be left after buying the pizzas", "correct": true},
+      {"fr": "Combien de temps dure la fête", "en": "How long the party lasts"},
+      {"fr": "Combien de ballons il y aura", "en": "How many balloons there will be"}
+    ],
+    "checkpoints": [
+      {
+        "id": "kids", "type": "number", "skill": "applications-g4",
+        "ask": {"fr": "Combien d’enfants y aura-t-il à la fête en tout ?", "en": "How many children will be at the party altogether?"},
+        "value": "kids", "unit": {"fr": "enfants", "en": "children"},
+        "hint": {"fr": "Les invités sont-ils les seuls enfants de la fête ?", "en": "Are the guests the only children at the party?"},
+        "explain": {"fr": "{guests} amis + {p1} = {kids} enfants", "en": "{guests} friends + {p1} = {kids} children"},
+        "mistakes": [
+          {"value": "guests", "error_type": "forgot_host",
+           "fr": "Tu as oublié {p1} ! {p1.Il} est aussi à la fête.",
+           "en": "You forgot {p1}! {p1.He} is at the party too."}
+        ]
+      },
+      {
+        "id": "slices", "type": "number", "skill": "g4-times-tables",
+        "ask": {"fr": "Combien de pointes de pizza faut-il en tout ?", "en": "How many slices of pizza are needed altogether?"},
+        "value": "slices", "unit": {"fr": "pointes", "en": "slices"},
+        "hint": {"fr": "Combien d’enfants y a-t-il, et combien de pointes chacun mange-t-il ?", "en": "How many children are there, and how many slices does each one eat?"},
+        "explain": {"fr": "{kids} × {sl} = {slices} pointes", "en": "{kids} × {sl} = {slices} slices"},
+        "mistakes": [
+          {"value": "guests * sl", "error_type": "forgot_host",
+           "fr": "{p1} mange aussi ! Il y a {kids} enfants, pas {guests}.",
+           "en": "{p1} eats too! There are {kids} children, not {guests}."},
+          {"value": "kids + sl", "error_type": "added_not_multiplied",
+           "fr": "Chaque enfant mange {sl} pointes : il faut {kids} fois {sl}.",
+           "en": "Each child eats {sl} slices: it is {kids} times {sl}."}
+        ]
+      },
+      {
+        "id": "pizzas", "type": "number", "skill": "g4-division-remainder",
+        "ask": {"fr": "Combien de pizzas faut-il commander au minimum ?", "en": "What is the smallest number of pizzas to order?"},
+        "value": "pizzas", "unit": {"fr": "pizzas", "en": "pizzas"},
+        "hint": {"fr": "Combien de pizzas entières donnent {slices} pointes, et que fait-on des pointes qui manquent ?", "en": "How many whole pizzas give {slices} slices, and what about the slices still missing?"},
+        "explain": {"fr": "{slices} ÷ {per} = {pq} reste {pr}. Pour {pr} {pr|pointe|pointes} de plus, il faut une autre pizza : {pizzas} pizzas.", "en": "{slices} ÷ {per} = {pq} remainder {pr}. For {pr} more {pr|slice|slices}, another pizza is needed: {pizzas} pizzas."},
+        "mistakes": [
+          {"value": "pq", "error_type": "remainder_ignored",
+           "fr": "Avec {pq} {pq|pizza|pizzas}, il manquerait {pr} {pr|pointe|pointes}. Il faut une pizza de plus.",
+           "en": "With {pq} {pq|pizza|pizzas}, {pr} {pr|slice|slices} would be missing. One more pizza is needed."}
+        ]
+      },
+      {
+        "id": "cost", "type": "number", "skill": "g4-times-tables",
+        "ask": {"fr": "Combien coûtent les pizzas en tout ?", "en": "How much do the pizzas cost altogether?"},
+        "value": "cost", "answer_type": "money",
+        "hint": {"fr": "Combien de pizzas faut-il, et combien coûte une pizza ?", "en": "How many pizzas are needed, and how much does one pizza cost?"},
+        "explain": {"fr": "{pizzas} × {price:$} = {cost:$}", "en": "{pizzas} × {price:$} = {cost:$}"},
+        "mistakes": [
+          {"value": "pq * price", "error_type": "remainder_ignored",
+           "fr": "Il faut payer {pizzas} pizzas, pas {pq}.",
+           "en": "You must pay for {pizzas} pizzas, not {pq}."},
+          {"value": "pizzas + price", "error_type": "added_not_multiplied",
+           "fr": "Chaque pizza coûte {price:$} : il faut {pizzas} fois {price:$}.",
+           "en": "Each pizza costs {price:$}: it is {pizzas} times {price:$}."}
+        ]
+      },
+      {
+        "id": "left", "type": "number", "skill": "g4-compare",
+        "ask": {"fr": "Combien d’argent restera-t-il aux parents de {p1} après l’achat des pizzas ?", "en": "How much money will {p1}’s parents have left after buying the pizzas?"},
+        "value": "left", "answer_type": "money",
+        "hint": {"fr": "Combien d’argent les parents ont-ils, et combien coûtent les pizzas ?", "en": "How much money do the parents have, and how much do the pizzas cost?"},
+        "explain": {"fr": "{budget:$} − {cost:$} = {left:$}", "en": "{budget:$} − {cost:$} = {left:$}"},
+        "mistakes": [
+          {"value": "cost", "error_type": "intermediate_answer",
+           "fr": "{cost:$}, c’est le prix des pizzas. On demande ce qui reste.",
+           "en": "{cost:$} is the price of the pizzas. The question asks what is left."},
+          {"value": "budget + cost", "error_type": "added_not_subtracted",
+           "fr": "L’argent dépensé s’en va : on soustrait le prix des pizzas.",
+           "en": "Money that is spent is gone: subtract the price of the pizzas."}
+        ]
+      }
+    ]
+  },
+  {
+    "id": "m4-aquarium",
+    "kind": "mission",
+    "title": "Aquarium: fish allowed (round down), new fish, cost, money left",
+    "schema": "division-remainder",
+    "grades": [4],
+    "level": "hard",
+    "theme": "aquarium",
+    "skills": ["g4-division-remainder", "g4-before-after", "applications-g4"],
+    "people": ["p1"],
+    "params": {
+      "L": {"int": [40, 120], "step": 5},
+      "lpf": {"from": [4, 6, 8]},
+      "have": [2, 5],
+      "cm": {"from": [50, 60, 75, 80, 90]},
+      "price": {"money": [2, 6], "step": 0.5},
+      "cash": {"int": [30, 80], "step": 5},
+      "pel": [2, 4]
+    },
+    "unused": ["cm", "pel"],
+    "let": {
+      "maxf": "floor(L / lpf)",
+      "rl": "L % lpf",
+      "more": "maxf - have",
+      "cost": "more * price",
+      "left": "cash - cost"
+    },
+    "require": ["rl != 0", "maxf >= 7", "maxf <= 15", "more >= 3", "left >= 2", "left <= 60"],
+    "goal": {"fr": "Aide {p1} à compléter son aquarium", "en": "Help {p1} fill up the aquarium"},
+    "story": {
+      "fr": "L’aquarium de {p1} contient {L} L d’eau et mesure {cm} cm de long. La règle de l’animalerie : au plus 1 poisson pour chaque groupe de {lpf} L d’eau. Il y a déjà {have} poissons dans l’aquarium. {p1} veut acheter autant de nouveaux poissons que la règle le permet. Un poisson coûte {price:$} et {p1} a {cash:$}. Chaque poisson mange {pel} granules par jour.",
+      "en": "{p1}’s aquarium holds {L} L of water and is {cm} cm long. The pet store’s rule: at most 1 fish for each {lpf} L of water. There are already {have} fish in the aquarium. {p1} wants to buy as many new fish as the rule allows. One fish costs {price:$} and {p1} has {cash:$}. Each fish eats {pel} pellets a day."
+    },
+    "looking_for": [
+      {"fr": "Combien d’argent il restera à {p1} après l’achat des nouveaux poissons", "en": "How much money {p1} will have left after buying the new fish", "correct": true},
+      {"fr": "Combien de granules les poissons mangent", "en": "How many pellets the fish eat"},
+      {"fr": "Combien mesure l’aquarium", "en": "How long the aquarium is"}
+    ],
+    "checkpoints": [
+      {
+        "id": "maxf", "type": "number", "skill": "g4-division-remainder",
+        "ask": {"fr": "Selon la règle, combien de poissons l’aquarium peut-il contenir au plus en tout ?", "en": "Following the rule, what is the greatest number of fish the aquarium can hold altogether?"},
+        "value": "maxf", "unit": {"fr": "poissons", "en": "fish"},
+        "hint": {"fr": "Combien de groupes complets de {lpf} L y a-t-il dans {L} L ?", "en": "How many full groups of {lpf} L are there in {L} L?"},
+        "explain": {"fr": "{L} ÷ {lpf} = {maxf} reste {rl}. Il reste {rl} L : ce n’est pas assez pour un autre poisson, donc {maxf} poissons au plus.", "en": "{L} ÷ {lpf} = {maxf} remainder {rl}. {rl} L left over is not enough for another fish, so at most {maxf} fish."},
+        "mistakes": [
+          {"value": "maxf + 1", "error_type": "rounded_up",
+           "fr": "Il reste seulement {rl} L : ce n’est pas assez pour un autre poisson. Ici, on n’arrondit pas vers le haut.",
+           "en": "Only {rl} L is left over: not enough for another fish. Here you do not round up."},
+          {"value": "rl", "error_type": "gave_remainder",
+           "fr": "{rl}, c’est le reste de la division. On demande le nombre de poissons.",
+           "en": "{rl} is the remainder of the division. The question asks for the number of fish."}
+        ]
+      },
+      {
+        "id": "more", "type": "number", "skill": "g4-before-after",
+        "ask": {"fr": "Combien de nouveaux poissons {p1} peut-{p1.il} acheter ?", "en": "How many new fish can {p1} buy?"},
+        "value": "more", "unit": {"fr": "poissons", "en": "fish"},
+        "hint": {"fr": "Combien de poissons sont permis en tout, et combien y en a-t-il déjà ?", "en": "How many fish are allowed in all, and how many are already there?"},
+        "explain": {"fr": "{maxf} − {have} = {more}", "en": "{maxf} − {have} = {more}"},
+        "mistakes": [
+          {"value": "maxf", "error_type": "forgot_part",
+           "fr": "Il y a déjà {have} poissons dans l’aquarium : enlève-les.",
+           "en": "There are already {have} fish in the aquarium: take them away."},
+          {"value": "maxf + have", "error_type": "added_not_subtracted",
+           "fr": "Les poissons déjà là prennent de la place : on les enlève du total permis.",
+           "en": "The fish already there take up room: take them away from the total allowed."}
+        ]
+      },
+      {
+        "id": "cost", "type": "number", "skill": "g4-times-tables",
+        "ask": {"fr": "Combien coûtent les nouveaux poissons en tout ?", "en": "How much do the new fish cost altogether?"},
+        "value": "cost", "answer_type": "money",
+        "hint": {"fr": "Combien de nouveaux poissons y a-t-il, et combien coûte un poisson ?", "en": "How many new fish are there, and how much does one fish cost?"},
+        "explain": {"fr": "{more} × {price:$} = {cost:$}", "en": "{more} × {price:$} = {cost:$}"},
+        "mistakes": [
+          {"value": "maxf * price", "error_type": "wrong_quantity",
+           "fr": "On n’achète que les nouveaux poissons ({more}), pas ceux qui sont déjà là.",
+           "en": "Only the new fish ({more}) are bought, not the ones already there."},
+          {"value": "more + price", "error_type": "added_not_multiplied",
+           "fr": "Chaque poisson coûte {price:$} : il faut {more} fois {price:$}.",
+           "en": "Each fish costs {price:$}: it is {more} times {price:$}."}
+        ]
+      },
+      {
+        "id": "left", "type": "number", "skill": "g4-compare",
+        "ask": {"fr": "Combien d’argent restera-t-il à {p1} après cet achat ?", "en": "How much money will {p1} have left after this purchase?"},
+        "value": "left", "answer_type": "money",
+        "hint": {"fr": "Combien d’argent {p1} a-t-{p1.il}, et combien coûtent les nouveaux poissons ?", "en": "How much money does {p1} have, and how much do the new fish cost?"},
+        "explain": {"fr": "{cash:$} − {cost:$} = {left:$}", "en": "{cash:$} − {cost:$} = {left:$}"},
+        "mistakes": [
+          {"value": "cost", "error_type": "intermediate_answer",
+           "fr": "{cost:$}, c’est le prix des poissons. On demande ce qui reste.",
+           "en": "{cost:$} is the price of the fish. The question asks what is left."},
+          {"value": "cash + cost", "error_type": "added_not_subtracted",
+           "fr": "L’argent dépensé s’en va : on soustrait.",
+           "en": "Money that is spent is gone: subtract."}
+        ]
+      }
+    ]
+  },
+  {
+    "id": "m4-class-plants",
+    "kind": "mission",
+    "title": "Class plants: which data, growth in decimals, which grew more, by how much",
+    "schema": "compare",
+    "grades": [4],
+    "level": "hard",
+    "theme": "plants",
+    "skills": ["g4-decimal-grid", "g4-compare", "applications-g4"],
+    "people": ["p1"],
+    "params": {
+      "b0": {"decimal": [2.1, 8.9], "step": 0.1},
+      "s0": {"decimal": [2.1, 8.9], "step": 0.1},
+      "gb": {"decimal": [1.5, 7.5], "step": 0.1},
+      "gs": {"decimal": [1.5, 7.5], "step": 0.1},
+      "w": [2, 4]
+    },
+    "unused": ["w"],
+    "let": {
+      "b2": "b0 + gb",
+      "s2": "s0 + gs",
+      "growb": "b2 - b0",
+      "grows": "s2 - s0",
+      "diffb": "growb - grows",
+      "diffs": "grows - growb"
+    },
+    "require": ["abs(gb - gs) >= 0.3", "b0 != floor(b0)", "s0 != floor(s0)", "b2 != floor(b2)", "s2 != floor(s2)", "b0 != s0"],
+    "goal": {"fr": "Compare la croissance des plantes de la classe", "en": "Compare how much the class plants grew"},
+    "story": {
+      "fr": "La classe de {p1} fait pousser un haricot et un tournesol. Lundi, le haricot mesure {b0:d1} cm et le tournesol {s0:d1} cm. Deux semaines plus tard, le haricot mesure {b2:d1} cm et le tournesol {s2:d1} cm. La classe arrose les plantes {w} fois par semaine.",
+      "en": "{p1}’s class is growing a bean plant and a sunflower. On Monday, the bean plant is {b0:d1} cm tall and the sunflower is {s0:d1} cm tall. Two weeks later, the bean plant is {b2:d1} cm tall and the sunflower is {s2:d1} cm tall. The class waters the plants {w} times a week."
+    },
+    "looking_for": [
+      {"fr": "Quelle plante a le plus poussé, et de combien", "en": "Which plant grew more, and by how much", "correct": true},
+      {"fr": "Quelle plante est la plus haute lundi", "en": "Which plant is taller on Monday"},
+      {"fr": "Combien de fois on arrose les plantes", "en": "How often the plants are watered"}
+    ],
+    "checkpoints": [
+      {
+        "id": "info", "type": "enough", "skill": "applications-g4",
+        "ask": {"fr": "Pour savoir quelle plante a le plus poussé, quelle information suffit ?", "en": "To know which plant grew more, which information is enough?"},
+        "a": {"fr": "La hauteur de chaque plante lundi et deux semaines plus tard.", "en": "The height of each plant on Monday and two weeks later."},
+        "b": {"fr": "Le nombre d’arrosages par semaine.", "en": "The number of waterings each week."},
+        "answer": "a",
+        "hint": {"fr": "Pour savoir de combien une plante a poussé, quelles mesures faut-il comparer ?", "en": "To know how much a plant grew, which measurements must you compare?"},
+        "explain": {"fr": "La croissance, c’est la hauteur à la fin moins la hauteur au début (A). L’arrosage (B) ne donne aucune mesure de hauteur.", "en": "Growth is the height at the end minus the height at the start (A). Watering (B) gives no height measurement."}
+      },
+      {
+        "id": "growb", "type": "number", "skill": "g4-decimal-grid",
+        "ask": {"fr": "De combien de centimètres le haricot a-t-il poussé en deux semaines ?", "en": "By how many centimetres did the bean plant grow in the two weeks?"},
+        "value": "growb", "answer_type": "decimal", "unit": {"fr": "cm", "en": "cm"},
+        "hint": {"fr": "Quelle est la hauteur du haricot à la fin, et au début ?", "en": "How tall is the bean plant at the end, and at the start?"},
+        "explain": {"fr": "{b2:d1} − {b0:d1} = {growb:d1}", "en": "{b2:d1} − {b0:d1} = {growb:d1}"},
+        "mistakes": [
+          {"value": "b2 + b0", "error_type": "added_not_subtracted",
+           "fr": "Pour trouver de combien la plante a poussé, on cherche l’écart : on soustrait.",
+           "en": "To find how much the plant grew, find the difference: subtract."},
+          {"value": "b2", "error_type": "height_not_growth",
+           "fr": "{b2:d1} cm, c’est la hauteur à la fin. On demande de combien le haricot a poussé.",
+           "en": "{b2:d1} cm is the height at the end. The question asks how much the bean plant grew."}
+        ]
+      },
+      {
+        "id": "grows", "type": "number", "skill": "g4-decimal-grid",
+        "ask": {"fr": "De combien de centimètres le tournesol a-t-il poussé en deux semaines ?", "en": "By how many centimetres did the sunflower grow in the two weeks?"},
+        "value": "grows", "answer_type": "decimal", "unit": {"fr": "cm", "en": "cm"},
+        "hint": {"fr": "Quelle est la hauteur du tournesol à la fin, et au début ?", "en": "How tall is the sunflower at the end, and at the start?"},
+        "explain": {"fr": "{s2:d1} − {s0:d1} = {grows:d1}", "en": "{s2:d1} − {s0:d1} = {grows:d1}"},
+        "mistakes": [
+          {"value": "s2 + s0", "error_type": "added_not_subtracted",
+           "fr": "Pour trouver de combien la plante a poussé, on cherche l’écart : on soustrait.",
+           "en": "To find how much the plant grew, find the difference: subtract."},
+          {"value": "s2", "error_type": "height_not_growth",
+           "fr": "{s2:d1} cm, c’est la hauteur à la fin. On demande de combien le tournesol a poussé.",
+           "en": "{s2:d1} cm is the height at the end. The question asks how much the sunflower grew."}
+        ]
+      },
+      {
+        "id": "which", "type": "choice", "skill": "g4-compare",
+        "ask": {"fr": "Quelle plante a le plus poussé ?", "en": "Which plant grew more?"},
+        "options": [
+          {"fr": "Le haricot", "en": "The bean plant", "correct": "growb > grows",
+           "why_fr": "Compare les croissances ({growb:d1} cm et {grows:d1} cm), pas les hauteurs.", "why_en": "Compare the growth ({growb:d1} cm and {grows:d1} cm), not the heights."},
+          {"fr": "Le tournesol", "en": "The sunflower", "correct": "grows > growb",
+           "why_fr": "Compare les croissances ({growb:d1} cm et {grows:d1} cm), pas les hauteurs.", "why_en": "Compare the growth ({growb:d1} cm and {grows:d1} cm), not the heights."}
+        ],
+        "hint": {"fr": "Lequel est le plus grand : {growb:d1} cm ou {grows:d1} cm ?", "en": "Which is greater: {growb:d1} cm or {grows:d1} cm?"},
+        "explain": {"fr": "On compare les croissances : {growb:d1} cm pour le haricot et {grows:d1} cm pour le tournesol.", "en": "Compare the growth: {growb:d1} cm for the bean plant and {grows:d1} cm for the sunflower."}
+      },
+      {
+        "id": "diffb", "type": "number", "skill": "g4-decimal-grid", "when": "growb > grows",
+        "ask": {"fr": "De combien de centimètres le haricot a-t-il poussé de plus que le tournesol ?", "en": "How many more centimetres did the bean plant grow than the sunflower?"},
+        "value": "diffb", "answer_type": "decimal", "unit": {"fr": "cm", "en": "cm"},
+        "hint": {"fr": "Quel est l’écart entre les deux croissances ?", "en": "What is the difference between the two growths?"},
+        "explain": {"fr": "{growb:d1} − {grows:d1} = {diffb:d1}", "en": "{growb:d1} − {grows:d1} = {diffb:d1}"},
+        "mistakes": [
+          {"value": "abs(b2 - s2)", "error_type": "heights_not_growth",
+           "fr": "Tu as comparé les hauteurs finales. On compare de combien chaque plante a poussé.",
+           "en": "You compared the final heights. Compare how much each plant grew."},
+          {"value": "growb + grows", "error_type": "added_not_subtracted",
+           "fr": "« De plus que » : on cherche l’écart, on soustrait.",
+           "en": "“How many more”: find the difference, subtract."}
+        ]
+      },
+      {
+        "id": "diffs", "type": "number", "skill": "g4-decimal-grid", "when": "grows > growb",
+        "ask": {"fr": "De combien de centimètres le tournesol a-t-il poussé de plus que le haricot ?", "en": "How many more centimetres did the sunflower grow than the bean plant?"},
+        "value": "diffs", "answer_type": "decimal", "unit": {"fr": "cm", "en": "cm"},
+        "hint": {"fr": "Quel est l’écart entre les deux croissances ?", "en": "What is the difference between the two growths?"},
+        "explain": {"fr": "{grows:d1} − {growb:d1} = {diffs:d1}", "en": "{grows:d1} − {growb:d1} = {diffs:d1}"},
+        "mistakes": [
+          {"value": "abs(b2 - s2)", "error_type": "heights_not_growth",
+           "fr": "Tu as comparé les hauteurs finales. On compare de combien chaque plante a poussé.",
+           "en": "You compared the final heights. Compare how much each plant grew."},
+          {"value": "growb + grows", "error_type": "added_not_subtracted",
+           "fr": "« De plus que » : on cherche l’écart, on soustrait.",
+           "en": "“How many more”: find the difference, subtract."}
+        ]
+      }
+    ]
+  }
+]

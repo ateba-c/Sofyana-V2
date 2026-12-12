@@ -115,7 +115,8 @@ class MissionCheckRuleTests(SimpleTestCase):
 
 
 def _live_all():
-    return frozenset(t.id for t in applications.templates().values())
+    # the page tests play the two reference missions (other missions may share their concept pages)
+    return frozenset(t.id for t in applications.templates().values() if not t.is_mission or t.id in (M4, M6))
 
 
 @mock.patch('quiz.applications.live_ids', _live_all)

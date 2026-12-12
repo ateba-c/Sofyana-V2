@@ -1,0 +1,1189 @@
+[
+  {
+    "id": "m6-school-store",
+    "kind": "mission",
+    "title": "School store sale: discount, sale price, total",
+    "schema": "percent-of",
+    "grades": [6],
+    "level": "easy",
+    "theme": "school store",
+    "skills": ["g6-percent", "g6-multiply", "applications-g6"],
+    "people": ["p1"],
+    "pick": {
+      "item": [
+        {"fr": {"a": "une gourde", "p": "gourdes"}, "en": {"a": "a water bottle", "p": "water bottles"}},
+        {"fr": {"a": "une boîte de crayons de couleur", "p": "boîtes de crayons de couleur"}, "en": {"a": "a box of coloured pencils", "p": "boxes of coloured pencils"}},
+        {"fr": {"a": "une casquette de l’école", "p": "casquettes de l’école"}, "en": {"a": "a school cap", "p": "school caps"}}
+      ]
+    },
+    "params": {
+      "price": {"money": [6, 24], "step": 0.2},
+      "pct": {"from": [10, 20, 25, 30, 40]},
+      "n": [3, 6]
+    },
+    "let": {
+      "off": "price * pct / 100",
+      "sale": "price - off",
+      "total": "sale * n"
+    },
+    "goal": {"fr": "Calcule ce que {p1} paiera au magasin de l’école", "en": "Work out what {p1} will pay at the school store"},
+    "story": {
+      "fr": "Au magasin de l’école, {item.a} coûte {price:$}. Cette semaine, tous les articles ont un rabais de {pct} %. {p1} veut acheter {n} {item.p} pour son équipe de robotique.",
+      "en": "At the school store, {item.a} costs {price:$}. This week, every item is {pct}% off. {p1} wants to buy {n} {item.p} for {p1.his} robotics team."
+    },
+    "looking_for": [
+      {"fr": "Combien {p1} paiera en tout", "en": "How much {p1} will pay altogether", "correct": true},
+      {"fr": "Combien d’élèves font partie de l’équipe", "en": "How many students are on the team"},
+      {"fr": "Le prix d’un article avant le rabais", "en": "The price of one item before the discount"}
+    ],
+    "checkpoints": [
+      {
+        "id": "off", "type": "number", "skill": "g6-percent",
+        "ask": {"fr": "Quel est le montant du rabais sur un seul article ?", "en": "How much is the discount on one item?"},
+        "value": "off", "answer_type": "money",
+        "hint": {"fr": "Combien vaut {pct} % de {price:$} ?", "en": "What is {pct}% of {price:$}?"},
+        "explain": {"fr": "{pct} % de {price:$} = {price:$} × {pct} ÷ 100 = {off:$}", "en": "{pct}% of {price:$} = {price:$} × {pct} ÷ 100 = {off:$}"},
+        "mistakes": [
+          {"value": "sale", "error_type": "too_far",
+           "fr": "Ça, c’est le prix pendant le solde. Ici, on demande seulement le rabais.",
+           "en": "That is the sale price. This step asks only for the discount."},
+          {"value": "pct", "error_type": "percent_as_dollars",
+           "fr": "Un pourcentage n’est pas un montant en dollars : {pct} % de {price:$}, c’est {price:$} × {pct} ÷ 100.",
+           "en": "A percentage is not an amount of dollars: {pct}% of {price:$} is {price:$} × {pct} ÷ 100."}
+        ]
+      },
+      {
+        "id": "sale", "type": "number", "skill": "g6-percent",
+        "ask": {"fr": "Combien coûte un article pendant le solde ?", "en": "How much does one item cost during the sale?"},
+        "value": "sale", "answer_type": "money",
+        "hint": {"fr": "Que faut-il enlever au prix de départ ?", "en": "What must be taken off the starting price?"},
+        "explain": {"fr": "{price:$} − {off:$} = {sale:$}", "en": "{price:$} − {off:$} = {sale:$}"},
+        "mistakes": [
+          {"value": "off", "error_type": "intermediate_answer",
+           "fr": "{off:$}, c’est le rabais. On demande ce que coûte l’article une fois le rabais enlevé.",
+           "en": "{off:$} is the discount. The question asks what the item costs once the discount is taken off."},
+          {"value": "price + off", "error_type": "added_not_subtracted",
+           "fr": "Un rabais fait baisser le prix : on soustrait {off:$}.",
+           "en": "A discount lowers the price: subtract {off:$}."}
+        ]
+      },
+      {
+        "id": "total", "type": "number", "skill": "g6-multiply",
+        "ask": {"fr": "Combien {p1} paiera-t-{p1.il} en tout pour les {n} articles ?", "en": "How much will {p1} pay altogether for the {n} items?"},
+        "value": "total", "answer_type": "money",
+        "hint": {"fr": "Combien d’articles achète-t-on, et combien coûte chacun pendant le solde ?", "en": "How many items are bought, and how much does each one cost during the sale?"},
+        "explain": {"fr": "{n} × {sale:$} = {total:$}", "en": "{n} × {sale:$} = {total:$}"},
+        "mistakes": [
+          {"value": "price * n", "error_type": "forgot_discount",
+           "fr": "Tu as utilisé le prix sans rabais. Pendant le solde, un article coûte {sale:$}.",
+           "en": "You used the price without the discount. During the sale, one item costs {sale:$}."},
+          {"value": "off * n", "error_type": "wrong_quantity",
+           "fr": "Ça, c’est le rabais total. On demande ce que {p1} paie.",
+           "en": "That is the total discount. The question asks what {p1} pays."}
+        ]
+      }
+    ]
+  },
+  {
+    "id": "m6-recipe-scale",
+    "kind": "mission",
+    "title": "Muffins for the school party: batches, sugar, sugar left",
+    "schema": "rate",
+    "grades": [6],
+    "level": "easy",
+    "theme": "recipe",
+    "skills": ["g6-rate-problem", "g6-multiply", "applications-g6"],
+    "people": ["p1"],
+    "params": {
+      "base": {"from": [6, 8, 12]},
+      "batches": [2, 5],
+      "sugar": {"int": [120, 240], "step": 10},
+      "bag": {"from": [1000, 1500, 2000]}
+    },
+    "let": {
+      "target": "base * batches",
+      "times": "target / base",
+      "need": "sugar * times",
+      "left": "bag - need"
+    },
+    "require": ["left >= 50"],
+    "goal": {"fr": "Aide {p1} à préparer les muffins", "en": "Help {p1} bake the muffins"},
+    "story": {
+      "fr": "{p1} prépare des muffins pour la fête de l’école. Sa recette donne {base} muffins et demande {sugar} g de sucre. {p1.Il} doit faire {target} muffins en tout. {p1.Il} a un sac de {bag} g de sucre.",
+      "en": "{p1} is baking muffins for the school party. {p1.His} recipe makes {base} muffins and uses {sugar} g of sugar. {p1.He} must make {target} muffins in all. {p1.He} has a {bag} g bag of sugar."
+    },
+    "looking_for": [
+      {"fr": "Combien de sucre il restera dans le sac", "en": "How much sugar will be left in the bag", "correct": true},
+      {"fr": "Combien de muffins donne une recette", "en": "How many muffins one recipe makes"},
+      {"fr": "Combien d’invités viennent à la fête", "en": "How many guests come to the party"}
+    ],
+    "checkpoints": [
+      {
+        "id": "times", "type": "number", "skill": "g6-rate-problem",
+        "ask": {"fr": "Combien de fois {p1} doit-{p1.il} faire la recette ?", "en": "How many times must {p1} make the recipe?"},
+        "value": "times", "answer_type": "integer", "unit": {"fr": "fois", "en": "times"},
+        "hint": {"fr": "Combien de fois {base} muffins faut-il pour arriver à {target} muffins ?", "en": "How many groups of {base} muffins make {target} muffins?"},
+        "explain": {"fr": "{target} ÷ {base} = {times}", "en": "{target} ÷ {base} = {times}"},
+        "mistakes": [
+          {"value": "target - base", "error_type": "subtracted_not_divided",
+           "fr": "Tu as soustrait. On cherche combien de fois {base} entre dans {target} : on divise.",
+           "en": "You subtracted. We want how many times {base} goes into {target}: divide."}
+        ]
+      },
+      {
+        "id": "need", "type": "number", "skill": "g6-multiply",
+        "ask": {"fr": "Combien de grammes de sucre faut-il en tout ?", "en": "How many grams of sugar are needed altogether?"},
+        "value": "need", "answer_type": "integer", "unit": {"fr": "g", "en": "g"},
+        "hint": {"fr": "Combien de sucre faut-il pour une recette, et combien de recettes fait-on ?", "en": "How much sugar does one recipe need, and how many recipes are made?"},
+        "explain": {"fr": "{times} × {sugar} g = {need} g", "en": "{times} × {sugar} g = {need} g"},
+        "mistakes": [
+          {"value": "sugar * target", "error_type": "per_muffin_confusion",
+           "fr": "{sugar} g, c’est pour toute une recette ({base} muffins), pas pour un muffin. Multiplie par le nombre de recettes.",
+           "en": "{sugar} g is for a whole recipe ({base} muffins), not for one muffin. Multiply by the number of recipes."},
+          {"value": "sugar", "error_type": "one_batch_only",
+           "fr": "Ça, c’est le sucre d’une seule recette. {p1} fait la recette {times} fois.",
+           "en": "That is the sugar for one recipe only. {p1} makes the recipe {times} times."}
+        ]
+      },
+      {
+        "id": "left", "type": "number", "skill": "applications-g6",
+        "ask": {"fr": "Combien de grammes de sucre restera-t-il dans le sac ?", "en": "How many grams of sugar will be left in the bag?"},
+        "value": "left", "answer_type": "integer", "unit": {"fr": "g", "en": "g"},
+        "hint": {"fr": "Combien de sucre y a-t-il dans le sac, et combien en utilise-t-on ?", "en": "How much sugar is in the bag, and how much is used?"},
+        "explain": {"fr": "{bag} g − {need} g = {left} g", "en": "{bag} g − {need} g = {left} g"},
+        "mistakes": [
+          {"value": "bag - sugar", "error_type": "one_batch_only",
+           "fr": "Tu as enlevé le sucre d’une seule recette. Il faut enlever {need} g.",
+           "en": "You took away the sugar for one recipe only. Take away {need} g."},
+          {"value": "need", "error_type": "intermediate_answer",
+           "fr": "{need} g, c’est le sucre utilisé. On demande ce qui reste dans le sac.",
+           "en": "{need} g is the sugar used. The question asks what is left in the bag."}
+        ]
+      }
+    ]
+  },
+  {
+    "id": "m6-movie-night",
+    "kind": "mission",
+    "title": "Movie night popcorn: fewer than, twice as many, total",
+    "schema": "compare",
+    "grades": [6],
+    "level": "easy",
+    "theme": "movie night",
+    "skills": ["g6-comparative-phrase", "applications-g6"],
+    "people": ["p1", "p2", "p3"],
+    "params": {
+      "a": [14, 30],
+      "m": [3, 9]
+    },
+    "let": {
+      "b": "a - m",
+      "c": "2 * b",
+      "total": "a + b + c"
+    },
+    "require": ["b >= 6"],
+    "goal": {"fr": "Compte le maïs soufflé de la soirée cinéma", "en": "Count the popcorn for movie night"},
+    "story": {
+      "fr": "{p1} organise une soirée cinéma avec {p2} et {p3}. {p1} apporte {a} sachets de maïs soufflé. {p2} en apporte {m} de moins que {p1}. {p3} en apporte deux fois plus que {p2}.",
+      "en": "{p1} is hosting a movie night with {p2} and {p3}. {p1} brings {a} bags of popcorn. {p2} brings {m} fewer bags than {p1}. {p3} brings twice as many bags as {p2}."
+    },
+    "looking_for": [
+      {"fr": "Combien de sachets les trois amis apportent en tout", "en": "How many bags the three friends bring altogether", "correct": true},
+      {"fr": "Combien de films ils vont regarder", "en": "How many movies they will watch"}
+    ],
+    "checkpoints": [
+      {
+        "id": "b", "type": "number", "skill": "g6-comparative-phrase",
+        "ask": {"fr": "Combien de sachets {p2} apporte-t-{p2.il} ?", "en": "How many bags does {p2} bring?"},
+        "value": "b", "answer_type": "integer", "unit": {"fr": "sachets", "en": "bags"},
+        "hint": {"fr": "« {m} de moins que {p1} » : faut-il ajouter ou enlever {m} ?", "en": "“{m} fewer than {p1}”: do you add or take away {m}?"},
+        "explain": {"fr": "{a} − {m} = {b}", "en": "{a} − {m} = {b}"},
+        "mistakes": [
+          {"value": "a + m", "error_type": "comparative_reversed",
+           "fr": "« De moins que » veut dire que {p2} en a moins que {p1} : on enlève {m}.",
+           "en": "“Fewer than” means {p2} has fewer than {p1}: take away {m}."}
+        ]
+      },
+      {
+        "id": "c", "type": "number", "skill": "g6-comparative-phrase",
+        "ask": {"fr": "Combien de sachets {p3} apporte-t-{p3.il} ?", "en": "How many bags does {p3} bring?"},
+        "value": "c", "answer_type": "integer", "unit": {"fr": "sachets", "en": "bags"},
+        "hint": {"fr": "Deux fois plus que qui ? Et combien cette personne en apporte-t-elle ?", "en": "Twice as many as whom? And how many does that person bring?"},
+        "explain": {"fr": "2 × {b} = {c}", "en": "2 × {b} = {c}"},
+        "mistakes": [
+          {"value": "2 * a", "error_type": "wrong_reference",
+           "fr": "{p3} en apporte deux fois plus que {p2}, pas que {p1}. Pars de {b}.",
+           "en": "{p3} brings twice as many as {p2}, not as {p1}. Start from {b}."},
+          {"value": "b + 2", "error_type": "added_not_multiplied",
+           "fr": "« Deux fois plus », c’est le double : on multiplie par 2.",
+           "en": "“Twice as many” is double: multiply by 2."}
+        ]
+      },
+      {
+        "id": "total", "type": "number", "skill": "applications-g6",
+        "ask": {"fr": "Combien de sachets les trois amis apportent-ils en tout ?", "en": "How many bags do the three friends bring altogether?"},
+        "value": "total", "answer_type": "integer", "unit": {"fr": "sachets", "en": "bags"},
+        "hint": {"fr": "Combien de sachets chaque ami apporte-t-il ?", "en": "How many bags does each friend bring?"},
+        "explain": {"fr": "{a} + {b} + {c} = {total}", "en": "{a} + {b} + {c} = {total}"},
+        "mistakes": [
+          {"value": "b + c", "error_type": "forgot_part",
+           "fr": "Tu as oublié les {a} sachets de {p1}.",
+           "en": "You forgot {p1}’s {a} bags."},
+          {"value": "a + b", "error_type": "forgot_part",
+           "fr": "Tu as oublié les sachets de {p3}.",
+           "en": "You forgot {p3}’s bags."}
+        ]
+      }
+    ]
+  },
+  {
+    "id": "m6-paint-wall",
+    "kind": "mission",
+    "title": "Paint a wall: area minus window, coats, cans rounded up, cost",
+    "schema": "area-perimeter",
+    "grades": [6],
+    "level": "medium",
+    "theme": "room makeover",
+    "skills": ["g6-multiply", "g6-rate-problem", "applications-g6"],
+    "people": ["p1"],
+    "params": {
+      "L": [4, 9],
+      "H": {"from": [2.5, 3]},
+      "w": {"from": [1, 1.5, 2]},
+      "h": {"from": [1, 1.5]},
+      "coats": [2, 3],
+      "cov": {"from": [10, 12]},
+      "price": {"money": [24, 39], "step": 0.5}
+    },
+    "let": {
+      "area": "L * H - w * h",
+      "paint": "area * coats",
+      "cans": "ceil(paint / cov)",
+      "cost": "cans * price",
+      "wall": "L * H",
+      "win": "w * h",
+      "full": "floor(paint / cov)"
+    },
+    "require": ["paint / cov != floor(paint / cov)", "cans <= 7", "w * h * 4 <= L * H"],
+    "goal": {"fr": "Calcule ce que coûtera la peinture du mur", "en": "Work out what the paint for the wall will cost"},
+    "story": {
+      "fr": "{p1} veut repeindre un mur de sa chambre. Le mur mesure {L} m de long et {H} m de haut. Le mur a une fenêtre de {w} m sur {h} m, qu’on ne peint pas. Il faut {coats} couches de peinture. Un pot de peinture couvre {cov} m² pour une couche et coûte {price:$}. Les pots se vendent entiers.",
+      "en": "{p1} wants to repaint a wall in {p1.his} bedroom. The wall is {L} m long and {H} m high. The wall has a window {w} m by {h} m, which is not painted. The wall needs {coats} coats of paint. One can of paint covers {cov} m² for one coat and costs {price:$}. Cans are sold whole."
+    },
+    "looking_for": [
+      {"fr": "Combien coûtera la peinture pour le mur", "en": "How much the paint for the wall will cost", "correct": true},
+      {"fr": "Combien de temps prendra la peinture", "en": "How long the painting will take"},
+      {"fr": "L’aire de la fenêtre", "en": "The area of the window"}
+    ],
+    "checkpoints": [
+      {
+        "id": "area", "type": "number", "skill": "g6-multiply",
+        "ask": {"fr": "Quelle est l’aire du mur à peindre, sans la fenêtre ?", "en": "What is the area of the wall to paint, without the window?"},
+        "value": "area", "answer_type": "decimal", "unit": {"fr": "m²", "en": "m²"},
+        "hint": {"fr": "Quelle est l’aire de tout le mur, et quelle est l’aire de la fenêtre ?", "en": "What is the area of the whole wall, and what is the area of the window?"},
+        "explain": {"fr": "{L} × {H} = {wall} m² ; {w} × {h} = {win} m² ; {wall} − {win} = {area} m²", "en": "{L} × {H} = {wall} m²; {w} × {h} = {win} m²; {wall} − {win} = {area} m²"},
+        "mistakes": [
+          {"value": "L * H", "error_type": "forgot_part",
+           "fr": "Ça, c’est l’aire de tout le mur. On ne peint pas la fenêtre : enlève {win} m².",
+           "en": "That is the area of the whole wall. The window is not painted: take away {win} m²."},
+          {"value": "2 * (L + H) - 2 * (w + h)", "error_type": "perimeter_not_area",
+           "fr": "Tu as calculé des périmètres. Pour couvrir une surface, on calcule une aire : longueur × hauteur.",
+           "en": "You worked out perimeters. To cover a surface, find an area: length × height."}
+        ]
+      },
+      {
+        "id": "paint", "type": "number", "skill": "g6-multiply",
+        "ask": {"fr": "Combien de mètres carrés faut-il couvrir en tout, en comptant toutes les couches ?", "en": "How many square metres must be covered altogether, counting every coat?"},
+        "value": "paint", "answer_type": "decimal", "unit": {"fr": "m²", "en": "m²"},
+        "hint": {"fr": "Combien de fois faut-il peindre le mur ?", "en": "How many times must the wall be painted?"},
+        "explain": {"fr": "{coats} × {area} m² = {paint} m²", "en": "{coats} × {area} m² = {paint} m²"},
+        "mistakes": [
+          {"value": "area", "error_type": "forgot_coats",
+           "fr": "Ça, c’est pour une seule couche. Il faut {coats} couches.",
+           "en": "That is for one coat only. The wall needs {coats} coats."},
+          {"value": "L * H * coats", "error_type": "forgot_part",
+           "fr": "Tu as peint la fenêtre aussi ! Pars de l’aire sans la fenêtre ({area} m²).",
+           "en": "You painted the window too! Start from the area without the window ({area} m²)."}
+        ]
+      },
+      {
+        "id": "cans", "type": "number", "skill": "g6-rate-problem",
+        "ask": {"fr": "Combien de pots de peinture faut-il acheter ?", "en": "How many cans of paint must be bought?"},
+        "value": "cans", "answer_type": "integer", "unit": {"fr": "pots", "en": "cans"},
+        "hint": {"fr": "Combien de fois {cov} m² entre-t-il dans {paint} m², et que faire s’il reste un bout de mur ?", "en": "How many times does {cov} m² go into {paint} m², and what if a bit of wall is left over?"},
+        "explain": {"fr": "{paint} ÷ {cov} = {full} pots et un reste : avec {full} pots, le mur n’est pas fini, donc il faut {cans} pots.", "en": "{paint} ÷ {cov} = {full} cans and a remainder: with {full} cans the wall is not finished, so {cans} cans are needed."},
+        "mistakes": [
+          {"value": "floor(paint / cov)", "error_type": "remainder_ignored",
+           "fr": "Avec {full} pots, il resterait un bout de mur sans peinture. Les pots se vendent entiers : il en faut un de plus.",
+           "en": "With {full} cans, part of the wall would stay unpainted. Cans are sold whole: one more is needed."},
+          {"value": "ceil(area / cov)", "error_type": "forgot_coats",
+           "fr": "Ça suffit pour une seule couche. Utilise les {paint} m² de toutes les couches.",
+           "en": "That is enough for one coat only. Use the {paint} m² for every coat."}
+        ]
+      },
+      {
+        "id": "cost", "type": "number", "skill": "g6-multiply",
+        "ask": {"fr": "Combien coûtera la peinture en tout ?", "en": "How much will the paint cost altogether?"},
+        "value": "cost", "answer_type": "money",
+        "hint": {"fr": "Combien de pots achète-t-on, et combien coûte un pot ?", "en": "How many cans are bought, and how much does one can cost?"},
+        "explain": {"fr": "{cans} × {price:$} = {cost:$}", "en": "{cans} × {price:$} = {cost:$}"},
+        "mistakes": [
+          {"value": "floor(paint / cov) * price", "error_type": "remainder_ignored",
+           "fr": "Tu as payé {full} pots, mais il en faut {cans}.",
+           "en": "You paid for {full} cans, but {cans} are needed."},
+          {"value": "cans + price", "error_type": "added_not_multiplied",
+           "fr": "Tu as additionné. Chaque pot coûte {price:$} : il faut {cans} fois {price:$}.",
+           "en": "You added. Each can costs {price:$}: it is {cans} times {price:$}."}
+        ]
+      }
+    ]
+  },
+  {
+    "id": "m6-bike-trip",
+    "kind": "mission",
+    "title": "Family bike trip: riding time, total time with breaks, time limit, water",
+    "schema": "rate",
+    "grades": [6],
+    "level": "medium",
+    "theme": "bike trip",
+    "skills": ["g6-rate-problem", "g6-clock-planning", "g6-volume-units", "applications-g6"],
+    "people": ["p1"],
+    "facts": ["min_per_hour", "ml_per_l"],
+    "params": {
+      "v": {"from": [12, 15, 16, 18]},
+      "hrs": [2, 4],
+      "nb": [2, 3],
+      "bm": {"from": [10, 15, 20]},
+      "lim": {"from": [3, 4, 5]},
+      "ml": {"from": [400, 500, 600, 750]},
+      "k": [3, 5]
+    },
+    "let": {
+      "D": "v * hrs",
+      "ride": "D / v",
+      "tot": "ride * min_per_hour + nb * bm",
+      "limm": "lim * min_per_hour",
+      "water": "ride * ml * k / ml_per_l",
+      "ridem": "ride * min_per_hour",
+      "pausem": "nb * bm",
+      "waterml": "ride * ml * k"
+    },
+    "require": ["abs(tot - limm) >= 10"],
+    "goal": {"fr": "Prépare la sortie à vélo de la famille", "en": "Plan the family bike trip"},
+    "story": {
+      "fr": "La famille de {p1} part faire une randonnée de {D} km à vélo. Elle roule à {v} km/h. En route, elle fait {nb} pauses de {bm} minutes chacune. La famille doit être de retour au plus tard {lim} heures après le départ. Elle compte {k} cyclistes, et chacun boit {ml} mL d’eau par heure de route (les pauses ne comptent pas).",
+      "en": "{p1}’s family is going on a {D} km bike ride. They ride at {v} km/h. On the way, they take {nb} breaks of {bm} minutes each. The family must be back at most {lim} hours after leaving. There are {k} riders, and each one drinks {ml} mL of water per hour of riding (breaks do not count)."
+    },
+    "looking_for": [
+      {"fr": "Combien de temps dure la sortie et combien d’eau apporter", "en": "How long the trip lasts and how much water to bring", "correct": true},
+      {"fr": "À quelle vitesse roule la famille", "en": "How fast the family rides"},
+      {"fr": "Combien coûtent les vélos", "en": "How much the bikes cost"}
+    ],
+    "checkpoints": [
+      {
+        "id": "ride", "type": "number", "skill": "g6-rate-problem",
+        "ask": {"fr": "Combien d’heures la famille roulera-t-elle, sans compter les pauses ?", "en": "How many hours will the family ride, not counting the breaks?"},
+        "value": "ride", "answer_type": "integer", "unit": {"fr": "h", "en": "h"},
+        "hint": {"fr": "Combien de kilomètres la famille fait-elle en une heure ?", "en": "How many kilometres does the family cover in one hour?"},
+        "explain": {"fr": "{D} km ÷ {v} km/h = {ride} h", "en": "{D} km ÷ {v} km/h = {ride} h"},
+        "mistakes": [
+          {"value": "D - v", "error_type": "subtracted_not_divided",
+           "fr": "Tu as soustrait. Chaque heure, la famille fait {v} km : combien de fois {v} entre dans {D} ?",
+           "en": "You subtracted. Each hour the family covers {v} km: how many times does {v} go into {D}?"},
+          {"value": "ride * 60", "error_type": "unit_not_converted",
+           "fr": "Tu as donné des minutes. On demande le nombre d’heures.",
+           "en": "You gave minutes. The question asks for hours."}
+        ]
+      },
+      {
+        "id": "tot", "type": "number", "skill": "g6-clock-planning",
+        "ask": {"fr": "Combien de minutes dure toute la sortie, pauses comprises ?", "en": "How many minutes does the whole trip last, breaks included?"},
+        "value": "tot", "answer_type": "integer", "unit": {"fr": "min", "en": "min"},
+        "hint": {"fr": "Combien de minutes y a-t-il dans {ride} heures, et combien de minutes durent toutes les pauses ?", "en": "How many minutes are in {ride} hours, and how many minutes do all the breaks last?"},
+        "explain": {"fr": "{ride} × 60 = {ridem} min ; {nb} × {bm} = {pausem} min ; {ridem} + {pausem} = {tot} min", "en": "{ride} × 60 = {ridem} min; {nb} × {bm} = {pausem} min; {ridem} + {pausem} = {tot} min"},
+        "mistakes": [
+          {"value": "ride * 60", "error_type": "forgot_part",
+           "fr": "Tu as oublié les pauses ({nb} × {bm} min).",
+           "en": "You forgot the breaks ({nb} × {bm} min)."},
+          {"value": "ride * 60 + bm", "error_type": "forgot_part",
+           "fr": "Il y a {nb} pauses, pas une seule.",
+           "en": "There are {nb} breaks, not just one."},
+          {"value": "ride * 100 + nb * bm", "error_type": "hour_is_100_min",
+           "fr": "Une heure, c’est 60 minutes, pas 100.",
+           "en": "One hour is 60 minutes, not 100."}
+        ]
+      },
+      {
+        "id": "intime", "type": "choice", "skill": "g6-clock-planning",
+        "ask": {"fr": "La famille sera-t-elle de retour à temps ?", "en": "Will the family be back in time?"},
+        "options": [
+          {"fr": "Oui, la sortie dure moins de {lim} heures", "en": "Yes, the trip lasts less than {lim} hours", "correct": "tot < limm"},
+          {"fr": "Non, la sortie dure plus de {lim} heures", "en": "No, the trip lasts more than {lim} hours", "correct": "tot > limm"}
+        ],
+        "hint": {"fr": "Combien de minutes y a-t-il dans {lim} heures ?", "en": "How many minutes are in {lim} hours?"},
+        "explain": {"fr": "{lim} h = {limm} min. On compare {tot} min et {limm} min.", "en": "{lim} h = {limm} min. Compare {tot} min and {limm} min."}
+      },
+      {
+        "id": "water", "type": "number", "skill": "g6-volume-units",
+        "ask": {"fr": "Combien de litres d’eau la famille doit-elle apporter en tout ?", "en": "How many litres of water must the family bring altogether?"},
+        "value": "water", "answer_type": "decimal", "unit": {"fr": "L", "en": "L"},
+        "hint": {"fr": "Combien de millilitres boit un cycliste pendant la sortie, et combien de millilitres y a-t-il dans un litre ?", "en": "How many millilitres does one rider drink on the trip, and how many millilitres are in a litre?"},
+        "explain": {"fr": "{ride} × {ml} mL × {k} = {waterml} mL ; {waterml} mL ÷ 1000 = {water} L", "en": "{ride} × {ml} mL × {k} = {waterml} mL; {waterml} mL ÷ 1000 = {water} L"},
+        "mistakes": [
+          {"value": "ride * ml * k", "error_type": "unit_not_converted",
+           "fr": "Ta réponse est en millilitres. Il y a 1000 mL dans 1 L : divise par 1000.",
+           "en": "Your answer is in millilitres. There are 1000 mL in 1 L: divide by 1000."},
+          {"value": "ride * ml / 1000", "error_type": "forgot_part",
+           "fr": "Ça, c’est l’eau d’un seul cycliste. La famille compte {k} cyclistes.",
+           "en": "That is the water for one rider only. There are {k} riders."}
+        ]
+      }
+    ]
+  },
+  {
+    "id": "m6-garden-plan",
+    "kind": "mission",
+    "title": "School garden: add related fractions, rest, area of the rest, percent",
+    "schema": "fraction-of",
+    "grades": [6],
+    "level": "medium",
+    "theme": "garden",
+    "skills": ["g6-fraction-add-related", "g6-whole-times-fraction", "g6-percent", "applications-g6"],
+    "people": ["p1"],
+    "params": {
+      "d1": {"from": [2, 4, 5, 10]},
+      "mm": {"from": [2, 5]},
+      "n1": [1, 9],
+      "n2": [1, 19],
+      "L": [4, 12],
+      "W": [3, 10]
+    },
+    "let": {
+      "d2": "d1 * mm",
+      "f1": "n1 / d1",
+      "f2": "n2 / d2",
+      "used": "f1 + f2",
+      "rest": "1 - used",
+      "area": "L * W",
+      "rest_area": "rest * area",
+      "used_area": "used * area",
+      "pct": "rest * 100",
+      "n1b": "n1 * mm",
+      "sumn": "n1b + n2"
+    },
+    "require": [
+      "d2 == 4 or d2 == 10 or d2 == 20",
+      "n1 < d1", "n2 < d2", "gcd(n1, d1) == 1", "gcd(n2, d2) == 1",
+      "rest >= 1 / 10",
+      "rest_area == floor(rest_area)",
+      "L != W"
+    ],
+    "goal": {"fr": "Planifie le jardin de l’école", "en": "Plan the school garden"},
+    "story": {
+      "fr": "{p1} planifie le jardin de l’école. C’est un rectangle de {L} m sur {W} m. On plante des légumes sur {f1:frac} du jardin et des fleurs sur {f2:frac} du jardin. Le reste du jardin sera couvert de gazon.",
+      "en": "{p1} is planning the school garden. It is a rectangle {L} m by {W} m. Vegetables are planted on {f1:frac} of the garden and flowers on {f2:frac} of the garden. The rest of the garden will be covered with grass."
+    },
+    "looking_for": [
+      {"fr": "Quelle partie du jardin sera du gazon", "en": "What part of the garden will be grass", "correct": true},
+      {"fr": "Combien de légumes on va récolter", "en": "How many vegetables will be picked"}
+    ],
+    "checkpoints": [
+      {
+        "id": "used", "type": "number", "skill": "g6-fraction-add-related",
+        "ask": {"fr": "Quelle fraction du jardin est plantée en légumes et en fleurs, en tout ?", "en": "What fraction of the garden is planted with vegetables and flowers altogether?"},
+        "value": "used", "answer_type": "fraction", "unit": {"fr": "du jardin", "en": "of the garden"},
+        "hint": {"fr": "Comment écrire {f1:frac} avec le même dénominateur que {f2:frac} ?", "en": "How can you write {f1:frac} with the same denominator as {f2:frac}?"},
+        "explain": {"fr": "{f1:frac} = {n1b}/{d2} ; {n1b}/{d2} + {f2:frac} = {sumn}/{d2}", "en": "{f1:frac} = {n1b}/{d2}; {n1b}/{d2} + {f2:frac} = {sumn}/{d2}"},
+        "mistakes": [
+          {"value": "(n1 + n2) / (d1 + d2)", "error_type": "added_denominators",
+           "fr": "On n’additionne pas les dénominateurs. Écris d’abord les deux fractions en {d2}e.",
+           "en": "Do not add the denominators. First write both fractions in {d2}ths."},
+          {"value": "(n1 + n2) / d2", "error_type": "numerator_not_scaled",
+           "fr": "Pour écrire {f1:frac} en {d2}e, il faut multiplier le numérateur aussi : {f1:frac} = {n1b}/{d2}.",
+           "en": "To write {f1:frac} in {d2}ths, multiply the numerator too: {f1:frac} = {n1b}/{d2}."}
+        ]
+      },
+      {
+        "id": "rest", "type": "number", "skill": "g6-fraction-add-related",
+        "ask": {"fr": "Quelle fraction du jardin sera couverte de gazon ?", "en": "What fraction of the garden will be covered with grass?"},
+        "value": "rest", "answer_type": "fraction", "unit": {"fr": "du jardin", "en": "of the garden"},
+        "hint": {"fr": "Tout le jardin, c’est combien de {d2}e ?", "en": "How many {d2}ths make the whole garden?"},
+        "explain": {"fr": "1 − {used:frac} = {rest:frac}", "en": "1 − {used:frac} = {rest:frac}"},
+        "mistakes": [
+          {"value": "used", "error_type": "intermediate_answer",
+           "fr": "{used:frac}, c’est la partie plantée. Le gazon couvre le reste.",
+           "en": "{used:frac} is the planted part. The grass covers the rest."},
+          {"value": "1 - f1", "error_type": "forgot_part",
+           "fr": "Tu as oublié d’enlever les fleurs ({f2:frac}).",
+           "en": "You forgot to take away the flowers ({f2:frac})."}
+        ]
+      },
+      {
+        "id": "rest_area", "type": "number", "skill": "g6-whole-times-fraction",
+        "ask": {"fr": "Combien de mètres carrés de gazon faut-il ?", "en": "How many square metres of grass are needed?"},
+        "value": "rest_area", "answer_type": "integer", "unit": {"fr": "m²", "en": "m²"},
+        "hint": {"fr": "Quelle est l’aire du jardin, et combien vaut {rest:frac} de cette aire ?", "en": "What is the area of the garden, and what is {rest:frac} of that area?"},
+        "explain": {"fr": "{L} × {W} = {area} m² ; {rest:frac} × {area} = {rest_area} m²", "en": "{L} × {W} = {area} m²; {rest:frac} × {area} = {rest_area} m²"},
+        "mistakes": [
+          {"value": "used_area", "error_type": "wrong_part",
+           "fr": "Ça, c’est l’aire plantée en légumes et en fleurs. Le gazon couvre {rest:frac} du jardin.",
+           "en": "That is the area with vegetables and flowers. The grass covers {rest:frac} of the garden."},
+          {"value": "area", "error_type": "whole_not_part",
+           "fr": "{area} m², c’est tout le jardin. Prends seulement {rest:frac} de cette aire.",
+           "en": "{area} m² is the whole garden. Take only {rest:frac} of that area."},
+          {"value": "rest * 2 * (L + W)", "error_type": "perimeter_not_area",
+           "fr": "Tu as utilisé le périmètre. Pour une surface de gazon, il faut l’aire : {L} × {W}.",
+           "en": "You used the perimeter. For a surface of grass you need the area: {L} × {W}."}
+        ]
+      },
+      {
+        "id": "pct", "type": "number", "skill": "g6-percent",
+        "ask": {"fr": "Quel pourcentage du jardin sera couvert de gazon ?", "en": "What percentage of the garden will be covered with grass?"},
+        "value": "pct", "answer_type": "integer", "unit": {"fr": "%", "en": "%"},
+        "hint": {"fr": "Comment écrire {rest:frac} avec 100 comme dénominateur ?", "en": "How can you write {rest:frac} with 100 as the denominator?"},
+        "explain": {"fr": "{rest:frac} = {pct}/100 = {pct} %", "en": "{rest:frac} = {pct}/100 = {pct}%"},
+        "mistakes": [
+          {"value": "used * 100", "error_type": "wrong_part",
+           "fr": "Ça, c’est le pourcentage planté en légumes et en fleurs. On demande le gazon.",
+           "en": "That is the percentage with vegetables and flowers. The question asks about the grass."},
+          {"value": "rest_area", "error_type": "area_not_percent",
+           "fr": "{rest_area} m², c’est une aire, pas un pourcentage. Un pourcentage compare au tout : sur 100.",
+           "en": "{rest_area} m² is an area, not a percentage. A percentage compares with the whole: out of 100."}
+        ]
+      }
+    ]
+  },
+  {
+    "id": "m6-best-buy",
+    "kind": "mission",
+    "title": "Juice boxes: unit prices, best buy, cost of the order",
+    "schema": "rate",
+    "grades": [6],
+    "level": "medium",
+    "theme": "best buy",
+    "skills": ["g6-rate-problem", "g6-money-compare", "applications-g6"],
+    "people": ["p1"],
+    "params": {
+      "na": {"from": [4, 6]},
+      "nb": {"from": [8, 12]},
+      "ua": {"money": [0.45, 1.25], "step": 0.05},
+      "ub": {"money": [0.45, 1.25], "step": 0.05},
+      "need": {"from": [24, 48]}
+    },
+    "let": {
+      "pa": "na * ua",
+      "pb": "nb * ub",
+      "unit_a": "pa / na",
+      "unit_b": "pb / nb",
+      "bn": "na if unit_a < unit_b else nb",
+      "bp": "pa if unit_a < unit_b else pb",
+      "wn": "nb if unit_a < unit_b else na",
+      "wp": "pb if unit_a < unit_b else pa",
+      "bk": "need / bn",
+      "best": "bk * bp",
+      "worst": "need / wn * wp"
+    },
+    "require": ["abs(ua - ub) >= 0.1"],
+    "goal": {"fr": "Trouve le meilleur achat pour la classe", "en": "Find the best buy for the class"},
+    "story": {
+      "fr": "{p1} doit acheter {need} boîtes de jus pour le pique-nique de la classe. À l’épicerie, le petit paquet contient {na} boîtes et coûte {pa:$}. Le grand paquet contient {nb} boîtes et coûte {pb:$}. {p1} ne prendra qu’une sorte de paquet.",
+      "en": "{p1} must buy {need} juice boxes for the class picnic. At the grocery store, the small pack holds {na} boxes and costs {pa:$}. The big pack holds {nb} boxes and costs {pb:$}. {p1} will take only one kind of pack."
+    },
+    "looking_for": [
+      {"fr": "Combien coûteront les {need} boîtes avec le meilleur achat", "en": "How much the {need} boxes will cost with the best buy", "correct": true},
+      {"fr": "Combien de boîtes contient le grand paquet", "en": "How many boxes the big pack holds"},
+      {"fr": "Combien d’élèves vont au pique-nique", "en": "How many students go to the picnic"}
+    ],
+    "checkpoints": [
+      {
+        "id": "unit_a", "type": "number", "skill": "g6-rate-problem",
+        "ask": {"fr": "Dans le petit paquet, combien coûte une boîte ?", "en": "In the small pack, how much does one box cost?"},
+        "value": "unit_a", "answer_type": "money",
+        "hint": {"fr": "Comment partager {pa:$} également entre {na} boîtes ?", "en": "How do you share {pa:$} equally among {na} boxes?"},
+        "explain": {"fr": "{pa:$} ÷ {na} = {unit_a:$}", "en": "{pa:$} ÷ {na} = {unit_a:$}"},
+        "mistakes": [
+          {"value": "pa", "error_type": "pack_not_unit",
+           "fr": "{pa:$}, c’est le prix du paquet entier. Partage-le entre les {na} boîtes.",
+           "en": "{pa:$} is the price of the whole pack. Share it among the {na} boxes."},
+          {"value": "pa * na", "error_type": "multiplied_not_divided",
+           "fr": "Tu as multiplié. Une boîte coûte moins cher que le paquet : on divise.",
+           "en": "You multiplied. One box costs less than the pack: divide."}
+        ]
+      },
+      {
+        "id": "unit_b", "type": "number", "skill": "g6-rate-problem",
+        "ask": {"fr": "Dans le grand paquet, combien coûte une boîte ?", "en": "In the big pack, how much does one box cost?"},
+        "value": "unit_b", "answer_type": "money",
+        "hint": {"fr": "Comment partager {pb:$} également entre {nb} boîtes ?", "en": "How do you share {pb:$} equally among {nb} boxes?"},
+        "explain": {"fr": "{pb:$} ÷ {nb} = {unit_b:$}", "en": "{pb:$} ÷ {nb} = {unit_b:$}"},
+        "mistakes": [
+          {"value": "pb", "error_type": "pack_not_unit",
+           "fr": "{pb:$}, c’est le prix du paquet entier. Partage-le entre les {nb} boîtes.",
+           "en": "{pb:$} is the price of the whole pack. Share it among the {nb} boxes."},
+          {"value": "pb * nb", "error_type": "multiplied_not_divided",
+           "fr": "Tu as multiplié. Une boîte coûte moins cher que le paquet : on divise.",
+           "en": "You multiplied. One box costs less than the pack: divide."}
+        ]
+      },
+      {
+        "id": "which", "type": "choice", "skill": "g6-money-compare",
+        "ask": {"fr": "Quel paquet est le meilleur achat ?", "en": "Which pack is the better buy?"},
+        "options": [
+          {"fr": "Le petit paquet", "en": "The small pack", "correct": "unit_a < unit_b",
+           "why_fr": "Compare le prix d’une boîte : {unit_a:$} et {unit_b:$}. Le plus bas gagne.", "why_en": "Compare the price of one box: {unit_a:$} and {unit_b:$}. The lower one wins."},
+          {"fr": "Le grand paquet", "en": "The big pack", "correct": "unit_b < unit_a",
+           "why_fr": "Compare le prix d’une boîte : {unit_a:$} et {unit_b:$}. Le plus bas gagne.", "why_en": "Compare the price of one box: {unit_a:$} and {unit_b:$}. The lower one wins."}
+        ],
+        "hint": {"fr": "Dans quel paquet une boîte coûte-t-elle le moins cher ?", "en": "In which pack does one box cost less?"},
+        "explain": {"fr": "Une boîte coûte {unit_a:$} dans le petit paquet et {unit_b:$} dans le grand. Le meilleur achat est celui où une boîte coûte le moins cher.", "en": "One box costs {unit_a:$} in the small pack and {unit_b:$} in the big pack. The better buy is the one where a box costs less."}
+      },
+      {
+        "id": "best", "type": "number", "skill": "g6-multiply",
+        "ask": {"fr": "Combien {p1} paiera-t-{p1.il} pour les {need} boîtes en prenant le meilleur achat ?", "en": "How much will {p1} pay for the {need} boxes with the better buy?"},
+        "value": "best", "answer_type": "money",
+        "hint": {"fr": "Combien de paquets du meilleur achat faut-il pour avoir {need} boîtes ?", "en": "How many packs of the better buy make {need} boxes?"},
+        "explain": {"fr": "{need} ÷ {bn} = {bk} paquets ; {bk} × {bp:$} = {best:$}", "en": "{need} ÷ {bn} = {bk} packs; {bk} × {bp:$} = {best:$}"},
+        "mistakes": [
+          {"value": "worst", "error_type": "wrong_choice",
+           "fr": "Tu as pris l’autre paquet. Le meilleur achat est celui où une boîte coûte le moins cher.",
+           "en": "You used the other pack. The better buy is the one where a box costs less."},
+          {"value": "need * bp", "error_type": "boxes_not_packs",
+           "fr": "{bp:$}, c’est le prix d’un paquet, pas d’une boîte. Combien de paquets faut-il ?",
+           "en": "{bp:$} is the price of a pack, not of a box. How many packs are needed?"}
+        ]
+      }
+    ]
+  },
+  {
+    "id": "m6-winter-temp",
+    "kind": "mission",
+    "title": "Winter temperatures: rise, drop, compare, difference",
+    "schema": "measure",
+    "grades": [6],
+    "level": "medium",
+    "theme": "weather",
+    "signed": true,
+    "skills": ["g6-integer-thermometer", "g6-integer-compare", "applications-g6"],
+    "people": ["p1"],
+    "params": {
+      "t1": [-15, -3],
+      "r": [5, 14],
+      "d": [4, 16]
+    },
+    "let": {
+      "noon": "t1 + r",
+      "tue": "noon - d",
+      "diff": "abs(tue - t1)"
+    },
+    "require": ["diff >= 2", "noon != 0", "tue != 0"],
+    "goal": {"fr": "Suis la température pendant deux jours d’hiver", "en": "Follow the temperature over two winter days"},
+    "story": {
+      "fr": "Lundi matin, à Québec, {p1} lit le thermomètre : il fait {t1} °C. De lundi matin à lundi midi, la température monte de {r} degrés. Ensuite, de lundi midi à mardi matin, elle descend de {d} degrés.",
+      "en": "On Monday morning in Quebec City, {p1} reads the thermometer: it is {t1} °C. From Monday morning to Monday noon, the temperature rises by {r} degrees. Then, from Monday noon to Tuesday morning, it drops by {d} degrees."
+    },
+    "looking_for": [
+      {"fr": "Comment la température de mardi matin se compare à celle de lundi matin", "en": "How Tuesday morning’s temperature compares with Monday morning’s", "correct": true},
+      {"fr": "Combien de neige est tombée", "en": "How much snow fell"}
+    ],
+    "checkpoints": [
+      {
+        "id": "noon", "type": "number", "skill": "g6-integer-thermometer",
+        "ask": {"fr": "Quelle température fait-il lundi midi ?", "en": "What is the temperature on Monday at noon?"},
+        "value": "noon", "answer_type": "integer", "unit": {"fr": "°C", "en": "°C"},
+        "hint": {"fr": "Sur un thermomètre, si on part de {t1} °C et qu’on monte de {r} degrés, où arrive-t-on ?", "en": "On a thermometer, if you start at {t1} °C and go up {r} degrees, where do you land?"},
+        "explain": {"fr": "{t1} + {r} = {noon} °C", "en": "{t1} + {r} = {noon} °C"},
+        "mistakes": [
+          {"value": "t1 - r", "error_type": "wrong_direction",
+           "fr": "La température monte : on va vers le haut du thermomètre, donc on ajoute {r}.",
+           "en": "The temperature rises: you move up the thermometer, so add {r}."},
+          {"value": "-(t1 + r)", "error_type": "sign_error",
+           "fr": "Attention au signe : en partant de {t1} °C et en montant de {r} degrés, on arrive à {noon} °C.",
+           "en": "Watch the sign: starting at {t1} °C and going up {r} degrees, you reach {noon} °C."}
+        ]
+      },
+      {
+        "id": "tue", "type": "number", "skill": "g6-integer-thermometer",
+        "ask": {"fr": "Quelle température fait-il mardi matin ?", "en": "What is the temperature on Tuesday morning?"},
+        "value": "tue", "answer_type": "integer", "unit": {"fr": "°C", "en": "°C"},
+        "hint": {"fr": "Si on part de {noon} °C et qu’on descend de {d} degrés, où arrive-t-on ?", "en": "If you start at {noon} °C and go down {d} degrees, where do you land?"},
+        "explain": {"fr": "{noon} − {d} = {tue} °C", "en": "{noon} − {d} = {tue} °C"},
+        "mistakes": [
+          {"value": "noon + d", "error_type": "wrong_direction",
+           "fr": "La température descend : on va vers le bas du thermomètre, donc on enlève {d}.",
+           "en": "The temperature drops: you move down the thermometer, so take away {d}."},
+          {"value": "-tue", "error_type": "sign_error",
+           "fr": "Attention au signe : en descendant de {d} degrés à partir de {noon} °C, on arrive à {tue} °C.",
+           "en": "Watch the sign: going down {d} degrees from {noon} °C, you reach {tue} °C."},
+          {"value": "t1 - d", "error_type": "wrong_start",
+           "fr": "On part de la température de midi ({noon} °C), pas de celle du matin.",
+           "en": "Start from the noon temperature ({noon} °C), not the morning one."}
+        ]
+      },
+      {
+        "id": "colder", "type": "choice", "skill": "g6-integer-compare",
+        "ask": {"fr": "Mardi matin, fait-il plus froid ou plus chaud que lundi matin ?", "en": "On Tuesday morning, is it colder or warmer than on Monday morning?"},
+        "options": [
+          {"fr": "Plus froid", "en": "Colder", "correct": "tue < t1",
+           "why_fr": "Place {t1} °C et {tue} °C sur le thermomètre : lequel est le plus haut ?", "why_en": "Place {t1} °C and {tue} °C on the thermometer: which one is higher?"},
+          {"fr": "Plus chaud", "en": "Warmer", "correct": "tue > t1",
+           "why_fr": "Place {t1} °C et {tue} °C sur le thermomètre : lequel est le plus haut ?", "why_en": "Place {t1} °C and {tue} °C on the thermometer: which one is higher?"}
+        ],
+        "hint": {"fr": "Sur un thermomètre, laquelle des deux températures est la plus haute ?", "en": "On a thermometer, which of the two temperatures is higher?"},
+        "explain": {"fr": "On compare {tue} °C et {t1} °C : la plus haute sur le thermomètre est la plus chaude.", "en": "Compare {tue} °C and {t1} °C: the higher one on the thermometer is the warmer."}
+      },
+      {
+        "id": "diff", "type": "number", "skill": "g6-integer-thermometer",
+        "ask": {"fr": "Combien de degrés d’écart y a-t-il entre la température de lundi matin et celle de mardi matin ?", "en": "How many degrees apart are the Monday morning and Tuesday morning temperatures?"},
+        "value": "diff", "answer_type": "integer", "unit": {"fr": "degrés", "en": "degrees"},
+        "hint": {"fr": "Sur le thermomètre, combien de degrés faut-il compter pour aller de {t1} °C à {tue} °C ?", "en": "On the thermometer, how many degrees do you count to go from {t1} °C to {tue} °C?"},
+        "explain": {"fr": "De {t1} °C à {tue} °C, il y a {diff} degrés d’écart.", "en": "From {t1} °C to {tue} °C, there are {diff} degrees."},
+        "mistakes": [
+          {"value": "abs(tue) + abs(t1) if tue * t1 > 0 else abs(abs(tue) - abs(t1))", "error_type": "sign_error",
+           "fr": "Attention aux signes. Compte les degrés sur le thermomètre, de {t1} °C jusqu’à {tue} °C (en passant par 0 si les températures sont de chaque côté de 0).",
+           "en": "Watch the signs. Count the degrees on the thermometer from {t1} °C to {tue} °C (passing through 0 if the temperatures are on each side of 0)."}
+        ]
+      }
+    ]
+  },
+  {
+    "id": "m6-aquarium",
+    "kind": "mission",
+    "title": "Aquarium: volume, litres, water at a percent, fish rule, fish to buy",
+    "schema": "measure",
+    "grades": [6],
+    "level": "hard",
+    "theme": "aquarium",
+    "skills": ["g6-volume-units", "g6-percent", "g6-relevant-info", "applications-g6"],
+    "people": ["p1"],
+    "facts": ["ml_per_l"],
+    "params": {
+      "L": {"from": [40, 50, 60, 80]},
+      "W": {"from": [25, 30, 40]},
+      "H": {"from": [30, 40, 50]},
+      "fill": {"from": [75, 80, 90]},
+      "r": {"from": [3, 4, 5]},
+      "have": [2, 6],
+      "fishp": {"money": [2.5, 6], "step": 0.25}
+    },
+    "let": {
+      "vol": "L * W * H",
+      "litres": "vol / ml_per_l",
+      "water": "litres * fill / 100",
+      "maxf": "floor(water / r)",
+      "buy": "maxf - have"
+    },
+    "unused": ["fishp"],
+    "require": ["water * 100 == floor(water * 100)", "water / r != floor(water / r)", "buy >= 2", "floor(litres / r) != maxf"],
+    "goal": {"fr": "Trouve combien de poissons {p1} peut encore acheter", "en": "Find how many fish {p1} can still buy"},
+    "story": {
+      "fr": "{p1} installe un aquarium. L’intérieur mesure {L} cm de long, {W} cm de large et {H} cm de haut. {p1.Il} le remplit d’eau jusqu’à {fill} % de sa capacité. À l’animalerie, on explique que chaque poisson a besoin d’au moins {r} L d’eau. {p1.Il} a déjà {have} poissons, et un nouveau poisson coûte {fishp:$}.",
+      "en": "{p1} is setting up an aquarium. The inside is {L} cm long, {W} cm wide and {H} cm high. {p1.He} fills it with water up to {fill}% of its capacity. At the pet store, they explain that each fish needs at least {r} L of water. {p1.He} already has {have} fish, and a new fish costs {fishp:$}."
+    },
+    "looking_for": [
+      {"fr": "Combien de poissons {p1} peut encore ajouter", "en": "How many more fish {p1} can add", "correct": true},
+      {"fr": "Combien coûte un poisson", "en": "How much one fish costs"},
+      {"fr": "La hauteur de l’aquarium", "en": "The height of the aquarium"}
+    ],
+    "checkpoints": [
+      {
+        "id": "vol", "type": "number", "skill": "g6-volume-units",
+        "ask": {"fr": "Quel est le volume de l’aquarium, en centimètres cubes ?", "en": "What is the volume of the aquarium, in cubic centimetres?"},
+        "value": "vol", "answer_type": "integer", "unit": {"fr": "cm³", "en": "cm³"},
+        "hint": {"fr": "Que faut-il multiplier pour trouver le volume d’une boîte ?", "en": "What do you multiply to find the volume of a box?"},
+        "explain": {"fr": "{L} × {W} × {H} = {vol} cm³", "en": "{L} × {W} × {H} = {vol} cm³"},
+        "mistakes": [
+          {"value": "L * W", "error_type": "area_not_volume",
+           "fr": "Ça, c’est l’aire du fond. Pour le volume, multiplie aussi par la hauteur ({H} cm).",
+           "en": "That is the area of the bottom. For the volume, also multiply by the height ({H} cm)."},
+          {"value": "L + W + H", "error_type": "added_not_multiplied",
+           "fr": "Tu as additionné. Le volume, c’est longueur × largeur × hauteur.",
+           "en": "You added. The volume is length × width × height."}
+        ]
+      },
+      {
+        "id": "litres", "type": "number", "skill": "g6-volume-units",
+        "ask": {"fr": "Combien de litres l’aquarium contient-il quand il est plein ?", "en": "How many litres does the aquarium hold when it is full?"},
+        "value": "litres", "answer_type": "decimal", "unit": {"fr": "L", "en": "L"},
+        "hint": {"fr": "Combien de centimètres cubes y a-t-il dans 1 litre ?", "en": "How many cubic centimetres are in 1 litre?"},
+        "explain": {"fr": "1 L = 1000 cm³ ; {vol} ÷ 1000 = {litres} L", "en": "1 L = 1000 cm³; {vol} ÷ 1000 = {litres} L"},
+        "mistakes": [
+          {"value": "vol / 100", "error_type": "wrong_conversion",
+           "fr": "1 L, c’est 1000 cm³, pas 100 cm³ : divise par 1000.",
+           "en": "1 L is 1000 cm³, not 100 cm³: divide by 1000."},
+          {"value": "vol / 10", "error_type": "wrong_conversion",
+           "fr": "1 L, c’est 1000 cm³ (un cube de 10 cm de côté) : divise par 1000.",
+           "en": "1 L is 1000 cm³ (a cube 10 cm wide): divide by 1000."}
+        ]
+      },
+      {
+        "id": "water", "type": "number", "skill": "g6-percent",
+        "ask": {"fr": "Combien de litres d’eau {p1} met-{p1.il} dans l’aquarium ?", "en": "How many litres of water does {p1} put in the aquarium?"},
+        "value": "water", "answer_type": "decimal", "unit": {"fr": "L", "en": "L"},
+        "hint": {"fr": "Combien vaut {fill} % de {litres} L ?", "en": "What is {fill}% of {litres} L?"},
+        "explain": {"fr": "{fill} % de {litres} L = {litres} × {fill} ÷ 100 = {water} L", "en": "{fill}% of {litres} L = {litres} × {fill} ÷ 100 = {water} L"},
+        "mistakes": [
+          {"value": "litres", "error_type": "forgot_percent",
+           "fr": "L’aquarium n’est pas rempli jusqu’en haut : prends seulement {fill} % de {litres} L.",
+           "en": "The aquarium is not filled to the top: take only {fill}% of {litres} L."},
+          {"value": "litres * fill", "error_type": "forgot_divide_100",
+           "fr": "Tu as oublié de diviser par 100 : {fill} % de {litres}, c’est {litres} × {fill} ÷ 100.",
+           "en": "You forgot to divide by 100: {fill}% of {litres} is {litres} × {fill} ÷ 100."}
+        ]
+      },
+      {
+        "id": "maxf", "type": "number", "skill": "g6-rate-problem",
+        "ask": {"fr": "Combien de poissons, au plus, peuvent vivre dans cette eau ?", "en": "At most, how many fish can live in this water?"},
+        "value": "maxf", "answer_type": "integer", "unit": {"fr": "poissons", "en": "fish"},
+        "hint": {"fr": "Combien de fois {r} L entre-t-il dans {water} L, et peut-on garder un bout de poisson ?", "en": "How many times does {r} L go into {water} L, and can you keep part of a fish?"},
+        "explain": {"fr": "{water} ÷ {r} = {maxf} et un reste : l’eau qui reste ne suffit pas pour un poisson de plus, donc {maxf} poissons au plus.", "en": "{water} ÷ {r} = {maxf} with a remainder: the water left over is not enough for one more fish, so {maxf} fish at most."},
+        "mistakes": [
+          {"value": "ceil(water / r)", "error_type": "rounded_up",
+           "fr": "Avec un poisson de plus, chaque poisson aurait moins de {r} L. On arrondit vers le bas.",
+           "en": "With one more fish, each fish would have less than {r} L. Round down."},
+          {"value": "floor(litres / r)", "error_type": "used_full_capacity",
+           "fr": "L’aquarium n’est pas plein : utilise les {water} L d’eau, pas les {litres} L.",
+           "en": "The aquarium is not full: use the {water} L of water, not {litres} L."}
+        ]
+      },
+      {
+        "id": "buy", "type": "number", "skill": "g6-relevant-info",
+        "ask": {"fr": "Combien de nouveaux poissons {p1} peut-{p1.il} acheter, au plus ?", "en": "At most, how many new fish can {p1} buy?"},
+        "value": "buy", "answer_type": "integer", "unit": {"fr": "poissons", "en": "fish"},
+        "hint": {"fr": "Combien de poissons vivent déjà dans l’aquarium ?", "en": "How many fish already live in the aquarium?"},
+        "explain": {"fr": "{maxf} − {have} = {buy} poissons. Le prix d’un poisson ne sert pas ici.", "en": "{maxf} − {have} = {buy} fish. The price of a fish is not needed here."},
+        "mistakes": [
+          {"value": "maxf", "error_type": "forgot_part",
+           "fr": "{p1} a déjà {have} poissons : ils prennent aussi de la place.",
+           "en": "{p1} already has {have} fish: they need room too."},
+          {"value": "maxf + have", "error_type": "added_not_subtracted",
+           "fr": "Les {have} poissons sont déjà dans l’aquarium : on les enlève du maximum.",
+           "en": "The {have} fish are already in the aquarium: take them away from the maximum."}
+        ]
+      }
+    ]
+  },
+  {
+    "id": "m6-hockey-mean",
+    "kind": "mission",
+    "title": "Hockey goals: total, mean, target total, goals needed (extra info)",
+    "schema": "multi-step",
+    "grades": [6],
+    "level": "hard",
+    "theme": "hockey",
+    "skills": ["g6-multiply", "g6-relevant-info", "applications-g6"],
+    "people": ["p1"],
+    "params": {
+      "g1": [1, 6],
+      "g2": [1, 6],
+      "g3": [1, 6],
+      "g4": [1, 6],
+      "g5": [1, 6],
+      "tm": {"from": [3, 4]},
+      "seats": {"int": [300, 900], "step": 50}
+    },
+    "let": {
+      "tot": "g1 + g2 + g3 + g4 + g5",
+      "mean": "tot / 5",
+      "target": "tm * 6",
+      "need": "target - tot"
+    },
+    "unused": ["seats"],
+    "require": ["need >= 2", "need <= 7", "mean < tm", "tot % 5 != 0", "tm * 5 != tot"],
+    "goal": {"fr": "Aide l’équipe à atteindre sa moyenne de buts", "en": "Help the team reach its goal average"},
+    "story": {
+      "fr": "L’équipe de hockey de {p1} a joué 5 matchs. Elle a marqué {g1}, {g2}, {g3}, {g4} et {g5} buts. Son aréna compte {seats} sièges. Il reste un dernier match à jouer, le 6e.",
+      "en": "{p1}’s hockey team has played 5 games. It scored {g1}, {g2}, {g3}, {g4} and {g5} goals. Its arena has {seats} seats. There is one last game left to play, the 6th."
+    },
+    "looking_for": [
+      {"fr": "Combien de buts l’équipe doit marquer au dernier match", "en": "How many goals the team must score in the last game", "correct": true},
+      {"fr": "Combien de spectateurs viennent aux matchs", "en": "How many fans come to the games"},
+      {"fr": "Combien de matchs l’équipe a gagnés", "en": "How many games the team won"}
+    ],
+    "checkpoints": [
+      {
+        "id": "tot", "type": "number", "skill": "applications-g6",
+        "ask": {"fr": "Combien de buts l’équipe a-t-elle marqués en tout pendant les 5 matchs ?", "en": "How many goals did the team score altogether in the 5 games?"},
+        "value": "tot", "answer_type": "integer", "unit": {"fr": "buts", "en": "goals"},
+        "hint": {"fr": "Combien de buts à chaque match ? As-tu compté les 5 matchs ?", "en": "How many goals in each game? Did you count all 5 games?"},
+        "explain": {"fr": "{g1} + {g2} + {g3} + {g4} + {g5} = {tot}", "en": "{g1} + {g2} + {g3} + {g4} + {g5} = {tot}"},
+        "mistakes": [
+          {"value": "tot - g5", "error_type": "forgot_part",
+           "fr": "Tu as oublié un match. Il y en a 5.",
+           "en": "You forgot a game. There are 5."}
+        ]
+      },
+      {
+        "id": "mean", "type": "number", "skill": "applications-g6",
+        "ask": {"fr": "Quelle est la moyenne de buts par match pendant ces 5 matchs ?", "en": "What is the mean number of goals per game in these 5 games?"},
+        "value": "mean", "answer_type": "decimal", "unit": {"fr": "buts par match", "en": "goals per game"},
+        "hint": {"fr": "Par quel nombre faut-il diviser le total des buts ?", "en": "What number do you divide the total of goals by?"},
+        "explain": {"fr": "{tot} ÷ 5 = {mean}", "en": "{tot} ÷ 5 = {mean}"},
+        "mistakes": [
+          {"value": "tot / 4", "error_type": "mean_wrong_count",
+           "fr": "Il y a eu 5 matchs : on divise le total par 5.",
+           "en": "There were 5 games: divide the total by 5."},
+          {"value": "tot", "error_type": "intermediate_answer",
+           "fr": "{tot}, c’est le total des buts. Pour la moyenne, partage ce total entre les 5 matchs.",
+           "en": "{tot} is the total of goals. For the mean, share that total among the 5 games."}
+        ]
+      },
+      {
+        "id": "target", "type": "number", "skill": "g6-multiply",
+        "ask": {"fr": "Pour finir avec une moyenne de {tm} buts par match sur les 6 matchs, combien de buts l’équipe doit-elle avoir marqués en tout ?", "en": "To finish with a mean of {tm} goals per game over the 6 games, how many goals must the team have scored altogether?"},
+        "value": "target", "answer_type": "integer", "unit": {"fr": "buts", "en": "goals"},
+        "hint": {"fr": "Si chacun des 6 matchs valait {tm} buts, combien de buts y aurait-il en tout ?", "en": "If each of the 6 games was worth {tm} goals, how many goals would there be altogether?"},
+        "explain": {"fr": "6 × {tm} = {target} buts", "en": "6 × {tm} = {target} goals"},
+        "mistakes": [
+          {"value": "tm * 5", "error_type": "mean_wrong_count",
+           "fr": "La moyenne visée porte sur les 6 matchs, pas sur 5.",
+           "en": "The target mean is over 6 games, not 5."},
+          {"value": "tm + 6", "error_type": "added_not_multiplied",
+           "fr": "Tu as additionné. Une moyenne de {tm} sur 6 matchs, c’est 6 fois {tm} buts.",
+           "en": "You added. A mean of {tm} over 6 games is 6 times {tm} goals."}
+        ]
+      },
+      {
+        "id": "need", "type": "number", "skill": "applications-g6",
+        "ask": {"fr": "Combien de buts l’équipe doit-elle marquer au 6e match ?", "en": "How many goals must the team score in the 6th game?"},
+        "value": "need", "answer_type": "integer", "unit": {"fr": "buts", "en": "goals"},
+        "hint": {"fr": "Combien de buts l’équipe a-t-elle déjà, et combien lui en faut-il en tout ?", "en": "How many goals does the team already have, and how many does it need altogether?"},
+        "explain": {"fr": "{target} − {tot} = {need} buts. Le nombre de sièges de l’aréna ne sert pas.", "en": "{target} − {tot} = {need} goals. The number of seats in the arena is not needed."},
+        "mistakes": [
+          {"value": "target", "error_type": "intermediate_answer",
+           "fr": "{target}, c’est le total des 6 matchs. L’équipe a déjà {tot} buts.",
+           "en": "{target} is the total for all 6 games. The team already has {tot} goals."},
+          {"value": "tm * 5 - tot", "error_type": "mean_wrong_count",
+           "fr": "Le total visé porte sur 6 matchs : {target} buts, pas {tm} × 5.",
+           "en": "The target total is over 6 games: {target} goals, not {tm} × 5."}
+        ]
+      }
+    ]
+  },
+  {
+    "id": "m6-ski-trip",
+    "kind": "mission",
+    "title": "Ski day: estimate, exact tickets, buses rounded up, total (extra info)",
+    "schema": "multi-step",
+    "grades": [6],
+    "level": "hard",
+    "theme": "ski trip",
+    "skills": ["g6-estimate-product", "g6-partial-products", "g6-multiply", "applications-g6"],
+    "people": ["p1"],
+    "params": {
+      "kids": [112, 186],
+      "tix": [23, 38],
+      "adults": [8, 14],
+      "cap": {"from": [48, 56, 60]},
+      "buscost": {"int": [450, 700], "step": 25},
+      "runs": [20, 60]
+    },
+    "let": {
+      "ek": "round(kids / 10) * 10",
+      "et": "round(tix / 10) * 10",
+      "est": "ek * et",
+      "est_lo": "est / 10",
+      "est_hi": "est * 10",
+      "tickets": "kids * tix",
+      "partial": "kids * (tix - tix % 10)",
+      "people": "kids + adults",
+      "buses": "ceil(people / cap)",
+      "bcost": "buses * buscost",
+      "total": "tickets + bcost",
+      "full": "floor(people / cap)"
+    },
+    "unused": ["runs"],
+    "require": ["people % cap != 0", "tix % 10 != 0", "ceil(kids / cap) != buses"],
+    "goal": {"fr": "Calcule le coût de la journée de ski", "en": "Work out the cost of the ski day"},
+    "story": {
+      "fr": "L’école de {p1} organise une journée de ski. {kids} élèves et {adults} accompagnateurs y vont. Le billet de remontée coûte {tix:$} par élève ; les accompagnateurs skient gratuitement. Tout le monde voyage en autobus. Chaque autobus peut transporter {cap} personnes et coûte {buscost:$} pour la journée. La station compte {runs} pistes.",
+      "en": "{p1}’s school is organizing a ski day. {kids} students and {adults} adults are going. A lift ticket costs {tix:$} per student; the adults ski for free. Everyone travels by bus. Each bus can carry {cap} people and costs {buscost:$} for the day. The ski hill has {runs} runs."
+    },
+    "looking_for": [
+      {"fr": "Combien coûte la journée de ski en tout", "en": "How much the ski day costs altogether", "correct": true},
+      {"fr": "Combien de pistes a la station", "en": "How many runs the ski hill has"},
+      {"fr": "Combien coûte un billet de remontée", "en": "How much one lift ticket costs"}
+    ],
+    "checkpoints": [
+      {
+        "id": "estimate", "type": "choice", "skill": "g6-estimate-product",
+        "ask": {"fr": "Avant de calculer, quelle est la meilleure estimation du prix des billets de tous les élèves ?", "en": "Before calculating, which is the best estimate of the price of the tickets for all the students?"},
+        "shuffle": true,
+        "options": [
+          {"fr": "Environ {est_lo:$}", "en": "About {est_lo:$}", "correct": false,
+           "why_fr": "C’est 10 fois trop petit. Arrondis : environ {ek} élèves × {et:$}.", "why_en": "That is 10 times too small. Round: about {ek} students × {et:$}."},
+          {"fr": "Environ {est:$}", "en": "About {est:$}", "correct": true},
+          {"fr": "Environ {est_hi:$}", "en": "About {est_hi:$}", "correct": false,
+           "why_fr": "C’est 10 fois trop grand. Arrondis : environ {ek} élèves × {et:$}.", "why_en": "That is 10 times too big. Round: about {ek} students × {et:$}."}
+        ],
+        "hint": {"fr": "Si on arrondit le nombre d’élèves et le prix à la dizaine, que donne la multiplication ?", "en": "If you round the number of students and the price to the nearest ten, what does the multiplication give?"},
+        "explain": {"fr": "{kids} ≈ {ek} et {tix:$} ≈ {et:$} ; {ek} × {et:$} = {est:$}", "en": "{kids} ≈ {ek} and {tix:$} ≈ {et:$}; {ek} × {et:$} = {est:$}"}
+      },
+      {
+        "id": "tickets", "type": "number", "skill": "g6-partial-products",
+        "ask": {"fr": "Combien coûtent exactement les billets de tous les élèves ?", "en": "Exactly how much do the tickets for all the students cost?"},
+        "value": "tickets", "answer_type": "money",
+        "hint": {"fr": "Peux-tu calculer {kids} × {tix} en séparant {tix} en dizaines et en unités ?", "en": "Can you work out {kids} × {tix} by splitting {tix} into tens and ones?"},
+        "explain": {"fr": "{kids} × {tix:$} = {tickets:$}", "en": "{kids} × {tix:$} = {tickets:$}"},
+        "mistakes": [
+          {"value": "partial", "error_type": "partial_product_missing",
+           "fr": "Tu as seulement multiplié par les dizaines du prix. N’oublie pas le produit des unités, puis additionne.",
+           "en": "You only multiplied by the tens of the price. Do not forget the product with the ones, then add."},
+          {"value": "people * tix", "error_type": "adults_counted",
+           "fr": "Les accompagnateurs skient gratuitement : compte seulement les {kids} élèves.",
+           "en": "The adults ski for free: count only the {kids} students."},
+          {"value": "est", "error_type": "estimate_not_exact",
+           "fr": "{est:$}, c’est l’estimation. Ici, on veut le prix exact.",
+           "en": "{est:$} is the estimate. Here we want the exact price."}
+        ]
+      },
+      {
+        "id": "buses", "type": "number", "skill": "applications-g6",
+        "ask": {"fr": "Combien d’autobus faut-il réserver ?", "en": "How many buses must be booked?"},
+        "value": "buses", "answer_type": "integer", "unit": {"fr": "autobus", "en": "buses"},
+        "hint": {"fr": "Combien de personnes voyagent en tout, et que fait-on avec celles qui restent après avoir rempli les autobus ?", "en": "How many people travel altogether, and what happens to those left over once the buses are full?"},
+        "explain": {"fr": "{kids} + {adults} = {people} personnes ; {people} ÷ {cap} = {full} et un reste : il faut un autobus de plus, donc {buses} autobus.", "en": "{kids} + {adults} = {people} people; {people} ÷ {cap} = {full} with a remainder: one more bus is needed, so {buses} buses."},
+        "mistakes": [
+          {"value": "floor(people / cap)", "error_type": "remainder_ignored",
+           "fr": "Avec {full} autobus, des personnes resteraient à l’école. As-tu compté les {adults} accompagnateurs, et que fais-tu du reste de la division ?",
+           "en": "With {full} buses, some people would be left at school. Did you count the {adults} adults, and what do you do with the remainder?"}
+        ]
+      },
+      {
+        "id": "total", "type": "number", "skill": "g6-multiply",
+        "ask": {"fr": "Combien coûte la journée de ski en tout, billets et autobus compris ?", "en": "How much does the ski day cost altogether, tickets and buses included?"},
+        "value": "total", "answer_type": "money",
+        "hint": {"fr": "Combien coûtent tous les autobus, et combien coûtent les billets ?", "en": "How much do all the buses cost, and how much do the tickets cost?"},
+        "explain": {"fr": "{buses} × {buscost:$} = {bcost:$} ; {tickets:$} + {bcost:$} = {total:$}", "en": "{buses} × {buscost:$} = {bcost:$}; {tickets:$} + {bcost:$} = {total:$}"},
+        "mistakes": [
+          {"value": "tickets + buscost", "error_type": "forgot_part",
+           "fr": "Tu as payé un seul autobus. Il en faut {buses}.",
+           "en": "You paid for only one bus. {buses} are needed."},
+          {"value": "tickets", "error_type": "intermediate_answer",
+           "fr": "{tickets:$}, c’est seulement les billets. Ajoute le prix des autobus.",
+           "en": "{tickets:$} is only the tickets. Add the cost of the buses."}
+        ]
+      }
+    ]
+  },
+  {
+    "id": "m6-science-fair",
+    "kind": "mission",
+    "title": "Science fair budget: boards, total, enough?, left or missing, sufficiency",
+    "schema": "multi-step",
+    "grades": [6],
+    "level": "hard",
+    "theme": "science fair",
+    "skills": ["g6-multiply", "g6-money-compare", "g6-relevant-info", "applications-g6"],
+    "people": ["p1"],
+    "params": {
+      "n1": [6, 15],
+      "pb": {"money": [1.25, 4.75], "step": 0.25},
+      "n2": [3, 8],
+      "pm": {"money": [3.5, 8.95], "step": 0.05},
+      "glue": {"money": [12, 25], "step": 0.5},
+      "budget": {"int": [50, 120], "step": 5},
+      "visitors": {"int": [150, 400], "step": 10},
+      "team": [3, 5],
+      "days": [2, 3]
+    },
+    "let": {
+      "boards": "n1 * pb",
+      "markers": "n2 * pm",
+      "total": "boards + markers + glue",
+      "left": "budget - total",
+      "missing": "total - budget"
+    },
+    "unused": ["visitors"],
+    "require": ["abs(budget - total) >= 2", "abs(budget - total) <= 50"],
+    "goal": {"fr": "Vérifie le budget du projet d’expo-sciences", "en": "Check the budget of the science fair project"},
+    "story": {
+      "fr": "L’équipe de {p1} prépare un projet pour l’expo-sciences. L’école lui donne {budget:$}. L’équipe doit acheter {n1} cartons de présentation à {pb:$} chacun, {n2} paquets de marqueurs à {pm:$} le paquet et un pistolet à colle à {glue:$}. On attend {visitors} visiteurs à l’expo-sciences.",
+      "en": "{p1}’s team is preparing a science fair project. The school gives the team {budget:$}. The team must buy {n1} display boards at {pb:$} each, {n2} packs of markers at {pm:$} a pack and a glue gun at {glue:$}. The science fair expects {visitors} visitors."
+    },
+    "looking_for": [
+      {"fr": "Si l’argent de l’école suffit pour tout acheter", "en": "Whether the school’s money is enough to buy everything", "correct": true},
+      {"fr": "Combien de visiteurs viendront", "en": "How many visitors will come"},
+      {"fr": "Combien coûte un carton", "en": "How much one board costs"}
+    ],
+    "checkpoints": [
+      {
+        "id": "boards", "type": "number", "skill": "g6-multiply",
+        "ask": {"fr": "Combien coûtent les cartons de présentation ?", "en": "How much do the display boards cost?"},
+        "value": "boards", "answer_type": "money",
+        "hint": {"fr": "Combien de cartons faut-il, et combien coûte un carton ?", "en": "How many boards are needed, and how much does one board cost?"},
+        "explain": {"fr": "{n1} × {pb:$} = {boards:$}", "en": "{n1} × {pb:$} = {boards:$}"},
+        "mistakes": [
+          {"value": "n1 + pb", "error_type": "added_not_multiplied",
+           "fr": "Tu as additionné. Chaque carton coûte {pb:$} : il faut {n1} fois {pb:$}.",
+           "en": "You added. Each board costs {pb:$}: it is {n1} times {pb:$}."}
+        ]
+      },
+      {
+        "id": "total", "type": "number", "skill": "g6-multiply",
+        "ask": {"fr": "Combien coûte tout le matériel ?", "en": "How much does all the material cost?"},
+        "value": "total", "answer_type": "money",
+        "hint": {"fr": "Combien coûtent les marqueurs, et qu’est-ce qu’il faut encore ajouter ?", "en": "How much do the markers cost, and what else must be added?"},
+        "explain": {"fr": "{n2} × {pm:$} = {markers:$} ; {boards:$} + {markers:$} + {glue:$} = {total:$}", "en": "{n2} × {pm:$} = {markers:$}; {boards:$} + {markers:$} + {glue:$} = {total:$}"},
+        "mistakes": [
+          {"value": "boards + markers", "error_type": "forgot_part",
+           "fr": "Tu as oublié le pistolet à colle ({glue:$}).",
+           "en": "You forgot the glue gun ({glue:$})."},
+          {"value": "boards + pm + glue", "error_type": "forgot_quantity",
+           "fr": "Il faut {n2} paquets de marqueurs, pas un seul : {n2} × {pm:$}.",
+           "en": "There are {n2} packs of markers, not one: {n2} × {pm:$}."}
+        ]
+      },
+      {
+        "id": "enough", "type": "choice", "skill": "g6-money-compare",
+        "ask": {"fr": "L’argent de l’école suffit-il pour tout acheter ?", "en": "Is the school’s money enough to buy everything?"},
+        "options": [
+          {"fr": "Oui, il en reste", "en": "Yes, some is left", "correct": "budget > total",
+           "why_fr": "Compare {budget:$} et {total:$} : lequel est le plus grand ?", "why_en": "Compare {budget:$} and {total:$}: which is greater?"},
+          {"fr": "Non, il en manque", "en": "No, some is missing", "correct": "budget < total",
+           "why_fr": "Compare {budget:$} et {total:$} : lequel est le plus grand ?", "why_en": "Compare {budget:$} and {total:$}: which is greater?"}
+        ],
+        "hint": {"fr": "Lequel est le plus grand : l’argent donné ou le coût du matériel ?", "en": "Which is greater: the money given or the cost of the material?"},
+        "explain": {"fr": "On compare {budget:$} et {total:$}.", "en": "Compare {budget:$} and {total:$}."}
+      },
+      {
+        "id": "left", "type": "number", "skill": "g6-money-compare", "when": "budget > total",
+        "ask": {"fr": "Combien d’argent restera-t-il à l’équipe ?", "en": "How much money will the team have left?"},
+        "value": "left", "answer_type": "money",
+        "hint": {"fr": "Quel est l’écart entre l’argent donné et le coût du matériel ?", "en": "What is the difference between the money given and the cost of the material?"},
+        "explain": {"fr": "{budget:$} − {total:$} = {left:$}", "en": "{budget:$} − {total:$} = {left:$}"},
+        "mistakes": [
+          {"value": "total", "error_type": "intermediate_answer",
+           "fr": "{total:$}, c’est le coût du matériel. On demande ce qui reste.",
+           "en": "{total:$} is the cost of the material. The question asks what is left."},
+          {"value": "budget - boards - markers", "error_type": "forgot_part",
+           "fr": "Tu as oublié de payer le pistolet à colle.",
+           "en": "You forgot to pay for the glue gun."}
+        ]
+      },
+      {
+        "id": "missing", "type": "number", "skill": "g6-money-compare", "when": "budget < total",
+        "ask": {"fr": "Combien d’argent manque-t-il à l’équipe ?", "en": "How much money is the team short?"},
+        "value": "missing", "answer_type": "money",
+        "hint": {"fr": "De combien le coût du matériel dépasse-t-il l’argent donné ?", "en": "By how much is the cost of the material more than the money given?"},
+        "explain": {"fr": "{total:$} − {budget:$} = {missing:$}", "en": "{total:$} − {budget:$} = {missing:$}"},
+        "mistakes": [
+          {"value": "total", "error_type": "intermediate_answer",
+           "fr": "{total:$}, c’est le coût du matériel. On demande combien il manque.",
+           "en": "{total:$} is the cost of the material. The question asks how much is missing."},
+          {"value": "total + budget", "error_type": "added_not_subtracted",
+           "fr": "Pour trouver ce qui manque, on cherche l’écart : on soustrait.",
+           "en": "To find what is missing, find the difference: subtract."}
+        ]
+      },
+      {
+        "id": "share", "type": "enough", "skill": "g6-relevant-info",
+        "ask": {"fr": "Les élèves de l’équipe veulent partager également le coût du matériel. Pour savoir combien chacun paierait, quelle information suffit ?", "en": "The students on the team want to share the cost of the material equally. To know how much each one would pay, which information is enough?"},
+        "a": {"fr": "L’équipe compte {team} élèves.", "en": "The team has {team} students."},
+        "b": {"fr": "L’expo-sciences dure {days} jours.", "en": "The science fair lasts {days} days."},
+        "answer": "a",
+        "hint": {"fr": "Laquelle des deux informations dit en combien de parts on partage le coût ?", "en": "Which of the two facts tells into how many shares the cost is split?"},
+        "explain": {"fr": "Avec A, on divise {total:$} par le nombre d’élèves. La durée de l’expo-sciences (B) ne change rien.", "en": "With A, divide {total:$} by the number of students. The length of the fair (B) changes nothing."}
+      }
+    ]
+  }
+]
