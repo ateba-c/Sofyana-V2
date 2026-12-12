@@ -763,3 +763,8 @@ GENERATORS.update(_APP_GENERATORS)
 for _slug in _APP_GENERATORS:
     SKILL_MAP.setdefault(_slug, {'prereq': None, 'next': None, 'mastery_next': None, 'downgrade': None,
                                  'level_sequence': ['easy', 'medium', 'hard']})
+
+# ── French subject (2026-12, upgrades.md §5): Québec PFEQ Grades 3-6, see quiz/french ──
+from quiz.french import FRENCH_GENERATORS as _FR_GENERATORS, FRENCH_SKILL_MAP as _FR_SKILL_MAP  # noqa: E402
+GENERATORS.update(_FR_GENERATORS)
+SKILL_MAP.update(_FR_SKILL_MAP)

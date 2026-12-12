@@ -102,6 +102,22 @@
       {% endfor %}
     </div>
 
+    {% elif question.q_type == 'select_tokens' %}
+    <div class="flex flex-wrap gap-2 rounded-xl border border-brand-light bg-white p-3">
+      {% for tok in answer_data %}
+      <span class="rounded-xl border-2 px-3 py-1.5 text-sm font-bold inline-flex items-center gap-1
+                   {% if tok.status == 'hit' %}border-lime bg-lime-light text-lime-dark font-black
+                   {% elif tok.status == 'wrong' %}border-pink bg-pink-light text-pink-dark font-black
+                   {% elif tok.status == 'missed' %}border-amber bg-amber-light text-amber-800 font-black
+                   {% else %}border-slate-200 bg-soft text-slate-500{% endif %}">
+        <span>{{ tok.text }}</span>
+        {% if tok.status == 'hit' %}<span class="text-xs">✓</span>
+        {% elif tok.status == 'wrong' %}<span class="text-xs">✗</span>
+        {% elif tok.status == 'missed' %}<span class="text-xs">★</span>{% endif %}
+      </span>
+      {% endfor %}
+    </div>
+
     {% elif question.q_type == 'mission' %}
     <p class="mb-2 text-sm font-extrabold text-teal-dark">🎯 {% if lang == 'fr' %}{{ question.goal_fr }}{% else %}{{ question.goal_en }}{% endif %}</p>
     <div class="space-y-1.5">

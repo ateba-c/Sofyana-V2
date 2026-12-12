@@ -1,0 +1,138 @@
+{
+  "meta": {
+    "source": "Curated original Sofyana annotated French sentences for Classes de mots (Grades 3-6, PFEQ)",
+    "version": "1.0"
+  },
+  "sentences": [
+    {
+      "text": "Les petits chats noirs dorment calmement.",
+      "tokens": [
+        {"text": "Les", "cls": "determinant", "var": true},
+        {"text": "petits", "cls": "adjectif", "var": true},
+        {"text": "chats", "cls": "nom_commun", "var": true, "gn_head": true},
+        {"text": "noirs", "cls": "adjectif", "var": true},
+        {"text": "dorment", "cls": "verbe", "var": true},
+        {"text": "calmement.", "cls": "adverbe", "var": false}
+      ]
+    },
+    {
+      "text": "Léa porte une tuque rouge en hiver.",
+      "variant": "qc",
+      "tokens": [
+        {"text": "Léa", "cls": "nom_propre", "var": false},
+        {"text": "porte", "cls": "verbe", "var": true},
+        {"text": "une", "cls": "determinant", "var": true},
+        {"text": "tuque", "cls": "nom_commun", "var": true, "gn_head": true},
+        {"text": "rouge", "cls": "adjectif", "var": true},
+        {"text": "en", "cls": "preposition", "var": false},
+        {"text": "hiver.", "cls": "nom_commun", "var": true}
+      ]
+    },
+    {
+      "text": "Mon grand frère lit souvent un roman passionnant.",
+      "tokens": [
+        {"text": "Mon", "cls": "determinant", "var": true},
+        {"text": "grand", "cls": "adjectif", "var": true},
+        {"text": "frère", "cls": "nom_commun", "var": true, "gn_head": true},
+        {"text": "lit", "cls": "verbe", "var": true},
+        {"text": "souvent", "cls": "adverbe", "var": false},
+        {"text": "un", "cls": "determinant", "var": true},
+        {"text": "roman", "cls": "nom_commun", "var": true, "gn_head": true},
+        {"text": "passionnant.", "cls": "adjectif", "var": true}
+      ]
+    },
+    {
+      "text": "Nous marchons rapidement dans la belle forêt.",
+      "tokens": [
+        {"text": "Nous", "cls": "pronom", "var": true},
+        {"text": "marchons", "cls": "verbe", "var": true},
+        {"text": "rapidement", "cls": "adverbe", "var": false},
+        {"text": "dans", "cls": "preposition", "var": false},
+        {"text": "la", "cls": "determinant", "var": true},
+        {"text": "belle", "cls": "adjectif", "var": true},
+        {"text": "forêt.", "cls": "nom_commun", "var": true, "gn_head": true}
+      ]
+    },
+    {
+      "text": "Samir et Maya choisissent des pommes sucrées.",
+      "tokens": [
+        {"text": "Samir", "cls": "nom_propre", "var": false},
+        {"text": "et", "cls": "conjonction", "var": false},
+        {"text": "Maya", "cls": "nom_propre", "var": false},
+        {"text": "choisissent", "cls": "verbe", "var": true},
+        {"text": "des", "cls": "determinant", "var": true},
+        {"text": "pommes", "cls": "nom_commun", "var": true, "gn_head": true},
+        {"text": "sucrées.", "cls": "adjectif", "var": true}
+      ]
+    },
+    {
+      "text": "Elles observent un oiseau bleu sur la branche.",
+      "tokens": [
+        {"text": "Elles", "cls": "pronom", "var": true},
+        {"text": "observent", "cls": "verbe", "var": true},
+        {"text": "un", "cls": "determinant", "var": true},
+        {"text": "oiseau", "cls": "nom_commun", "var": true, "gn_head": true},
+        {"text": "bleu", "cls": "adjectif", "var": true},
+        {"text": "sur", "cls": "preposition", "var": false},
+        {"text": "la", "cls": "determinant", "var": true},
+        {"text": "branche.", "cls": "nom_commun", "var": true, "gn_head": true}
+      ]
+    },
+    {
+      "text": "Tu termines toujours tes devoirs avant le souper.",
+      "variant": "qc",
+      "tokens": [
+        {"text": "Tu", "cls": "pronom", "var": true},
+        {"text": "termines", "cls": "verbe", "var": true},
+        {"text": "toujours", "cls": "adverbe", "var": false},
+        {"text": "tes", "cls": "determinant", "var": true},
+        {"text": "devoirs", "cls": "nom_commun", "var": true, "gn_head": true},
+        {"text": "avant", "cls": "preposition", "var": false},
+        {"text": "le", "cls": "determinant", "var": true},
+        {"text": "souper.", "cls": "nom_commun", "var": true, "gn_head": true}
+      ]
+    },
+    {
+      "text": "Montréal brille sous la neige blanche mais le vent souffle.",
+      "variant": "qc",
+      "tokens": [
+        {"text": "Montréal", "cls": "nom_propre", "var": false},
+        {"text": "brille", "cls": "verbe", "var": true},
+        {"text": "sous", "cls": "preposition", "var": false},
+        {"text": "la", "cls": "determinant", "var": true},
+        {"text": "neige", "cls": "nom_commun", "var": true, "gn_head": true},
+        {"text": "blanche", "cls": "adjectif", "var": true},
+        {"text": "mais", "cls": "conjonction", "var": false},
+        {"text": "le", "cls": "determinant", "var": true},
+        {"text": "vent", "cls": "nom_commun", "var": true, "gn_head": true},
+        {"text": "souffle.", "cls": "verbe", "var": true}
+      ]
+    },
+    {
+      "text": "Je range mes patins neufs avec soin.",
+      "variant": "qc",
+      "tokens": [
+        {"text": "Je", "cls": "pronom", "var": true},
+        {"text": "range", "cls": "verbe", "var": true},
+        {"text": "mes", "cls": "determinant", "var": true},
+        {"text": "patins", "cls": "nom_commun", "var": true, "gn_head": true},
+        {"text": "neufs", "cls": "adjectif", "var": true},
+        {"text": "avec", "cls": "preposition", "var": false},
+        {"text": "soin.", "cls": "nom_commun", "var": true}
+      ]
+    },
+    {
+      "text": "Vous écoutez attentivement car cette histoire est fascinante.",
+      "tokens": [
+        {"text": "Vous", "cls": "pronom", "var": true},
+        {"text": "écoutez", "cls": "verbe", "var": true},
+        {"text": "attentivement", "cls": "adverbe", "var": false},
+        {"text": "car", "cls": "conjonction", "var": false},
+        {"text": "cette", "cls": "determinant", "var": true},
+        {"text": "histoire", "cls": "nom_commun", "var": true, "gn_head": true},
+        {"text": "est", "cls": "verbe", "var": true},
+        {"text": "fascinante.", "cls": "adjectif", "var": true}
+      ]
+    }
+  ]
+}

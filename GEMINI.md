@@ -40,3 +40,8 @@ Read and follow AGENTS.md (server lock rules included) before touching the produ
 - **Implemented:** `qastudio/migrations/0004_ai_certification.py` (`ai_approved*` on `QuestionSample`, `certified_by` on `SkillCertification`), French Tier 2 fields in `qastudio/taxonomy.py`, OQLF & French-subject lint rules in `qastudio/lint.py`, French solver/reviewer/diagnose prompts + strict §5.7 AI certification bar in `qastudio/ai_review.py` & `qastudio/certification.py`, student-report degradation for French samples in `qastudio/services.py`, and `qa_french_cert` list/revoke management command.
 - **Tests:** 33/33 passed (`qastudio.test_french_qa`, `qastudio.test_ai`, `qastudio.tests`).
 - **Next step:** Phase 1 — PFEQ Grades 3–6 mapping, `select_tokens` widget, multi-order `ordering`, curated Québec French datasets, and ~40 core deterministic skills.
+
+### 2026-12-12 — Completed Phase 1 (41 Core Deterministic French Skills + `select_tokens` Widget) on `french-upgrade`
+- **Implemented:** `select_tokens` tap-to-select widget (`practice_question.html`, `answered_card.html`, `views.py`), multi-order `ordering` (`accepted_orders`), 17 French error codes in `ERROR_TYPE_LABELS` + `progress.TIPS`, variant-tagged Québec datasets (`quiz/french/data/`), 4 generator modules (`conjugaison.py`, `accords.py`, `classes.py`, `orthographe.py`) covering 41 Grades 3–6 skills, `0039_seed_french_phase1.py`, and `docs/french/decision_log.md`.
+- **Tests:** `quiz.test_french_phase1` passed 4/4 (1,230+ seeded samples lint-clean & answerable, acyclic prereqs, vertical slice end-to-end).
+- **Next step:** Phase 2 — Syntaxe, Ponctuation, Vocabulaire, self-hosted Dictation audio, and subject-scoped AI Search.

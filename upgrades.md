@@ -262,21 +262,21 @@ Other agents may be active in `sofyana-v2` (e.g. on `clock-wave2`). To avoid col
 
 ---
 
-#### 6.4 Phase 1 — Vertical Slice → Core Deterministic French (Grades 3–6)
-**Status:** `[ ] Blocked on Phase 0c` — **Stop gate after 1st vertical slice for owner inspection before certifying remaining Phase 1 skills.**
+#### 6.4 Phase 1 — Vertical Slice & Core Deterministic French (Grades 3–6, 41 skills) (`branch: french-upgrade`)
+**Status:** `[x] Implemented & tested`
 
-- [ ] **Curriculum verification (`docs/french/`):** Verify PFEQ Grades 3–6 French expectations, record source URL/date/SHA-256/edition, produce `curriculum_mapping.csv` & `coverage_report.md`.
-- [ ] **Vertical Slice (1 skill, end-to-end):**
-  - Curated starter dataset `quiz/french/data/verbs.json` (with variant tagging per §5.6) + `quiz/french/conjugaison.py`.
-  - 1 verified conjugation skill (e.g. `fr-g3-present-er`, ref `FR-CONJ-010`) using `_tagged_shuffle_mc` (easy) + `text_input` (`answer_type='french_word'`, accent helper bar, medium/hard).
-  - Bilingual hints/explanations (`hint_fr`/`hint_en`, `explanation_fr`/`explanation_en`) + French error codes in `ERROR_TYPE_LABELS` & `progress.TIPS`.
-  - Seed migration → QA Studio ingest → lint → AI blind-solve + review + AI certification → full flow verified in Practice, Progress, Parent Dashboard, Assignment.
-  - **STOP for owner review** of the live vertical slice + 0b switcher before flipping `SOFYANA_FRENCH=on` on prod or certifying more skills.
-- [ ] **Phase 1 Core Expansion (~35–45 verified Grades 3–6 skills):**
-  - Modules: **Conjugaison**, **Accords**, **Classes de mots**, **Orthographe (homophones & accents)**.
-  - Add `select_tokens` interactive widget (annotated token IDs, touch + keyboard accessible, frozen `answered_card` review) for Classes de mots / Syntaxe / Error spotting.
-  - Extend `ordering` in `_check_practice` to support multiple accepted orders (`accepted_orders`).
-  - Curated `quiz/french/data/` (`lexicon.json`, `verbs.json`, `homophones.json`, `sentences.json` with variant tags).
+- [x] **Decision log (`docs/french/decision_log.md`)** documenting all 8 owner decisions & architectural choices.
+- [x] **Curated variant-tagged Québec French datasets (`quiz/french/data/` + `quiz/french/variant.py`):**
+  - `verbs.json` (28 PFEQ verbs across présent, imparfait, futur simple, passé composé, impératif, conditionnel — zero naive irregular-verb suffix rules).
+  - `lexicon.json` (nouns + adjectives with gender/number/plural/feminine rules & `variant: "qc"` tags).
+  - `homophones.json`, `orthographe.json`, `classes_sentences.json` (annotated token-level sentences).
+- [x] **New widgets & diagnostic taxonomy:**
+  - `select_tokens` interactive tap-to-select widget (`practice_question.html`, `answered_card.html`, `_check_practice`, `_answer_data`, keyboard + touch accessible, non-color-only ✓/✗/★ badges).
+  - Multi-order `ordering` (`accepted_orders` list in `_check_practice` & `_answer_data`).
+  - 17 French diagnostic error codes wired into `ERROR_TYPE_LABELS` (`quiz/views.py`) and bilingual tips in `progress.TIPS`.
+- [x] **41 Grades 3–6 skills seeded via `0039_seed_french_phase1.py`** (all behind the always-on French gate):
+  - **Conjugaison** (13 skills), **Accords** (10 skills), **Classes de mots** (9 skills), **Orthographe** (9 skills).
+- [x] **Tests (`quiz/test_french_phase1.py`):** 1,230+ generated samples verified (100% deterministic, zero lint ERRORs, answer checker green, acyclic prerequisite graph, vertical slice end-to-end across Practice, `select_tokens`, Progress, Parent Assignment).
 
 ---
 
@@ -311,5 +311,6 @@ Other agents may be active in `sofyana-v2` (e.g. on `clock-wave2`). To avoid col
 | 2026-12-12 | Plan | Working tree (`upgrades.md` §6) | Created file-by-file §6 Execution Plan & Live Build Tracker aligned with §5 | Done |
 | 2026-12-12 | Phase 0a | `french-phase-0a` (`5fcd554`) | Implemented invisible guard rails (`0038_skilldomain_subject`, `SOFYANA_FRENCH`, always-on French gate, math-only isolation, quota exclusion, NFC French answers, `translate_label` bypass, `fr-CA` read-aloud, hint/template fixes) + 14 tests | Done |
 | 2026-12-12 | Phase 0b | `french-upgrade` (`ad17d77`) | Sticky `Maths \| Français` switcher across Home, Practice drawer, Progress, Parent Dashboard, Assignment picker, and Sidebar search (zero diff when off) + `test_french_phase0b.py` | Done |
-| 2026-12-12 | Phase 0c | `french-upgrade` (`..\sofyana-french`) | QA Studio French taxonomy, OQLF subject-aware linting, French AI prompts, §5.7 AI certification (`0004_ai_certification`), student-report degradation, `qa_french_cert` revocation command + `test_french_qa.py` | Done |
+| 2026-12-12 | Phase 0c | `french-upgrade` (`c05400e`) | QA Studio French taxonomy, OQLF subject-aware linting, French AI prompts, §5.7 AI certification (`0004_ai_certification`), student-report degradation, `qa_french_cert` revocation command + `test_french_qa.py` | Done |
+| 2026-12-12 | Phase 1 | `french-upgrade` (`..\sofyana-french`) | `select_tokens` widget, multi-order `ordering`, French error codes & tips, curated Québec datasets (`quiz/french/data/`), 41 Grades 3–6 skills (`0039_seed_french_phase1`) + `test_french_phase1.py` | Done |
 

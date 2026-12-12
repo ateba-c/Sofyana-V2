@@ -1,0 +1,78 @@
+{
+  "meta": {
+    "source": "Curated original Sofyana Québec French orthographe bank (Grades 3-6, OQLF)",
+    "version": "1.0"
+  },
+  "accents": [
+    {"word": "école", "blank": "__cole", "prompt_fr": "Écris le mot avec le bon accent : **__cole** (endroit où l’on étudie).", "wrong": ["ecole", "ècole", "êcole"], "rule_fr": "Le son [e] fermé s’écrit avec un accent aigu : « école ».", "rule_en": "Closed [e] sound takes an acute accent: 'école'."},
+    {"word": "forêt", "blank": "for__t", "prompt_fr": "Écris le mot avec le bon accent : **for__t** (ensemble d’arbres).", "wrong": ["foret", "forét", "forèt"], "rule_fr": "« forêt » prend un accent circonflexe sur le e (comme le mot ancien « forest » / « forestier »).", "rule_en": "'forêt' takes a circumflex accent on the e."},
+    {"word": "mère", "blank": "m__re", "prompt_fr": "Écris le mot avec le bon accent : **m__re** (maman).", "wrong": ["mere", "mére", "mêre"], "rule_fr": "Devant une syllabe muette (-re), on écrit l’accent grave : « mère ».", "rule_en": "Open [ɛ] before a mute syllable takes a grave accent: 'mère'."},
+    {"word": "élève", "blank": "__l__ve", "prompt_fr": "Écris le mot avec les bons accents : **__l__ve** (enfant qui va à l’école).", "wrong": ["eleve", "élêve", "éleve"], "rule_fr": "Accent aigu au début (é-), accent grave avant la syllabe muette (-lève) : « élève ».", "rule_en": "Acute on first e, grave on second e: 'élève'."},
+    {"word": "fenêtre", "blank": "fen__tre", "prompt_fr": "Écris le mot avec le bon accent : **fen__tre** (ouverture vitrée d’un mur).", "wrong": ["fenetre", "fenétre", "fenètre"], "rule_fr": "« fenêtre » s’écrit avec un accent circonflexe : « ê ».", "rule_en": "'fenêtre' takes a circumflex accent on the e."},
+    {"word": "hiver", "blank": "h__ver", "prompt_fr": "Quel mot est bien orthographié pour la saison froide?", "wrong": ["hîver", "hivér", "hìver"], "mc_only": true, "rule_fr": "« hiver » ne prend aucun accent.", "rule_en": "'hiver' has no accent."},
+    {"word": "rivière", "blank": "rivi__re", "prompt_fr": "Écris le mot avec le bon accent : **rivi__re** (cours d’eau).", "wrong": ["riviere", "riviére", "riviêre"], "rule_fr": "Accent grave sur le e devant -re : « rivière ».", "rule_en": "Grave accent on e before -re: 'rivière'."},
+    {"word": "été", "blank": "__t__", "prompt_fr": "Écris le mot avec les bons accents : **__t__** (la saison chaude).", "wrong": ["ete", "éte", "etè"], "rule_fr": "Les deux e portent un accent aigu : « été ».", "rule_en": "Both e's carry an acute accent: 'été'."},
+    {"word": "tête", "blank": "t__te", "prompt_fr": "Écris le mot avec le bon accent : **t__te** (partie du corps où on porte une tuque).", "wrong": ["tete", "téte", "tète"], "rule_fr": "« tête » s’écrit avec un accent circonflexe : « ê ».", "rule_en": "'tête' takes a circumflex accent: 'ê'."},
+    {"word": "crème", "blank": "cr__me", "prompt_fr": "Écris le mot avec le bon accent : **cr__me** (ex. crème glacée).", "wrong": ["creme", "créme", "crême"], "rule_fr": "Accent grave devant la syllabe muette -me : « crème ».", "rule_en": "Grave accent before mute -me: 'crème'."}
+  ],
+  "cedille_trema": [
+    {"word": "garçon", "kind": "cedille", "prompt_fr": "Écris le mot correctement : **gar__on** (jeune enfant masculin).", "wrong": ["garcon", "garsson", "garçont"], "rule_fr": "Devant o, il faut une cédille (ç) pour faire le son [s] : « garçon ».", "rule_en": "Before o, use a cedilla (ç) for the [s] sound: 'garçon'."},
+    {"word": "leçon", "kind": "cedille", "prompt_fr": "Écris le mot correctement : **le__on** (ce qu’on apprend en classe).", "wrong": ["lecon", "lesson", "leçont"], "rule_fr": "Devant o, « ç » donne le son [s] : « leçon ».", "rule_en": "Before o, 'ç' makes the [s] sound: 'leçon'."},
+    {"word": "français", "kind": "cedille", "prompt_fr": "Écris le mot correctement : **fran__ais** (la langue parlée au Québec).", "wrong": ["francais", "fransais", "françaix"], "rule_fr": "Devant a, « ç » donne le son [s] : « français ».", "rule_en": "Before a, 'ç' makes the [s] sound: 'français'."},
+    {"word": "glaçon", "kind": "cedille", "prompt_fr": "Écris le mot correctement : **gla__on** (petit cube de glace).", "wrong": ["glacon", "glasson", "glaçons"], "rule_fr": "Devant o, « ç » donne le son [s] : « glaçon ».", "rule_en": "Before o, 'ç' makes the [s] sound: 'glaçon'."},
+    {"word": "reçu", "kind": "cedille", "prompt_fr": "Écris le mot correctement : **re__u** (participe passé de recevoir).", "wrong": ["recu", "ressu", "reçue"], "rule_fr": "Devant u, « ç » donne le son [s] : « reçu ».", "rule_en": "Before u, 'ç' makes the [s] sound: 'reçu'."},
+    {"word": "maïs", "kind": "trema", "prompt_fr": "Écris le mot correctement : **ma__s** (céréale jaune mangée en épi).", "wrong": ["mais", "maîs", "mahis"], "rule_fr": "Le tréma sur le ï sépare les sons a et i : « maïs ».", "rule_en": "The diaeresis (ï) separates the a and i sounds: 'maïs'."},
+    {"word": "Noël", "kind": "trema", "prompt_fr": "Écris le mot correctement : **No__l** (fête du 25 décembre).", "wrong": ["Noel", "Noêl", "Noèl"], "rule_fr": "Le tréma sur le ë indique qu’on prononce le o puis le e : « Noël ».", "rule_en": "The diaeresis (ë) separates o and e: 'Noël'."},
+    {"word": "canoë", "kind": "trema", "prompt_fr": "Écris le mot correctement : **cano__** (embarcation à pagaie).", "wrong": ["canoe", "canoé", "canoê"], "rule_fr": "Le tréma sur le ë sépare les voyelles o et e : « canoë ».", "rule_en": "The diaeresis (ë) separates o and e: 'canoë'."},
+    {"word": "héroïne", "kind": "trema", "prompt_fr": "Écris le mot correctement : **héro__ne** (personnage principal féminin d’un récit).", "wrong": ["héroine", "héroîne", "héroéne"], "rule_fr": "Le tréma sur le ï sépare o et i : « héroïne ».", "rule_en": "The diaeresis (ï) separates o and i: 'héroïne'."}
+  ],
+  "lettres_muettes": [
+    {"word": "grand", "family": "grande", "silent": "d", "wrong": ["grant", "gran", "grans"], "prompt_fr": "Complète la lettre muette finale de **gran_** (indice de famille : « grande »)."},
+    {"word": "petit", "family": "petite", "silent": "t", "wrong": ["petid", "peti", "petis"], "prompt_fr": "Complète la lettre muette finale de **peti_** (indice de famille : « petite »)."},
+    {"word": "chat", "family": "chatte", "silent": "t", "wrong": ["chad", "cha", "chas"], "prompt_fr": "Complète la lettre muette finale de **cha_** (indice de famille : « chatte »)."},
+    {"word": "long", "family": "longue", "silent": "g", "wrong": ["lont", "lon", "lond"], "prompt_fr": "Complète la lettre muette finale de **lon_** (indice de famille : « longue »)."},
+    {"word": "lourd", "family": "lourde", "silent": "d", "wrong": ["lourt", "lour", "lours"], "prompt_fr": "Complète la lettre muette finale de **lour_** (indice de famille : « lourde »)."},
+    {"word": "froid", "family": "froide", "silent": "d", "wrong": ["froit", "froi", "frois"], "prompt_fr": "Complète la lettre muette finale de **froi_** (indice de famille : « froide »)."},
+    {"word": "blanc", "family": "blanche", "silent": "c", "wrong": ["blant", "blan", "bland"], "prompt_fr": "Complète la lettre muette finale de **blan_** (indice de famille : « blanche »)."},
+    {"word": "lait", "family": "laitier", "silent": "t", "wrong": ["laid", "lai", "lais"], "prompt_fr": "Complète la lettre muette finale de **lai_** (indice de famille : « laitier »)."},
+    {"word": "dent", "family": "dentiste", "silent": "t", "wrong": ["dend", "den", "dens"], "prompt_fr": "Complète la lettre muette finale de **den_** (indice de famille : « dentiste »)."},
+    {"word": "bord", "family": "bordure", "silent": "d", "wrong": ["bort", "bor", "bors"], "prompt_fr": "Complète la lettre muette finale de **bor_** (indice de famille : « bordure »)."}
+  ],
+  "consonnes_doubles": [
+    {"word": "pomme", "wrong": ["pome", "pommes", "paume"], "rule_fr": "« pomme » s’écrit avec deux m.", "rule_en": "'pomme' is spelled with double m."},
+    {"word": "terre", "wrong": ["tere", "tère", "tèrre"], "rule_fr": "« terre » prend deux r (et pas d’accent devant une consonne double).", "rule_en": "'terre' has double r (and no accent before a double consonant)."},
+    {"word": "classe", "wrong": ["clase", "clace", "clâsse"], "rule_fr": "Entre deux voyelles, deux s donnent le son [s] : « classe ».", "rule_en": "Between vowels, double s produces the [s] sound: 'classe'."},
+    {"word": "poisson", "wrong": ["poison", "poicon", "poissont"], "rule_fr": "« poisson » prend deux s pour faire [s] (avec un seul s, « poison » se lit [z]).", "rule_en": "'poisson' needs double s for [s] (single s gives 'poison' [z])."},
+    {"word": "balle", "wrong": ["bale", "bâle", "bales"], "rule_fr": "« balle » s’écrit avec deux l.", "rule_en": "'balle' is spelled with double l."},
+    {"word": "carotte", "wrong": ["carote", "carrotte", "karotte"], "rule_fr": "« carotte » prend un seul r et deux t.", "rule_en": "'carotte' has one r and double t."},
+    {"word": "lunettes", "wrong": ["lunetes", "lunnette", "lunetttes"], "rule_fr": "« lunettes » prend un seul n et deux t.", "rule_en": "'lunettes' has one n and double t."},
+    {"word": "chanson", "wrong": ["chansson", "chansons", "chançon"], "rule_fr": "Après la consonne n, un seul s suffit pour faire [s] : « chanson ».", "rule_en": "After consonant n, a single s makes [s]: 'chanson'."}
+  ],
+  "apostrophe_trait_union": [
+    {"correct": "l’école", "wrong": ["la école", "le école", "lécole"], "prompt_fr": "Choisis la bonne écriture pour « la » + « école ».", "rule_fr": "Devant une voyelle, « la » devient « l’ » : « l’école ».", "rule_en": "Before a vowel, 'la' elides to 'l’': 'l’école'."},
+    {"correct": "l’arbre", "wrong": ["le arbre", "la arbre", "larbre"], "prompt_fr": "Choisis la bonne écriture pour « le » + « arbre ».", "rule_fr": "Devant une voyelle, « le » devient « l’ » : « l’arbre ».", "rule_en": "Before a vowel, 'le' elides to 'l’': 'l’arbre'."},
+    {"correct": "d’hiver", "wrong": ["de hiver", "du hiver", "dhiver"], "prompt_fr": "Choisis la bonne écriture : « un manteau ___ » (de + hiver).", "rule_fr": "Devant un h muet, « de » devient « d’ » : « d’hiver ».", "rule_en": "Before a silent h, 'de' elides to 'd’': 'd’hiver'."},
+    {"correct": "grand-mère", "wrong": ["grand mère", "grandmère", "grands-mère"], "prompt_fr": "Choisis la bonne écriture du nom composé.", "rule_fr": "« grand-mère » s’écrit avec un trait d’union.", "rule_en": "'grand-mère' takes a hyphen."},
+    {"correct": "arc-en-ciel", "wrong": ["arc en ciel", "arcenciel", "arc-en ciel"], "prompt_fr": "Choisis la bonne écriture du nom composé.", "rule_fr": "« arc-en-ciel » prend deux traits d’union.", "rule_en": "'arc-en-ciel' takes two hyphens."},
+    {"correct": "vingt-trois", "wrong": ["vingt trois", "vingttrois", "vingt-troi"], "prompt_fr": "Choisis la bonne écriture du nombre 23.", "rule_fr": "On met un trait d’union dans les nombres composés : « vingt-trois ».", "rule_en": "Compound numbers take a hyphen: 'vingt-trois'."},
+    {"correct": "peut-être", "wrong": ["peut être", "peutêtre", "peux-être"], "prompt_fr": "Choisis la bonne écriture de l’adverbe.", "rule_fr": "L’adverbe « peut-être » s’écrit avec un trait d’union.", "rule_en": "The adverb 'peut-être' takes a hyphen."}
+  ],
+  "revision_errors": [
+    {"tokens": ["Les", "petits", "chat", "dorment", "au", "soleil."], "err_idx": 2, "fix": "chats", "error_type": "agr_number",
+     "expl_fr": "« Les petits » est au pluriel : le nom « chat » doit prendre un -s → « chats ».", "expl_en": "'Les petits' is plural, so 'chat' needs -s → 'chats'."},
+    {"tokens": ["Ma", "soeur", "est", "content", "de", "patiner."], "err_idx": 3, "fix": "contente", "error_type": "agr_gender",
+     "expl_fr": "« Ma soeur » est féminin singulier : l’adjectif devient « contente ».", "expl_en": "'Ma soeur' is feminine singular, so 'content' becomes 'contente'."},
+    {"tokens": ["Nous", "mange", "des", "pommes", "rouges."], "err_idx": 1, "fix": "mangeons", "error_type": "agr_subject_verb",
+     "expl_fr": "Avec le sujet « Nous », le verbe manger se conjugue « mangeons ».", "expl_en": "With subject 'Nous', manger is conjugated 'mangeons'."},
+    {"tokens": ["Léa", "à", "trouvé", "son", "cahier", "bleu."], "err_idx": 1, "fix": "a", "error_type": "orth_homophone",
+     "expl_fr": "On peut dire « Léa avait trouvé » : c’est le verbe « a » sans accent.", "expl_en": "'avait' works here, so write verb 'a' without accent."},
+    {"tokens": ["Les", "enfants", "sont", "heureux", "est", "calmes."], "err_idx": 4, "fix": "et", "error_type": "orth_homophone",
+     "expl_fr": "On relie deux adjectifs (« et puis ») : il faut écrire « et ».", "expl_en": "Joining two adjectives requires 'et' (and), not 'est'."},
+    {"tokens": ["Le", "garcon", "lance", "le", "ballon", "loin."], "err_idx": 1, "fix": "garçon", "error_type": "orth_grapheme",
+     "expl_fr": "Il faut une cédille devant le o pour le son [s] : « garçon ».", "expl_en": "Use a cedilla before o for [s]: 'garçon'."},
+    {"tokens": ["Les", "fleurs", "jaune", "poussent", "dans", "le", "jardin."], "err_idx": 2, "fix": "jaunes", "error_type": "agr_number",
+     "expl_fr": "« Les fleurs » est au pluriel : l’adjectif « jaune » prend un -s → « jaunes ».", "expl_en": "'Les fleurs' is plural, so 'jaune' takes -s → 'jaunes'."},
+    {"tokens": ["Ils", "joue", "ensemble", "dans", "la", "cour."], "err_idx": 1, "fix": "jouent", "error_type": "agr_subject_verb",
+     "expl_fr": "Avec « Ils » (3e personne du pluriel), le verbe prend -ent → « jouent ».", "expl_en": "With 'Ils', the verb takes -ent → 'jouent'."}
+  ]
+}

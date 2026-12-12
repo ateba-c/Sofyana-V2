@@ -97,6 +97,24 @@ ERROR_TYPE_LABELS = {
     'place_value_shift':    {'en': '10, 100 or 1000 times off', 'fr': '10, 100 ou 1000 fois trop'},
     'digits_swapped':       {'en': 'Digits swapped',           'fr': 'Chiffres inversés'},
     'regrouping':           {'en': 'Carry / borrow slip',      'fr': 'Erreur de retenue ou d’emprunt'},
+    # French language diagnostics (upgrades.md §6.1)
+    'agr_gender':           {'en': 'Gender agreement error',        'fr': 'Erreur d’accord en genre'},
+    'agr_number':           {'en': 'Number agreement error',        'fr': 'Erreur d’accord en nombre'},
+    'agr_subject_verb':     {'en': 'Subject-verb agreement error',  'fr': 'Erreur d’accord sujet-verbe'},
+    'conj_person':          {'en': 'Wrong grammatical person',      'fr': 'Erreur de personne'},
+    'conj_tense':           {'en': 'Wrong verb tense',              'fr': 'Erreur de temps de verbe'},
+    'conj_radical':         {'en': 'Verb stem error',               'fr': 'Erreur de radical'},
+    'conj_participle':      {'en': 'Infinitive vs past participle', 'fr': 'Confusion infinitif / participe passé'},
+    'orth_accent':          {'en': 'Missing or wrong accent',       'fr': 'Erreur d’accent'},
+    'orth_grapheme':        {'en': 'Grapheme spelling error',       'fr': 'Erreur de graphie'},
+    'orth_silent_letter':   {'en': 'Silent letter error',           'fr': 'Erreur de lettre muette'},
+    'orth_homophone':       {'en': 'Homophone confusion',           'fr': 'Confusion d’homophone'},
+    'class_confusion':      {'en': 'Word class confusion',          'fr': 'Confusion de classe de mots'},
+    'syn_word_order':       {'en': 'Sentence word order error',     'fr': 'Erreur d’ordre des mots'},
+    'punc_missing':         {'en': 'Punctuation error',             'fr': 'Erreur de ponctuation'},
+    'read_explicit':        {'en': 'Missed explicit detail',        'fr': 'Information explicite manquée'},
+    'read_inference':       {'en': 'Unsupported inference',         'fr': 'Inférence non appuyée par le texte'},
+    'voc_meaning':          {'en': 'Vocabulary meaning error',      'fr': 'Erreur de sens du mot'},
     # Misc
     'distractor':           {'en': 'Random error',             'fr': 'Erreur aléatoire'},
 }
@@ -853,10 +871,12 @@ def practice_check(request, topic):
             error_type = d['error_type']
             misconception_feedback = d[f'feedback_{lang}'] if lang == 'fr' else d['feedback_en']
 
-    elif q_type in ('ordering', 'sorting', 'mix_match'):
+    elif q_type in ('ordering', 'sorting', 'mix_match', 'select_tokens'):
         answer_data = _answer_data(q_data, answer)
         if q_type == 'mix_match' and not error_type:
             error_type = next((a['error_type'] for a in answer_data if not a['is_correct'] and a['error_type']), '')
+        elif q_type == 'select_tokens' and not correct and not error_type:
+            error_type = q_data.get('error_type', 'class_confusion')
 
     # ── Star + interaction tracking ───────────────────────────────────────────
     LEVEL_STARS  = {'easy': 1, 'medium': 2, 'hard': 3}
@@ -1036,15 +1056,36 @@ def answer_review_view(request, pk):
 # ---------- helpers ----------
 
 def _answer_data(q_data, answer):
-    """Row by row result of an ordering / sorting / mix_match answer, for the answered card."""
+    """Row by row result of an ordering / sorting / mix_match / select_tokens answer, for the answered card."""
     q_type = q_data.get('q_type')
     try:
         if q_type in ('ordering', 'sorting'):
             submitted_labels = json.loads(answer) if answer else []
+            correct_seq = [item['label'] for item in sorted(q_data.get('items', []), key=lambda x: x['order'])]
+            accepted = [correct_seq] + [list(a) for a in (q_data.get('accepted_orders') or [])]
+            if submitted_labels in accepted:
+                return [{'label': label, 'submitted_pos': i + 1, 'correct_pos': i + 1, 'is_correct': True}
+                        for i, label in enumerate(submitted_labels)]
             label_to_order = {item['label']: item['order'] for item in q_data.get('items', [])}
             return [{'label': label, 'submitted_pos': i + 1, 'correct_pos': label_to_order.get(label, 0),
                      'is_correct': label_to_order.get(label, 0) == i + 1}
                     for i, label in enumerate(submitted_labels)]
+        if q_type == 'select_tokens':
+            submitted_ids = set(str(x) for x in (json.loads(answer) if answer else []))
+            correct_ids = set(str(x) for x in (q_data.get('correct_token_ids') or []))
+            rows = []
+            for tok in q_data.get('tokens') or []:
+                tid = str(tok['id'])
+                picked = tid in submitted_ids
+                want = tid in correct_ids
+                rows.append({
+                    'id': tid, 'text': tok['text'],
+                    'picked': picked, 'want': want,
+                    'status': ('hit' if (picked and want) else
+                               'wrong' if (picked and not want) else
+                               'missed' if (not picked and want) else 'neutral'),
+                })
+            return rows
         if q_type == 'mix_match':
             submitted = json.loads(answer) if answer else {}
             rows = []
@@ -1085,8 +1126,16 @@ def _check_practice(q_data, answer):
             submitted = json.loads(answer)
             correct   = [item['label'] for item in
                          sorted(q_data['items'], key=lambda x: x['order'])]
-            return submitted == correct
+            accepted  = [correct] + [list(a) for a in (q_data.get('accepted_orders') or [])]
+            return submitted in accepted
         except (ValueError, KeyError, TypeError):
+            return False
+    elif qt == 'select_tokens':
+        try:
+            submitted = set(str(x) for x in (json.loads(answer) if answer else []))
+            expected = set(str(x) for x in (q_data.get('correct_token_ids') or []))
+            return bool(expected) and submitted == expected
+        except (ValueError, TypeError):
             return False
     elif qt in ('build_bars', 'place_point'):
         return widgets.check(q_data, answer)

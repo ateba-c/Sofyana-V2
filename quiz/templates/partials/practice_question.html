@@ -14,6 +14,13 @@
        }
      }">
 
+  {% if question.passage %}
+  <div class="mb-3 rounded-xl border border-amber/30 bg-amber-light/40 p-4 text-sm sm:text-base font-bold leading-relaxed text-ink whitespace-pre-line">
+    {% if question.passage_title %}<p class="mb-1.5 font-display text-base sm:text-lg font-extrabold text-brand">{{ question.passage_title }}</p>{% endif %}
+    {{ question.passage|md_bold }}
+  </div>
+  {% endif %}
+
   <div class="flex items-start gap-2 mb-2">
     <p class="flex-1 text-base font-extrabold leading-snug text-ink">
       {% if lang == 'fr' or question.content_lang == 'fr' %}{{ question.prompt_fr|md_bold }}{% else %}{{ question.prompt_en|md_bold }}{% endif %}
@@ -268,6 +275,13 @@
        }
      }'>
 
+  {% if question.passage %}
+  <div class="mb-3 rounded-xl border border-amber/30 bg-amber-light/40 p-4 text-sm sm:text-base font-bold leading-relaxed text-ink whitespace-pre-line">
+    {% if question.passage_title %}<p class="mb-1.5 font-display text-base sm:text-lg font-extrabold text-brand">{{ question.passage_title }}</p>{% endif %}
+    {{ question.passage|md_bold }}
+  </div>
+  {% endif %}
+
   <div class="flex items-start gap-2 mb-2">
     <p class="flex-1 text-base font-extrabold leading-snug text-ink">
       {% if lang == 'fr' or question.content_lang == 'fr' %}{{ question.prompt_fr|md_bold }}{% else %}{{ question.prompt_en|md_bold }}{% endif %}
@@ -342,6 +356,99 @@
   {% endif %}
 
 </div>
+{% elif question.q_type == 'select_tokens' %}
+{# ── Tap-to-select tokens in a sentence (Classes de mots, Syntaxe, Orthographe) ── #}
+<div id="practice-area"
+     class="card-glass rounded-2xl p-3 sm:p-4 animate-slide-up"
+     x-data='{
+       tokens: {{ question.tokens|to_json }},
+       multi: {{ question.multi|yesno:"true,false,true" }},
+       picked: [],
+       submitted: false,
+       showHint: false,
+       toggle(id) {
+         if (this.submitted) return;
+         if (!this.multi) {
+           this.picked = this.picked.includes(id) ? [] : [id];
+           return;
+         }
+         if (this.picked.includes(id)) {
+           this.picked = this.picked.filter(x => x !== id);
+         } else {
+           this.picked = [...this.picked, id];
+         }
+       },
+       submit() {
+         if (this.submitted || !this.picked.length) return;
+         this.submitted = true;
+         document.querySelector("#pq-tokens-answer").value = JSON.stringify(this.picked);
+         htmx.trigger("#pq-form", "submit");
+       }
+     }'>
+
+  {% if question.passage %}
+  <div class="mb-3 rounded-xl border border-amber/30 bg-amber-light/40 p-4 text-sm sm:text-base font-bold leading-relaxed text-ink whitespace-pre-line">
+    {% if question.passage_title %}<p class="mb-1.5 font-display text-base sm:text-lg font-extrabold text-brand">{{ question.passage_title }}</p>{% endif %}
+    {{ question.passage|md_bold }}
+  </div>
+  {% endif %}
+
+  <div class="flex items-start gap-2 mb-2">
+    <p class="flex-1 text-base font-extrabold leading-snug text-ink">
+      {% if lang == 'fr' or question.content_lang == 'fr' %}{{ question.prompt_fr|md_bold }}{% else %}{{ question.prompt_en|md_bold }}{% endif %}
+    </p>
+    {% if lang == 'fr' or question.content_lang == 'fr' %}{% include 'partials/read_aloud.html' with text=question.prompt_fr speech_lang='fr' content_lang=question.content_lang %}{% else %}{% include 'partials/read_aloud.html' with text=question.prompt_en speech_lang='en' content_lang=question.content_lang %}{% endif %}
+  </div>
+
+  <p class="text-xs text-[var(--text-soft)] mb-2 font-bold">
+    👆 {% if lang == 'fr' %}{% if question.multi %}Touche un ou plusieurs mots dans la phrase.{% else %}Touche le bon mot dans la phrase.{% endif %}{% else %}{% if question.multi %}Tap one or more words in the sentence.{% else %}Tap the right word in the sentence.{% endif %}{% endif %}
+  </p>
+
+  <div class="flex flex-wrap gap-2 rounded-xl border border-brand-light bg-white p-3 mb-3" role="group">
+    <template x-for="tok in tokens" :key="tok.id">
+      <button type="button"
+              :disabled="submitted"
+              :aria-pressed="picked.includes(tok.id)"
+              @click="toggle(tok.id)"
+              :class="picked.includes(tok.id)
+                ? 'border-brand bg-brand-light text-brand ring-2 ring-brand/30 font-black'
+                : 'border-slate-200 bg-soft text-ink hover:border-brand/50 hover:bg-brand-light/40 font-bold'"
+              class="min-h-[44px] rounded-xl border-2 px-3.5 py-2 text-base transition active:scale-[0.97] flex items-center gap-1.5">
+        <span x-show="picked.includes(tok.id)" class="text-xs font-black">✓</span>
+        <span x-text="tok.text"></span>
+      </button>
+    </template>
+  </div>
+
+  <form id="pq-form"
+        hx-post="{% if post_url %}{{ post_url }}{% else %}{% url 'quiz:practice_check' topic %}{% endif %}"
+        hx-target="{{ hx_target|default:'#practice-area' }}" hx-swap="outerHTML"
+        hx-include="[name='csrfmiddlewaretoken'],[name='lang'],[name='level'],[name='answer']">
+    {% csrf_token %}
+    <input type="hidden" name="lang"  value="{{ lang }}">
+    <input type="hidden" name="level" value="{{ level }}">
+    <input type="hidden" name="answer" id="pq-tokens-answer">
+  </form>
+
+  <button type="button" @click="submit()" :disabled="!picked.length || submitted"
+          class="w-full py-3.5 rounded-xl font-black text-sm bg-gradient-to-r from-brand to-coral text-white hover:opacity-90 disabled:opacity-40 disabled:cursor-not-allowed transition shadow-card active:scale-[0.98]">
+    {% if lang == 'fr' %}Valider{% else %}Submit Answer{% endif %}
+  </button>
+
+  {% if question.hint_fr or question.hint_en %}
+  <div class="mt-2">
+    <button type="button" @click="showHint = !showHint"
+            class="px-4 py-3 rounded-xl font-bold text-xs bg-coral-light text-coral hover:bg-coral/20 border border-coral/30 transition active:scale-[0.98] min-h-[44px]">
+      💡 {% if lang == 'fr' %}Indice{% else %}Hint{% endif %}
+    </button>
+    <div x-show="showHint" x-transition
+         class="mt-2 bg-coral-light rounded-xl p-3 border border-coral/30 text-sm text-coral-dark font-bold">
+      💡 {% if lang == 'fr' %}{{ question.hint_fr|default:question.hint_en }}{% else %}{{ question.hint_en|default:question.hint_fr }}{% endif %}
+    </div>
+  </div>
+  {% endif %}
+</div>
+
 {% elif question.q_type == 'build_bars' or question.q_type == 'place_point' %}
 {% include 'partials/practice_widgets.html' %}
 {% endif %}

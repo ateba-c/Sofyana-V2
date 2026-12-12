@@ -1,0 +1,261 @@
+{
+  "meta": {
+    "source": "Curated original Sofyana PFEQ primary verb table (Grades 3-6, OQLF)",
+    "version": "1.0",
+    "persons": ["je", "tu", "il", "nous", "vous", "ils"]
+  },
+  "verbs": [
+    {
+      "infinitive": "aimer", "group": 1, "regular": true, "aux": "avoir", "pp": "aimé", "min_grade": 3,
+      "present": ["aime", "aimes", "aime", "aimons", "aimez", "aiment"],
+      "imparfait": ["aimais", "aimais", "aimait", "aimions", "aimiez", "aimaient"],
+      "futur": ["aimerai", "aimeras", "aimera", "aimerons", "aimerez", "aimeront"],
+      "conditionnel": ["aimerais", "aimerais", "aimerait", "aimerions", "aimeriez", "aimeraient"],
+      "imperatif": {"tu": "aime", "nous": "aimons", "vous": "aimez"},
+      "object": "le hockey"
+    },
+    {
+      "infinitive": "jouer", "group": 1, "regular": true, "aux": "avoir", "pp": "joué", "min_grade": 3,
+      "present": ["joue", "joues", "joue", "jouons", "jouez", "jouent"],
+      "imparfait": ["jouais", "jouais", "jouait", "jouions", "jouiez", "jouaient"],
+      "futur": ["jouerai", "joueras", "jouera", "jouerons", "jouerez", "joueront"],
+      "conditionnel": ["jouerais", "jouerais", "jouerait", "jouerions", "joueriez", "joueraient"],
+      "imperatif": {"tu": "joue", "nous": "jouons", "vous": "jouez"},
+      "object": "au soccer"
+    },
+    {
+      "infinitive": "parler", "group": 1, "regular": true, "aux": "avoir", "pp": "parlé", "min_grade": 3,
+      "present": ["parle", "parles", "parle", "parlons", "parlez", "parlent"],
+      "imparfait": ["parlais", "parlais", "parlait", "parlions", "parliez", "parlaient"],
+      "futur": ["parlerai", "parleras", "parlera", "parlerons", "parlerez", "parleront"],
+      "conditionnel": ["parlerais", "parlerais", "parlerait", "parlerions", "parleriez", "parleraient"],
+      "imperatif": {"tu": "parle", "nous": "parlons", "vous": "parlez"},
+      "object": "doucement"
+    },
+    {
+      "infinitive": "chanter", "group": 1, "regular": true, "aux": "avoir", "pp": "chanté", "min_grade": 3,
+      "present": ["chante", "chantes", "chante", "chantons", "chantez", "chantent"],
+      "imparfait": ["chantais", "chantais", "chantait", "chantions", "chantiez", "chantaient"],
+      "futur": ["chanterai", "chanteras", "chantera", "chanterons", "chanterez", "chanteront"],
+      "conditionnel": ["chanterais", "chanterais", "chanterait", "chanterions", "chanteriez", "chanteraient"],
+      "imperatif": {"tu": "chante", "nous": "chantons", "vous": "chantez"},
+      "object": "une chanson"
+    },
+    {
+      "infinitive": "marcher", "group": 1, "regular": true, "aux": "avoir", "pp": "marché", "min_grade": 3,
+      "present": ["marche", "marches", "marche", "marchons", "marchez", "marchent"],
+      "imparfait": ["marchais", "marchais", "marchait", "marchions", "marchiez", "marchaient"],
+      "futur": ["marcherai", "marcheras", "marchera", "marcherons", "marcherez", "marcheront"],
+      "conditionnel": ["marcherais", "marcherais", "marcherait", "marcherions", "marcheriez", "marcheraient"],
+      "imperatif": {"tu": "marche", "nous": "marchons", "vous": "marchez"},
+      "object": "dans le parc"
+    },
+    {
+      "infinitive": "regarder", "group": 1, "regular": true, "aux": "avoir", "pp": "regardé", "min_grade": 3,
+      "present": ["regarde", "regardes", "regarde", "regardons", "regardez", "regardent"],
+      "imparfait": ["regardais", "regardais", "regardait", "regardions", "regardiez", "regardaient"],
+      "futur": ["regarderai", "regarderas", "regardera", "regarderons", "regarderez", "regarderont"],
+      "conditionnel": ["regarderais", "regarderais", "regarderait", "regarderions", "regarderiez", "regarderaient"],
+      "imperatif": {"tu": "regarde", "nous": "regardons", "vous": "regardez"},
+      "object": "les étoiles"
+    },
+    {
+      "infinitive": "manger", "group": 1, "regular": true, "aux": "avoir", "pp": "mangé", "min_grade": 3,
+      "present": ["mange", "manges", "mange", "mangeons", "mangez", "mangent"],
+      "imparfait": ["mangeais", "mangeais", "mangeait", "mangions", "mangiez", "mangeaient"],
+      "futur": ["mangerai", "mangeras", "mangera", "mangerons", "mangerez", "mangeront"],
+      "conditionnel": ["mangerais", "mangerais", "mangerait", "mangerions", "mangeriez", "mangeraient"],
+      "imperatif": {"tu": "mange", "nous": "mangeons", "vous": "mangez"},
+      "object": "une pomme"
+    },
+    {
+      "infinitive": "lancer", "group": 1, "regular": true, "aux": "avoir", "pp": "lancé", "min_grade": 4,
+      "present": ["lance", "lances", "lance", "lançons", "lancez", "lancent"],
+      "imparfait": ["lançais", "lançais", "lançait", "lancions", "lanciez", "lançaient"],
+      "futur": ["lancerai", "lanceras", "lancera", "lancerons", "lancerez", "lanceront"],
+      "conditionnel": ["lancerais", "lancerais", "lancerait", "lancerions", "lanceriez", "lanceraient"],
+      "imperatif": {"tu": "lance", "nous": "lançons", "vous": "lancez"},
+      "object": "le ballon"
+    },
+    {
+      "infinitive": "finir", "group": 2, "regular": true, "aux": "avoir", "pp": "fini", "min_grade": 3,
+      "present": ["finis", "finis", "finit", "finissons", "finissez", "finissent"],
+      "imparfait": ["finissais", "finissais", "finissait", "finissions", "finissiez", "finissaient"],
+      "futur": ["finirai", "finiras", "finira", "finirons", "finirez", "finiront"],
+      "conditionnel": ["finirais", "finirais", "finirait", "finirions", "finiriez", "finiraient"],
+      "imperatif": {"tu": "finis", "nous": "finissons", "vous": "finissez"},
+      "object": "le devoir"
+    },
+    {
+      "infinitive": "choisir", "group": 2, "regular": true, "aux": "avoir", "pp": "choisi", "min_grade": 3,
+      "present": ["choisis", "choisis", "choisit", "choisissons", "choisissez", "choisissent"],
+      "imparfait": ["choisissais", "choisissais", "choisissait", "choisissions", "choisissiez", "choisissaient"],
+      "futur": ["choisirai", "choisiras", "choisira", "choisirons", "choisirez", "choisiront"],
+      "conditionnel": ["choisirais", "choisirais", "choisirait", "choisirions", "choisiriez", "choisiraient"],
+      "imperatif": {"tu": "choisis", "nous": "choisissons", "vous": "choisissez"},
+      "object": "un livre"
+    },
+    {
+      "infinitive": "grandir", "group": 2, "regular": true, "aux": "avoir", "pp": "grandi", "min_grade": 3,
+      "present": ["grandis", "grandis", "grandit", "grandissons", "grandissez", "grandissent"],
+      "imparfait": ["grandissais", "grandissais", "grandissait", "grandissions", "grandissiez", "grandissaient"],
+      "futur": ["grandirai", "grandiras", "grandira", "grandirons", "grandirez", "grandiront"],
+      "conditionnel": ["grandirais", "grandirais", "grandirait", "grandirions", "grandiriez", "grandiraient"],
+      "imperatif": {"tu": "grandis", "nous": "grandissons", "vous": "grandissez"},
+      "object": "vite"
+    },
+    {
+      "infinitive": "réussir", "group": 2, "regular": true, "aux": "avoir", "pp": "réussi", "min_grade": 4,
+      "present": ["réussis", "réussis", "réussit", "réussissons", "réussissez", "réussissent"],
+      "imparfait": ["réussissais", "réussissais", "réussissait", "réussissions", "réussissiez", "réussissaient"],
+      "futur": ["réussirai", "réussiras", "réussira", "réussirons", "réussirez", "réussiront"],
+      "conditionnel": ["réussirais", "réussirais", "réussirait", "réussirions", "réussiriez", "réussiraient"],
+      "imperatif": {"tu": "réussis", "nous": "réussissons", "vous": "réussissez"},
+      "object": "le défi"
+    },
+    {
+      "infinitive": "être", "group": 3, "regular": false, "aux": "avoir", "pp": "été", "min_grade": 3,
+      "present": ["suis", "es", "est", "sommes", "êtes", "sont"],
+      "imparfait": ["étais", "étais", "était", "étions", "étiez", "étaient"],
+      "futur": ["serai", "seras", "sera", "serons", "serez", "seront"],
+      "conditionnel": ["serais", "serais", "serait", "serions", "seriez", "seraient"],
+      "imperatif": {"tu": "sois", "nous": "soyons", "vous": "soyez"},
+      "object": "prêt"
+    },
+    {
+      "infinitive": "avoir", "group": 3, "regular": false, "aux": "avoir", "pp": "eu", "min_grade": 3,
+      "present": ["ai", "as", "a", "avons", "avez", "ont"],
+      "imparfait": ["avais", "avais", "avait", "avions", "aviez", "avaient"],
+      "futur": ["aurai", "auras", "aura", "aurons", "aurez", "auront"],
+      "conditionnel": ["aurais", "aurais", "aurait", "aurions", "auriez", "auraient"],
+      "imperatif": {"tu": "aie", "nous": "ayons", "vous": "ayez"},
+      "object": "un sac"
+    },
+    {
+      "infinitive": "aller", "group": 3, "regular": false, "aux": "être", "pp": "allé", "min_grade": 3,
+      "present": ["vais", "vas", "va", "allons", "allez", "vont"],
+      "imparfait": ["allais", "allais", "allait", "allions", "alliez", "allaient"],
+      "futur": ["irai", "iras", "ira", "irons", "irez", "iront"],
+      "conditionnel": ["irais", "irais", "irait", "irions", "iriez", "iraient"],
+      "imperatif": {"tu": "va", "nous": "allons", "vous": "allez"},
+      "object": "à la patinoire"
+    },
+    {
+      "infinitive": "faire", "group": 3, "regular": false, "aux": "avoir", "pp": "fait", "min_grade": 3,
+      "present": ["fais", "fais", "fait", "faisons", "faites", "font"],
+      "imparfait": ["faisais", "faisais", "faisait", "faisions", "faisiez", "faisaient"],
+      "futur": ["ferai", "feras", "fera", "ferons", "ferez", "feront"],
+      "conditionnel": ["ferais", "ferais", "ferait", "ferions", "feriez", "feraient"],
+      "imperatif": {"tu": "fais", "nous": "faisons", "vous": "faites"},
+      "object": "un dessin"
+    },
+    {
+      "infinitive": "dire", "group": 3, "regular": false, "aux": "avoir", "pp": "dit", "min_grade": 4,
+      "present": ["dis", "dis", "dit", "disons", "dites", "disent"],
+      "imparfait": ["disais", "disais", "disait", "disions", "disiez", "disaient"],
+      "futur": ["dirai", "diras", "dira", "dirons", "direz", "diront"],
+      "conditionnel": ["dirais", "dirais", "dirait", "dirions", "diriez", "diraient"],
+      "imperatif": {"tu": "dis", "nous": "disons", "vous": "dites"},
+      "object": "bonjour"
+    },
+    {
+      "infinitive": "venir", "group": 3, "regular": false, "aux": "être", "pp": "venu", "min_grade": 4,
+      "present": ["viens", "viens", "vient", "venons", "venez", "viennent"],
+      "imparfait": ["venais", "venais", "venait", "venions", "veniez", "venaient"],
+      "futur": ["viendrai", "viendras", "viendra", "viendrons", "viendrez", "viendront"],
+      "conditionnel": ["viendrais", "viendrais", "viendrait", "viendrions", "viendriez", "viendraient"],
+      "imperatif": {"tu": "viens", "nous": "venons", "vous": "venez"},
+      "object": "à l’école"
+    },
+    {
+      "infinitive": "voir", "group": 3, "regular": false, "aux": "avoir", "pp": "vu", "min_grade": 4,
+      "present": ["vois", "vois", "voit", "voyons", "voyez", "voient"],
+      "imparfait": ["voyais", "voyais", "voyait", "voyions", "voyiez", "voyaient"],
+      "futur": ["verrai", "verras", "verra", "verrons", "verrez", "verront"],
+      "conditionnel": ["verrais", "verrais", "verrait", "verrions", "verriez", "verraient"],
+      "imperatif": {"tu": "vois", "nous": "voyons", "vous": "voyez"},
+      "object": "un oiseau"
+    },
+    {
+      "infinitive": "pouvoir", "group": 3, "regular": false, "aux": "avoir", "pp": "pu", "min_grade": 4,
+      "present": ["peux", "peux", "peut", "pouvons", "pouvez", "peuvent"],
+      "imparfait": ["pouvais", "pouvais", "pouvait", "pouvions", "pouviez", "pouvaient"],
+      "futur": ["pourrai", "pourras", "pourra", "pourrons", "pourrez", "pourront"],
+      "conditionnel": ["pourrais", "pourrais", "pourrait", "pourrions", "pourriez", "pourraient"],
+      "imperatif": null,
+      "object": "aider"
+    },
+    {
+      "infinitive": "vouloir", "group": 3, "regular": false, "aux": "avoir", "pp": "voulu", "min_grade": 4,
+      "present": ["veux", "veux", "veut", "voulons", "voulez", "veulent"],
+      "imparfait": ["voulais", "voulais", "voulait", "voulions", "vouliez", "voulaient"],
+      "futur": ["voudrai", "voudras", "voudra", "voudrons", "voudrez", "voudront"],
+      "conditionnel": ["voudrais", "voudrais", "voudrait", "voudrions", "voudriez", "voudraient"],
+      "imperatif": null,
+      "object": "lire"
+    },
+    {
+      "infinitive": "prendre", "group": 3, "regular": false, "aux": "avoir", "pp": "pris", "min_grade": 4,
+      "present": ["prends", "prends", "prend", "prenons", "prenez", "prennent"],
+      "imparfait": ["prenais", "prenais", "prenait", "prenions", "preniez", "prenaient"],
+      "futur": ["prendrai", "prendras", "prendra", "prendrons", "prendrez", "prendront"],
+      "conditionnel": ["prendrais", "prendrais", "prendrait", "prendrions", "prendriez", "prendraient"],
+      "imperatif": {"tu": "prends", "nous": "prenons", "vous": "prenez"},
+      "object": "l’autobus"
+    },
+    {
+      "infinitive": "savoir", "group": 3, "regular": false, "aux": "avoir", "pp": "su", "min_grade": 5,
+      "present": ["sais", "sais", "sait", "savons", "savez", "savent"],
+      "imparfait": ["savais", "savais", "savait", "savions", "saviez", "savaient"],
+      "futur": ["saurai", "sauras", "saura", "saurons", "saurez", "sauront"],
+      "conditionnel": ["saurais", "saurais", "saurait", "saurions", "sauriez", "sauraient"],
+      "imperatif": {"tu": "sache", "nous": "sachons", "vous": "sachez"},
+      "object": "la réponse"
+    },
+    {
+      "infinitive": "devoir", "group": 3, "regular": false, "aux": "avoir", "pp": "dû", "min_grade": 5,
+      "present": ["dois", "dois", "doit", "devons", "devez", "doivent"],
+      "imparfait": ["devais", "devais", "devait", "devions", "deviez", "devaient"],
+      "futur": ["devrai", "devras", "devra", "devrons", "devrez", "devront"],
+      "conditionnel": ["devrais", "devrais", "devrait", "devrions", "devriez", "devraient"],
+      "imperatif": null,
+      "object": "étudier"
+    },
+    {
+      "infinitive": "mettre", "group": 3, "regular": false, "aux": "avoir", "pp": "mis", "min_grade": 4,
+      "present": ["mets", "mets", "met", "mettons", "mettez", "mettent"],
+      "imparfait": ["mettais", "mettais", "mettait", "mettions", "mettiez", "mettaient"],
+      "futur": ["mettrai", "mettras", "mettra", "mettrons", "mettrez", "mettront"],
+      "conditionnel": ["mettrais", "mettrais", "mettrait", "mettrions", "mettriez", "mettraient"],
+      "imperatif": {"tu": "mets", "nous": "mettons", "vous": "mettez"},
+      "object": "une tuque", "variant": "qc"
+    },
+    {
+      "infinitive": "partir", "group": 3, "regular": false, "aux": "être", "pp": "parti", "min_grade": 4,
+      "present": ["pars", "pars", "part", "partons", "partez", "partent"],
+      "imparfait": ["partais", "partais", "partait", "partions", "partiez", "partaient"],
+      "futur": ["partirai", "partiras", "partira", "partirons", "partirez", "partiront"],
+      "conditionnel": ["partirais", "partirais", "partirait", "partirions", "partiriez", "partiraient"],
+      "imperatif": {"tu": "pars", "nous": "partons", "vous": "partez"},
+      "object": "tôt"
+    },
+    {
+      "infinitive": "lire", "group": 3, "regular": false, "aux": "avoir", "pp": "lu", "min_grade": 4,
+      "present": ["lis", "lis", "lit", "lisons", "lisez", "lisent"],
+      "imparfait": ["lisais", "lisais", "lisait", "lisions", "lisiez", "lisaient"],
+      "futur": ["lirai", "liras", "lira", "lirons", "lirez", "liront"],
+      "conditionnel": ["lirais", "lirais", "lirait", "lirions", "liriez", "liraient"],
+      "imperatif": {"tu": "lis", "nous": "lisons", "vous": "lisez"},
+      "object": "un roman"
+    },
+    {
+      "infinitive": "écrire", "group": 3, "regular": false, "aux": "avoir", "pp": "écrit", "min_grade": 4,
+      "present": ["écris", "écris", "écrit", "écrivons", "écrivez", "écrivent"],
+      "imparfait": ["écrivais", "écrivais", "écrivait", "écrivions", "écriviez", "écrivaient"],
+      "futur": ["écrirai", "écriras", "écrira", "écrirons", "écrirez", "écriront"],
+      "conditionnel": ["écrirais", "écrirais", "écrirait", "écririons", "écririez", "écriraient"],
+      "imperatif": {"tu": "écris", "nous": "écrivons", "vous": "écrivez"},
+      "object": "un courriel", "variant": "qc"
+    }
+  ]
+}
