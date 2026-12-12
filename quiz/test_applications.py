@@ -74,6 +74,8 @@ class ShippedTemplatesTests(SimpleTestCase):
         """The last line of the worked solution is the answer; no mistake equals the answer."""
         from .answers import parse_number
         for t in applications.templates().values():
+            if t.is_mission:                       # missions: per-checkpoint keys, see test_missions
+                continue
             random.seed(3)
             for _ in range(40):
                 p = engine.build(t)

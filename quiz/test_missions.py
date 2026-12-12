@@ -328,3 +328,14 @@ class ClockTimeTests(SimpleTestCase):
         cp = q['checkpoints'][-1]
         for m in cp['misconceptions']:
             self.assertEqual(missions.grade(cp, m['value'])[1]['error_type'], m['error_type'])
+
+
+class ClockSentenceEndTests(SimpleTestCase):
+    def test_no_double_period(self):
+        t = engine.Template({'id': 'x', 'params': {'t': {'time': ['16:00', '16:00']}}, 'answer': {'value': 't'},
+                             'story': {'en': 'It ends at {t}.', 'fr': 'Ça finit à {t}.'}})
+        d = engine.draw(t)
+        self.assertEqual(engine.Renderer(d, 'en').render('It ends at {t}.', bold=True), 'It ends at **4:00 p.m.**')
+        self.assertEqual(engine.Renderer(d, 'en').render('It ends at {t}.'), 'It ends at 4:00 p.m.')
+        marked = engine.Renderer(d, 'en', mark=True).render('It ends at {t}.', bold=True)
+        self.assertTrue(marked.endswith('p.m.\x03'))

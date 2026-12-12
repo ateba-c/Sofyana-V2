@@ -1,0 +1,2721 @@
+[
+  {
+    "id": "m4-oven-trays",
+    "kind": "mission",
+    "title": "Two trays of cookies: first tray out, second tray out, ready to eat",
+    "schema": "measure",
+    "grades": [
+      4
+    ],
+    "level": "easy",
+    "theme": "baking",
+    "skills": [
+      "g4-end-time",
+      "applications-g4"
+    ],
+    "people": [
+      "p1"
+    ],
+    "params": {
+      "start": {
+        "time": [
+          "13:00",
+          "16:00"
+        ],
+        "step": 5
+      },
+      "bake": {
+        "from": [
+          10,
+          12,
+          15,
+          18,
+          20
+        ]
+      },
+      "cool": {
+        "int": [
+          10,
+          20
+        ],
+        "step": 5
+      }
+    },
+    "kinds": {
+      "out1": "clock_time",
+      "out2": "clock_time",
+      "ready": "clock_time"
+    },
+    "let": {
+      "out1": "start + bake",
+      "out2": "out1 + bake",
+      "ready": "out2 + cool"
+    },
+    "require": [
+      "floor(ready / 60) != floor(start / 60)"
+    ],
+    "goal": {
+      "fr": "Planifie la cuisson des biscuits",
+      "en": "Plan the cookie baking"
+    },
+    "story": {
+      "fr": "{p1} fait deux plaques de biscuits avec son grand-père. Le four ne peut cuire qu’une plaque à la fois. À {start}, {p1.il} met la première plaque au four. Chaque plaque cuit pendant {bake} minutes, et la deuxième plaque entre au four dès que la première en sort. Ensuite, les biscuits doivent refroidir pendant {cool} minutes avant qu’on puisse les manger.",
+      "en": "{p1} is baking two trays of cookies with {p1.his} grandfather. The oven can bake only one tray at a time. At {start}, {p1.he} puts the first tray in the oven. Each tray bakes for {bake} minutes, and the second tray goes in as soon as the first one comes out. Then the cookies must cool for {cool} minutes before anyone can eat them."
+    },
+    "looking_for": [
+      {
+        "fr": "À quelle heure on peut manger les biscuits de la deuxième plaque",
+        "en": "What time the cookies from the second tray can be eaten",
+        "correct": true
+      },
+      {
+        "fr": "Combien de biscuits il y a sur une plaque",
+        "en": "How many cookies are on a tray"
+      },
+      {
+        "fr": "Combien de temps une plaque cuit",
+        "en": "How long one tray bakes"
+      }
+    ],
+    "checkpoints": [
+      {
+        "id": "out1",
+        "type": "number",
+        "skill": "g4-end-time",
+        "ask": {
+          "fr": "À quelle heure la première plaque sort-elle du four ?",
+          "en": "What time does the first tray come out of the oven?"
+        },
+        "value": "out1",
+        "answer_type": "clock_time",
+        "hint": {
+          "fr": "À quelle heure la plaque entre-t-elle au four, et combien de minutes cuit-elle ?",
+          "en": "What time does the tray go in, and how many minutes does it bake?"
+        },
+        "explain": {
+          "fr": "{start} + {bake} min = {out1}",
+          "en": "{start} + {bake} min = {out1}"
+        },
+        "mistakes": [
+          {
+            "value": "start + cool",
+            "error_type": "wrong_duration",
+            "fr": "Tu as ajouté le temps de refroidissement. Pour la sortie du four, ajoute le temps de cuisson : {bake} minutes.",
+            "en": "You added the cooling time. To find when it comes out, add the baking time: {bake} minutes."
+          }
+        ]
+      },
+      {
+        "id": "out2",
+        "type": "number",
+        "skill": "g4-end-time",
+        "ask": {
+          "fr": "À quelle heure la deuxième plaque sort-elle du four ?",
+          "en": "What time does the second tray come out of the oven?"
+        },
+        "value": "out2",
+        "answer_type": "clock_time",
+        "hint": {
+          "fr": "À quelle heure la deuxième plaque entre-t-elle au four ?",
+          "en": "What time does the second tray go in?"
+        },
+        "explain": {
+          "fr": "Elle entre au four à {out1} : {out1} + {bake} min = {out2}",
+          "en": "It goes in at {out1}: {out1} + {bake} min = {out2}"
+        },
+        "mistakes": [
+          {
+            "value": "out1",
+            "error_type": "start_not_end",
+            "fr": "{out1}, c’est l’heure où la deuxième plaque entre au four. Elle doit encore cuire {bake} minutes.",
+            "en": "{out1} is when the second tray goes in. It still has to bake for {bake} minutes."
+          },
+          {
+            "value": "out1 + cool",
+            "error_type": "wrong_duration",
+            "fr": "Tu as ajouté le refroidissement. La deuxième plaque doit d’abord cuire {bake} minutes.",
+            "en": "You added the cooling time. The second tray must first bake for {bake} minutes."
+          }
+        ]
+      },
+      {
+        "id": "ready",
+        "type": "number",
+        "skill": "g4-end-time",
+        "ask": {
+          "fr": "À quelle heure peut-on manger les biscuits de la deuxième plaque ?",
+          "en": "What time can the cookies from the second tray be eaten?"
+        },
+        "value": "ready",
+        "answer_type": "clock_time",
+        "hint": {
+          "fr": "Que faut-il attendre après la sortie du four ?",
+          "en": "What must you wait for after the tray comes out?"
+        },
+        "explain": {
+          "fr": "{out2} + {cool} min = {ready}",
+          "en": "{out2} + {cool} min = {ready}"
+        },
+        "mistakes": [
+          {
+            "value": "out2",
+            "error_type": "forgot_part",
+            "fr": "{out2}, c’est la sortie du four. Les biscuits doivent encore refroidir {cool} minutes.",
+            "en": "{out2} is when the tray comes out. The cookies still have to cool for {cool} minutes."
+          },
+          {
+            "value": "out1 + cool",
+            "error_type": "wrong_start",
+            "fr": "Ça, c’est pour la première plaque. Compte à partir de {out2}, quand la deuxième plaque sort du four.",
+            "en": "That is for the first tray. Count from {out2}, when the second tray comes out."
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "m4-library-sunday",
+    "kind": "mission",
+    "title": "Library visit: time until closing, when to leave for the bus, time spent",
+    "schema": "measure",
+    "grades": [
+      4
+    ],
+    "level": "easy",
+    "theme": "library",
+    "skills": [
+      "g4-elapsed-time",
+      "g4-clock-back"
+    ],
+    "people": [
+      "p1"
+    ],
+    "params": {
+      "arr": {
+        "time": [
+          "13:05",
+          "14:25"
+        ],
+        "step": 5
+      },
+      "close": {
+        "time": [
+          "16:00",
+          "17:00"
+        ],
+        "step": 30
+      },
+      "d": {
+        "int": [
+          10,
+          25
+        ],
+        "step": 5
+      }
+    },
+    "kinds": {
+      "open_left": "duration",
+      "leave": "clock_time",
+      "stay": "duration"
+    },
+    "let": {
+      "open_left": "close - arr",
+      "leave": "close - d",
+      "stay": "leave - arr"
+    },
+    "require": [
+      "arr % 60 != 0"
+    ],
+    "goal": {
+      "fr": "Calcule combien de temps {p1} peut rester à la bibliothèque",
+      "en": "Find out how long {p1} can stay at the library"
+    },
+    "story": {
+      "fr": "Dimanche, {p1} va à la bibliothèque. {p1.Il} y arrive à {arr}, et la bibliothèque ferme à {close} ce jour-là. {p1.Il} doit en partir {d} minutes avant la fermeture pour attraper son autobus.",
+      "en": "On Sunday, {p1} goes to the library. {p1.He} gets there at {arr}, and the library closes at {close} that day. {p1.He} must leave {d} minutes before closing time to catch {p1.his} bus."
+    },
+    "looking_for": [
+      {
+        "fr": "Combien de temps {p1} passe à la bibliothèque",
+        "en": "How long {p1} spends at the library",
+        "correct": true
+      },
+      {
+        "fr": "À quelle heure la bibliothèque ouvre",
+        "en": "What time the library opens"
+      },
+      {
+        "fr": "Combien de livres {p1} emprunte",
+        "en": "How many books {p1} borrows"
+      }
+    ],
+    "checkpoints": [
+      {
+        "id": "open_left",
+        "type": "number",
+        "skill": "g4-elapsed-time",
+        "ask": {
+          "fr": "Quand {p1} arrive, combien de temps reste-t-il avant la fermeture ?",
+          "en": "When {p1} arrives, how much time is left before closing?"
+        },
+        "value": "open_left",
+        "answer_type": "duration",
+        "hint": {
+          "fr": "Combien de temps y a-t-il de {arr} jusqu’à l’heure pile suivante, puis jusqu’à {close} ?",
+          "en": "How much time is there from {arr} to the next full hour, and then to {close}?"
+        },
+        "explain": {
+          "fr": "De {arr} à {close} : {open_left}",
+          "en": "From {arr} to {close}: {open_left}"
+        },
+        "mistakes": [
+          {
+            "value": "(floor(close / 60) - floor(arr / 60)) * 60",
+            "error_type": "hours_only",
+            "fr": "Tu as seulement soustrait les heures. {p1} arrive à {arr}, pas à l’heure pile : compte aussi les minutes.",
+            "en": "You only subtracted the hours. {p1} arrives at {arr}, not on the hour: count the minutes too."
+          },
+          {
+            "value": "open_left - d",
+            "error_type": "too_far",
+            "fr": "Tu as déjà enlevé les {d} minutes de l’autobus. Ici, on demande le temps jusqu’à la fermeture.",
+            "en": "You already took away the {d} minutes for the bus. This step asks for the time until closing."
+          }
+        ]
+      },
+      {
+        "id": "leave",
+        "type": "number",
+        "skill": "g4-clock-back",
+        "ask": {
+          "fr": "À quelle heure {p1} doit-{p1.il} partir de la bibliothèque ?",
+          "en": "What time must {p1} leave the library?"
+        },
+        "value": "leave",
+        "answer_type": "clock_time",
+        "hint": {
+          "fr": "{p1} part avant la fermeture : faut-il ajouter ou enlever {d} minutes à {close} ?",
+          "en": "{p1.He} leaves before closing: do you add or take away {d} minutes from {close}?"
+        },
+        "explain": {
+          "fr": "{close} − {d} min = {leave}",
+          "en": "{close} − {d} min = {leave}"
+        },
+        "mistakes": [
+          {
+            "value": "close + d",
+            "error_type": "added_not_subtracted",
+            "fr": "{p1} part avant la fermeture : on enlève {d} minutes, on ne les ajoute pas.",
+            "en": "{p1} leaves before closing: take away {d} minutes, do not add them."
+          }
+        ]
+      },
+      {
+        "id": "stay",
+        "type": "number",
+        "skill": "g4-elapsed-time",
+        "ask": {
+          "fr": "Combien de temps {p1} passe-t-{p1.il} à la bibliothèque ?",
+          "en": "How long does {p1} spend at the library?"
+        },
+        "value": "stay",
+        "answer_type": "duration",
+        "hint": {
+          "fr": "De quelle heure à quelle heure {p1} est-{p1.il} à la bibliothèque ?",
+          "en": "From what time to what time is {p1} at the library?"
+        },
+        "explain": {
+          "fr": "De {arr} à {leave} : {open_left} − {d} min = {stay}",
+          "en": "From {arr} to {leave}: {open_left} − {d} min = {stay}"
+        },
+        "mistakes": [
+          {
+            "value": "open_left",
+            "error_type": "forgot_part",
+            "fr": "Ça, c’est jusqu’à la fermeture. {p1} part à {leave}, {d} minutes plus tôt.",
+            "en": "That is until closing. {p1} leaves at {leave}, {d} minutes earlier."
+          },
+          {
+            "value": "open_left + d",
+            "error_type": "added_not_subtracted",
+            "fr": "{p1} part avant la fermeture : il faut enlever {d} minutes, pas les ajouter.",
+            "en": "{p1} leaves before closing: take away {d} minutes, do not add them."
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "m4-sleep-week",
+    "kind": "mission",
+    "title": "Sleep: before midnight, one night, one week in hours, more than 3 days?",
+    "schema": "measure",
+    "grades": [
+      4
+    ],
+    "level": "medium",
+    "theme": "health",
+    "skills": [
+      "g4-elapsed-time",
+      "g4-time-units"
+    ],
+    "people": [
+      "p1"
+    ],
+    "params": {
+      "bed": {
+        "time": [
+          "19:30",
+          "21:30"
+        ],
+        "step": 60
+      },
+      "wake": {
+        "time": [
+          "6:30",
+          "7:30"
+        ],
+        "step": 60
+      }
+    },
+    "kinds": {
+      "before": "duration",
+      "wake_d": "duration",
+      "night": "duration"
+    },
+    "let": {
+      "before": "1440 - bed",
+      "wake_d": "wake",
+      "night": "before + wake",
+      "nighth": "night / 60",
+      "weekh": "nighth * 7"
+    },
+    "facts": [
+      "days_per_week",
+      "hours_per_day"
+    ],
+    "goal": {
+      "fr": "Calcule combien de temps {p1} dort en une semaine",
+      "en": "Find out how long {p1} sleeps in one week"
+    },
+    "story": {
+      "fr": "Chaque soir, sans exception, {p1} se couche à {bed} et se réveille à {wake} le lendemain matin.",
+      "en": "Every night, without exception, {p1} goes to bed at {bed} and wakes up at {wake} the next morning."
+    },
+    "looking_for": [
+      {
+        "fr": "Combien d’heures {p1} dort en une semaine",
+        "en": "How many hours {p1} sleeps in a week",
+        "correct": true
+      },
+      {
+        "fr": "À quelle heure {p1} se couche",
+        "en": "What time {p1} goes to bed"
+      },
+      {
+        "fr": "Combien de temps {p1} est réveillé{p1.e} dans la journée",
+        "en": "How long {p1} is awake during the day"
+      }
+    ],
+    "checkpoints": [
+      {
+        "id": "before",
+        "type": "number",
+        "skill": "g4-elapsed-time",
+        "ask": {
+          "fr": "Combien de temps {p1} dort-{p1.il} avant minuit ?",
+          "en": "How long does {p1} sleep before midnight?"
+        },
+        "value": "before",
+        "answer_type": "duration",
+        "hint": {
+          "fr": "Combien de temps y a-t-il entre {bed} et minuit ?",
+          "en": "How much time is there between {bed} and midnight?"
+        },
+        "explain": {
+          "fr": "De {bed} à minuit : {before}",
+          "en": "From {bed} to midnight: {before}"
+        },
+        "mistakes": [
+          {
+            "value": "(24 - floor(bed / 60)) * 60",
+            "error_type": "hours_only",
+            "fr": "Tu as compté à partir de l’heure pile. {p1} se couche à {bed} : enlève les 30 minutes déjà passées.",
+            "en": "You counted from the full hour. {p1} goes to bed at {bed}: take away the 30 minutes already gone."
+          },
+          {
+            "value": "night",
+            "error_type": "too_far",
+            "fr": "Ça, c’est toute la nuit. On demande seulement jusqu’à minuit.",
+            "en": "That is the whole night. This step asks only until midnight."
+          }
+        ]
+      },
+      {
+        "id": "night",
+        "type": "number",
+        "skill": "g4-elapsed-time",
+        "ask": {
+          "fr": "Combien de temps {p1} dort-{p1.il} chaque nuit ?",
+          "en": "How long does {p1} sleep each night?"
+        },
+        "value": "night",
+        "answer_type": "duration",
+        "hint": {
+          "fr": "Combien de temps dort-{p1.il} avant minuit, et combien après minuit ?",
+          "en": "How long does {p1.he} sleep before midnight, and how long after?"
+        },
+        "explain": {
+          "fr": "{before} avant minuit + {wake_d} après minuit = {night}",
+          "en": "{before} before midnight + {wake_d} after midnight = {night}"
+        },
+        "mistakes": [
+          {
+            "value": "bed - wake",
+            "error_type": "awake_time",
+            "fr": "Tu as calculé de {wake} à {bed} : c’est le temps où {p1} est réveillé{p1.e}. Compte de {bed} jusqu’au matin.",
+            "en": "You counted from {wake} to {bed}: that is the time {p1} is awake. Count from {bed} until the morning."
+          },
+          {
+            "value": "before",
+            "error_type": "forgot_part",
+            "fr": "Tu as arrêté de compter à minuit. {p1} dort encore jusqu’à {wake} le matin.",
+            "en": "You stopped counting at midnight. {p1} keeps sleeping until {wake} in the morning."
+          }
+        ]
+      },
+      {
+        "id": "weekh",
+        "type": "number",
+        "skill": "g4-time-units",
+        "ask": {
+          "fr": "Combien d’heures {p1} dort-{p1.il} en une semaine ?",
+          "en": "How many hours does {p1} sleep in one week?"
+        },
+        "value": "weekh",
+        "answer_type": "integer",
+        "unit": {
+          "fr": "heures",
+          "en": "hours"
+        },
+        "hint": {
+          "fr": "Combien de nuits y a-t-il dans une semaine ?",
+          "en": "How many nights are there in a week?"
+        },
+        "explain": {
+          "fr": "7 × {nighth} h = {weekh} h",
+          "en": "7 × {nighth} h = {weekh} h"
+        },
+        "mistakes": [
+          {
+            "value": "nighth * 5",
+            "error_type": "school_days_only",
+            "fr": "{p1} dort chaque nuit, pas seulement les soirs d’école : une semaine a 7 nuits.",
+            "en": "{p1} sleeps every night, not only on school nights: a week has 7 nights."
+          },
+          {
+            "value": "nighth + 7",
+            "error_type": "added_not_multiplied",
+            "fr": "Tu as additionné. Il y a 7 nuits de {nighth} heures : on multiplie.",
+            "en": "You added. There are 7 nights of {nighth} hours: multiply."
+          }
+        ]
+      },
+      {
+        "id": "days3",
+        "type": "choice",
+        "skill": "g4-time-units",
+        "ask": {
+          "fr": "En une semaine, {p1} dort-{p1.il} plus de 3 jours complets ?",
+          "en": "In one week, does {p1} sleep more than 3 full days?"
+        },
+        "options": [
+          {
+            "fr": "Oui, plus de 3 jours complets",
+            "en": "Yes, more than 3 full days",
+            "correct": "weekh > 72",
+            "why_fr": "Un jour complet a 24 heures : 3 jours font 72 heures. Compare avec {weekh} heures.",
+            "why_en": "A full day has 24 hours: 3 days make 72 hours. Compare with {weekh} hours."
+          },
+          {
+            "fr": "Non, moins de 3 jours complets",
+            "en": "No, less than 3 full days",
+            "correct": "weekh < 72",
+            "why_fr": "Un jour complet a 24 heures : 3 jours font 72 heures. Compare avec {weekh} heures.",
+            "why_en": "A full day has 24 hours: 3 days make 72 hours. Compare with {weekh} hours."
+          }
+        ],
+        "hint": {
+          "fr": "Combien d’heures y a-t-il dans 3 jours complets ?",
+          "en": "How many hours are there in 3 full days?"
+        },
+        "explain": {
+          "fr": "3 × 24 h = 72 h. On compare {weekh} h et 72 h.",
+          "en": "3 × 24 h = 72 h. Compare {weekh} h and 72 h."
+        }
+      }
+    ]
+  },
+  {
+    "id": "m4-screen-time",
+    "kind": "mission",
+    "title": "Screen time: school days, weekend, total in hours, within the limit?",
+    "schema": "measure",
+    "grades": [
+      4
+    ],
+    "level": "medium",
+    "theme": "health",
+    "skills": [
+      "g4-time-units",
+      "g4-times-tables",
+      "g4-compare"
+    ],
+    "people": [
+      "p1"
+    ],
+    "params": {
+      "sd": {
+        "int": [
+          20,
+          60
+        ],
+        "step": 5
+      },
+      "we": {
+        "int": [
+          60,
+          150
+        ],
+        "step": 5
+      },
+      "lim": [
+        4,
+        9
+      ]
+    },
+    "let": {
+      "sch": "sd * 5",
+      "wkd": "we * 2",
+      "tot": "sch + wkd",
+      "toth": "tot / 60"
+    },
+    "require": [
+      "tot % 60 == 0",
+      "toth != lim",
+      "abs(toth - lim) <= 3"
+    ],
+    "facts": [
+      "min_per_hour"
+    ],
+    "goal": {
+      "fr": "Vérifie si {p1} respecte sa limite de temps d’écran",
+      "en": "Find out whether {p1} keeps to the screen-time limit"
+    },
+    "story": {
+      "fr": "Les jours d’école, du lundi au vendredi, {p1} passe {sd} minutes par jour devant un écran. Le samedi et le dimanche, {p1.il} y passe {we} minutes par jour. Ses parents permettent au plus {lim} heures d’écran par semaine.",
+      "en": "On school days, Monday to Friday, {p1} spends {sd} minutes a day in front of a screen. On Saturday and Sunday, {p1.he} spends {we} minutes a day. {p1.His} parents allow at most {lim} hours of screen time per week."
+    },
+    "looking_for": [
+      {
+        "fr": "Si {p1} respecte la limite de la semaine",
+        "en": "Whether {p1} keeps to the weekly limit",
+        "correct": true
+      },
+      {
+        "fr": "Combien de minutes {p1} passe devant un écran le samedi",
+        "en": "How many minutes {p1} spends on screens on Saturday"
+      },
+      {
+        "fr": "Combien de jours d’école il y a",
+        "en": "How many school days there are"
+      }
+    ],
+    "checkpoints": [
+      {
+        "id": "sch",
+        "type": "number",
+        "skill": "g4-times-tables",
+        "ask": {
+          "fr": "Combien de minutes d’écran {p1} a-t-{p1.il} pendant les jours d’école ?",
+          "en": "How many minutes of screen time does {p1} have on the school days?"
+        },
+        "value": "sch",
+        "answer_type": "integer",
+        "unit": {
+          "fr": "minutes",
+          "en": "minutes"
+        },
+        "hint": {
+          "fr": "Combien y a-t-il de jours d’école, du lundi au vendredi ?",
+          "en": "How many school days are there, Monday to Friday?"
+        },
+        "explain": {
+          "fr": "5 × {sd} min = {sch} min",
+          "en": "5 × {sd} min = {sch} min"
+        },
+        "mistakes": [
+          {
+            "value": "sd * 7",
+            "error_type": "all_week",
+            "fr": "Tu as compté 7 jours. Les jours d’école vont du lundi au vendredi : 5 jours.",
+            "en": "You counted 7 days. School days are Monday to Friday: 5 days."
+          },
+          {
+            "value": "sd + 5",
+            "error_type": "added_not_multiplied",
+            "fr": "Tu as additionné. C’est {sd} minutes chaque jour, 5 jours : on multiplie.",
+            "en": "You added. It is {sd} minutes each day for 5 days: multiply."
+          }
+        ]
+      },
+      {
+        "id": "wkd",
+        "type": "number",
+        "skill": "g4-times-tables",
+        "ask": {
+          "fr": "Combien de minutes d’écran {p1} a-t-{p1.il} pendant la fin de semaine ?",
+          "en": "How many minutes of screen time does {p1} have on the weekend?"
+        },
+        "value": "wkd",
+        "answer_type": "integer",
+        "unit": {
+          "fr": "minutes",
+          "en": "minutes"
+        },
+        "hint": {
+          "fr": "Combien de jours y a-t-il dans la fin de semaine ?",
+          "en": "How many days are there in the weekend?"
+        },
+        "explain": {
+          "fr": "2 × {we} min = {wkd} min",
+          "en": "2 × {we} min = {wkd} min"
+        },
+        "mistakes": [
+          {
+            "value": "we",
+            "error_type": "one_day",
+            "fr": "{we} minutes, c’est pour une seule journée. Il y a le samedi et le dimanche.",
+            "en": "{we} minutes is for one day only. There is Saturday and Sunday."
+          }
+        ]
+      },
+      {
+        "id": "toth",
+        "type": "number",
+        "skill": "g4-time-units",
+        "ask": {
+          "fr": "Combien d’heures d’écran {p1} a-t-{p1.il} en tout dans la semaine ?",
+          "en": "How many hours of screen time does {p1} have in all in the week?"
+        },
+        "value": "toth",
+        "answer_type": "integer",
+        "unit": {
+          "fr": "heures",
+          "en": "hours"
+        },
+        "hint": {
+          "fr": "Combien de minutes en tout ? Combien de minutes y a-t-il dans une heure ?",
+          "en": "How many minutes in all? How many minutes are in one hour?"
+        },
+        "explain": {
+          "fr": "{sch} min + {wkd} min = {tot} min ; {tot} ÷ 60 = {toth} h",
+          "en": "{sch} min + {wkd} min = {tot} min; {tot} ÷ 60 = {toth} h"
+        },
+        "mistakes": [
+          {
+            "value": "tot",
+            "error_type": "minutes_not_hours",
+            "fr": "{tot}, ce sont des minutes. Une heure a 60 minutes : divise par 60 pour avoir des heures.",
+            "en": "{tot} is in minutes. An hour has 60 minutes: divide by 60 to get hours."
+          }
+        ]
+      },
+      {
+        "id": "limit",
+        "type": "choice",
+        "skill": "g4-compare",
+        "ask": {
+          "fr": "{p1} respecte-t-{p1.il} la limite de ses parents ?",
+          "en": "Does {p1} keep to {p1.his} parents’ limit?"
+        },
+        "options": [
+          {
+            "fr": "Oui, {p1.il} reste sous la limite",
+            "en": "Yes, {p1.he} stays under the limit",
+            "correct": "toth < lim",
+            "why_fr": "Compare {toth} heures et {lim} heures.",
+            "why_en": "Compare {toth} hours and {lim} hours."
+          },
+          {
+            "fr": "Non, {p1.il} dépasse la limite",
+            "en": "No, {p1.he} goes over the limit",
+            "correct": "toth > lim",
+            "why_fr": "Compare {toth} heures et {lim} heures.",
+            "why_en": "Compare {toth} hours and {lim} hours."
+          }
+        ],
+        "hint": {
+          "fr": "Quel nombre est le plus grand : {toth} heures ou {lim} heures ?",
+          "en": "Which is greater: {toth} hours or {lim} hours?"
+        },
+        "explain": {
+          "fr": "On compare {toth} h et la limite de {lim} h.",
+          "en": "Compare {toth} h with the limit of {lim} h."
+        }
+      }
+    ]
+  },
+  {
+    "id": "m4-bus-timetable",
+    "kind": "mission",
+    "title": "Bus timetable: arrival with two buses, the last bus on time, the wait",
+    "schema": "measure",
+    "grades": [
+      4
+    ],
+    "level": "medium",
+    "theme": "transport",
+    "skills": [
+      "g4-clock-24h",
+      "g4-end-time",
+      "g4-elapsed-time"
+    ],
+    "people": [
+      "p1"
+    ],
+    "pick": {
+      "act": [
+        {
+          "fr": {
+            "s": "danse"
+          },
+          "en": {
+            "s": "dance"
+          }
+        },
+        {
+          "fr": {
+            "s": "karaté"
+          },
+          "en": {
+            "s": "karate"
+          }
+        },
+        {
+          "fr": {
+            "s": "poterie"
+          },
+          "en": {
+            "s": "pottery"
+          }
+        },
+        {
+          "fr": {
+            "s": "dessin"
+          },
+          "en": {
+            "s": "drawing"
+          }
+        }
+      ]
+    },
+    "params": {
+      "b1": {
+        "time": [
+          "12:30",
+          "14:00"
+        ],
+        "step": 5
+      },
+      "gap": {
+        "from": [
+          15,
+          20,
+          30
+        ]
+      },
+      "ride": {
+        "int": [
+          15,
+          35
+        ],
+        "step": 5
+      },
+      "start": {
+        "time": [
+          "13:00",
+          "15:30"
+        ],
+        "step": 15
+      }
+    },
+    "kinds": {
+      "b2": "clock_time",
+      "b3": "clock_time",
+      "a1": "clock_time",
+      "a2": "clock_time",
+      "a3": "clock_time",
+      "wait1": "duration",
+      "wait2": "duration"
+    },
+    "let": {
+      "b2": "b1 + gap",
+      "b3": "b2 + gap",
+      "a1": "b1 + ride",
+      "a2": "b2 + ride",
+      "a3": "b3 + ride",
+      "wait1": "start - a1",
+      "wait2": "start - a2"
+    },
+    "require": [
+      "a1 < start",
+      "a3 > start",
+      "a2 != start",
+      "(a2 < start and floor(a2 / 60) != floor(start / 60)) or (a2 > start and floor(a1 / 60) != floor(start / 60))"
+    ],
+    "goal": {
+      "fr": "Choisis l’autobus que {p1} doit prendre",
+      "en": "Choose the bus {p1} should take"
+    },
+    "story": {
+      "fr": "Samedi après-midi, {p1} va à son cours de {act.s} au centre communautaire. Le cours commence à {start}, et {p1} veut arriver avant le début. L’autobus passe à l’arrêt près de la maison de {p1} à {b1}, à {b2} et à {b3}, et le trajet jusqu’au centre dure {ride} minutes.",
+      "en": "On Saturday afternoon, {p1} is going to {p1.his} {act.s} class at the community centre. The class starts at {start}, and {p1} wants to get there before it begins. The bus comes by the stop near {p1}’s home at {b1}, at {b2} and at {b3}, and the ride to the centre takes {ride} minutes."
+    },
+    "looking_for": [
+      {
+        "fr": "Quel autobus {p1} doit prendre pour arriver à temps",
+        "en": "Which bus {p1} should take to arrive on time",
+        "correct": true
+      },
+      {
+        "fr": "Combien coûte un billet d’autobus",
+        "en": "How much a bus ticket costs"
+      },
+      {
+        "fr": "Combien de temps dure le cours",
+        "en": "How long the class lasts"
+      }
+    ],
+    "checkpoints": [
+      {
+        "id": "a1",
+        "type": "number",
+        "skill": "g4-end-time",
+        "ask": {
+          "fr": "Si {p1} prend l’autobus de {b1}, à quelle heure arrive-t-{p1.il} au centre ?",
+          "en": "If {p1} takes the {b1} bus, what time does {p1.he} get to the centre?"
+        },
+        "value": "a1",
+        "answer_type": "clock_time",
+        "hint": {
+          "fr": "À quelle heure l’autobus part-il, et combien de minutes dure le trajet ?",
+          "en": "What time does the bus leave, and how many minutes is the ride?"
+        },
+        "explain": {
+          "fr": "{b1} + {ride} min = {a1}",
+          "en": "{b1} + {ride} min = {a1}"
+        },
+        "mistakes": [
+          {
+            "value": "b1 - ride",
+            "error_type": "subtracted_not_added",
+            "fr": "{p1} arrive après son départ : on ajoute les {ride} minutes du trajet.",
+            "en": "{p1} arrives after leaving: add the {ride} minutes of the ride."
+          },
+          {
+            "value": "start - ride",
+            "error_type": "wrong_start",
+            "fr": "Tu as commencé à l’heure du cours. Commence à l’heure de l’autobus, {b1}, et ajoute le trajet.",
+            "en": "You started from the class time. Start from the bus time, {b1}, and add the ride."
+          }
+        ]
+      },
+      {
+        "id": "a2",
+        "type": "number",
+        "skill": "g4-clock-24h",
+        "ask": {
+          "fr": "Et si {p1} prend l’autobus de {b2}, à quelle heure arrive-t-{p1.il} au centre ?",
+          "en": "And if {p1} takes the {b2} bus, what time does {p1.he} get to the centre?"
+        },
+        "value": "a2",
+        "answer_type": "clock_time",
+        "hint": {
+          "fr": "Quelle heure est-il {ride} minutes après {b2} ?",
+          "en": "What time is it {ride} minutes after {b2}?"
+        },
+        "explain": {
+          "fr": "{b2} + {ride} min = {a2}",
+          "en": "{b2} + {ride} min = {a2}"
+        },
+        "mistakes": [
+          {
+            "value": "b2 - ride",
+            "error_type": "subtracted_not_added",
+            "fr": "{p1} arrive après son départ : on ajoute les {ride} minutes du trajet.",
+            "en": "{p1} arrives after leaving: add the {ride} minutes of the ride."
+          },
+          {
+            "value": "a1",
+            "error_type": "wrong_bus",
+            "fr": "{a1}, c’est l’arrivée avec l’autobus de {b1}. Ici, {p1} prend celui de {b2}.",
+            "en": "{a1} is the arrival with the {b1} bus. Here {p1} takes the {b2} bus."
+          }
+        ]
+      },
+      {
+        "id": "which",
+        "type": "choice",
+        "skill": "g4-clock-24h",
+        "ask": {
+          "fr": "Quel est le dernier autobus que {p1} peut prendre pour arriver avant le début du cours ?",
+          "en": "What is the last bus {p1} can take to arrive before the class starts?"
+        },
+        "options": [
+          {
+            "fr": "L’autobus de {b1}",
+            "en": "The {b1} bus",
+            "correct": "a2 > start",
+            "why_fr": "Compare chaque heure d’arrivée avec {start}.",
+            "why_en": "Compare each arrival time with {start}."
+          },
+          {
+            "fr": "L’autobus de {b2}",
+            "en": "The {b2} bus",
+            "correct": "a2 < start",
+            "why_fr": "Compare chaque heure d’arrivée avec {start}.",
+            "why_en": "Compare each arrival time with {start}."
+          },
+          {
+            "fr": "L’autobus de {b3}",
+            "en": "The {b3} bus",
+            "correct": "b3 + ride < start",
+            "why_fr": "Avec cet autobus, {p1} arrive {ride} minutes après {b3} : c’est après {start}.",
+            "why_en": "With this bus, {p1} arrives {ride} minutes after {b3}: that is after {start}."
+          }
+        ],
+        "hint": {
+          "fr": "Avec quels autobus {p1} arrive-t-{p1.il} avant {start} ?",
+          "en": "With which buses does {p1} arrive before {start}?"
+        },
+        "explain": {
+          "fr": "Arrivées : {a1}, {a2}, puis {a3}. Le cours commence à {start}.",
+          "en": "Arrivals: {a1}, {a2}, then {a3}. The class starts at {start}."
+        }
+      },
+      {
+        "id": "wait2",
+        "type": "number",
+        "skill": "g4-elapsed-time",
+        "when": "a2 < start",
+        "ask": {
+          "fr": "Avec ce dernier autobus, combien de minutes {p1} attend-{p1.il} au centre avant le début du cours ?",
+          "en": "With that last bus, how many minutes does {p1} wait at the centre before the class starts?"
+        },
+        "value": "wait2",
+        "answer_type": "duration",
+        "hint": {
+          "fr": "À quelle heure {p1} arrive-t-{p1.il}, et à quelle heure le cours commence-t-il ?",
+          "en": "What time does {p1} arrive, and what time does the class start?"
+        },
+        "explain": {
+          "fr": "De {a2} à {start} : {wait2}",
+          "en": "From {a2} to {start}: {wait2}"
+        },
+        "mistakes": [
+          {
+            "value": "start - b2",
+            "error_type": "wrong_start",
+            "fr": "Tu as compté à partir du départ de l’autobus. {p1} attend à partir de son arrivée ({a2}).",
+            "en": "You counted from when the bus leaves. {p1} waits from when {p1.he} arrives ({a2})."
+          },
+          {
+            "value": "(floor(start / 60) * 100 + start % 60) - (floor(a2 / 60) * 100 + a2 % 60)",
+            "error_type": "hundred_minutes",
+            "fr": "Une heure a 60 minutes, pas 100 : on ne soustrait pas les heures comme des nombres ordinaires. Compte jusqu’à l’heure pile, puis ajoute le reste.",
+            "en": "An hour has 60 minutes, not 100: you cannot subtract times like ordinary numbers. Count up to the full hour, then add the rest."
+          }
+        ]
+      },
+      {
+        "id": "wait1",
+        "type": "number",
+        "skill": "g4-elapsed-time",
+        "when": "a2 > start",
+        "ask": {
+          "fr": "Avec ce dernier autobus, combien de minutes {p1} attend-{p1.il} au centre avant le début du cours ?",
+          "en": "With that last bus, how many minutes does {p1} wait at the centre before the class starts?"
+        },
+        "value": "wait1",
+        "answer_type": "duration",
+        "hint": {
+          "fr": "À quelle heure {p1} arrive-t-{p1.il}, et à quelle heure le cours commence-t-il ?",
+          "en": "What time does {p1} arrive, and what time does the class start?"
+        },
+        "explain": {
+          "fr": "De {a1} à {start} : {wait1}",
+          "en": "From {a1} to {start}: {wait1}"
+        },
+        "mistakes": [
+          {
+            "value": "start - b1",
+            "error_type": "wrong_start",
+            "fr": "Tu as compté à partir du départ de l’autobus. {p1} attend à partir de son arrivée ({a1}).",
+            "en": "You counted from when the bus leaves. {p1} waits from when {p1.he} arrives ({a1})."
+          },
+          {
+            "value": "(floor(start / 60) * 100 + start % 60) - (floor(a1 / 60) * 100 + a1 % 60)",
+            "error_type": "hundred_minutes",
+            "fr": "Une heure a 60 minutes, pas 100 : on ne soustrait pas les heures comme des nombres ordinaires. Compte jusqu’à l’heure pile, puis ajoute le reste.",
+            "en": "An hour has 60 minutes, not 100: you cannot subtract times like ordinary numbers. Count up to the full hour, then add the rest."
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "m4-sugar-shack",
+    "kind": "mission",
+    "title": "Sugar-shack trip: bus departure, meeting time, time until arrival",
+    "schema": "measure",
+    "grades": [
+      4
+    ],
+    "level": "easy",
+    "theme": "trip",
+    "skills": [
+      "g4-clock-back",
+      "g4-elapsed-time"
+    ],
+    "people": [
+      "p1"
+    ],
+    "params": {
+      "arr": {
+        "time": [
+          "9:30",
+          "11:00"
+        ],
+        "step": 5
+      },
+      "ride": {
+        "from": [
+          35,
+          40,
+          45,
+          50,
+          55,
+          60,
+          70
+        ]
+      },
+      "board": {
+        "int": [
+          10,
+          20
+        ],
+        "step": 5
+      }
+    },
+    "kinds": {
+      "dep": "clock_time",
+      "gather": "clock_time",
+      "total": "duration"
+    },
+    "let": {
+      "dep": "arr - ride",
+      "gather": "dep - board",
+      "total": "arr - gather"
+    },
+    "require": [
+      "floor(dep / 60) != floor(arr / 60)"
+    ],
+    "goal": {
+      "fr": "Planifie le départ pour la cabane à sucre",
+      "en": "Plan the departure for the sugar shack"
+    },
+    "story": {
+      "fr": "La classe de {p1} va à la cabane à sucre. La cabane attend le groupe à {arr}, et le trajet en autobus dure {ride} minutes. Les élèves doivent être dans la cour de l’école {board} minutes avant le départ de l’autobus pour monter à bord.",
+      "en": "{p1}’s class is going to a sugar shack. The sugar shack expects the group at {arr}, and the bus ride takes {ride} minutes. The students must be in the schoolyard {board} minutes before the bus leaves so they can get on."
+    },
+    "looking_for": [
+      {
+        "fr": "À quelle heure les élèves doivent être dans la cour",
+        "en": "What time the students must be in the schoolyard",
+        "correct": true
+      },
+      {
+        "fr": "Combien d’élèves vont à la cabane à sucre",
+        "en": "How many students go to the sugar shack"
+      },
+      {
+        "fr": "Combien de temps dure le trajet",
+        "en": "How long the ride takes"
+      }
+    ],
+    "checkpoints": [
+      {
+        "id": "dep",
+        "type": "number",
+        "skill": "g4-clock-back",
+        "ask": {
+          "fr": "À quelle heure l’autobus doit-il partir de l’école ?",
+          "en": "What time must the bus leave the school?"
+        },
+        "value": "dep",
+        "answer_type": "clock_time",
+        "hint": {
+          "fr": "L’autobus part-il avant ou après {arr} ? De combien de minutes ?",
+          "en": "Does the bus leave before or after {arr}? By how many minutes?"
+        },
+        "explain": {
+          "fr": "{arr} − {ride} min = {dep}",
+          "en": "{arr} − {ride} min = {dep}"
+        },
+        "mistakes": [
+          {
+            "value": "arr + ride",
+            "error_type": "added_not_subtracted",
+            "fr": "L’autobus doit partir avant l’arrivée : on enlève les {ride} minutes du trajet.",
+            "en": "The bus must leave before it arrives: take away the {ride} minutes of the ride."
+          },
+          {
+            "value": "arr - board",
+            "error_type": "wrong_number",
+            "fr": "{board} minutes, c’est le temps pour monter à bord. Le trajet dure {ride} minutes.",
+            "en": "{board} minutes is the time to get on the bus. The ride takes {ride} minutes."
+          }
+        ]
+      },
+      {
+        "id": "gather",
+        "type": "number",
+        "skill": "g4-clock-back",
+        "ask": {
+          "fr": "À quelle heure les élèves doivent-ils être dans la cour ?",
+          "en": "What time must the students be in the schoolyard?"
+        },
+        "value": "gather",
+        "answer_type": "clock_time",
+        "hint": {
+          "fr": "Combien de minutes avant le départ de l’autobus faut-il être dans la cour ?",
+          "en": "How many minutes before the bus leaves must they be in the schoolyard?"
+        },
+        "explain": {
+          "fr": "{dep} − {board} min = {gather}",
+          "en": "{dep} − {board} min = {gather}"
+        },
+        "mistakes": [
+          {
+            "value": "arr - board",
+            "error_type": "wrong_start",
+            "fr": "Tu as compté à partir de l’arrivée à la cabane. Compte à partir du départ de l’autobus ({dep}).",
+            "en": "You counted from the arrival at the sugar shack. Count from when the bus leaves ({dep})."
+          },
+          {
+            "value": "dep + board",
+            "error_type": "added_not_subtracted",
+            "fr": "Les élèves doivent être là avant le départ : on enlève {board} minutes.",
+            "en": "The students must be there before the bus leaves: take away {board} minutes."
+          }
+        ]
+      },
+      {
+        "id": "total",
+        "type": "number",
+        "skill": "g4-elapsed-time",
+        "ask": {
+          "fr": "Combien de temps s’écoule entre le moment où les élèves sont dans la cour et l’arrivée à la cabane ?",
+          "en": "How much time passes between when the students are in the schoolyard and the arrival at the sugar shack?"
+        },
+        "value": "total",
+        "answer_type": "duration",
+        "hint": {
+          "fr": "Combien de temps les élèves attendent-ils dans la cour, et combien de temps dure le trajet ?",
+          "en": "How long do the students wait in the schoolyard, and how long is the ride?"
+        },
+        "explain": {
+          "fr": "{board} min + {ride} min = {total}",
+          "en": "{board} min + {ride} min = {total}"
+        },
+        "mistakes": [
+          {
+            "value": "ride",
+            "error_type": "forgot_part",
+            "fr": "Tu as oublié les {board} minutes passées dans la cour avant le départ.",
+            "en": "You forgot the {board} minutes in the schoolyard before the bus leaves."
+          },
+          {
+            "value": "(floor(arr / 60) * 100 + arr % 60) - (floor(gather / 60) * 100 + gather % 60)",
+            "error_type": "hundred_minutes",
+            "fr": "Une heure a 60 minutes, pas 100 : on ne soustrait pas les heures comme des nombres ordinaires. Additionne plutôt les durées.",
+            "en": "An hour has 60 minutes, not 100: you cannot subtract times like ordinary numbers. Add the durations instead."
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "m4-movie-bedtime",
+    "kind": "mission",
+    "title": "Movie night: end of the movie, ready for bed, on time?, minutes early or late",
+    "schema": "measure",
+    "grades": [
+      4
+    ],
+    "level": "medium",
+    "theme": "home",
+    "skills": [
+      "g4-clock-24h",
+      "g4-end-time",
+      "g4-elapsed-time"
+    ],
+    "people": [
+      "p1"
+    ],
+    "params": {
+      "start": {
+        "time": [
+          "18:30",
+          "19:30"
+        ],
+        "step": 5
+      },
+      "film": {
+        "from": [
+          85,
+          90,
+          95,
+          100,
+          105,
+          110,
+          115
+        ],
+        "kind": "duration"
+      },
+      "prep": {
+        "int": [
+          10,
+          25
+        ],
+        "step": 5
+      },
+      "bed": {
+        "time": [
+          "20:45",
+          "21:30"
+        ],
+        "step": 15
+      }
+    },
+    "kinds": {
+      "end": "clock_time",
+      "ready": "clock_time",
+      "early": "duration",
+      "late": "duration"
+    },
+    "let": {
+      "end": "start + film",
+      "ready": "end + prep",
+      "early": "bed - ready",
+      "late": "ready - bed"
+    },
+    "require": [
+      "ready != bed",
+      "abs(bed - ready) <= 40",
+      "floor(bed / 60) != floor(ready / 60)"
+    ],
+    "goal": {
+      "fr": "Vérifie si {p1} sera prêt{p1.e} à se coucher à temps",
+      "en": "Find out whether {p1} will be ready for bed on time"
+    },
+    "story": {
+      "fr": "Vendredi soir, {p1} regarde un film à la maison. Le film commence à {start} et dure {film}. Après le film, {p1} prend {prep} minutes pour se brosser les dents et mettre son pyjama. L’heure du coucher de {p1} est {bed}, et {p1.il} doit être prêt{p1.e} à ce moment-là.",
+      "en": "On Friday evening, {p1} watches a movie at home. The movie starts at {start} and lasts {film}. After the movie, {p1} takes {prep} minutes to brush {p1.his} teeth and put on {p1.his} pyjamas. {p1}’s bedtime is {bed}, and {p1.he} must be ready by then."
+    },
+    "looking_for": [
+      {
+        "fr": "Si {p1} est prêt{p1.e} avant l’heure du coucher",
+        "en": "Whether {p1} is ready before bedtime",
+        "correct": true
+      },
+      {
+        "fr": "Combien de temps dure le film",
+        "en": "How long the movie lasts"
+      },
+      {
+        "fr": "À quelle heure {p1} se réveille",
+        "en": "What time {p1} wakes up"
+      }
+    ],
+    "checkpoints": [
+      {
+        "id": "end",
+        "type": "number",
+        "skill": "g4-clock-24h",
+        "ask": {
+          "fr": "À quelle heure le film se termine-t-il ?",
+          "en": "What time does the movie end?"
+        },
+        "value": "end",
+        "answer_type": "clock_time",
+        "hint": {
+          "fr": "Quelle heure est-il {film} après {start} ?",
+          "en": "What time is it {film} after {start}?"
+        },
+        "explain": {
+          "fr": "{start} + {film} = {end}",
+          "en": "{start} + {film} = {end}"
+        },
+        "mistakes": [
+          {
+            "value": "start + film % 60",
+            "error_type": "forgot_hours",
+            "fr": "Tu as ajouté seulement les minutes. Le film dure {film} : ajoute aussi l’heure.",
+            "en": "You added only the minutes. The movie lasts {film}: add the hour too."
+          },
+          {
+            "value": "start + prep",
+            "error_type": "wrong_duration",
+            "fr": "Tu as ajouté le temps pour se préparer. Pour la fin du film, ajoute la durée du film.",
+            "en": "You added the time to get ready. For the end of the movie, add how long the movie lasts."
+          }
+        ]
+      },
+      {
+        "id": "ready",
+        "type": "number",
+        "skill": "g4-end-time",
+        "ask": {
+          "fr": "À quelle heure {p1} est-{p1.il} prêt{p1.e} à se coucher ?",
+          "en": "What time is {p1} ready for bed?"
+        },
+        "value": "ready",
+        "answer_type": "clock_time",
+        "hint": {
+          "fr": "Que fait {p1} après le film, et combien de temps cela prend-il ?",
+          "en": "What does {p1} do after the movie, and how long does it take?"
+        },
+        "explain": {
+          "fr": "{end} + {prep} min = {ready}",
+          "en": "{end} + {prep} min = {ready}"
+        },
+        "mistakes": [
+          {
+            "value": "end",
+            "error_type": "forgot_part",
+            "fr": "{end}, c’est la fin du film. Il faut encore {prep} minutes pour se préparer.",
+            "en": "{end} is when the movie ends. Getting ready still takes {prep} minutes."
+          }
+        ]
+      },
+      {
+        "id": "ontime",
+        "type": "choice",
+        "skill": "g4-compare",
+        "ask": {
+          "fr": "{p1} est-{p1.il} prêt{p1.e} avant l’heure du coucher ?",
+          "en": "Is {p1} ready before bedtime?"
+        },
+        "options": [
+          {
+            "fr": "Oui",
+            "en": "Yes",
+            "correct": "ready < bed",
+            "why_fr": "Compare {ready} et {bed}.",
+            "why_en": "Compare {ready} and {bed}."
+          },
+          {
+            "fr": "Non",
+            "en": "No",
+            "correct": "ready > bed",
+            "why_fr": "Compare {ready} et {bed}.",
+            "why_en": "Compare {ready} and {bed}."
+          }
+        ],
+        "hint": {
+          "fr": "Quelle heure vient en premier : {ready} ou {bed} ?",
+          "en": "Which time comes first: {ready} or {bed}?"
+        },
+        "explain": {
+          "fr": "{p1} est prêt{p1.e} à {ready} ; l’heure du coucher est {bed}.",
+          "en": "{p1} is ready at {ready}; bedtime is {bed}."
+        }
+      },
+      {
+        "id": "early",
+        "type": "number",
+        "skill": "g4-elapsed-time",
+        "when": "ready < bed",
+        "ask": {
+          "fr": "Combien de minutes avant l’heure du coucher {p1} est-{p1.il} prêt{p1.e} ?",
+          "en": "How many minutes before bedtime is {p1} ready?"
+        },
+        "value": "early",
+        "answer_type": "duration",
+        "hint": {
+          "fr": "Combien de minutes y a-t-il entre {ready} et {bed} ?",
+          "en": "How many minutes are there between {ready} and {bed}?"
+        },
+        "explain": {
+          "fr": "De {ready} à {bed} : {early}",
+          "en": "From {ready} to {bed}: {early}"
+        },
+        "mistakes": [
+          {
+            "value": "(floor(bed / 60) * 100 + bed % 60) - (floor(ready / 60) * 100 + ready % 60)",
+            "error_type": "hundred_minutes",
+            "fr": "Une heure a 60 minutes, pas 100 : on ne soustrait pas les heures comme des nombres ordinaires. Compte jusqu’à l’heure pile, puis ajoute le reste.",
+            "en": "An hour has 60 minutes, not 100: you cannot subtract times like ordinary numbers. Count up to the full hour, then add the rest."
+          },
+          {
+            "value": "bed - end",
+            "error_type": "wrong_start",
+            "fr": "Tu as compté à partir de la fin du film. Compte à partir de {ready}, l’heure où {p1} est prêt{p1.e}.",
+            "en": "You counted from the end of the movie. Count from {ready}, the time {p1} is ready."
+          }
+        ]
+      },
+      {
+        "id": "late",
+        "type": "number",
+        "skill": "g4-elapsed-time",
+        "when": "ready > bed",
+        "ask": {
+          "fr": "De combien de minutes {p1} dépasse-t-{p1.il} l’heure du coucher ?",
+          "en": "By how many minutes does {p1} go past bedtime?"
+        },
+        "value": "late",
+        "answer_type": "duration",
+        "hint": {
+          "fr": "Combien de minutes y a-t-il entre {bed} et {ready} ?",
+          "en": "How many minutes are there between {bed} and {ready}?"
+        },
+        "explain": {
+          "fr": "De {bed} à {ready} : {late}",
+          "en": "From {bed} to {ready}: {late}"
+        },
+        "mistakes": [
+          {
+            "value": "(floor(ready / 60) * 100 + ready % 60) - (floor(bed / 60) * 100 + bed % 60)",
+            "error_type": "hundred_minutes",
+            "fr": "Une heure a 60 minutes, pas 100 : on ne soustrait pas les heures comme des nombres ordinaires. Compte jusqu’à l’heure pile, puis ajoute le reste.",
+            "en": "An hour has 60 minutes, not 100: you cannot subtract times like ordinary numbers. Count up to the full hour, then add the rest."
+          },
+          {
+            "value": "end - bed",
+            "error_type": "forgot_part",
+            "fr": "Tu as compté jusqu’à la fin du film. {p1} se prépare encore {prep} minutes après.",
+            "en": "You counted to the end of the movie. {p1} still takes {prep} minutes to get ready after it."
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "m4-hockey-tourney",
+    "kind": "mission",
+    "title": "Hockey tournament: which data, game ends, next starts, our game, arrive by",
+    "schema": "measure",
+    "grades": [
+      4
+    ],
+    "level": "hard",
+    "theme": "sport",
+    "skills": [
+      "g4-end-time",
+      "g4-clock-back",
+      "applications-g4"
+    ],
+    "people": [
+      "p1"
+    ],
+    "params": {
+      "t0": {
+        "time": [
+          "8:00",
+          "9:00"
+        ],
+        "step": 15
+      },
+      "game": {
+        "from": [
+          50,
+          55,
+          60
+        ]
+      },
+      "zam": {
+        "from": [
+          10,
+          15,
+          20
+        ]
+      },
+      "early": {
+        "from": [
+          30,
+          45,
+          60
+        ]
+      },
+      "teams": [
+        6,
+        12
+      ]
+    },
+    "unused": [
+      "teams"
+    ],
+    "kinds": {
+      "e1": "clock_time",
+      "s2": "clock_time",
+      "s3": "clock_time",
+      "arrive": "clock_time"
+    },
+    "let": {
+      "e1": "t0 + game",
+      "s2": "e1 + zam",
+      "s3": "s2 + game + zam",
+      "arrive": "s3 - early"
+    },
+    "goal": {
+      "fr": "Trouve à quelle heure {p1} doit arriver à l’aréna",
+      "en": "Find out what time {p1} must arrive at the arena"
+    },
+    "story": {
+      "fr": "Samedi, il y a un tournoi de hockey à l’aréna. Au total, {teams} équipes y participent. Le premier match commence à {t0}, et chaque match dure {game} minutes. Entre deux matchs, on refait la glace pendant {zam} minutes. L’équipe de {p1} joue le troisième match de la journée. Les joueurs doivent arriver à l’aréna {early} minutes avant le début de leur match pour s’habiller.",
+      "en": "On Saturday, there is a hockey tournament at the arena. In all, {teams} teams are taking part. The first game starts at {t0}, and each game lasts {game} minutes. Between two games, the ice is resurfaced for {zam} minutes. {p1}’s team plays the third game of the day. Players must arrive at the arena {early} minutes before their game starts to get dressed."
+    },
+    "looking_for": [
+      {
+        "fr": "À quelle heure {p1} doit arriver à l’aréna",
+        "en": "What time {p1} must arrive at the arena",
+        "correct": true
+      },
+      {
+        "fr": "Combien d’équipes participent au tournoi",
+        "en": "How many teams are in the tournament"
+      },
+      {
+        "fr": "Combien de buts l’équipe de {p1} va marquer",
+        "en": "How many goals {p1}’s team will score"
+      }
+    ],
+    "checkpoints": [
+      {
+        "id": "info",
+        "type": "enough",
+        "skill": "applications-g4",
+        "ask": {
+          "fr": "Pour savoir à quelle heure commence le match de l’équipe de {p1}, quelle information suffit ?",
+          "en": "To know what time {p1}’s team’s game starts, which information is enough?"
+        },
+        "a": {
+          "fr": "L’heure du premier match, la durée d’un match et le temps pour refaire la glace.",
+          "en": "The start of the first game, how long a game lasts and the time to resurface the ice."
+        },
+        "b": {
+          "fr": "Le nombre d’équipes au tournoi.",
+          "en": "The number of teams in the tournament."
+        },
+        "answer": "a",
+        "hint": {
+          "fr": "De quoi dépend l’heure à laquelle un match commence ?",
+          "en": "What does the start time of a game depend on?"
+        },
+        "explain": {
+          "fr": "Les matchs se suivent : on part de l’heure du premier match et on ajoute les matchs et les surfaçages (A). Le nombre d’équipes (B) ne donne aucune heure ni aucune durée.",
+          "en": "The games follow one another: start from the first game and add the games and the resurfacing (A). The number of teams (B) gives no time and no duration."
+        }
+      },
+      {
+        "id": "e1",
+        "type": "number",
+        "skill": "g4-end-time",
+        "ask": {
+          "fr": "À quelle heure le premier match se termine-t-il ?",
+          "en": "What time does the first game end?"
+        },
+        "value": "e1",
+        "answer_type": "clock_time",
+        "hint": {
+          "fr": "À quelle heure le premier match commence-t-il, et combien de minutes dure-t-il ?",
+          "en": "What time does the first game start, and how many minutes does it last?"
+        },
+        "explain": {
+          "fr": "{t0} + {game} min = {e1}",
+          "en": "{t0} + {game} min = {e1}"
+        },
+        "mistakes": [
+          {
+            "value": "t0 + game + zam",
+            "error_type": "too_far",
+            "fr": "Tu as ajouté le surfaçage. Le match se termine avant qu’on refasse la glace.",
+            "en": "You added the resurfacing. The game ends before the ice is resurfaced."
+          }
+        ]
+      },
+      {
+        "id": "s2",
+        "type": "number",
+        "skill": "g4-end-time",
+        "ask": {
+          "fr": "À quelle heure le deuxième match commence-t-il ?",
+          "en": "What time does the second game start?"
+        },
+        "value": "s2",
+        "answer_type": "clock_time",
+        "hint": {
+          "fr": "Que se passe-t-il entre la fin du premier match et le début du deuxième ?",
+          "en": "What happens between the end of the first game and the start of the second?"
+        },
+        "explain": {
+          "fr": "{e1} + {zam} min = {s2}",
+          "en": "{e1} + {zam} min = {s2}"
+        },
+        "mistakes": [
+          {
+            "value": "e1",
+            "error_type": "forgot_part",
+            "fr": "Entre deux matchs, on refait la glace pendant {zam} minutes.",
+            "en": "Between two games, the ice is resurfaced for {zam} minutes."
+          }
+        ]
+      },
+      {
+        "id": "s3",
+        "type": "number",
+        "skill": "g4-end-time",
+        "ask": {
+          "fr": "À quelle heure le match de l’équipe de {p1} commence-t-il ?",
+          "en": "What time does {p1}’s team’s game start?"
+        },
+        "value": "s3",
+        "answer_type": "clock_time",
+        "hint": {
+          "fr": "Combien de temps dure le deuxième match, et que se passe-t-il ensuite ?",
+          "en": "How long does the second game last, and what happens after it?"
+        },
+        "explain": {
+          "fr": "{s2} + {game} min + {zam} min = {s3}",
+          "en": "{s2} + {game} min + {zam} min = {s3}"
+        },
+        "mistakes": [
+          {
+            "value": "s2 + game",
+            "error_type": "forgot_part",
+            "fr": "Après le deuxième match, on refait encore la glace pendant {zam} minutes.",
+            "en": "After the second game, the ice is resurfaced again for {zam} minutes."
+          },
+          {
+            "value": "t0 + 2 * game",
+            "error_type": "forgot_part",
+            "fr": "Tu as oublié les deux surfaçages de {zam} minutes entre les matchs.",
+            "en": "You forgot the two resurfacings of {zam} minutes between the games."
+          }
+        ]
+      },
+      {
+        "id": "arrive",
+        "type": "number",
+        "skill": "g4-clock-back",
+        "ask": {
+          "fr": "À quelle heure {p1} doit-{p1.il} arriver à l’aréna ?",
+          "en": "What time must {p1} arrive at the arena?"
+        },
+        "value": "arrive",
+        "answer_type": "clock_time",
+        "hint": {
+          "fr": "{p1} doit-{p1.il} arriver avant ou après le début du match ? De combien de minutes ?",
+          "en": "Must {p1} arrive before or after the game starts? By how many minutes?"
+        },
+        "explain": {
+          "fr": "{s3} − {early} min = {arrive}",
+          "en": "{s3} − {early} min = {arrive}"
+        },
+        "mistakes": [
+          {
+            "value": "s3 + early",
+            "error_type": "added_not_subtracted",
+            "fr": "{p1} arrive avant le match : on enlève {early} minutes.",
+            "en": "{p1} arrives before the game: take away {early} minutes."
+          },
+          {
+            "value": "s3",
+            "error_type": "forgot_part",
+            "fr": "{s3}, c’est le début du match. Les joueurs arrivent {early} minutes plus tôt.",
+            "en": "{s3} is when the game starts. Players arrive {early} minutes earlier."
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "m4-day-camp",
+    "kind": "mission",
+    "title": "Day camp: hours per day, days of camp, hours in all",
+    "schema": "measure",
+    "grades": [
+      4
+    ],
+    "level": "easy",
+    "theme": "camp",
+    "skills": [
+      "g4-clock-24h",
+      "g4-times-tables"
+    ],
+    "people": [
+      "p1"
+    ],
+    "params": {
+      "weeks": [
+        2,
+        6
+      ],
+      "open": {
+        "time": [
+          "8:00",
+          "9:00"
+        ],
+        "step": 30
+      },
+      "close": {
+        "time": [
+          "15:00",
+          "17:00"
+        ],
+        "step": 30
+      }
+    },
+    "let": {
+      "hday": "(close - open) / 60",
+      "days": "weeks * 5",
+      "htot": "days * hday"
+    },
+    "require": [
+      "(close - open) % 60 == 0"
+    ],
+    "goal": {
+      "fr": "Calcule combien d’heures {p1} passe au camp de jour",
+      "en": "Find out how many hours {p1} spends at day camp"
+    },
+    "story": {
+      "fr": "Cet été, {p1} va au camp de jour pendant {weeks} semaines. Le camp a lieu de {open} à {close}, du lundi au vendredi.",
+      "en": "This summer, {p1} goes to day camp for {weeks} weeks. The camp runs from {open} to {close}, Monday to Friday."
+    },
+    "looking_for": [
+      {
+        "fr": "Combien d’heures {p1} passe au camp en tout",
+        "en": "How many hours {p1} spends at camp in all",
+        "correct": true
+      },
+      {
+        "fr": "À quelle heure le camp ouvre",
+        "en": "What time the camp opens"
+      },
+      {
+        "fr": "Combien d’amis {p1} a au camp",
+        "en": "How many friends {p1} has at camp"
+      }
+    ],
+    "checkpoints": [
+      {
+        "id": "hday",
+        "type": "number",
+        "skill": "g4-clock-24h",
+        "ask": {
+          "fr": "Combien d’heures {p1} passe-t-{p1.il} au camp chaque jour ?",
+          "en": "How many hours does {p1} spend at camp each day?"
+        },
+        "value": "hday",
+        "answer_type": "integer",
+        "unit": {
+          "fr": "heures",
+          "en": "hours"
+        },
+        "hint": {
+          "fr": "Combien d’heures y a-t-il de {open} à midi, puis de midi à {close} ?",
+          "en": "How many hours are there from {open} to noon, and then from noon to {close}?"
+        },
+        "explain": {
+          "fr": "De {open} à {close} : {hday} heures",
+          "en": "From {open} to {close}: {hday} hours"
+        },
+        "mistakes": [
+          {
+            "value": "hday + 1",
+            "error_type": "counted_hours_not_gaps",
+            "fr": "Tu as compté les heures sur l’horloge au lieu des intervalles entre elles. Compte les sauts d’une heure entre {open} et {close} sur l’horloge.",
+            "en": "You counted the hours on the clock instead of the gaps between them. Count the one-hour jumps between {open} and {close} on the clock."
+          }
+        ]
+      },
+      {
+        "id": "days",
+        "type": "number",
+        "skill": "g4-times-tables",
+        "ask": {
+          "fr": "Combien de jours dure le camp ?",
+          "en": "How many days does the camp last?"
+        },
+        "value": "days",
+        "answer_type": "integer",
+        "unit": {
+          "fr": "jours",
+          "en": "days"
+        },
+        "hint": {
+          "fr": "Combien de jours de camp y a-t-il dans une semaine, du lundi au vendredi ?",
+          "en": "How many camp days are there in one week, Monday to Friday?"
+        },
+        "explain": {
+          "fr": "{weeks} × 5 jours = {days} jours",
+          "en": "{weeks} × 5 days = {days} days"
+        },
+        "mistakes": [
+          {
+            "value": "weeks * 7",
+            "error_type": "counted_weekend",
+            "fr": "Le camp n’a pas lieu la fin de semaine : il y a 5 jours de camp par semaine.",
+            "en": "There is no camp on the weekend: there are 5 camp days a week."
+          }
+        ]
+      },
+      {
+        "id": "htot",
+        "type": "number",
+        "skill": "g4-times-tables",
+        "ask": {
+          "fr": "Combien d’heures {p1} passe-t-{p1.il} au camp en tout ?",
+          "en": "How many hours does {p1} spend at camp in all?"
+        },
+        "value": "htot",
+        "answer_type": "integer",
+        "unit": {
+          "fr": "heures",
+          "en": "hours"
+        },
+        "hint": {
+          "fr": "Combien de jours de camp y a-t-il, et combien d’heures par jour ?",
+          "en": "How many camp days are there, and how many hours a day?"
+        },
+        "explain": {
+          "fr": "{days} × {hday} h = {htot} h",
+          "en": "{days} × {hday} h = {htot} h"
+        },
+        "mistakes": [
+          {
+            "value": "hday * weeks",
+            "error_type": "forgot_part",
+            "fr": "Tu as multiplié par le nombre de semaines. Il faut multiplier par le nombre de jours : {days}.",
+            "en": "You multiplied by the number of weeks. Multiply by the number of days: {days}."
+          },
+          {
+            "value": "hday + days",
+            "error_type": "added_not_multiplied",
+            "fr": "Tu as additionné. Chaque jour compte {hday} heures : on multiplie.",
+            "en": "You added. Each day has {hday} hours: multiply."
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "m4-homework-plan",
+    "kind": "mission",
+    "title": "Homework plan: which data, total task time, finish time, before supper?, latest start",
+    "schema": "measure",
+    "grades": [
+      4
+    ],
+    "level": "hard",
+    "theme": "school",
+    "skills": [
+      "g4-clock-back",
+      "g4-end-time",
+      "g4-time-units"
+    ],
+    "people": [
+      "p1"
+    ],
+    "params": {
+      "home": {
+        "time": [
+          "15:15",
+          "16:00"
+        ],
+        "step": 5
+      },
+      "snack": {
+        "int": [
+          10,
+          20
+        ],
+        "step": 5
+      },
+      "read": {
+        "int": [
+          15,
+          30
+        ],
+        "step": 5
+      },
+      "math": {
+        "int": [
+          20,
+          40
+        ],
+        "step": 5
+      },
+      "piano": {
+        "int": [
+          15,
+          30
+        ],
+        "step": 5
+      },
+      "supper": {
+        "time": [
+          "17:30",
+          "18:15"
+        ],
+        "step": 15
+      },
+      "pages": [
+        8,
+        25
+      ]
+    },
+    "unused": [
+      "pages"
+    ],
+    "kinds": {
+      "work": "duration",
+      "startw": "clock_time",
+      "finish": "clock_time",
+      "latest": "clock_time"
+    },
+    "let": {
+      "work": "read + math + piano",
+      "work_m": "work",
+      "startw": "home + snack",
+      "finish": "startw + work",
+      "latest": "supper - work"
+    },
+    "require": [
+      "finish != supper",
+      "abs(supper - finish) <= 45",
+      "work >= 60"
+    ],
+    "goal": {
+      "fr": "Planifie la fin d’après-midi de {p1}",
+      "en": "Plan {p1}’s late afternoon"
+    },
+    "story": {
+      "fr": "Aujourd’hui, {p1} rentre de l’école à {home}, et le souper est servi à {supper} pile. {p1.Il} doit lire un chapitre de {pages} pages pendant {read} minutes, faire {math} minutes de mathématiques et pratiquer le piano pendant {piano} minutes. En rentrant, {p1.il} prend d’abord une collation pendant {snack} minutes, puis {p1.il} fait ses trois tâches l’une après l’autre, sans pause.",
+      "en": "Today, {p1} gets home from school at {home}, and supper is served at {supper} sharp. {p1.He} must read a {pages}-page chapter for {read} minutes, do {math} minutes of math and practise piano for {piano} minutes. When {p1.he} gets home, {p1.he} first has a snack for {snack} minutes, then does {p1.his} three tasks one after the other, without a break."
+    },
+    "looking_for": [
+      {
+        "fr": "Si {p1} finit ses tâches avant le souper",
+        "en": "Whether {p1} finishes the tasks before supper",
+        "correct": true
+      },
+      {
+        "fr": "Combien de pages {p1} doit lire",
+        "en": "How many pages {p1} must read"
+      },
+      {
+        "fr": "À quelle heure {p1} se couche",
+        "en": "What time {p1} goes to bed"
+      }
+    ],
+    "checkpoints": [
+      {
+        "id": "info",
+        "type": "enough",
+        "skill": "applications-g4",
+        "ask": {
+          "fr": "Pour savoir à quelle heure {p1} finit ses tâches, quelle information suffit ?",
+          "en": "To know what time {p1} finishes the tasks, which information is enough?"
+        },
+        "a": {
+          "fr": "L’heure où {p1} rentre et la durée de la collation.",
+          "en": "The time {p1} gets home and how long the snack lasts."
+        },
+        "b": {
+          "fr": "La durée de chaque tâche.",
+          "en": "How long each task takes."
+        },
+        "answer": "both",
+        "hint": {
+          "fr": "Faut-il savoir quand {p1} commence ses tâches, et combien de temps elles durent ?",
+          "en": "Do you need to know when {p1} starts the tasks, and how long they take?"
+        },
+        "explain": {
+          "fr": "A donne l’heure où {p1} commence ses tâches ; B donne combien de temps elles durent. Il faut les deux.",
+          "en": "A gives the time {p1} starts the tasks; B gives how long they take. Both are needed."
+        }
+      },
+      {
+        "id": "work",
+        "type": "number",
+        "skill": "g4-time-units",
+        "ask": {
+          "fr": "Combien de temps durent les trois tâches en tout ?",
+          "en": "How long do the three tasks take in all?"
+        },
+        "value": "work",
+        "answer_type": "duration",
+        "hint": {
+          "fr": "Quelles sont les trois tâches, et combien de minutes dure chacune ?",
+          "en": "What are the three tasks, and how many minutes does each take?"
+        },
+        "explain": {
+          "fr": "{read} min + {math} min + {piano} min = {work_m} min = {work}",
+          "en": "{read} min + {math} min + {piano} min = {work_m} min = {work}"
+        },
+        "mistakes": [
+          {
+            "value": "read + math",
+            "error_type": "forgot_part",
+            "fr": "Tu as oublié le piano ({piano} minutes).",
+            "en": "You forgot the piano ({piano} minutes)."
+          },
+          {
+            "value": "work + snack",
+            "error_type": "too_much",
+            "fr": "La collation n’est pas une tâche. Additionne seulement la lecture, les mathématiques et le piano.",
+            "en": "The snack is not a task. Add only the reading, the math and the piano."
+          }
+        ]
+      },
+      {
+        "id": "finish",
+        "type": "number",
+        "skill": "g4-end-time",
+        "ask": {
+          "fr": "À quelle heure {p1} finit-{p1.il} ses tâches ?",
+          "en": "What time does {p1} finish the tasks?"
+        },
+        "value": "finish",
+        "answer_type": "clock_time",
+        "hint": {
+          "fr": "À quelle heure {p1} commence-t-{p1.il} ses tâches, après la collation ?",
+          "en": "What time does {p1} start the tasks, after the snack?"
+        },
+        "explain": {
+          "fr": "{home} + {snack} min = {startw} ; {startw} + {work} = {finish}",
+          "en": "{home} + {snack} min = {startw}; {startw} + {work} = {finish}"
+        },
+        "mistakes": [
+          {
+            "value": "home + work",
+            "error_type": "forgot_part",
+            "fr": "{p1} prend d’abord une collation de {snack} minutes : les tâches commencent à {startw} (pas à {home}).",
+            "en": "{p1} first has a {snack}-minute snack: the tasks start at {startw} (not at {home})."
+          }
+        ]
+      },
+      {
+        "id": "before",
+        "type": "choice",
+        "skill": "g4-compare",
+        "ask": {
+          "fr": "{p1} finit-{p1.il} ses tâches avant le souper ?",
+          "en": "Does {p1} finish the tasks before supper?"
+        },
+        "options": [
+          {
+            "fr": "Oui",
+            "en": "Yes",
+            "correct": "finish < supper",
+            "why_fr": "Compare {finish} et {supper}.",
+            "why_en": "Compare {finish} and {supper}."
+          },
+          {
+            "fr": "Non",
+            "en": "No",
+            "correct": "finish > supper",
+            "why_fr": "Compare {finish} et {supper}.",
+            "why_en": "Compare {finish} and {supper}."
+          }
+        ],
+        "hint": {
+          "fr": "Quelle heure vient en premier : {finish} ou {supper} ?",
+          "en": "Which time comes first: {finish} or {supper}?"
+        },
+        "explain": {
+          "fr": "{p1} finit à {finish} ; le souper est à {supper}.",
+          "en": "{p1} finishes at {finish}; supper is at {supper}."
+        }
+      },
+      {
+        "id": "latest",
+        "type": "number",
+        "skill": "g4-clock-back",
+        "ask": {
+          "fr": "Au plus tard, à quelle heure {p1} doit-{p1.il} commencer ses tâches pour les finir juste à l’heure du souper ?",
+          "en": "At the latest, what time must {p1} start the tasks to finish them just as supper is served?"
+        },
+        "value": "latest",
+        "answer_type": "clock_time",
+        "hint": {
+          "fr": "Si on part de l’heure du souper, faut-il reculer ou avancer de {work} ?",
+          "en": "Starting from supper time, do you go back or forward by {work}?"
+        },
+        "explain": {
+          "fr": "{supper} − {work} = {latest}",
+          "en": "{supper} − {work} = {latest}"
+        },
+        "mistakes": [
+          {
+            "value": "supper - work - snack",
+            "error_type": "too_much",
+            "fr": "La collation se prend avant les tâches : elle ne compte pas ici. Recule seulement de {work}.",
+            "en": "The snack comes before the tasks: it does not count here. Go back only by {work}."
+          },
+          {
+            "value": "supper + work",
+            "error_type": "added_not_subtracted",
+            "fr": "Les tâches doivent être finies au souper : on recule de {work}, on n’avance pas.",
+            "en": "The tasks must be done by supper: go back by {work}, not forward."
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "m4-school-morning",
+    "kind": "mission",
+    "title": "School morning: getting ready, leave by, get up by, alarm early enough?, by how much",
+    "schema": "measure",
+    "grades": [
+      4
+    ],
+    "level": "hard",
+    "theme": "school",
+    "skills": [
+      "g4-clock-back",
+      "g4-elapsed-time"
+    ],
+    "people": [
+      "p1"
+    ],
+    "params": {
+      "bell": {
+        "time": [
+          "8:00",
+          "8:45"
+        ],
+        "step": 5
+      },
+      "walk": {
+        "int": [
+          10,
+          25
+        ],
+        "step": 5
+      },
+      "wash": {
+        "int": [
+          5,
+          15
+        ],
+        "step": 5
+      },
+      "eat": {
+        "int": [
+          15,
+          25
+        ],
+        "step": 5
+      },
+      "dress": {
+        "int": [
+          10,
+          15
+        ],
+        "step": 5
+      },
+      "alarm": {
+        "time": [
+          "6:30",
+          "7:30"
+        ],
+        "step": 5
+      },
+      "dist": {
+        "from": [
+          500,
+          600,
+          800,
+          900,
+          1200
+        ]
+      }
+    },
+    "unused": [
+      "dist"
+    ],
+    "kinds": {
+      "tasks": "duration",
+      "leave": "clock_time",
+      "getup": "clock_time",
+      "spare": "duration",
+      "short": "duration"
+    },
+    "let": {
+      "tasks": "wash + eat + dress",
+      "leave": "bell - walk",
+      "getup": "leave - tasks",
+      "spare": "getup - alarm",
+      "short": "alarm - getup"
+    },
+    "require": [
+      "alarm != getup",
+      "abs(alarm - getup) <= 30",
+      "floor(alarm / 60) != floor(getup / 60)"
+    ],
+    "goal": {
+      "fr": "Vérifie si le réveil de {p1} sonne assez tôt",
+      "en": "Find out whether {p1}’s alarm rings early enough"
+    },
+    "story": {
+      "fr": "Les jours d’école, la cloche sonne à {bell}, et {p1} va à l’école à pied : le trajet dure {walk} minutes. {p1} habite à {dist} m de l’école. Le matin, {p1.il} prend {wash} minutes pour se laver, {eat} minutes pour déjeuner et {dress} minutes pour s’habiller. Son réveil sonne à {alarm}, et {p1.il} se lève tout de suite.",
+      "en": "On school days, the bell rings at {bell}, and {p1} walks to school: the walk takes {walk} minutes. {p1} lives {dist} m from the school. In the morning, {p1.he} takes {wash} minutes to wash, {eat} minutes to eat breakfast and {dress} minutes to get dressed. {p1.His} alarm rings at {alarm}, and {p1.he} gets up right away."
+    },
+    "looking_for": [
+      {
+        "fr": "Si le réveil de {p1} sonne assez tôt",
+        "en": "Whether {p1}’s alarm rings early enough",
+        "correct": true
+      },
+      {
+        "fr": "À quelle distance de l’école {p1} habite",
+        "en": "How far from school {p1} lives"
+      },
+      {
+        "fr": "Combien de temps dure la récréation",
+        "en": "How long recess lasts"
+      }
+    ],
+    "checkpoints": [
+      {
+        "id": "tasks",
+        "type": "number",
+        "skill": "g4-elapsed-time",
+        "ask": {
+          "fr": "Combien de temps {p1} prend-{p1.il} pour se préparer à la maison ?",
+          "en": "How long does {p1} take to get ready at home?"
+        },
+        "value": "tasks",
+        "answer_type": "duration",
+        "hint": {
+          "fr": "Que fait {p1} à la maison avant de partir ?",
+          "en": "What does {p1} do at home before leaving?"
+        },
+        "explain": {
+          "fr": "{wash} min + {eat} min + {dress} min = {tasks}",
+          "en": "{wash} min + {eat} min + {dress} min = {tasks}"
+        },
+        "mistakes": [
+          {
+            "value": "wash + eat",
+            "error_type": "forgot_part",
+            "fr": "Tu as oublié le temps pour s’habiller ({dress} minutes).",
+            "en": "You forgot the time to get dressed ({dress} minutes)."
+          },
+          {
+            "value": "tasks + walk",
+            "error_type": "too_much",
+            "fr": "Le trajet à pied ne se fait pas à la maison. Additionne seulement se laver, déjeuner et s’habiller.",
+            "en": "The walk is not done at home. Add only washing, breakfast and getting dressed."
+          }
+        ]
+      },
+      {
+        "id": "leave",
+        "type": "number",
+        "skill": "g4-clock-back",
+        "ask": {
+          "fr": "Au plus tard, à quelle heure {p1} doit-{p1.il} partir de la maison ?",
+          "en": "At the latest, what time must {p1} leave home?"
+        },
+        "value": "leave",
+        "answer_type": "clock_time",
+        "hint": {
+          "fr": "Combien de minutes avant la cloche faut-il partir ?",
+          "en": "How many minutes before the bell must {p1.he} leave?"
+        },
+        "explain": {
+          "fr": "{bell} − {walk} min = {leave}",
+          "en": "{bell} − {walk} min = {leave}"
+        },
+        "mistakes": [
+          {
+            "value": "bell + walk",
+            "error_type": "added_not_subtracted",
+            "fr": "{p1} doit partir avant la cloche : on enlève les {walk} minutes du trajet.",
+            "en": "{p1} must leave before the bell: take away the {walk} minutes of the walk."
+          }
+        ]
+      },
+      {
+        "id": "getup",
+        "type": "number",
+        "skill": "g4-clock-back",
+        "ask": {
+          "fr": "Au plus tard, à quelle heure {p1} doit-{p1.il} se lever ?",
+          "en": "At the latest, what time must {p1} get up?"
+        },
+        "value": "getup",
+        "answer_type": "clock_time",
+        "hint": {
+          "fr": "Combien de temps faut-il pour se préparer avant de partir à {leave} ?",
+          "en": "How much time is needed to get ready before leaving at {leave}?"
+        },
+        "explain": {
+          "fr": "{leave} − {tasks} = {getup}",
+          "en": "{leave} − {tasks} = {getup}"
+        },
+        "mistakes": [
+          {
+            "value": "bell - tasks",
+            "error_type": "wrong_start",
+            "fr": "Tu as compté à partir de la cloche. Compte à partir de {leave}, l’heure du départ.",
+            "en": "You counted from the bell. Count from {leave}, the time {p1.he} leaves."
+          },
+          {
+            "value": "leave + tasks",
+            "error_type": "added_not_subtracted",
+            "fr": "On se prépare avant de partir : on enlève {tasks}.",
+            "en": "Getting ready happens before leaving: take away {tasks}."
+          }
+        ]
+      },
+      {
+        "id": "alarm_ok",
+        "type": "choice",
+        "skill": "g4-compare",
+        "ask": {
+          "fr": "Le réveil de {p1} sonne-t-il assez tôt ?",
+          "en": "Does {p1}’s alarm ring early enough?"
+        },
+        "options": [
+          {
+            "fr": "Oui",
+            "en": "Yes",
+            "correct": "alarm < getup",
+            "why_fr": "Compare {alarm} et {getup}.",
+            "why_en": "Compare {alarm} and {getup}."
+          },
+          {
+            "fr": "Non",
+            "en": "No",
+            "correct": "alarm > getup",
+            "why_fr": "Compare {alarm} et {getup}.",
+            "why_en": "Compare {alarm} and {getup}."
+          }
+        ],
+        "hint": {
+          "fr": "Quelle heure vient en premier : {alarm} ou {getup} ?",
+          "en": "Which time comes first: {alarm} or {getup}?"
+        },
+        "explain": {
+          "fr": "Le réveil sonne à {alarm} ; {p1} doit se lever au plus tard à {getup}.",
+          "en": "The alarm rings at {alarm}; {p1} must get up by {getup} at the latest."
+        }
+      },
+      {
+        "id": "spare",
+        "type": "number",
+        "skill": "g4-elapsed-time",
+        "when": "alarm < getup",
+        "ask": {
+          "fr": "De combien de minutes le réveil sonne-t-il avant l’heure limite pour se lever ?",
+          "en": "How many minutes before the latest time to get up does the alarm ring?"
+        },
+        "value": "spare",
+        "answer_type": "duration",
+        "hint": {
+          "fr": "Combien de minutes y a-t-il entre {alarm} et {getup} ?",
+          "en": "How many minutes are there between {alarm} and {getup}?"
+        },
+        "explain": {
+          "fr": "De {alarm} à {getup} : {spare}",
+          "en": "From {alarm} to {getup}: {spare}"
+        },
+        "mistakes": [
+          {
+            "value": "(floor(getup / 60) * 100 + getup % 60) - (floor(alarm / 60) * 100 + alarm % 60)",
+            "error_type": "hundred_minutes",
+            "fr": "Une heure a 60 minutes, pas 100 : on ne soustrait pas les heures comme des nombres ordinaires. Compte jusqu’à l’heure pile, puis ajoute le reste.",
+            "en": "An hour has 60 minutes, not 100: you cannot subtract times like ordinary numbers. Count up to the full hour, then add the rest."
+          }
+        ]
+      },
+      {
+        "id": "short",
+        "type": "number",
+        "skill": "g4-elapsed-time",
+        "when": "alarm > getup",
+        "ask": {
+          "fr": "De combien de minutes faut-il avancer le réveil pour que {p1} arrive à l’heure ?",
+          "en": "By how many minutes must the alarm be set earlier so that {p1} gets to school on time?"
+        },
+        "value": "short",
+        "answer_type": "duration",
+        "hint": {
+          "fr": "Combien de minutes y a-t-il entre {getup} et {alarm} ?",
+          "en": "How many minutes are there between {getup} and {alarm}?"
+        },
+        "explain": {
+          "fr": "De {getup} à {alarm} : {short}",
+          "en": "From {getup} to {alarm}: {short}"
+        },
+        "mistakes": [
+          {
+            "value": "(floor(alarm / 60) * 100 + alarm % 60) - (floor(getup / 60) * 100 + getup % 60)",
+            "error_type": "hundred_minutes",
+            "fr": "Une heure a 60 minutes, pas 100 : on ne soustrait pas les heures comme des nombres ordinaires. Compte jusqu’à l’heure pile, puis ajoute le reste.",
+            "en": "An hour has 60 minutes, not 100: you cannot subtract times like ordinary numbers. Count up to the full hour, then add the rest."
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "m4-hatch-eggs",
+    "kind": "mission",
+    "title": "Hatching eggs: weeks to hatch, days left, hours left, before the break?",
+    "schema": "measure",
+    "grades": [
+      4
+    ],
+    "level": "medium",
+    "theme": "science",
+    "skills": [
+      "g4-time-units",
+      "g4-compare"
+    ],
+    "people": [
+      "p1"
+    ],
+    "pick": {
+      "bird": [
+        {
+          "fr": {
+            "s": "œufs de poule"
+          },
+          "en": {
+            "s": "chicken eggs"
+          },
+          "values": {
+            "n": 21
+          }
+        },
+        {
+          "fr": {
+            "s": "œufs de cane"
+          },
+          "en": {
+            "s": "duck eggs"
+          },
+          "values": {
+            "n": 28
+          }
+        }
+      ]
+    },
+    "params": {
+      "d": [
+        3,
+        18
+      ],
+      "b": [
+        2,
+        20
+      ]
+    },
+    "let": {
+      "weeks": "bird_n / 7",
+      "left": "bird_n - d",
+      "hours": "left * 24"
+    },
+    "require": [
+      "left != b",
+      "left >= 2",
+      "abs(left - b) <= 8"
+    ],
+    "facts": [
+      "days_per_week",
+      "hours_per_day"
+    ],
+    "goal": {
+      "fr": "Trouve si les œufs vont éclore avant la semaine de relâche",
+      "en": "Find out whether the eggs will hatch before the March break"
+    },
+    "story": {
+      "fr": "La classe de {p1} fait éclore des {bird.s} dans un incubateur. Ces œufs éclosent exactement {bird_n} jours après avoir été placés dans l’incubateur. Ils y ont été placés il y a exactement {d} jours. La semaine de relâche commence dans {b} jours.",
+      "en": "{p1}’s class is hatching {bird.s} in an incubator. These eggs hatch exactly {bird_n} days after being put in the incubator. They were put in exactly {d} days ago. The March break starts in {b} days."
+    },
+    "looking_for": [
+      {
+        "fr": "Si les œufs éclosent avant la semaine de relâche",
+        "en": "Whether the eggs hatch before the March break",
+        "correct": true
+      },
+      {
+        "fr": "Combien d’œufs il y a dans l’incubateur",
+        "en": "How many eggs are in the incubator"
+      },
+      {
+        "fr": "Combien de temps dure la semaine de relâche",
+        "en": "How long the March break lasts"
+      }
+    ],
+    "checkpoints": [
+      {
+        "id": "weeks",
+        "type": "number",
+        "skill": "g4-time-units",
+        "ask": {
+          "fr": "Combien de semaines ces œufs prennent-ils en tout pour éclore ?",
+          "en": "How many weeks do these eggs take in all to hatch?"
+        },
+        "value": "weeks",
+        "answer_type": "integer",
+        "unit": {
+          "fr": "semaines",
+          "en": "weeks"
+        },
+        "hint": {
+          "fr": "Combien de jours y a-t-il dans une semaine ?",
+          "en": "How many days are there in a week?"
+        },
+        "explain": {
+          "fr": "{bird_n} ÷ 7 = {weeks} semaines",
+          "en": "{bird_n} ÷ 7 = {weeks} weeks"
+        },
+        "mistakes": [
+          {
+            "value": "bird_n * 7",
+            "error_type": "multiplied_not_divided",
+            "fr": "On passe des jours aux semaines : il y a 7 jours dans une semaine, donc on divise par 7.",
+            "en": "Going from days to weeks: a week has 7 days, so divide by 7."
+          }
+        ]
+      },
+      {
+        "id": "left",
+        "type": "number",
+        "skill": "g4-time-units",
+        "ask": {
+          "fr": "Dans combien de jours les œufs vont-ils éclore ?",
+          "en": "In how many days will the eggs hatch?"
+        },
+        "value": "left",
+        "answer_type": "integer",
+        "unit": {
+          "fr": "jours",
+          "en": "days"
+        },
+        "hint": {
+          "fr": "Combien de jours ont déjà passé sur les {bird_n} jours ?",
+          "en": "How many of the {bird_n} days have already gone by?"
+        },
+        "explain": {
+          "fr": "{bird_n} − {d} = {left} jours",
+          "en": "{bird_n} − {d} = {left} days"
+        },
+        "mistakes": [
+          {
+            "value": "bird_n + d",
+            "error_type": "added_not_subtracted",
+            "fr": "{d} jours sont déjà passés : on les enlève des {bird_n} jours.",
+            "en": "{d} days have already gone by: take them away from the {bird_n} days."
+          },
+          {
+            "value": "d",
+            "error_type": "wrong_part",
+            "fr": "{d} jours, c’est le temps déjà passé. On demande combien il en reste.",
+            "en": "{d} days is the time already gone by. The question asks how many are left."
+          }
+        ]
+      },
+      {
+        "id": "hours",
+        "type": "number",
+        "skill": "g4-time-units",
+        "ask": {
+          "fr": "Combien d’heures cela fait-il avant l’éclosion ?",
+          "en": "How many hours is that until the eggs hatch?"
+        },
+        "value": "hours",
+        "answer_type": "integer",
+        "unit": {
+          "fr": "heures",
+          "en": "hours"
+        },
+        "hint": {
+          "fr": "Combien d’heures y a-t-il dans une journée ?",
+          "en": "How many hours are there in one day?"
+        },
+        "explain": {
+          "fr": "{left} × 24 h = {hours} h",
+          "en": "{left} × 24 h = {hours} h"
+        },
+        "mistakes": [
+          {
+            "value": "left * 60",
+            "error_type": "wrong_factor",
+            "fr": "60, c’est le nombre de minutes dans une heure. Une journée a 24 heures.",
+            "en": "60 is the number of minutes in an hour. A day has 24 hours."
+          },
+          {
+            "value": "left * 12",
+            "error_type": "wrong_factor",
+            "fr": "Une journée complète a 24 heures, pas 12 : le jour et la nuit.",
+            "en": "A full day has 24 hours, not 12: day and night."
+          }
+        ]
+      },
+      {
+        "id": "before",
+        "type": "choice",
+        "skill": "g4-compare",
+        "ask": {
+          "fr": "Les œufs vont-ils éclore avant le début de la semaine de relâche ?",
+          "en": "Will the eggs hatch before the March break starts?"
+        },
+        "options": [
+          {
+            "fr": "Oui",
+            "en": "Yes",
+            "correct": "left < b",
+            "why_fr": "Compare {left} jours et {b} jours.",
+            "why_en": "Compare {left} days and {b} days."
+          },
+          {
+            "fr": "Non",
+            "en": "No",
+            "correct": "left > b",
+            "why_fr": "Compare {left} jours et {b} jours.",
+            "why_en": "Compare {left} days and {b} days."
+          }
+        ],
+        "hint": {
+          "fr": "Lequel est le plus petit : {left} jours ou {b} jours ?",
+          "en": "Which is smaller: {left} days or {b} days?"
+        },
+        "explain": {
+          "fr": "Les œufs éclosent dans {left} jours ; la relâche commence dans {b} jours.",
+          "en": "The eggs hatch in {left} days; the break starts in {b} days."
+        }
+      }
+    ]
+  }
+]

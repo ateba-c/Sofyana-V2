@@ -400,6 +400,8 @@ class Renderer:
         out = _SLOT.sub(lambda m: self.slot(m.group(1), bold), text or '')
         if self.lang == 'fr':
             out = elide(out, [p[0] for p in self.d.people.values()])
+        else:                                             # "ends at 4:00 p.m." — not "p.m.."
+            out = re.sub(r'([ap]\.m\.)(\*\*|\x03)?\.', r'\1\2', out)
         return out
 
     def visible(self, item):

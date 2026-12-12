@@ -1,0 +1,2642 @@
+[
+  {
+    "id": "m4-pizza-slices",
+    "kind": "mission",
+    "title": "Sharing a pizza or a pie: fraction to slices, slices left, closer to 0, 1/2 or 1?",
+    "schema": "multi-step",
+    "grades": [
+      4
+    ],
+    "level": "easy",
+    "theme": "party",
+    "skills": [
+      "g4-equivalent-fractions",
+      "g4-fraction-benchmark",
+      "applications-g4"
+    ],
+    "people": [
+      "p1",
+      "p2"
+    ],
+    "pick": {
+      "food": [
+        {
+          "fr": {
+            "s": "pointe",
+            "p": "pointes",
+            "eq": "égales",
+            "eaten": "mangées",
+            "the": "la pizza",
+            "The": "La pizza"
+          },
+          "en": {
+            "s": "slice",
+            "p": "slices",
+            "the": "the pizza",
+            "The": "The pizza"
+          },
+          "values": {
+            "n": 8,
+            "d": 4
+          }
+        },
+        {
+          "fr": {
+            "s": "morceau",
+            "p": "morceaux",
+            "eq": "égaux",
+            "eaten": "mangés",
+            "the": "la tarte aux pommes",
+            "The": "La tarte aux pommes"
+          },
+          "en": {
+            "s": "piece",
+            "p": "pieces",
+            "the": "the apple pie",
+            "The": "The apple pie"
+          },
+          "values": {
+            "n": 10,
+            "d": 5
+          }
+        }
+      ]
+    },
+    "params": {
+      "fq": {
+        "from": [
+          0.25,
+          0.75,
+          0.2,
+          0.4,
+          0.6
+        ]
+      },
+      "b": [
+        1,
+        4
+      ]
+    },
+    "let": {
+      "k": "food_n / food_d",
+      "e1": "food_n * fq",
+      "rem": "food_n - e1 - b",
+      "half": "food_n / 2"
+    },
+    "require": [
+      "(fq * food_d) == floor(fq * food_d)",
+      "rem >= 1",
+      "4 * rem != food_n",
+      "4 * rem != 3 * food_n"
+    ],
+    "goal": {
+      "fr": "Trouve quelle partie du dessert il reste",
+      "en": "Find out how much of the dessert is left"
+    },
+    "story": {
+      "fr": "{food.The} est coupée en {food_n#food} {food.eq}. {p1} en mange {fq:frac} et {p2} en mange {b#food}.",
+      "en": "{food.The} is cut into {food_n} equal {food_n|food}. {p1} eats {fq:frac} of it and {p2} eats {b#food}."
+    },
+    "looking_for": [
+      {
+        "fr": "Quelle partie du dessert il reste",
+        "en": "How much of the dessert is left",
+        "correct": true
+      },
+      {
+        "fr": "Qui a mangé le plus",
+        "en": "Who ate the most"
+      },
+      {
+        "fr": "Combien coûte le dessert",
+        "en": "How much the dessert costs"
+      }
+    ],
+    "checkpoints": [
+      {
+        "id": "e1",
+        "type": "number",
+        "skill": "g4-equivalent-fractions",
+        "ask": {
+          "fr": "Combien de {food.p} {p1} a-t-{p1.il} {food.eaten} ?",
+          "en": "How many {food.p} did {p1} eat?"
+        },
+        "value": "e1",
+        "answer_type": "integer",
+        "unit": {
+          "fr": "{food.p}",
+          "en": "{food.p}"
+        },
+        "hint": {
+          "fr": "Combien de {food.p} y a-t-il dans 1/{food_d} de {food.the} ?",
+          "en": "How many {food.p} are in 1/{food_d} of {food.the}?"
+        },
+        "explain": {
+          "fr": "{food_n} ÷ {food_d} = {k} {food.p} dans 1/{food_d}, donc {fq:frac} de {food.the}, c’est {e1} {food.p}.",
+          "en": "{food_n} ÷ {food_d} = {k} {food.p} in 1/{food_d}, so {fq:frac} of {food.the} is {e1} {food.p}."
+        },
+        "mistakes": [
+          {
+            "value": "fq * food_d",
+            "error_type": "numerator_only",
+            "fr": "Tu as pris le numérateur. Il faut d’abord savoir combien de {food.p} il y a dans 1/{food_d} de {food.the} : {k}.",
+            "en": "You took the numerator. First find how many {food.p} are in 1/{food_d} of {food.the}: {k}."
+          }
+        ]
+      },
+      {
+        "id": "rem",
+        "type": "number",
+        "skill": "applications-g4",
+        "ask": {
+          "fr": "Combien de {food.p} reste-t-il ?",
+          "en": "How many {food.p} are left?"
+        },
+        "value": "rem",
+        "answer_type": "integer",
+        "unit": {
+          "fr": "{rem|food}",
+          "en": "{rem|food}"
+        },
+        "hint": {
+          "fr": "Combien de {food.p} {p1} et {p2} ont-ils mangé en tout ?",
+          "en": "How many {food.p} did {p1} and {p2} eat in all?"
+        },
+        "explain": {
+          "fr": "{food_n} − {e1} − {b} = {rem}",
+          "en": "{food_n} − {e1} − {b} = {rem}"
+        },
+        "mistakes": [
+          {
+            "value": "food_n - e1",
+            "error_type": "forgot_part",
+            "fr": "Tu as oublié ce que {p2} a mangé ({b#food}).",
+            "en": "You forgot what {p2} ate ({b#food})."
+          },
+          {
+            "value": "e1 + b",
+            "error_type": "eaten_not_left",
+            "fr": "{e1} + {b}, c’est ce qui a été mangé. On demande ce qui reste.",
+            "en": "{e1} + {b} is what was eaten. The question asks what is left."
+          }
+        ]
+      },
+      {
+        "id": "bench",
+        "type": "choice",
+        "skill": "g4-fraction-benchmark",
+        "ask": {
+          "fr": "La partie de {food.the} qui reste est-elle plus près de 0, de 1/2 ou de 1 ?",
+          "en": "Is the part of {food.the} that is left closer to 0, to 1/2 or to 1?"
+        },
+        "options": [
+          {
+            "fr": "Plus près de 0",
+            "en": "Closer to 0",
+            "correct": "4 * rem < food_n",
+            "why_fr": "La moitié, c’est {half} {food.p} sur {food_n}. Compare {rem} à 0, à {half} et à {food_n}.",
+            "why_en": "Half is {half} {food.p} out of {food_n}. Compare {rem} with 0, {half} and {food_n}."
+          },
+          {
+            "fr": "Plus près de 1/2",
+            "en": "Closer to 1/2",
+            "correct": "4 * rem > food_n and 4 * rem < 3 * food_n",
+            "why_fr": "La moitié, c’est {half} {food.p} sur {food_n}. Compare {rem} à 0, à {half} et à {food_n}.",
+            "why_en": "Half is {half} {food.p} out of {food_n}. Compare {rem} with 0, {half} and {food_n}."
+          },
+          {
+            "fr": "Plus près de 1",
+            "en": "Closer to 1",
+            "correct": "4 * rem > 3 * food_n",
+            "why_fr": "La moitié, c’est {half} {food.p} sur {food_n}. Compare {rem} à 0, à {half} et à {food_n}.",
+            "why_en": "Half is {half} {food.p} out of {food_n}. Compare {rem} with 0, {half} and {food_n}."
+          }
+        ],
+        "hint": {
+          "fr": "Combien de {food.p} font la moitié de {food.the} ?",
+          "en": "How many {food.p} make half of {food.the}?"
+        },
+        "explain": {
+          "fr": "Il reste {rem} sur {food_n} {food.p}. 0 serait rien, 1/2 serait {half} {food.p} et 1 serait les {food_n} {food.p}.",
+          "en": "{rem} of the {food_n} {food.p} are left. 0 would be none, 1/2 would be {half} {food.p} and 1 would be all {food_n} {food.p}."
+        }
+      }
+    ]
+  },
+  {
+    "id": "m4-cookie-sugar",
+    "kind": "mission",
+    "title": "Two cookie recipes: compare fractions of a cup of sugar",
+    "schema": "multi-step",
+    "grades": [
+      4
+    ],
+    "level": "medium",
+    "theme": "recipe",
+    "skills": [
+      "g4-equivalent-fractions",
+      "g4-fraction-benchmark",
+      "g4-compare"
+    ],
+    "people": [
+      "p1"
+    ],
+    "params": {
+      "fa": {
+        "from": [
+          0.25,
+          0.75
+        ]
+      },
+      "fb": {
+        "from": [
+          0.125,
+          0.375,
+          0.625,
+          0.875
+        ]
+      }
+    },
+    "let": {
+      "ea": "fa * 8",
+      "eb": "fb * 8",
+      "diff": "abs(fa - fb)",
+      "ediff": "abs(ea - eb)",
+      "ediff_half": "abs(fb - 0.5)",
+      "ediff_one": "1 - fb"
+    },
+    "require": [],
+    "goal": {
+      "fr": "Choisis la recette de biscuits la moins sucrée",
+      "en": "Choose the cookie recipe with less sugar"
+    },
+    "story": {
+      "fr": "{p1} veut faire des biscuits à l’avoine. La recette de sa grand-mère demande {fa:frac} de tasse de sucre. La recette de son livre demande {fb:frac} de tasse de sucre. {p1} veut choisir la recette qui demande le moins de sucre.",
+      "en": "{p1} wants to make oatmeal cookies. {p1.His} grandmother’s recipe takes {fa:frac} cup of sugar. The recipe in {p1.his} book takes {fb:frac} cup of sugar. {p1} wants to choose the recipe that takes less sugar."
+    },
+    "looking_for": [
+      {
+        "fr": "Quelle recette demande le moins de sucre, et combien de moins",
+        "en": "Which recipe takes less sugar, and how much less",
+        "correct": true
+      },
+      {
+        "fr": "Combien de biscuits donne chaque recette",
+        "en": "How many cookies each recipe makes"
+      },
+      {
+        "fr": "Combien coûte le sucre",
+        "en": "How much the sugar costs"
+      }
+    ],
+    "checkpoints": [
+      {
+        "id": "bench",
+        "type": "choice",
+        "skill": "g4-fraction-benchmark",
+        "ask": {
+          "fr": "La quantité de sucre de la recette du livre est-elle plus près de 0, de 1/2 ou de 1 tasse ?",
+          "en": "Is the amount of sugar in the book’s recipe closer to 0, to 1/2 or to 1 cup?"
+        },
+        "options": [
+          {
+            "fr": "Plus près de 0",
+            "en": "Closer to 0",
+            "correct": "fb < 0.25",
+            "why_fr": "Compare {fb:frac} à 2/8, 4/8 et 6/8 : 4/8, c’est la moitié.",
+            "why_en": "Compare {fb:frac} with 2/8, 4/8 and 6/8: 4/8 is one half."
+          },
+          {
+            "fr": "Plus près de 1/2",
+            "en": "Closer to 1/2",
+            "correct": "fb > 0.25 and fb < 0.75",
+            "why_fr": "Compare {fb:frac} à 2/8, 4/8 et 6/8 : 4/8, c’est la moitié.",
+            "why_en": "Compare {fb:frac} with 2/8, 4/8 and 6/8: 4/8 is one half."
+          },
+          {
+            "fr": "Plus près de 1",
+            "en": "Closer to 1",
+            "correct": "fb > 0.75",
+            "why_fr": "Compare {fb:frac} à 2/8, 4/8 et 6/8 : 4/8, c’est la moitié.",
+            "why_en": "Compare {fb:frac} with 2/8, 4/8 and 6/8: 4/8 is one half."
+          }
+        ],
+        "hint": {
+          "fr": "Combien de huitièmes font une demi-tasse ? Et une tasse entière ?",
+          "en": "How many eighths make half a cup? And a whole cup?"
+        },
+        "explain": {
+          "fr": "1/2 = 4/8 et 1 = 8/8. {fb:frac} est à {fb:frac} de 0, à {ediff_half:frac} de 1/2 et à {ediff_one:frac} de 1.",
+          "en": "1/2 = 4/8 and 1 = 8/8. {fb:frac} is {fb:frac} away from 0, {ediff_half:frac} away from 1/2 and {ediff_one:frac} away from 1."
+        }
+      },
+      {
+        "id": "ea",
+        "type": "number",
+        "skill": "g4-equivalent-fractions",
+        "ask": {
+          "fr": "Combien de huitièmes de tasse y a-t-il dans {fa:frac} de tasse ?",
+          "en": "How many eighths of a cup are in {fa:frac} cup?"
+        },
+        "value": "ea",
+        "answer_type": "integer",
+        "unit": {
+          "fr": "huitièmes",
+          "en": "eighths"
+        },
+        "hint": {
+          "fr": "Combien de huitièmes y a-t-il dans un quart ?",
+          "en": "How many eighths are in one quarter?"
+        },
+        "explain": {
+          "fr": "Un quart = 2 huitièmes, donc {fa:frac} = {ea}/8 : {ea} huitièmes.",
+          "en": "One quarter = 2 eighths, so {fa:frac} = {ea}/8: {ea} eighths."
+        },
+        "mistakes": [
+          {
+            "value": "fa * 4",
+            "error_type": "numerator_only",
+            "fr": "Tu as gardé le même numérateur. Pour passer des quarts aux huitièmes, on multiplie le numérateur et le dénominateur par 2.",
+            "en": "You kept the same numerator. To go from quarters to eighths, multiply the numerator and the denominator by 2."
+          },
+          {
+            "value": "fa * 4 + 4",
+            "error_type": "added_not_multiplied",
+            "fr": "Tu as ajouté 4 en haut et en bas. Une fraction équivalente s’obtient en multipliant le haut et le bas par le même nombre.",
+            "en": "You added 4 to the top and the bottom. An equivalent fraction comes from multiplying the top and the bottom by the same number."
+          }
+        ]
+      },
+      {
+        "id": "less",
+        "type": "choice",
+        "skill": "g4-compare",
+        "ask": {
+          "fr": "Quelle recette demande le moins de sucre ?",
+          "en": "Which recipe takes less sugar?"
+        },
+        "options": [
+          {
+            "fr": "La recette de la grand-mère",
+            "en": "The grandmother’s recipe",
+            "correct": "fa < fb",
+            "why_fr": "Compare en huitièmes : {ea}/8 et {eb}/8.",
+            "why_en": "Compare in eighths: {ea}/8 and {eb}/8."
+          },
+          {
+            "fr": "La recette du livre",
+            "en": "The book’s recipe",
+            "correct": "fb < fa",
+            "why_fr": "Compare en huitièmes : {ea}/8 et {eb}/8.",
+            "why_en": "Compare in eighths: {ea}/8 and {eb}/8."
+          }
+        ],
+        "hint": {
+          "fr": "Quand les deux fractions sont en huitièmes, laquelle est la plus petite ?",
+          "en": "When both fractions are in eighths, which one is smaller?"
+        },
+        "explain": {
+          "fr": "{fa:frac} = {ea}/8 et {fb:frac} = {eb}/8 : on compare {ea} et {eb} huitièmes.",
+          "en": "{fa:frac} = {ea}/8 and {fb:frac} = {eb}/8: compare {ea} and {eb} eighths."
+        }
+      },
+      {
+        "id": "diff",
+        "type": "number",
+        "skill": "g4-equivalent-fractions",
+        "ask": {
+          "fr": "Combien de sucre de moins, en fraction de tasse, demande cette recette ?",
+          "en": "How much less sugar, as a fraction of a cup, does that recipe take?"
+        },
+        "value": "diff",
+        "answer_type": "fraction",
+        "unit": {
+          "fr": "de tasse",
+          "en": "cup"
+        },
+        "hint": {
+          "fr": "Quel est l’écart entre {ea} huitièmes et {eb} huitièmes ?",
+          "en": "What is the difference between {ea} eighths and {eb} eighths?"
+        },
+        "explain": {
+          "fr": "{fa:frac} = {ea}/8, et l’écart entre {ea}/8 et {eb}/8 est de {diff:frac} de tasse.",
+          "en": "{fa:frac} = {ea}/8, and the difference between {ea}/8 and {eb}/8 is {diff:frac} cup."
+        },
+        "mistakes": [
+          {
+            "value": "ediff",
+            "error_type": "forgot_denominator",
+            "fr": "{ediff}, c’est le nombre de huitièmes. La réponse est une fraction de tasse : {ediff} huitièmes.",
+            "en": "{ediff} is the number of eighths. The answer is a fraction of a cup: {ediff} eighths."
+          },
+          {
+            "value": "abs(fa * 4 - eb) / 8",
+            "error_type": "not_converted",
+            "fr": "Tu as soustrait des quarts et des huitièmes sans les mettre en huitièmes. {fa:frac} = {ea}/8.",
+            "en": "You subtracted quarters and eighths without changing them to eighths. {fa:frac} = {ea}/8."
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "m4-class-mural",
+    "kind": "mission",
+    "title": "Class mural on a 100-square grid: decimals for colours",
+    "schema": "multi-step",
+    "grades": [
+      4
+    ],
+    "level": "easy",
+    "theme": "art",
+    "skills": [
+      "g4-decimal-grid",
+      "g4-decimal-equivalence",
+      "applications-g4"
+    ],
+    "people": [
+      "p1"
+    ],
+    "params": {
+      "r": [
+        12,
+        48
+      ],
+      "b": [
+        11,
+        38
+      ],
+      "y": {
+        "decimal": [
+          0.2,
+          0.8
+        ],
+        "step": 0.1
+      }
+    },
+    "let": {
+      "w": "100 - r - b",
+      "rd": "r / 100",
+      "wd": "w / 100",
+      "ysq": "y * 100",
+      "yt": "y * 10"
+    },
+    "require": [
+      "r % 10 != 0",
+      "b % 10 != 0",
+      "r + b <= 85",
+      "r != b"
+    ],
+    "goal": {
+      "fr": "Décris la murale de la classe avec des nombres décimaux",
+      "en": "Describe the class mural with decimal numbers"
+    },
+    "story": {
+      "fr": "La classe de {p1} peint une murale sur un quadrillage de 100 carrés égaux. Les élèves peignent {r} carrés en rouge et {b} carrés en bleu. Tous les autres carrés restent blancs.",
+      "en": "{p1}’s class is painting a mural on a grid of 100 equal squares. The students paint {r} squares red and {b} squares blue. All the other squares stay white."
+    },
+    "looking_for": [
+      {
+        "fr": "Quelle partie de la murale a chaque couleur, en nombre décimal",
+        "en": "What part of the mural each colour covers, as a decimal",
+        "correct": true
+      },
+      {
+        "fr": "Combien coûte la peinture",
+        "en": "How much the paint costs"
+      },
+      {
+        "fr": "Combien d’élèves peignent",
+        "en": "How many students paint"
+      }
+    ],
+    "checkpoints": [
+      {
+        "id": "rd",
+        "type": "number",
+        "skill": "g4-decimal-grid",
+        "ask": {
+          "fr": "Quel nombre décimal représente la partie rouge de la murale ?",
+          "en": "What decimal number shows the red part of the mural?"
+        },
+        "value": "rd",
+        "answer_type": "decimal",
+        "unit": {
+          "fr": "de la murale",
+          "en": "of the mural"
+        },
+        "hint": {
+          "fr": "Combien de carrés sur 100 sont rouges ?",
+          "en": "How many squares out of 100 are red?"
+        },
+        "explain": {
+          "fr": "{r} carrés sur 100 = {r} centièmes = {rd}",
+          "en": "{r} squares out of 100 = {r} hundredths = {rd}"
+        },
+        "mistakes": [
+          {
+            "value": "r / 10",
+            "error_type": "tenths_not_hundredths",
+            "fr": "Le quadrillage a 100 carrés : chaque carré est un centième, pas un dixième.",
+            "en": "The grid has 100 squares: each square is one hundredth, not one tenth."
+          },
+          {
+            "value": "r",
+            "error_type": "not_a_decimal",
+            "fr": "{r}, c’est le nombre de carrés. La murale entière vaut 1 : écris {r} centièmes en nombre décimal.",
+            "en": "{r} is the number of squares. The whole mural is 1: write {r} hundredths as a decimal."
+          }
+        ]
+      },
+      {
+        "id": "wd",
+        "type": "number",
+        "skill": "g4-decimal-grid",
+        "ask": {
+          "fr": "Quel nombre décimal représente la partie blanche de la murale ?",
+          "en": "What decimal number shows the white part of the mural?"
+        },
+        "value": "wd",
+        "answer_type": "decimal",
+        "unit": {
+          "fr": "de la murale",
+          "en": "of the mural"
+        },
+        "hint": {
+          "fr": "Combien de carrés ne sont ni rouges ni bleus ?",
+          "en": "How many squares are neither red nor blue?"
+        },
+        "explain": {
+          "fr": "100 − {r} − {b} = {w} carrés blancs, donc {w} centièmes = {wd}",
+          "en": "100 − {r} − {b} = {w} white squares, so {w} hundredths = {wd}"
+        },
+        "mistakes": [
+          {
+            "value": "(r + b) / 100",
+            "error_type": "coloured_not_white",
+            "fr": "{r} + {b}, ce sont les carrés colorés. On demande les carrés blancs.",
+            "en": "{r} + {b} are the coloured squares. The question asks for the white squares."
+          },
+          {
+            "value": "(100 - r) / 100",
+            "error_type": "forgot_part",
+            "fr": "Tu as oublié d’enlever les {b} carrés bleus.",
+            "en": "You forgot to take away the {b} blue squares."
+          }
+        ]
+      },
+      {
+        "id": "ysq",
+        "type": "number",
+        "skill": "g4-decimal-equivalence",
+        "ask": {
+          "fr": "Sur la prochaine murale de 100 carrés, {y} de la surface sera jaune. Combien de carrés faut-il peindre en jaune ?",
+          "en": "On the next 100-square mural, {y} of the surface will be yellow. How many squares must be painted yellow?"
+        },
+        "value": "ysq",
+        "answer_type": "integer",
+        "unit": {
+          "fr": "carrés",
+          "en": "squares"
+        },
+        "hint": {
+          "fr": "Combien de centièmes valent {y} ?",
+          "en": "How many hundredths is {y} equal to?"
+        },
+        "explain": {
+          "fr": "{y} = {yt} dixièmes = {ysq} centièmes, donc {ysq} carrés.",
+          "en": "{y} = {yt} tenths = {ysq} hundredths, so {ysq} squares."
+        },
+        "mistakes": [
+          {
+            "value": "yt",
+            "error_type": "tenths_as_squares",
+            "fr": "{y}, c’est {yt} dixièmes. Un dixième de la murale, c’est 10 carrés : {y} = {ysq} centièmes.",
+            "en": "{y} is {yt} tenths. One tenth of the mural is 10 squares: {y} = {ysq} hundredths."
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "m4-relay-race",
+    "kind": "mission",
+    "title": "Day-camp relay: fastest runner, rounding, team time, record beaten?",
+    "schema": "multi-step",
+    "grades": [
+      4
+    ],
+    "level": "medium",
+    "theme": "sport",
+    "skills": [
+      "g4-round-decimal",
+      "g4-decimal-grid",
+      "g4-compare"
+    ],
+    "people": [
+      "p1",
+      "p2",
+      "p3"
+    ],
+    "params": {
+      "t1": {
+        "decimal": [
+          12.1,
+          15.9
+        ],
+        "step": 0.1
+      },
+      "t2": {
+        "decimal": [
+          12.1,
+          15.9
+        ],
+        "step": 0.1
+      },
+      "t3": {
+        "decimal": [
+          12.1,
+          15.9
+        ],
+        "step": 0.1
+      },
+      "rec": {
+        "decimal": [
+          39.0,
+          45.0
+        ],
+        "step": 0.1
+      }
+    },
+    "let": {
+      "tot": "t1 + t2 + t3",
+      "r2": "round(t2)",
+      "other2": "floor(t2) if t2 - floor(t2) > 0.5 else floor(t2) + 1",
+      "whole": "floor(t1) + floor(t2) + floor(t3)",
+      "lo2": "floor(t2)",
+      "hi2": "floor(t2) + 1"
+    },
+    "require": [
+      "t1 != t2",
+      "t1 != t3",
+      "t2 != t3",
+      "t2 * 10 % 10 != 5",
+      "t2 != floor(t2)",
+      "t1 != floor(t1)",
+      "t3 != floor(t3)",
+      "abs(tot - rec) >= 0.3",
+      "abs(tot - rec) <= 3",
+      "rec != floor(rec)"
+    ],
+    "goal": {
+      "fr": "Découvre si l’équipe a battu le record du camp",
+      "en": "Find out whether the team beat the camp record"
+    },
+    "story": {
+      "fr": "Au camp de jour, {p1}, {p2} et {p3} courent un relais dans la même équipe. {p1} court sa partie en {t1:d1} secondes, {p2} en {t2:d1} secondes et {p3} en {t3:d1} secondes. Le record du camp est de {rec:d1} secondes pour une équipe.",
+      "en": "At day camp, {p1}, {p2} and {p3} run a relay on the same team. {p1} runs {p1.his} part in {t1:d1} seconds, {p2} in {t2:d1} seconds and {p3} in {t3:d1} seconds. The camp record is {rec:d1} seconds for a team."
+    },
+    "looking_for": [
+      {
+        "fr": "Si le temps de l’équipe bat le record du camp",
+        "en": "Whether the team’s time beats the camp record",
+        "correct": true
+      },
+      {
+        "fr": "Quelle distance chaque enfant court",
+        "en": "How far each child runs"
+      },
+      {
+        "fr": "Combien d’équipes participent",
+        "en": "How many teams take part"
+      }
+    ],
+    "checkpoints": [
+      {
+        "id": "fast",
+        "type": "choice",
+        "skill": "g4-compare",
+        "ask": {
+          "fr": "Qui a couru sa partie le plus vite ?",
+          "en": "Who ran their part the fastest?"
+        },
+        "options": [
+          {
+            "fr": "{p1}",
+            "en": "{p1}",
+            "correct": "t1 < t2 and t1 < t3",
+            "why_fr": "Dans une course, le temps le plus petit est le plus rapide. Compare {t1:d1}, {t2:d1} et {t3:d1}.",
+            "why_en": "In a race, the smallest time is the fastest. Compare {t1:d1}, {t2:d1} and {t3:d1}."
+          },
+          {
+            "fr": "{p2}",
+            "en": "{p2}",
+            "correct": "t2 < t1 and t2 < t3",
+            "why_fr": "Dans une course, le temps le plus petit est le plus rapide. Compare {t1:d1}, {t2:d1} et {t3:d1}.",
+            "why_en": "In a race, the smallest time is the fastest. Compare {t1:d1}, {t2:d1} and {t3:d1}."
+          },
+          {
+            "fr": "{p3}",
+            "en": "{p3}",
+            "correct": "t3 < t1 and t3 < t2",
+            "why_fr": "Dans une course, le temps le plus petit est le plus rapide. Compare {t1:d1}, {t2:d1} et {t3:d1}.",
+            "why_en": "In a race, the smallest time is the fastest. Compare {t1:d1}, {t2:d1} and {t3:d1}."
+          }
+        ],
+        "hint": {
+          "fr": "Le plus rapide a-t-il le plus grand ou le plus petit temps ?",
+          "en": "Does the fastest runner have the greatest or the smallest time?"
+        },
+        "explain": {
+          "fr": "Le plus rapide a le plus petit temps : on compare {t1:d1}, {t2:d1} et {t3:d1}.",
+          "en": "The fastest has the smallest time: compare {t1:d1}, {t2:d1} and {t3:d1}."
+        }
+      },
+      {
+        "id": "r2",
+        "type": "number",
+        "skill": "g4-round-decimal",
+        "ask": {
+          "fr": "Quel est le temps de {p2} arrondi à la seconde près (au nombre entier le plus proche) ?",
+          "en": "What is {p2}’s time rounded to the nearest second (the nearest whole number)?"
+        },
+        "value": "r2",
+        "answer_type": "integer",
+        "unit": {
+          "fr": "secondes",
+          "en": "seconds"
+        },
+        "hint": {
+          "fr": "Quel est le chiffre des dixièmes : moins de 5, ou 5 et plus ?",
+          "en": "What is the tenths digit: less than 5, or 5 or more?"
+        },
+        "explain": {
+          "fr": "{t2:d1} est entre {lo2} et {hi2} ; il est plus près de {r2}.",
+          "en": "{t2:d1} is between {lo2} and {hi2}; it is closer to {r2}."
+        },
+        "mistakes": [
+          {
+            "value": "other2",
+            "error_type": "rounded_wrong_way",
+            "fr": "Regarde le chiffre des dixièmes : à 5 ou plus, on arrondit au nombre entier suivant ; sous 5, on garde le même nombre entier.",
+            "en": "Look at the tenths digit: at 5 or more, round up to the next whole number; under 5, keep the same whole number."
+          }
+        ]
+      },
+      {
+        "id": "tot",
+        "type": "number",
+        "skill": "g4-decimal-grid",
+        "ask": {
+          "fr": "Quel est le temps total de l’équipe ?",
+          "en": "What is the team’s total time?"
+        },
+        "value": "tot",
+        "answer_type": "decimal",
+        "unit": {
+          "fr": "secondes",
+          "en": "seconds"
+        },
+        "hint": {
+          "fr": "Que faut-il faire avec les trois temps ?",
+          "en": "What must you do with the three times?"
+        },
+        "explain": {
+          "fr": "{t1:d1} + {t2:d1} + {t3:d1} = {tot:d1} secondes",
+          "en": "{t1:d1} + {t2:d1} + {t3:d1} = {tot:d1} seconds"
+        },
+        "mistakes": [
+          {
+            "value": "whole",
+            "error_type": "forgot_tenths",
+            "fr": "Tu as additionné seulement les secondes entières. Additionne aussi les dixièmes.",
+            "en": "You added only the whole seconds. Add the tenths too."
+          },
+          {
+            "value": "round(t1) + round(t2) + round(t3)",
+            "error_type": "rounded_first",
+            "fr": "Tu as arrondi chaque temps avant d’additionner. On demande le temps exact, avec les dixièmes.",
+            "en": "You rounded each time before adding. The question asks for the exact time, with the tenths."
+          }
+        ]
+      },
+      {
+        "id": "record",
+        "type": "choice",
+        "skill": "g4-compare",
+        "ask": {
+          "fr": "L’équipe a-t-elle battu le record du camp ?",
+          "en": "Did the team beat the camp record?"
+        },
+        "options": [
+          {
+            "fr": "Oui, son temps est plus petit que le record",
+            "en": "Yes, its time is smaller than the record",
+            "correct": "tot < rec",
+            "why_fr": "Le record est battu si le temps de l’équipe est plus petit que {rec:d1} secondes.",
+            "why_en": "The record is beaten if the team’s time is smaller than {rec:d1} seconds."
+          },
+          {
+            "fr": "Non, son temps est plus grand que le record",
+            "en": "No, its time is greater than the record",
+            "correct": "tot > rec",
+            "why_fr": "Le record est battu si le temps de l’équipe est plus petit que {rec:d1} secondes.",
+            "why_en": "The record is beaten if the team’s time is smaller than {rec:d1} seconds."
+          }
+        ],
+        "hint": {
+          "fr": "Lequel est le plus petit : {tot:d1} secondes ou {rec:d1} secondes ?",
+          "en": "Which is smaller: {tot:d1} seconds or {rec:d1} seconds?"
+        },
+        "explain": {
+          "fr": "On compare {tot:d1} secondes et le record de {rec:d1} secondes.",
+          "en": "Compare {tot:d1} seconds with the record of {rec:d1} seconds."
+        }
+      }
+    ]
+  },
+  {
+    "id": "m4-long-jump",
+    "kind": "mission",
+    "title": "Long jump: read a tape marked in tenths, who jumped farther, by how much",
+    "schema": "multi-step",
+    "grades": [
+      4
+    ],
+    "level": "easy",
+    "theme": "sport",
+    "skills": [
+      "g4-decimal-number-line",
+      "g4-compare",
+      "applications-g4"
+    ],
+    "people": [
+      "p1",
+      "p2"
+    ],
+    "params": {
+      "w": [
+        2,
+        3
+      ],
+      "k": [
+        1,
+        9
+      ],
+      "m": [
+        1,
+        9
+      ]
+    },
+    "let": {
+      "j1": "w + k / 10",
+      "d2": "w + m / 10",
+      "diff": "abs(j1 - d2)",
+      "marks": "abs(k - m)"
+    },
+    "require": [
+      "k != m",
+      "abs(k - m) >= 2"
+    ],
+    "goal": {
+      "fr": "Trouve qui a gagné le saut en longueur, et par combien",
+      "en": "Find out who won the long jump, and by how much"
+    },
+    "story": {
+      "fr": "Au camp de jour, {p1} et {p2} font un concours de saut en longueur. Le ruban à mesurer est gradué en dixièmes de mètre : chaque petit trait vaut 0,1 m. Le saut de {p1} arrive {k} {k|petit trait|petits traits} après la marque de {w} m. Le saut de {p2} mesure {d2:d1} m.",
+      "en": "At day camp, {p1} and {p2} have a long-jump contest. The measuring tape is marked in tenths of a metre: each small mark is 0.1 m. {p1}’s jump lands {k} small {k|mark|marks} past the {w} m mark. {p2}’s jump is {d2:d1} m long."
+    },
+    "looking_for": [
+      {
+        "fr": "Qui a sauté le plus loin, et de combien",
+        "en": "Who jumped farther, and by how much",
+        "correct": true
+      },
+      {
+        "fr": "Combien de temps dure le concours",
+        "en": "How long the contest lasts"
+      },
+      {
+        "fr": "Combien de traits il y a sur le ruban",
+        "en": "How many marks there are on the tape"
+      }
+    ],
+    "checkpoints": [
+      {
+        "id": "j1",
+        "type": "number",
+        "skill": "g4-decimal-number-line",
+        "ask": {
+          "fr": "Combien de mètres mesure le saut de {p1} ?",
+          "en": "How many metres long is {p1}’s jump?"
+        },
+        "value": "j1",
+        "answer_type": "decimal",
+        "unit": {
+          "fr": "m",
+          "en": "m"
+        },
+        "hint": {
+          "fr": "Combien valent {k} petits traits de 0,1 m ? Où commence-t-on à compter ?",
+          "en": "How much are {k} small marks of 0.1 m? Where do you start counting?"
+        },
+        "explain": {
+          "fr": "{w} m + {k} × 0,1 m = {j1:d1} m",
+          "en": "{w} m + {k} × 0.1 m = {j1:d1} m"
+        },
+        "mistakes": [
+          {
+            "value": "w + k",
+            "error_type": "marks_as_metres",
+            "fr": "Chaque petit trait vaut 0,1 m, pas 1 m.",
+            "en": "Each small mark is 0.1 m, not 1 m."
+          },
+          {
+            "value": "k / 10",
+            "error_type": "forgot_start",
+            "fr": "Tu as oublié de partir de la marque de {w} m.",
+            "en": "You forgot to start from the {w} m mark."
+          }
+        ]
+      },
+      {
+        "id": "far",
+        "type": "choice",
+        "skill": "g4-compare",
+        "ask": {
+          "fr": "Qui a sauté le plus loin ?",
+          "en": "Who jumped farther?"
+        },
+        "options": [
+          {
+            "fr": "{p1}",
+            "en": "{p1}",
+            "correct": "j1 > d2",
+            "why_fr": "Compare {j1:d1} m et {d2:d1} m : le plus grand nombre est le plus long saut.",
+            "why_en": "Compare {j1:d1} m and {d2:d1} m: the greater number is the longer jump."
+          },
+          {
+            "fr": "{p2}",
+            "en": "{p2}",
+            "correct": "d2 > j1",
+            "why_fr": "Compare {j1:d1} m et {d2:d1} m : le plus grand nombre est le plus long saut.",
+            "why_en": "Compare {j1:d1} m and {d2:d1} m: the greater number is the longer jump."
+          }
+        ],
+        "hint": {
+          "fr": "Les deux sauts dépassent {w} m : quel chiffre des dixièmes est le plus grand ?",
+          "en": "Both jumps are past {w} m: which tenths digit is greater?"
+        },
+        "explain": {
+          "fr": "On compare {j1:d1} m et {d2:d1} m.",
+          "en": "Compare {j1:d1} m and {d2:d1} m."
+        }
+      },
+      {
+        "id": "diff",
+        "type": "number",
+        "skill": "g4-decimal-number-line",
+        "ask": {
+          "fr": "De combien de mètres le saut le plus long dépasse-t-il l’autre ?",
+          "en": "By how many metres is the longer jump longer than the other one?"
+        },
+        "value": "diff",
+        "answer_type": "decimal",
+        "unit": {
+          "fr": "m",
+          "en": "m"
+        },
+        "hint": {
+          "fr": "Combien de petits traits séparent les deux sauts sur le ruban ?",
+          "en": "How many small marks apart are the two jumps on the tape?"
+        },
+        "explain": {
+          "fr": "{marks} petits traits × 0,1 m = {diff:d1} m",
+          "en": "{marks} small marks × 0.1 m = {diff:d1} m"
+        },
+        "mistakes": [
+          {
+            "value": "marks",
+            "error_type": "marks_not_metres",
+            "fr": "Tu as compté {marks} petits traits. Chaque trait vaut 0,1 m : écris la réponse en mètres.",
+            "en": "You counted {marks} small marks. Each mark is 0.1 m: give the answer in metres."
+          },
+          {
+            "value": "j1 + d2",
+            "error_type": "added_not_subtracted",
+            "fr": "« De combien » : on cherche l’écart entre les deux sauts, on soustrait.",
+            "en": "“By how many”: find the difference between the two jumps, subtract."
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "m4-depanneur-dimes",
+    "kind": "mission",
+    "title": "Dépanneur with 10¢ coins: total, coins needed, enough?, left or missing",
+    "schema": "multi-step",
+    "grades": [
+      4
+    ],
+    "level": "medium",
+    "theme": "money",
+    "skills": [
+      "g4-decimal-equivalences",
+      "g4-compare",
+      "applications-g4"
+    ],
+    "people": [
+      "p1"
+    ],
+    "params": {
+      "g": {
+        "money": [
+          0.3,
+          0.9
+        ],
+        "step": 0.1
+      },
+      "f": {
+        "money": [
+          0.6,
+          1.5
+        ],
+        "step": 0.1
+      },
+      "c": [
+        8,
+        30
+      ]
+    },
+    "let": {
+      "tot": "g + f",
+      "need": "tot * 10",
+      "left": "c - need",
+      "miss": "need - c",
+      "cents": "tot * 100"
+    },
+    "require": [
+      "abs(c - need) >= 1",
+      "abs(c - need) <= 8",
+      "g != f"
+    ],
+    "goal": {
+      "fr": "Découvre si {p1} peut payer avec ses pièces de 10 ¢",
+      "en": "Find out whether {p1} can pay with {p1.his} 10¢ coins"
+    },
+    "story": {
+      "fr": "{p1} va au dépanneur avec sa tirelire. {p1.Il} n’a que des pièces de 10 ¢ : {p1.il} en a {c}. {p1.Il} veut acheter un paquet de gomme à {g:$} et un sac de croustilles à {f:$}.",
+      "en": "{p1} goes to the corner store with {p1.his} piggy bank. {p1.He} only has 10¢ coins: {p1.he} has {c} of them. {p1.He} wants to buy a pack of gum for {g:$} and a bag of chips for {f:$}."
+    },
+    "looking_for": [
+      {
+        "fr": "Si les pièces de {p1} suffisent pour ses achats",
+        "en": "Whether {p1}’s coins are enough for the purchase",
+        "correct": true
+      },
+      {
+        "fr": "Combien coûte la gomme",
+        "en": "How much the gum costs"
+      },
+      {
+        "fr": "Combien de dépanneurs il y a dans le quartier",
+        "en": "How many corner stores there are in the neighbourhood"
+      }
+    ],
+    "checkpoints": [
+      {
+        "id": "tot",
+        "type": "number",
+        "skill": "applications-g4",
+        "ask": {
+          "fr": "Combien coûtent les deux articles ensemble ?",
+          "en": "How much do the two items cost together?"
+        },
+        "value": "tot",
+        "answer_type": "money",
+        "hint": {
+          "fr": "Combien coûte chaque article ?",
+          "en": "How much does each item cost?"
+        },
+        "explain": {
+          "fr": "{g:$} + {f:$} = {tot:$}",
+          "en": "{g:$} + {f:$} = {tot:$}"
+        },
+        "mistakes": [
+          {
+            "value": "need",
+            "error_type": "too_far",
+            "fr": "Ça, c’est le nombre de pièces de 10 ¢. Ici, on demande le prix en dollars.",
+            "en": "That is the number of 10¢ coins. This step asks for the price in dollars."
+          },
+          {
+            "value": "max(g, f)",
+            "error_type": "forgot_part",
+            "fr": "Tu as compté un seul article. {p1} achète la gomme et les croustilles.",
+            "en": "You counted only one item. {p1} buys the gum and the chips."
+          }
+        ]
+      },
+      {
+        "id": "need",
+        "type": "number",
+        "skill": "g4-decimal-equivalences",
+        "ask": {
+          "fr": "Combien de pièces de 10 ¢ faut-il pour payer {tot:$} ?",
+          "en": "How many 10¢ coins does it take to pay {tot:$}?"
+        },
+        "value": "need",
+        "answer_type": "integer",
+        "unit": {
+          "fr": "pièces",
+          "en": "coins"
+        },
+        "hint": {
+          "fr": "Combien de pièces de 10 ¢ font 1 $ ?",
+          "en": "How many 10¢ coins make $1?"
+        },
+        "explain": {
+          "fr": "10 ¢ = 0,10 $ et 1 $ = 10 pièces de 10 ¢, donc {tot:$} = {need} × 0,10 $ : {need} pièces.",
+          "en": "10¢ = $0.10 and $1 = 10 coins of 10¢, so {tot:$} = {need} × $0.10: {need} coins."
+        },
+        "mistakes": [
+          {
+            "value": "cents",
+            "error_type": "counted_cents",
+            "fr": "{cents} ¢, c’est le prix en cents. Chaque pièce vaut 10 ¢ : il en faut 10 fois moins.",
+            "en": "{cents}¢ is the price in cents. Each coin is worth 10¢: you need 10 times fewer."
+          }
+        ]
+      },
+      {
+        "id": "enough",
+        "type": "choice",
+        "skill": "g4-compare",
+        "ask": {
+          "fr": "{p1} a-t-{p1.il} assez de pièces ?",
+          "en": "Does {p1} have enough coins?"
+        },
+        "options": [
+          {
+            "fr": "Oui, il en reste",
+            "en": "Yes, some are left",
+            "correct": "c > need",
+            "why_fr": "Compare les {c} pièces de {p1} et les {need} pièces nécessaires.",
+            "why_en": "Compare {p1}’s {c} coins with the {need} coins needed."
+          },
+          {
+            "fr": "Non, il en manque",
+            "en": "No, some are missing",
+            "correct": "c < need",
+            "why_fr": "Compare les {c} pièces de {p1} et les {need} pièces nécessaires.",
+            "why_en": "Compare {p1}’s {c} coins with the {need} coins needed."
+          }
+        ],
+        "hint": {
+          "fr": "Lequel est le plus grand : {c} ou le nombre de pièces nécessaires ?",
+          "en": "Which is greater: {c} or the number of coins needed?"
+        },
+        "explain": {
+          "fr": "On compare {c} pièces et {need} pièces.",
+          "en": "Compare {c} coins with {need} coins."
+        }
+      },
+      {
+        "id": "left",
+        "type": "number",
+        "skill": "g4-compare",
+        "ask": {
+          "fr": "Combien de pièces de 10 ¢ restera-t-il à {p1} ?",
+          "en": "How many 10¢ coins will {p1} have left?"
+        },
+        "value": "left",
+        "answer_type": "integer",
+        "unit": {
+          "fr": "{left|pièce|pièces}",
+          "en": "{left|coin|coins}"
+        },
+        "hint": {
+          "fr": "Combien de pièces {p1} a-t-{p1.il}, et combien en faut-il ?",
+          "en": "How many coins does {p1} have, and how many are needed?"
+        },
+        "explain": {
+          "fr": "{c} − {need} = {left}",
+          "en": "{c} − {need} = {left}"
+        },
+        "mistakes": [
+          {
+            "value": "need",
+            "error_type": "intermediate_answer",
+            "fr": "{need}, c’est le nombre de pièces à donner. On demande combien il en reste.",
+            "en": "{need} is the number of coins to give. The question asks how many are left."
+          },
+          {
+            "value": "c + need",
+            "error_type": "added_not_subtracted",
+            "fr": "Il reste moins de pièces qu’au début : on soustrait.",
+            "en": "There are fewer coins left than at the start: subtract."
+          }
+        ],
+        "when": "c > need"
+      },
+      {
+        "id": "miss",
+        "type": "number",
+        "skill": "g4-compare",
+        "ask": {
+          "fr": "Combien de pièces de 10 ¢ manque-t-il à {p1} ?",
+          "en": "How many 10¢ coins is {p1} missing?"
+        },
+        "value": "miss",
+        "answer_type": "integer",
+        "unit": {
+          "fr": "{miss|pièce|pièces}",
+          "en": "{miss|coin|coins}"
+        },
+        "hint": {
+          "fr": "Combien de pièces faut-il, et combien {p1} en a-t-{p1.il} ?",
+          "en": "How many coins are needed, and how many does {p1} have?"
+        },
+        "explain": {
+          "fr": "{need} − {c} = {miss}",
+          "en": "{need} − {c} = {miss}"
+        },
+        "mistakes": [
+          {
+            "value": "need",
+            "error_type": "intermediate_answer",
+            "fr": "{need}, c’est le nombre de pièces nécessaires. On demande combien il en manque.",
+            "en": "{need} is the number of coins needed. The question asks how many are missing."
+          },
+          {
+            "value": "c + need",
+            "error_type": "added_not_subtracted",
+            "fr": "On cherche l’écart entre ce qu’il faut et ce que {p1} a : on soustrait.",
+            "en": "Find the difference between what is needed and what {p1} has: subtract."
+          }
+        ],
+        "when": "c < need"
+      }
+    ]
+  },
+  {
+    "id": "m4-weather-week",
+    "kind": "mission",
+    "title": "Weather of the week: read a line graph told in words",
+    "schema": "multi-step",
+    "grades": [
+      4
+    ],
+    "level": "hard",
+    "theme": "weather",
+    "skills": [
+      "g4-line-graph",
+      "g4-compare",
+      "applications-g4"
+    ],
+    "people": [
+      "p1"
+    ],
+    "params": {
+      "mo": [
+        3,
+        12
+      ],
+      "tu": [
+        3,
+        18
+      ],
+      "we": [
+        3,
+        18
+      ],
+      "th": [
+        3,
+        18
+      ],
+      "fr": [
+        5,
+        20
+      ],
+      "rain": [
+        3,
+        15
+      ]
+    },
+    "unused": [
+      "rain"
+    ],
+    "let": {
+      "week": "fr - mo",
+      "best": "max(tu - mo, we - tu, th - we, fr - th)",
+      "hot": "max(mo, tu, we, th, fr)",
+      "cold": "min(mo, tu, we, th, fr)",
+      "range": "hot - cold",
+      "rise1": "tu - mo",
+      "rise2": "we - tu",
+      "rise3": "th - we",
+      "rise4": "fr - th"
+    },
+    "require": [
+      "fr > mo + 2",
+      "best >= 3",
+      "(tu - mo == best) + (we - tu == best) + (th - we == best) + (fr - th == best) == 1",
+      "(mo == hot) + (tu == hot) + (we == hot) + (th == hot) + (fr == hot) == 1",
+      "abs(tu - mo) <= 8",
+      "abs(we - tu) <= 8",
+      "abs(th - we) <= 8",
+      "abs(fr - th) <= 8",
+      "(tu < mo) + (we < tu) + (th < we) + (fr < th) >= 1",
+      "range != week",
+      "range != best"
+    ],
+    "goal": {
+      "fr": "Trouve quand la température a le plus monté cette semaine",
+      "en": "Find when the temperature rose the most this week"
+    },
+    "story": {
+      "fr": "Pour un projet de sciences, {p1} note la température à midi chaque jour de classe et en fait un diagramme à ligne brisée. Lundi, il fait {mo} °C ; mardi, {tu} °C ; mercredi, {we} °C ; jeudi, {th} °C ; vendredi, {fr} °C. Mercredi, il est aussi tombé {rain} mm de pluie.",
+      "en": "For a science project, {p1} records the temperature at noon every school day and makes a line graph. On Monday it is {mo} °C; on Tuesday, {tu} °C; on Wednesday, {we} °C; on Thursday, {th} °C; on Friday, {fr} °C. On Wednesday, {rain} mm of rain also fell."
+    },
+    "looking_for": [
+      {
+        "fr": "Entre quels jours la température a le plus monté, et de combien",
+        "en": "Between which days the temperature rose the most, and by how much",
+        "correct": true
+      },
+      {
+        "fr": "Combien de pluie est tombée dans la semaine",
+        "en": "How much rain fell during the week"
+      },
+      {
+        "fr": "Quel temps il fera samedi",
+        "en": "What the weather will be on Saturday"
+      }
+    ],
+    "checkpoints": [
+      {
+        "id": "hot",
+        "type": "choice",
+        "skill": "g4-compare",
+        "ask": {
+          "fr": "Quel jour a-t-il fait le plus chaud à midi ?",
+          "en": "Which day was the warmest at noon?"
+        },
+        "options": [
+          {
+            "fr": "Lundi",
+            "en": "Monday",
+            "correct": "mo == hot",
+            "why_fr": "Le jour le plus chaud a la température la plus haute : c’est le point le plus haut de la ligne.",
+            "why_en": "The warmest day has the highest temperature: it is the highest point of the line."
+          },
+          {
+            "fr": "Mardi",
+            "en": "Tuesday",
+            "correct": "tu == hot",
+            "why_fr": "Le jour le plus chaud a la température la plus haute : c’est le point le plus haut de la ligne.",
+            "why_en": "The warmest day has the highest temperature: it is the highest point of the line."
+          },
+          {
+            "fr": "Mercredi",
+            "en": "Wednesday",
+            "correct": "we == hot",
+            "why_fr": "Le jour le plus chaud a la température la plus haute : c’est le point le plus haut de la ligne.",
+            "why_en": "The warmest day has the highest temperature: it is the highest point of the line."
+          },
+          {
+            "fr": "Jeudi",
+            "en": "Thursday",
+            "correct": "th == hot",
+            "why_fr": "Le jour le plus chaud a la température la plus haute : c’est le point le plus haut de la ligne.",
+            "why_en": "The warmest day has the highest temperature: it is the highest point of the line."
+          },
+          {
+            "fr": "Vendredi",
+            "en": "Friday",
+            "correct": "fr == hot",
+            "why_fr": "Le jour le plus chaud a la température la plus haute : c’est le point le plus haut de la ligne.",
+            "why_en": "The warmest day has the highest temperature: it is the highest point of the line."
+          }
+        ],
+        "hint": {
+          "fr": "Quelle est la plus haute température de la semaine ?",
+          "en": "What is the highest temperature of the week?"
+        },
+        "explain": {
+          "fr": "La plus haute température est {hot} °C.",
+          "en": "The highest temperature is {hot} °C."
+        }
+      },
+      {
+        "id": "week",
+        "type": "number",
+        "skill": "g4-line-graph",
+        "ask": {
+          "fr": "De combien de degrés la température a-t-elle monté du lundi au vendredi ?",
+          "en": "By how many degrees did the temperature rise from Monday to Friday?"
+        },
+        "value": "week",
+        "answer_type": "integer",
+        "unit": {
+          "fr": "degrés",
+          "en": "degrees"
+        },
+        "hint": {
+          "fr": "Quelle est la température lundi, et vendredi ?",
+          "en": "What is the temperature on Monday, and on Friday?"
+        },
+        "explain": {
+          "fr": "{fr} − {mo} = {week} degrés",
+          "en": "{fr} − {mo} = {week} degrees"
+        },
+        "mistakes": [
+          {
+            "value": "fr + mo",
+            "error_type": "added_not_subtracted",
+            "fr": "On cherche l’écart entre les deux températures : on soustrait.",
+            "en": "Find the difference between the two temperatures: subtract."
+          },
+          {
+            "value": "range",
+            "error_type": "max_minus_min",
+            "fr": "Tu as pris la plus haute et la plus basse température de la semaine. On compare seulement lundi et vendredi.",
+            "en": "You used the highest and lowest temperatures of the week. Compare only Monday and Friday."
+          }
+        ]
+      },
+      {
+        "id": "info",
+        "type": "enough",
+        "skill": "applications-g4",
+        "ask": {
+          "fr": "Pour savoir de combien la température a changé du vendredi au samedi, quelle information suffit ?",
+          "en": "To know how much the temperature changed from Friday to Saturday, which information is enough?"
+        },
+        "a": {
+          "fr": "La température à midi samedi.",
+          "en": "The temperature at noon on Saturday."
+        },
+        "b": {
+          "fr": "La quantité de pluie tombée samedi.",
+          "en": "The amount of rain that fell on Saturday."
+        },
+        "answer": "a",
+        "hint": {
+          "fr": "Quelles deux températures faut-il comparer ?",
+          "en": "Which two temperatures must you compare?"
+        },
+        "explain": {
+          "fr": "On connaît déjà la température de vendredi ({fr} °C) : avec celle de samedi (A), on trouve le changement. La pluie (B) ne donne pas de température.",
+          "en": "We already know Friday’s temperature ({fr} °C): with Saturday’s (A), we find the change. The rain (B) gives no temperature."
+        }
+      },
+      {
+        "id": "pair",
+        "type": "choice",
+        "skill": "g4-line-graph",
+        "ask": {
+          "fr": "Entre quels deux jours qui se suivent la température a-t-elle le plus monté ?",
+          "en": "Between which two days in a row did the temperature rise the most?"
+        },
+        "options": [
+          {
+            "fr": "Du lundi au mardi",
+            "en": "From Monday to Tuesday",
+            "correct": "tu - mo == best",
+            "why_fr": "Calcule la hausse pour chaque paire de jours qui se suivent : {rise1}, {rise2}, {rise3} et {rise4} degrés (un nombre négatif serait une baisse).",
+            "why_en": "Work out the rise for each pair of days in a row: {rise1}, {rise2}, {rise3} and {rise4} degrees (a negative number would be a drop)."
+          },
+          {
+            "fr": "Du mardi au mercredi",
+            "en": "From Tuesday to Wednesday",
+            "correct": "we - tu == best",
+            "why_fr": "Calcule la hausse pour chaque paire de jours qui se suivent : {rise1}, {rise2}, {rise3} et {rise4} degrés (un nombre négatif serait une baisse).",
+            "why_en": "Work out the rise for each pair of days in a row: {rise1}, {rise2}, {rise3} and {rise4} degrees (a negative number would be a drop)."
+          },
+          {
+            "fr": "Du mercredi au jeudi",
+            "en": "From Wednesday to Thursday",
+            "correct": "th - we == best",
+            "why_fr": "Calcule la hausse pour chaque paire de jours qui se suivent : {rise1}, {rise2}, {rise3} et {rise4} degrés (un nombre négatif serait une baisse).",
+            "why_en": "Work out the rise for each pair of days in a row: {rise1}, {rise2}, {rise3} and {rise4} degrees (a negative number would be a drop)."
+          },
+          {
+            "fr": "Du jeudi au vendredi",
+            "en": "From Thursday to Friday",
+            "correct": "fr - th == best",
+            "why_fr": "Calcule la hausse pour chaque paire de jours qui se suivent : {rise1}, {rise2}, {rise3} et {rise4} degrés (un nombre négatif serait une baisse).",
+            "why_en": "Work out the rise for each pair of days in a row: {rise1}, {rise2}, {rise3} and {rise4} degrees (a negative number would be a drop)."
+          }
+        ],
+        "hint": {
+          "fr": "Sur le diagramme, où la ligne monte-t-elle le plus d’un jour au suivant ?",
+          "en": "On the graph, where does the line climb the most from one day to the next?"
+        },
+        "explain": {
+          "fr": "Les hausses sont {rise1}, {rise2}, {rise3} et {rise4} degrés ; la plus grande est {best} degrés.",
+          "en": "The rises are {rise1}, {rise2}, {rise3} and {rise4} degrees; the greatest is {best} degrees."
+        }
+      },
+      {
+        "id": "best",
+        "type": "number",
+        "skill": "g4-line-graph",
+        "ask": {
+          "fr": "De combien de degrés est cette plus forte hausse ?",
+          "en": "By how many degrees did the temperature rise in that biggest jump?"
+        },
+        "value": "best",
+        "answer_type": "integer",
+        "unit": {
+          "fr": "degrés",
+          "en": "degrees"
+        },
+        "hint": {
+          "fr": "Quelle est la température le premier jour de la paire, et le deuxième ?",
+          "en": "What is the temperature on the first day of the pair, and on the second?"
+        },
+        "explain": {
+          "fr": "La plus forte hausse d’un jour au suivant est de {best} degrés.",
+          "en": "The biggest rise from one day to the next is {best} degrees."
+        },
+        "mistakes": [
+          {
+            "value": "week",
+            "error_type": "whole_week",
+            "fr": "{week} degrés, c’est la hausse du lundi au vendredi. On demande la plus forte hausse d’un jour au suivant.",
+            "en": "{week} degrees is the rise from Monday to Friday. The question asks for the biggest rise from one day to the next."
+          },
+          {
+            "value": "range",
+            "error_type": "max_minus_min",
+            "fr": "Tu as pris la plus haute et la plus basse température. On compare deux jours qui se suivent.",
+            "en": "You used the highest and the lowest temperatures. Compare two days in a row."
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "m4-class-vote",
+    "kind": "mission",
+    "title": "Class vote for the outing: good survey question, votes, who did not vote, winner",
+    "schema": "multi-step",
+    "grades": [
+      4
+    ],
+    "level": "hard",
+    "theme": "school",
+    "skills": [
+      "g4-survey-question",
+      "g4-compare",
+      "applications-g4"
+    ],
+    "people": [
+      "p1"
+    ],
+    "params": {
+      "n": [
+        22,
+        30
+      ],
+      "a": [
+        3,
+        11
+      ],
+      "b": [
+        3,
+        11
+      ],
+      "c": [
+        3,
+        11
+      ],
+      "wk": [
+        2,
+        6
+      ]
+    },
+    "unused": [
+      "wk"
+    ],
+    "let": {
+      "tot": "a + b + c",
+      "absent": "n - a - b - c",
+      "top": "max(a, b, c)"
+    },
+    "require": [
+      "a != b",
+      "a != c",
+      "b != c",
+      "absent >= 2",
+      "absent <= 6"
+    ],
+    "goal": {
+      "fr": "Fais le sondage de la sortie de fin d’année et trouve la sortie choisie",
+      "en": "Run the survey for the end-of-year outing and find the chosen outing"
+    },
+    "story": {
+      "fr": "La classe de {p1} choisit sa sortie de fin d’année, qui aura lieu dans {wk} semaines. {p1} fait un sondage. Il y a {n} élèves dans la classe, mais certains sont absents le jour du vote. Résultats : {a} votes pour le zoo, {b} votes pour la cabane à sucre et {c} votes pour le musée.",
+      "en": "{p1}’s class is choosing its end-of-year outing, which will take place in {wk} weeks. {p1} runs a survey. There are {n} students in the class, but some are absent on voting day. Results: {a} votes for the zoo, {b} votes for the sugar shack and {c} votes for the museum."
+    },
+    "looking_for": [
+      {
+        "fr": "Quelle sortie la classe a choisie",
+        "en": "Which outing the class chose",
+        "correct": true
+      },
+      {
+        "fr": "Dans combien de semaines a lieu la sortie",
+        "en": "In how many weeks the outing takes place"
+      },
+      {
+        "fr": "Combien coûte la sortie",
+        "en": "How much the outing costs"
+      }
+    ],
+    "checkpoints": [
+      {
+        "id": "question",
+        "type": "choice",
+        "skill": "g4-survey-question",
+        "ask": {
+          "fr": "Quelle question {p1} doit-{p1.il} poser pour savoir où la classe veut aller ?",
+          "en": "Which question should {p1} ask to find out where the class wants to go?"
+        },
+        "options": [
+          {
+            "fr": "Où veux-tu aller pour la sortie : au zoo, à la cabane à sucre ou au musée ?",
+            "en": "Where do you want to go for the outing: the zoo, the sugar shack or the museum?",
+            "correct": true
+          },
+          {
+            "fr": "Aimes-tu les animaux ?",
+            "en": "Do you like animals?",
+            "correct": false,
+            "why_fr": "Cette question ne demande pas à chaque élève où il veut aller pour la sortie.",
+            "why_en": "This question does not ask each student where they want to go on the outing."
+          },
+          {
+            "fr": "As-tu déjà visité un musée ?",
+            "en": "Have you ever visited a museum?",
+            "correct": false,
+            "why_fr": "Cette question ne demande pas à chaque élève où il veut aller pour la sortie.",
+            "why_en": "This question does not ask each student where they want to go on the outing."
+          }
+        ],
+        "hint": {
+          "fr": "Quelle question fait choisir chaque élève entre les trois sorties ?",
+          "en": "Which question makes each student choose between the three outings?"
+        },
+        "explain": {
+          "fr": "Pour connaître le choix de la classe, chaque élève doit choisir une des trois sorties.",
+          "en": "To know the class’s choice, each student must pick one of the three outings."
+        },
+        "shuffle": true
+      },
+      {
+        "id": "tot",
+        "type": "number",
+        "skill": "applications-g4",
+        "ask": {
+          "fr": "Combien d’élèves ont voté ?",
+          "en": "How many students voted?"
+        },
+        "value": "tot",
+        "answer_type": "integer",
+        "unit": {
+          "fr": "élèves",
+          "en": "students"
+        },
+        "hint": {
+          "fr": "Combien de votes chaque sortie a-t-elle reçus ?",
+          "en": "How many votes did each outing get?"
+        },
+        "explain": {
+          "fr": "{a} + {b} + {c} = {tot} élèves",
+          "en": "{a} + {b} + {c} = {tot} students"
+        },
+        "mistakes": [
+          {
+            "value": "n",
+            "error_type": "class_not_voters",
+            "fr": "{n}, c’est le nombre d’élèves de la classe. Certains étaient absents : additionne les votes.",
+            "en": "{n} is the number of students in the class. Some were absent: add the votes."
+          },
+          {
+            "value": "top",
+            "error_type": "one_outing_only",
+            "fr": "Tu as compté une seule sortie. Additionne les votes des trois sorties.",
+            "en": "You counted only one outing. Add the votes for all three outings."
+          }
+        ]
+      },
+      {
+        "id": "info",
+        "type": "enough",
+        "skill": "applications-g4",
+        "ask": {
+          "fr": "Pour savoir combien d’élèves n’ont pas voté, quelle information suffit ?",
+          "en": "To know how many students did not vote, which information is enough?"
+        },
+        "a": {
+          "fr": "Le nombre d’élèves dans la classe.",
+          "en": "The number of students in the class."
+        },
+        "b": {
+          "fr": "Le nombre de votes pour chaque sortie.",
+          "en": "The number of votes for each outing."
+        },
+        "answer": "both",
+        "hint": {
+          "fr": "Que faut-il soustraire de quoi pour trouver les élèves qui n’ont pas voté ?",
+          "en": "What must you subtract from what to find the students who did not vote?"
+        },
+        "explain": {
+          "fr": "Il faut le nombre d’élèves de la classe (A) moins le nombre de votes (B) : il faut A et B ensemble.",
+          "en": "You need the number of students in the class (A) minus the number of votes (B): A and B are needed together."
+        }
+      },
+      {
+        "id": "absent",
+        "type": "number",
+        "skill": "applications-g4",
+        "ask": {
+          "fr": "Combien d’élèves n’ont pas voté ?",
+          "en": "How many students did not vote?"
+        },
+        "value": "absent",
+        "answer_type": "integer",
+        "unit": {
+          "fr": "élèves",
+          "en": "students"
+        },
+        "hint": {
+          "fr": "Combien d’élèves y a-t-il dans la classe, et combien ont voté ?",
+          "en": "How many students are in the class, and how many voted?"
+        },
+        "explain": {
+          "fr": "{n} − {tot} = {absent} élèves",
+          "en": "{n} − {tot} = {absent} students"
+        },
+        "mistakes": [
+          {
+            "value": "tot",
+            "error_type": "intermediate_answer",
+            "fr": "{tot}, c’est le nombre d’élèves qui ont voté. On demande ceux qui n’ont pas voté.",
+            "en": "{tot} is the number of students who voted. The question asks for those who did not vote."
+          },
+          {
+            "value": "n - top",
+            "error_type": "one_outing_only",
+            "fr": "Tu as enlevé seulement les votes d’une sortie. Enlève tous les votes.",
+            "en": "You took away only one outing’s votes. Take away all the votes."
+          }
+        ]
+      },
+      {
+        "id": "win",
+        "type": "choice",
+        "skill": "g4-compare",
+        "ask": {
+          "fr": "Quelle sortie la classe a-t-elle choisie ?",
+          "en": "Which outing did the class choose?"
+        },
+        "options": [
+          {
+            "fr": "Le zoo",
+            "en": "The zoo",
+            "correct": "a == top",
+            "why_fr": "La sortie gagnante est celle qui a le plus de votes : compare {a}, {b} et {c}.",
+            "why_en": "The winning outing is the one with the most votes: compare {a}, {b} and {c}."
+          },
+          {
+            "fr": "La cabane à sucre",
+            "en": "The sugar shack",
+            "correct": "b == top",
+            "why_fr": "La sortie gagnante est celle qui a le plus de votes : compare {a}, {b} et {c}.",
+            "why_en": "The winning outing is the one with the most votes: compare {a}, {b} and {c}."
+          },
+          {
+            "fr": "Le musée",
+            "en": "The museum",
+            "correct": "c == top",
+            "why_fr": "La sortie gagnante est celle qui a le plus de votes : compare {a}, {b} et {c}.",
+            "why_en": "The winning outing is the one with the most votes: compare {a}, {b} and {c}."
+          }
+        ],
+        "hint": {
+          "fr": "Quelle sortie a reçu le plus de votes ?",
+          "en": "Which outing got the most votes?"
+        },
+        "explain": {
+          "fr": "On compare {a}, {b} et {c} votes : le plus grand nombre est {top}.",
+          "en": "Compare {a}, {b} and {c} votes: the greatest number is {top}."
+        }
+      }
+    ]
+  },
+  {
+    "id": "m4-marble-bag",
+    "kind": "mission",
+    "title": "Marble bag at the school fair: impossible, most likely, make it fair",
+    "schema": "multi-step",
+    "grades": [
+      4
+    ],
+    "level": "medium",
+    "theme": "game",
+    "skills": [
+      "g4-compare-likelihood",
+      "g4-vocab-chance",
+      "applications-g4"
+    ],
+    "people": [
+      "p1"
+    ],
+    "params": {
+      "r": [
+        4,
+        9
+      ],
+      "b": [
+        2,
+        8
+      ],
+      "g": [
+        2,
+        8
+      ]
+    },
+    "let": {
+      "tot": "r + b + g",
+      "add": "r - b",
+      "top": "max(r, b, g)"
+    },
+    "require": [
+      "r > b",
+      "r != g",
+      "b != g",
+      "(r == top) + (b == top) + (g == top) == 1"
+    ],
+    "goal": {
+      "fr": "Prépare le jeu de billes de la kermesse",
+      "en": "Set up the marble game for the school fair"
+    },
+    "story": {
+      "fr": "Pour la kermesse de l’école, {p1} prépare un jeu. Dans un sac, {p1.il} met {r} billes rouges, {b} billes bleues et {g} billes vertes, toutes de la même taille. Les yeux fermés, on tire une bille au hasard.",
+      "en": "For the school fair, {p1} is setting up a game. In a bag, {p1.he} puts {r} red marbles, {b} blue marbles and {g} green marbles, all the same size. With your eyes closed, you draw one marble at random."
+    },
+    "looking_for": [
+      {
+        "fr": "Quelles couleurs ont le plus de chances d’être tirées",
+        "en": "Which colours are most likely to be drawn",
+        "correct": true
+      },
+      {
+        "fr": "Combien coûte un sac de billes",
+        "en": "How much a bag of marbles costs"
+      },
+      {
+        "fr": "Combien de personnes viennent à la kermesse",
+        "en": "How many people come to the fair"
+      }
+    ],
+    "checkpoints": [
+      {
+        "id": "yellow",
+        "type": "choice",
+        "skill": "g4-vocab-chance",
+        "ask": {
+          "fr": "Tirer une bille jaune, est-ce impossible, possible ou certain ?",
+          "en": "Is drawing a yellow marble impossible, possible or certain?"
+        },
+        "options": [
+          {
+            "fr": "Impossible",
+            "en": "Impossible",
+            "correct": true
+          },
+          {
+            "fr": "Possible",
+            "en": "Possible",
+            "correct": false,
+            "why_fr": "Il n’y a aucune bille jaune dans le sac : on ne peut pas en tirer une.",
+            "why_en": "There is no yellow marble in the bag: you cannot draw one."
+          },
+          {
+            "fr": "Certain",
+            "en": "Certain",
+            "correct": false,
+            "why_fr": "Il n’y a aucune bille jaune dans le sac : on ne peut pas en tirer une.",
+            "why_en": "There is no yellow marble in the bag: you cannot draw one."
+          }
+        ],
+        "hint": {
+          "fr": "Y a-t-il des billes jaunes dans le sac ?",
+          "en": "Are there any yellow marbles in the bag?"
+        },
+        "explain": {
+          "fr": "Le sac contient seulement des billes rouges, bleues et vertes : tirer une bille jaune est impossible.",
+          "en": "The bag holds only red, blue and green marbles: drawing a yellow marble is impossible."
+        }
+      },
+      {
+        "id": "likely",
+        "type": "choice",
+        "skill": "g4-compare-likelihood",
+        "ask": {
+          "fr": "Quelle couleur a le plus de chances d’être tirée ?",
+          "en": "Which colour is the most likely to be drawn?"
+        },
+        "options": [
+          {
+            "fr": "Rouge",
+            "en": "Red",
+            "correct": "r == top",
+            "why_fr": "La couleur qui a le plus de billes a le plus de chances d’être tirée : compare {r}, {b} et {g}.",
+            "why_en": "The colour with the most marbles is the most likely to be drawn: compare {r}, {b} and {g}."
+          },
+          {
+            "fr": "Bleue",
+            "en": "Blue",
+            "correct": "b == top",
+            "why_fr": "La couleur qui a le plus de billes a le plus de chances d’être tirée : compare {r}, {b} et {g}.",
+            "why_en": "The colour with the most marbles is the most likely to be drawn: compare {r}, {b} and {g}."
+          },
+          {
+            "fr": "Verte",
+            "en": "Green",
+            "correct": "g == top",
+            "why_fr": "La couleur qui a le plus de billes a le plus de chances d’être tirée : compare {r}, {b} et {g}.",
+            "why_en": "The colour with the most marbles is the most likely to be drawn: compare {r}, {b} and {g}."
+          }
+        ],
+        "hint": {
+          "fr": "De quelle couleur y a-t-il le plus de billes ?",
+          "en": "Which colour has the most marbles?"
+        },
+        "explain": {
+          "fr": "{r} rouges, {b} bleues, {g} vertes : la couleur qui a {top} billes a le plus de chances.",
+          "en": "{r} red, {b} blue, {g} green: the colour with {top} marbles is the most likely."
+        }
+      },
+      {
+        "id": "tot",
+        "type": "number",
+        "skill": "applications-g4",
+        "ask": {
+          "fr": "Combien de billes y a-t-il dans le sac ?",
+          "en": "How many marbles are in the bag?"
+        },
+        "value": "tot",
+        "answer_type": "integer",
+        "unit": {
+          "fr": "billes",
+          "en": "marbles"
+        },
+        "hint": {
+          "fr": "Combien de billes de chaque couleur y a-t-il ?",
+          "en": "How many marbles of each colour are there?"
+        },
+        "explain": {
+          "fr": "{r} + {b} + {g} = {tot} billes",
+          "en": "{r} + {b} + {g} = {tot} marbles"
+        },
+        "mistakes": [
+          {
+            "value": "r + b",
+            "error_type": "forgot_part",
+            "fr": "Tu as oublié les {g} billes vertes.",
+            "en": "You forgot the {g} green marbles."
+          }
+        ]
+      },
+      {
+        "id": "add",
+        "type": "number",
+        "skill": "g4-compare-likelihood",
+        "ask": {
+          "fr": "Combien de billes bleues faut-il ajouter pour que tirer une bleue soit aussi probable que tirer une rouge ?",
+          "en": "How many blue marbles must be added so that drawing a blue one is as likely as drawing a red one?"
+        },
+        "value": "add",
+        "answer_type": "integer",
+        "unit": {
+          "fr": "{add|bille|billes}",
+          "en": "{add|marble|marbles}"
+        },
+        "hint": {
+          "fr": "Pour avoir autant de chances, combien de billes bleues faut-il en tout ?",
+          "en": "For the same chance, how many blue marbles must there be in all?"
+        },
+        "explain": {
+          "fr": "Il faut autant de bleues que de rouges : {r} − {b} = {add} {add|bille bleue|billes bleues} à ajouter.",
+          "en": "There must be as many blue as red: {r} − {b} = {add} blue {add|marble|marbles} to add."
+        },
+        "mistakes": [
+          {
+            "value": "r",
+            "error_type": "total_not_added",
+            "fr": "{r}, c’est le nombre de billes bleues qu’il faut en tout. Il y en a déjà {b} : combien faut-il en ajouter ?",
+            "en": "{r} is the number of blue marbles needed in all. There are already {b}: how many must be added?"
+          },
+          {
+            "value": "r + b",
+            "error_type": "added_not_subtracted",
+            "fr": "On cherche combien il manque de billes bleues pour en avoir autant que de rouges : on soustrait.",
+            "en": "Find how many blue marbles are missing to have as many as the red ones: subtract."
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "m4-coin-flips",
+    "kind": "mission",
+    "title": "Coin flips in class: tails, spread of results, why results vary",
+    "schema": "multi-step",
+    "grades": [
+      4
+    ],
+    "level": "easy",
+    "theme": "chance",
+    "skills": [
+      "g4-variability",
+      "applications-g4"
+    ],
+    "people": [
+      "p1",
+      "p2",
+      "p3"
+    ],
+    "params": {
+      "f": {
+        "from": [
+          10,
+          20
+        ]
+      },
+      "h1": [
+        3,
+        15
+      ],
+      "h2": [
+        3,
+        15
+      ],
+      "h3": [
+        3,
+        15
+      ]
+    },
+    "let": {
+      "t1": "f - h1",
+      "spread": "max(h1, h2, h3) - min(h1, h2, h3)",
+      "hi": "max(h1, h2, h3)",
+      "lo": "min(h1, h2, h3)"
+    },
+    "require": [
+      "h1 != h2",
+      "h1 != h3",
+      "h2 != h3",
+      "h1 <= f - 2",
+      "h2 <= f - 2",
+      "h3 <= f - 2",
+      "abs(h1 * 2 - f) <= 6",
+      "abs(h2 * 2 - f) <= 6",
+      "abs(h3 * 2 - f) <= 6",
+      "spread != h1"
+    ],
+    "goal": {
+      "fr": "Comprends pourquoi les résultats des lancers ne sont pas tous pareils",
+      "en": "Understand why the coin-flip results are not all the same"
+    },
+    "story": {
+      "fr": "En classe, {p1}, {p2} et {p3} lancent chacun une pièce de monnaie {f} fois. {p1} obtient {h1} fois pile, {p2} obtient {h2} fois pile et {p3} obtient {h3} fois pile.",
+      "en": "In class, {p1}, {p2} and {p3} each flip a coin {f} times. {p1} gets heads {h1} times, {p2} gets heads {h2} times and {p3} gets heads {h3} times."
+    },
+    "looking_for": [
+      {
+        "fr": "Pourquoi les trois amis n’ont pas obtenu les mêmes résultats",
+        "en": "Why the three friends did not get the same results",
+        "correct": true
+      },
+      {
+        "fr": "Combien vaut la pièce de monnaie",
+        "en": "How much the coin is worth"
+      },
+      {
+        "fr": "Qui a lancé la pièce le plus haut",
+        "en": "Who flipped the coin the highest"
+      }
+    ],
+    "checkpoints": [
+      {
+        "id": "t1",
+        "type": "number",
+        "skill": "applications-g4",
+        "ask": {
+          "fr": "Combien de fois {p1} a-t-{p1.il} obtenu face ?",
+          "en": "How many times did {p1} get tails?"
+        },
+        "value": "t1",
+        "answer_type": "integer",
+        "unit": {
+          "fr": "fois",
+          "en": "times"
+        },
+        "hint": {
+          "fr": "Combien de lancers {p1} a-t-{p1.il} faits, et combien ont donné pile ?",
+          "en": "How many flips did {p1} make, and how many were heads?"
+        },
+        "explain": {
+          "fr": "{f} − {h1} = {t1} fois face",
+          "en": "{f} − {h1} = {t1} tails"
+        },
+        "mistakes": [
+          {
+            "value": "h1",
+            "error_type": "heads_not_tails",
+            "fr": "{h1}, c’est le nombre de piles. Les autres lancers ont donné face.",
+            "en": "{h1} is the number of heads. The other flips were tails."
+          },
+          {
+            "value": "f + h1",
+            "error_type": "added_not_subtracted",
+            "fr": "Chaque lancer donne pile ou face : on enlève les piles du nombre de lancers.",
+            "en": "Each flip is heads or tails: take the heads away from the number of flips."
+          }
+        ]
+      },
+      {
+        "id": "spread",
+        "type": "number",
+        "skill": "g4-variability",
+        "ask": {
+          "fr": "Quel est l’écart entre le plus grand et le plus petit nombre de piles obtenus ?",
+          "en": "What is the difference between the greatest and the smallest number of heads?"
+        },
+        "value": "spread",
+        "answer_type": "integer",
+        "unit": {
+          "fr": "piles",
+          "en": "heads"
+        },
+        "hint": {
+          "fr": "Qui a obtenu le plus de piles, et qui en a obtenu le moins ?",
+          "en": "Who got the most heads, and who got the fewest?"
+        },
+        "explain": {
+          "fr": "{hi} − {lo} = {spread}",
+          "en": "{hi} − {lo} = {spread}"
+        },
+        "mistakes": [
+          {
+            "value": "hi",
+            "error_type": "greatest_only",
+            "fr": "{hi}, c’est le plus grand nombre de piles. On demande l’écart avec le plus petit ({lo}).",
+            "en": "{hi} is the greatest number of heads. The question asks for the difference with the smallest ({lo})."
+          },
+          {
+            "value": "hi + lo",
+            "error_type": "added_not_subtracted",
+            "fr": "Un écart se trouve en soustrayant.",
+            "en": "A difference is found by subtracting."
+          }
+        ]
+      },
+      {
+        "id": "why",
+        "type": "choice",
+        "skill": "g4-variability",
+        "ask": {
+          "fr": "Quelle est la meilleure explication de ces résultats différents ?",
+          "en": "What is the best explanation for these different results?"
+        },
+        "options": [
+          {
+            "fr": "Le hasard fait varier les résultats d’une série de lancers à l’autre.",
+            "en": "Chance makes the results vary from one set of flips to another.",
+            "correct": true
+          },
+          {
+            "fr": "Une des pièces est truquée.",
+            "en": "One of the coins is rigged.",
+            "correct": false,
+            "why_fr": "Avec des pièces normales, les résultats varient déjà beaucoup : rien ne montre qu’une pièce est truquée.",
+            "why_en": "With normal coins, results already vary a lot: nothing shows that a coin is rigged."
+          },
+          {
+            "fr": "Un des amis lance mieux que les autres.",
+            "en": "One of the friends is better at flipping.",
+            "correct": false,
+            "why_fr": "Personne ne peut choisir pile ou face en lançant : c’est le hasard.",
+            "why_en": "Nobody can choose heads or tails when flipping: it is chance."
+          }
+        ],
+        "hint": {
+          "fr": "Peut-on prévoir le résultat d’un lancer de pièce ?",
+          "en": "Can you predict the result of a coin flip?"
+        },
+        "explain": {
+          "fr": "Chaque lancer est dû au hasard : même avec des pièces normales, on obtient des nombres de piles différents.",
+          "en": "Each flip is up to chance: even with normal coins, you get different numbers of heads."
+        },
+        "shuffle": true
+      }
+    ]
+  },
+  {
+    "id": "m4-prize-wheels",
+    "kind": "mission",
+    "title": "Two prize wheels: fraction that wins, fifths to tenths, better chance",
+    "schema": "multi-step",
+    "grades": [
+      4
+    ],
+    "level": "medium",
+    "theme": "game",
+    "skills": [
+      "g4-equivalent-fractions",
+      "g4-compare-likelihood",
+      "applications-g4"
+    ],
+    "people": [
+      "p1"
+    ],
+    "params": {
+      "wa": [
+        1,
+        4
+      ],
+      "wb": [
+        1,
+        9
+      ]
+    },
+    "let": {
+      "fa": "wa / 5",
+      "fb": "wb / 10",
+      "wa2": "fa * 10"
+    },
+    "require": [
+      "wa * 2 != wb",
+      "abs(wa * 2 - wb) <= 3"
+    ],
+    "goal": {
+      "fr": "Choisis la roue qui donne le plus de chances de gagner",
+      "en": "Choose the wheel that gives the better chance to win"
+    },
+    "story": {
+      "fr": "À la fête de quartier, {p1} peut tourner une des deux roues. La roue A a 5 parties égales, dont {wa} {wa|est gagnante|sont gagnantes}. La roue B a 10 parties égales, dont {wb} {wb|est gagnante|sont gagnantes}.",
+      "en": "At the neighbourhood party, {p1} can spin one of two wheels. Wheel A has 5 equal parts, and {wa} of them {wa|is a winning part|are winning parts}. Wheel B has 10 equal parts, and {wb} of them {wb|is a winning part|are winning parts}."
+    },
+    "looking_for": [
+      {
+        "fr": "Sur quelle roue on a le plus de chances de gagner",
+        "en": "Which wheel gives the better chance to win",
+        "correct": true
+      },
+      {
+        "fr": "Combien de prix il y a",
+        "en": "How many prizes there are"
+      },
+      {
+        "fr": "Quelle roue est la plus grande",
+        "en": "Which wheel is bigger"
+      }
+    ],
+    "checkpoints": [
+      {
+        "id": "fa",
+        "type": "number",
+        "skill": "applications-g4",
+        "ask": {
+          "fr": "Quelle fraction de la roue A est gagnante ?",
+          "en": "What fraction of wheel A wins?"
+        },
+        "value": "fa",
+        "answer_type": "fraction",
+        "unit": {
+          "fr": "de la roue",
+          "en": "of the wheel"
+        },
+        "hint": {
+          "fr": "Combien de parties gagnantes y a-t-il, sur combien de parties égales ?",
+          "en": "How many winning parts are there, out of how many equal parts?"
+        },
+        "explain": {
+          "fr": "{wa} {wa|partie gagnante|parties gagnantes} sur 5 : {fa:frac}",
+          "en": "{wa} winning {wa|part|parts} out of 5: {fa:frac}"
+        },
+        "mistakes": [
+          {
+            "value": "wa / (5 - wa)",
+            "error_type": "part_to_part",
+            "fr": "Tu as comparé les parties gagnantes aux parties perdantes. Le dénominateur, c’est le nombre total de parties : 5.",
+            "en": "You compared the winning parts with the losing parts. The denominator is the total number of parts: 5."
+          },
+          {
+            "value": "(5 - wa) / 5",
+            "error_type": "losing_part",
+            "fr": "Ça, c’est la partie perdante. On demande la partie gagnante.",
+            "en": "That is the losing part. The question asks for the winning part."
+          }
+        ]
+      },
+      {
+        "id": "wa2",
+        "type": "number",
+        "skill": "g4-equivalent-fractions",
+        "ask": {
+          "fr": "Combien de dixièmes de roue valent {fa:frac} ?",
+          "en": "How many tenths of a wheel are equal to {fa:frac}?"
+        },
+        "value": "wa2",
+        "answer_type": "integer",
+        "unit": {
+          "fr": "dixièmes",
+          "en": "tenths"
+        },
+        "hint": {
+          "fr": "Combien de dixièmes y a-t-il dans un cinquième ?",
+          "en": "How many tenths are in one fifth?"
+        },
+        "explain": {
+          "fr": "Un cinquième = 2 dixièmes, donc {fa:frac} = {wa2}/10 : {wa2} dixièmes.",
+          "en": "One fifth = 2 tenths, so {fa:frac} = {wa2}/10: {wa2} tenths."
+        },
+        "mistakes": [
+          {
+            "value": "wa",
+            "error_type": "numerator_only",
+            "fr": "Tu as gardé le même numérateur. Pour passer des cinquièmes aux dixièmes, on multiplie le haut et le bas par 2.",
+            "en": "You kept the same numerator. To go from fifths to tenths, multiply the top and the bottom by 2."
+          },
+          {
+            "value": "wa + 5",
+            "error_type": "added_not_multiplied",
+            "fr": "Tu as ajouté 5 en haut et en bas. Une fraction équivalente s’obtient en multipliant le haut et le bas par le même nombre.",
+            "en": "You added 5 to the top and the bottom. An equivalent fraction comes from multiplying the top and the bottom by the same number."
+          }
+        ]
+      },
+      {
+        "id": "best",
+        "type": "choice",
+        "skill": "g4-compare-likelihood",
+        "ask": {
+          "fr": "Sur quelle roue {p1} a-t-{p1.il} le plus de chances de gagner ?",
+          "en": "On which wheel does {p1} have the better chance to win?"
+        },
+        "options": [
+          {
+            "fr": "La roue A",
+            "en": "Wheel A",
+            "correct": "wa2 > wb",
+            "why_fr": "Compare en dixièmes : {wa2}/10 pour la roue A et {wb}/10 pour la roue B.",
+            "why_en": "Compare in tenths: {wa2}/10 for wheel A and {wb}/10 for wheel B."
+          },
+          {
+            "fr": "La roue B",
+            "en": "Wheel B",
+            "correct": "wb > wa2",
+            "why_fr": "Compare en dixièmes : {wa2}/10 pour la roue A et {wb}/10 pour la roue B.",
+            "why_en": "Compare in tenths: {wa2}/10 for wheel A and {wb}/10 for wheel B."
+          }
+        ],
+        "hint": {
+          "fr": "Quand les deux fractions sont en dixièmes, laquelle est la plus grande ?",
+          "en": "When both fractions are in tenths, which one is greater?"
+        },
+        "explain": {
+          "fr": "Roue A : {wa2}/10 ; roue B : {wb}/10. La plus grande partie gagnante donne le plus de chances.",
+          "en": "Wheel A: {wa2}/10; wheel B: {wb}/10. The bigger winning part gives the better chance."
+        }
+      }
+    ]
+  },
+  {
+    "id": "m4-sap-buckets",
+    "kind": "mission",
+    "title": "Sugar bush: compare sap buckets (tenths vs hundredths), total, rounding, what is needed",
+    "schema": "multi-step",
+    "grades": [
+      4
+    ],
+    "level": "hard",
+    "theme": "sugar-shack",
+    "skills": [
+      "g4-decimal-equivalence",
+      "g4-round-decimal",
+      "g4-decimal-grid"
+    ],
+    "people": [
+      "p1"
+    ],
+    "params": {
+      "w": [
+        3,
+        5
+      ],
+      "ta": [
+        2,
+        8
+      ],
+      "tb": [
+        11,
+        89
+      ],
+      "tc": [
+        11,
+        89
+      ],
+      "trees": [
+        20,
+        60
+      ]
+    },
+    "unused": [
+      "trees"
+    ],
+    "let": {
+      "a": "w + ta / 10",
+      "b": "w + tb / 100",
+      "c": "w + tc / 100",
+      "a2": "a",
+      "tot": "a + b + c",
+      "rt": "round(tot)",
+      "top": "max(a, b, c)",
+      "mis": "w + ta / 100 + b + c",
+      "other": "floor(tot) if tot - floor(tot) > 0.5 else floor(tot) + 1",
+      "lo": "floor(tot)",
+      "hi": "floor(tot) + 1",
+      "mis_a": "w + ta / 100"
+    },
+    "require": [
+      "tb % 10 != 0",
+      "tc % 10 != 0",
+      "tb != tc",
+      "(a == top) + (b == top) + (c == top) == 1",
+      "(tb > ta) or (tc > ta)",
+      "tot * 100 % 100 != 50",
+      "tot != floor(tot)"
+    ],
+    "goal": {
+      "fr": "Trouve combien de litres d’eau d’érable {p1} a récoltés, au litre près",
+      "en": "Find how many litres of maple sap {p1} collected, to the nearest litre"
+    },
+    "story": {
+      "fr": "À la cabane à sucre de sa tante, {p1} vide trois chaudières d’eau d’érable. La chaudière A contient {a:d1} L, la chaudière B, {b:d2} L et la chaudière C, {c:d2} L. L’érablière compte {trees} érables entaillés.",
+      "en": "At {p1.his} aunt’s sugar shack, {p1} empties three buckets of maple sap. Bucket A holds {a:d1} L, bucket B holds {b:d2} L and bucket C holds {c:d2} L. The sugar bush has {trees} tapped maple trees."
+    },
+    "looking_for": [
+      {
+        "fr": "Combien d’eau d’érable il y a en tout, arrondi au litre près",
+        "en": "How much sap there is in all, rounded to the nearest litre",
+        "correct": true
+      },
+      {
+        "fr": "Combien d’érables il y a",
+        "en": "How many maple trees there are"
+      },
+      {
+        "fr": "Combien de sirop on vendra",
+        "en": "How much syrup will be sold"
+      }
+    ],
+    "checkpoints": [
+      {
+        "id": "most",
+        "type": "choice",
+        "skill": "g4-decimal-equivalence",
+        "ask": {
+          "fr": "Quelle chaudière contient le plus d’eau d’érable ?",
+          "en": "Which bucket holds the most maple sap?"
+        },
+        "options": [
+          {
+            "fr": "La chaudière A",
+            "en": "Bucket A",
+            "correct": "a == top",
+            "why_fr": "Écris tout en centièmes : {a:d1} = {a2:d2}. Compare ensuite {a2:d2}, {b:d2} et {c:d2}.",
+            "why_en": "Write everything in hundredths: {a:d1} = {a2:d2}. Then compare {a2:d2}, {b:d2} and {c:d2}."
+          },
+          {
+            "fr": "La chaudière B",
+            "en": "Bucket B",
+            "correct": "b == top",
+            "why_fr": "Écris tout en centièmes : {a:d1} = {a2:d2}. Compare ensuite {a2:d2}, {b:d2} et {c:d2}.",
+            "why_en": "Write everything in hundredths: {a:d1} = {a2:d2}. Then compare {a2:d2}, {b:d2} and {c:d2}."
+          },
+          {
+            "fr": "La chaudière C",
+            "en": "Bucket C",
+            "correct": "c == top",
+            "why_fr": "Écris tout en centièmes : {a:d1} = {a2:d2}. Compare ensuite {a2:d2}, {b:d2} et {c:d2}.",
+            "why_en": "Write everything in hundredths: {a:d1} = {a2:d2}. Then compare {a2:d2}, {b:d2} and {c:d2}."
+          }
+        ],
+        "hint": {
+          "fr": "Combien de centièmes vaut {a:d1} ?",
+          "en": "How many hundredths is {a:d1} equal to?"
+        },
+        "explain": {
+          "fr": "{a:d1} = {a2:d2} ; on compare {a2:d2}, {b:d2} et {c:d2} : le plus grand est {top:d2}.",
+          "en": "{a:d1} = {a2:d2}; compare {a2:d2}, {b:d2} and {c:d2}: the greatest is {top:d2}."
+        }
+      },
+      {
+        "id": "tot",
+        "type": "number",
+        "skill": "g4-decimal-grid",
+        "ask": {
+          "fr": "Combien de litres d’eau d’érable y a-t-il dans les trois chaudières ensemble ?",
+          "en": "How many litres of maple sap are in the three buckets together?"
+        },
+        "value": "tot",
+        "answer_type": "decimal",
+        "unit": {
+          "fr": "L",
+          "en": "L"
+        },
+        "hint": {
+          "fr": "Comment aligner les virgules pour additionner des dixièmes et des centièmes ?",
+          "en": "How do you line up the decimal points to add tenths and hundredths?"
+        },
+        "explain": {
+          "fr": "{a2:d2} + {b:d2} + {c:d2} = {tot:d2} L",
+          "en": "{a2:d2} + {b:d2} + {c:d2} = {tot:d2} L"
+        },
+        "mistakes": [
+          {
+            "value": "mis",
+            "error_type": "misaligned",
+            "fr": "{a:d1}, c’est {a2:d2}, pas {mis_a:d2} : le chiffre après la virgule est des dixièmes. Aligne les virgules.",
+            "en": "{a:d1} is {a2:d2}, not {mis_a:d2}: the digit after the point is tenths. Line up the decimal points."
+          }
+        ]
+      },
+      {
+        "id": "info",
+        "type": "enough",
+        "skill": "applications-g4",
+        "ask": {
+          "fr": "Pour savoir combien de litres de sirop on fera avec cette eau d’érable, quelle information suffit ?",
+          "en": "To know how many litres of syrup this sap will make, which information is enough?"
+        },
+        "a": {
+          "fr": "La quantité totale d’eau d’érable récoltée.",
+          "en": "The total amount of sap collected."
+        },
+        "b": {
+          "fr": "Le nombre de litres d’eau d’érable qu’il faut pour faire 1 L de sirop.",
+          "en": "The number of litres of sap it takes to make 1 L of syrup."
+        },
+        "answer": "both",
+        "hint": {
+          "fr": "Que faut-il savoir en plus de la quantité d’eau d’érable pour calculer le sirop ?",
+          "en": "Besides the amount of sap, what must you know to work out the syrup?"
+        },
+        "explain": {
+          "fr": "Il faut la quantité d’eau d’érable (A) et combien de litres d’eau d’érable donnent 1 L de sirop (B) : A et B ensemble.",
+          "en": "You need the amount of sap (A) and how many litres of sap give 1 L of syrup (B): A and B together."
+        }
+      },
+      {
+        "id": "rt",
+        "type": "number",
+        "skill": "g4-round-decimal",
+        "ask": {
+          "fr": "Quel est ce total arrondi au litre près (au nombre entier le plus proche) ?",
+          "en": "What is this total rounded to the nearest litre (the nearest whole number)?"
+        },
+        "value": "rt",
+        "answer_type": "integer",
+        "unit": {
+          "fr": "L",
+          "en": "L"
+        },
+        "hint": {
+          "fr": "Entre quels deux nombres entiers se trouve le total, et duquel est-il le plus près ?",
+          "en": "Between which two whole numbers is the total, and which one is it closer to?"
+        },
+        "explain": {
+          "fr": "{tot:d2} est entre {lo} et {hi} ; il est plus près de {rt}.",
+          "en": "{tot:d2} is between {lo} and {hi}; it is closer to {rt}."
+        },
+        "mistakes": [
+          {
+            "value": "other",
+            "error_type": "rounded_wrong_way",
+            "fr": "Regarde le chiffre des dixièmes : à 5 ou plus, on arrondit au nombre entier suivant ; sous 5, on garde le même nombre entier.",
+            "en": "Look at the tenths digit: at 5 or more, round up to the next whole number; under 5, keep the same whole number."
+          }
+        ]
+      }
+    ]
+  }
+]

@@ -1,0 +1,3367 @@
+[
+  {
+    "id": "m6-day-trip",
+    "kind": "mission",
+    "title": "Day trip: travel time, departure time backward, wake-up time, alarm check",
+    "schema": "measure",
+    "grades": [
+      6
+    ],
+    "level": "medium",
+    "theme": "trip",
+    "skills": [
+      "g6-clock-planning",
+      "applications-g6"
+    ],
+    "people": [
+      "p1"
+    ],
+    "pick": {
+      "place": [
+        {
+          "fr": {
+            "au": "au parc aquatique"
+          },
+          "en": {
+            "to": "the water park"
+          }
+        },
+        {
+          "fr": {
+            "au": "au zoo"
+          },
+          "en": {
+            "to": "the zoo"
+          }
+        },
+        {
+          "fr": {
+            "au": "à la plage du parc national"
+          },
+          "en": {
+            "to": "the beach at the national park"
+          }
+        },
+        {
+          "fr": {
+            "au": "à l’érablière"
+          },
+          "en": {
+            "to": "the sugar shack"
+          }
+        }
+      ]
+    },
+    "params": {
+      "arrive": {
+        "time": [
+          "9:30",
+          "10:45"
+        ],
+        "step": 15
+      },
+      "drive": {
+        "from": [
+          70,
+          75,
+          85,
+          95,
+          100,
+          105,
+          110
+        ],
+        "kind": "duration"
+      },
+      "stop": {
+        "from": [
+          15,
+          20,
+          25,
+          30
+        ]
+      },
+      "ready": {
+        "from": [
+          35,
+          40,
+          45,
+          50
+        ]
+      },
+      "off": {
+        "from": [
+          -15,
+          -10,
+          10,
+          15
+        ]
+      }
+    },
+    "kinds": {
+      "trip": "duration",
+      "leave": "clock_time",
+      "wake": "clock_time",
+      "alarm": "clock_time"
+    },
+    "let": {
+      "trip": "drive + stop",
+      "leave": "arrive - trip",
+      "wake": "leave - ready",
+      "alarm": "wake + off"
+    },
+    "goal": {
+      "fr": "Planifie le départ de la sortie en famille",
+      "en": "Plan the departure for the family outing"
+    },
+    "story": {
+      "fr": "Samedi, la famille de {p1} veut arriver {place.au} à {arrive} pile. Le trajet en auto dure {drive}, et la famille fera une pause de {stop} minutes en chemin. Le matin, {p1} a besoin de {ready} minutes pour se préparer avant le départ. Son réveil est réglé à {alarm}, et {p1.il} se lève dès qu’il sonne.",
+      "en": "{p1}’s family wants to get to {place.to} at exactly {arrive} on Saturday. The drive takes {drive}, and the family will stop for {stop} minutes on the way. In the morning, {p1} needs {ready} minutes to get ready before leaving. {p1.His} alarm is set for {alarm}, and {p1.he} gets up as soon as it rings."
+    },
+    "looking_for": [
+      {
+        "fr": "Si le réveil de {p1} sonne assez tôt",
+        "en": "Whether {p1}’s alarm rings early enough",
+        "correct": true
+      },
+      {
+        "fr": "Combien de temps dure la pause",
+        "en": "How long the stop lasts"
+      },
+      {
+        "fr": "À quelle heure la famille rentre à la maison",
+        "en": "What time the family gets back home"
+      }
+    ],
+    "checkpoints": [
+      {
+        "id": "trip",
+        "type": "number",
+        "skill": "g6-clock-planning",
+        "ask": {
+          "fr": "Combien de temps dure le voyage, pause comprise ?",
+          "en": "How long does the trip take, including the stop?"
+        },
+        "value": "trip",
+        "answer_type": "duration",
+        "hint": {
+          "fr": "Combien de temps dure le trajet en auto, et combien de minutes faut-il ajouter pour la pause ?",
+          "en": "How long is the drive, and how many minutes must you add for the stop?"
+        },
+        "explain": {
+          "fr": "{drive} + {stop} min = {trip}",
+          "en": "{drive} + {stop} min = {trip}"
+        },
+        "mistakes": [
+          {
+            "value": "drive",
+            "error_type": "forgot_stop",
+            "fr": "C’est seulement le trajet en auto. Ajoute la pause de {stop} minutes.",
+            "en": "That is only the drive. Add the {stop}-minute stop."
+          }
+        ]
+      },
+      {
+        "id": "leave",
+        "type": "number",
+        "skill": "g6-clock-planning",
+        "ask": {
+          "fr": "À quelle heure la famille doit-elle partir pour arriver à {arrive} pile ?",
+          "en": "What time must the family leave to arrive at exactly {arrive}?"
+        },
+        "value": "leave",
+        "answer_type": "clock_time",
+        "hint": {
+          "fr": "Si on recule de {trip} à partir de {arrive}, quelle heure obtient-on ?",
+          "en": "If you go back {trip} from {arrive}, what time do you get?"
+        },
+        "explain": {
+          "fr": "{arrive} − {trip} = {leave}",
+          "en": "{arrive} − {trip} = {leave}"
+        },
+        "mistakes": [
+          {
+            "value": "arrive + trip",
+            "error_type": "went_forward",
+            "fr": "Tu as avancé dans le temps. Le départ a lieu avant l’arrivée : il faut reculer de {trip}.",
+            "en": "You went forward in time. The family leaves before it arrives: go back {trip}."
+          },
+          {
+            "value": "arrive - drive",
+            "error_type": "forgot_stop",
+            "fr": "Tu as oublié la pause. Il faut reculer de tout le voyage : {trip}.",
+            "en": "You forgot the stop. Go back the whole trip: {trip}."
+          }
+        ]
+      },
+      {
+        "id": "wake",
+        "type": "number",
+        "skill": "g6-clock-planning",
+        "ask": {
+          "fr": "À quelle heure {p1} doit-{p1.il} se lever, au plus tard ?",
+          "en": "What is the latest time {p1} can get up?"
+        },
+        "value": "wake",
+        "answer_type": "clock_time",
+        "hint": {
+          "fr": "Combien de minutes avant le départ {p1} doit-{p1.il} se lever ?",
+          "en": "How many minutes before leaving must {p1} get up?"
+        },
+        "explain": {
+          "fr": "{leave} − {ready} min = {wake}",
+          "en": "{leave} − {ready} min = {wake}"
+        },
+        "mistakes": [
+          {
+            "value": "arrive - ready",
+            "error_type": "wrong_reference",
+            "fr": "{p1} se prépare avant le départ, pas avant l’arrivée : recule à partir de {leave}, l’heure du départ.",
+            "en": "{p1} gets ready before leaving, not before arriving: count back from {leave}, the time the family leaves."
+          },
+          {
+            "value": "leave + ready",
+            "error_type": "went_forward",
+            "fr": "Le lever a lieu avant le départ : il faut reculer de {ready} minutes.",
+            "en": "Getting up happens before leaving: go back {ready} minutes."
+          }
+        ]
+      },
+      {
+        "id": "alarm",
+        "type": "choice",
+        "skill": "g6-clock-planning",
+        "ask": {
+          "fr": "Le réveil de {p1} sonne-t-il assez tôt ?",
+          "en": "Does {p1}’s alarm ring early enough?"
+        },
+        "options": [
+          {
+            "fr": "Oui, il sonne assez tôt",
+            "en": "Yes, it rings early enough",
+            "correct": "alarm <= wake",
+            "why_fr": "Compare l’heure du réveil avec l’heure où {p1} doit se lever au plus tard.",
+            "why_en": "Compare the alarm time with the latest time {p1} can get up."
+          },
+          {
+            "fr": "Non, il sonne trop tard",
+            "en": "No, it rings too late",
+            "correct": "alarm > wake",
+            "why_fr": "Compare l’heure du réveil avec l’heure où {p1} doit se lever au plus tard.",
+            "why_en": "Compare the alarm time with the latest time {p1} can get up."
+          }
+        ],
+        "hint": {
+          "fr": "Le réveil sonne-t-il avant ou après {wake} ?",
+          "en": "Does the alarm ring before or after {wake}?"
+        },
+        "explain": {
+          "fr": "Le réveil sonne à {alarm} ; {p1} doit se lever au plus tard à {wake}.",
+          "en": "The alarm rings at {alarm}; {p1} must get up by {wake} at the latest."
+        }
+      }
+    ]
+  },
+  {
+    "id": "m6-tournament",
+    "kind": "mission",
+    "title": "Gym tournament: breaks, total time, end time, gym free in time? (extra info, sufficiency)",
+    "schema": "multi-step",
+    "grades": [
+      6
+    ],
+    "level": "hard",
+    "theme": "sport",
+    "skills": [
+      "g6-clock-planning",
+      "g6-relevant-info",
+      "applications-g6"
+    ],
+    "people": [
+      "p1"
+    ],
+    "pick": {
+      "sport": [
+        {
+          "fr": {
+            "le": "un tournoi de ballon-chasseur"
+          },
+          "en": {
+            "the": "a dodgeball tournament"
+          }
+        },
+        {
+          "fr": {
+            "le": "un tournoi de volleyball"
+          },
+          "en": {
+            "the": "a volleyball tournament"
+          }
+        },
+        {
+          "fr": {
+            "le": "un tournoi de basketball"
+          },
+          "en": {
+            "the": "a basketball tournament"
+          }
+        },
+        {
+          "fr": {
+            "le": "un tournoi de hockey cosom"
+          },
+          "en": {
+            "the": "a floor hockey tournament"
+          }
+        }
+      ]
+    },
+    "params": {
+      "start": {
+        "time": [
+          "8:30",
+          "9:30"
+        ],
+        "step": 15
+      },
+      "n": [
+        5,
+        8
+      ],
+      "game": {
+        "from": [
+          15,
+          20,
+          25,
+          30
+        ]
+      },
+      "brk": {
+        "from": [
+          5,
+          10
+        ]
+      },
+      "off": {
+        "from": [
+          -20,
+          -10,
+          10,
+          20
+        ]
+      },
+      "players": {
+        "int": [
+          40,
+          90
+        ],
+        "step": 2
+      },
+      "cer": {
+        "from": [
+          15,
+          20,
+          25,
+          30
+        ]
+      },
+      "medals": [
+        12,
+        30
+      ]
+    },
+    "kinds": {
+      "total": "duration",
+      "end": "clock_time",
+      "close": "clock_time"
+    },
+    "let": {
+      "breaks": "n - 1",
+      "play": "n * game",
+      "brkmin": "breaks * brk",
+      "total": "play + brkmin",
+      "end": "start + total",
+      "close": "end + off"
+    },
+    "unused": [
+      "players"
+    ],
+    "goal": {
+      "fr": "Vérifie que le tournoi finira à temps",
+      "en": "Check that the tournament will finish in time"
+    },
+    "story": {
+      "fr": "L’école de {p1} organise {sport.le} dans le gymnase. Le premier match commence à {start} pile. Il y a {n} matchs, joués l’un après l’autre sur le même terrain. Chaque match dure {game} minutes, et il y a une pause de {brk} minutes entre deux matchs. Au total, {players} élèves sont inscrits. Le gymnase doit être libéré au plus tard à {close}.",
+      "en": "{p1}’s school is holding {sport.the} in the gym. The first game starts at {start} sharp. There are {n} games, played one after another on the same court. Each game lasts {game} minutes, and there is a {brk}-minute break between two games. In all, {players} students have signed up. The gym must be free by {close} at the latest."
+    },
+    "looking_for": [
+      {
+        "fr": "Si le tournoi sera fini avant que le gymnase doive être libéré",
+        "en": "Whether the tournament will be over before the gym must be free",
+        "correct": true
+      },
+      {
+        "fr": "Combien d’élèves sont inscrits",
+        "en": "How many students have signed up"
+      },
+      {
+        "fr": "Combien de temps dure un match",
+        "en": "How long one game lasts"
+      }
+    ],
+    "checkpoints": [
+      {
+        "id": "breaks",
+        "type": "number",
+        "skill": "g6-clock-planning",
+        "ask": {
+          "fr": "Combien de pauses y a-t-il entre les matchs ?",
+          "en": "How many breaks are there between the games?"
+        },
+        "value": "breaks",
+        "answer_type": "integer",
+        "unit": {
+          "fr": "pauses",
+          "en": "breaks"
+        },
+        "hint": {
+          "fr": "S’il y avait seulement 2 matchs, combien de pauses y aurait-il entre eux ?",
+          "en": "If there were only 2 games, how many breaks would there be between them?"
+        },
+        "explain": {
+          "fr": "Une pause sépare deux matchs : {n} matchs → {n} − 1 = {breaks} pauses.",
+          "en": "A break separates two games: {n} games → {n} − 1 = {breaks} breaks."
+        },
+        "mistakes": [
+          {
+            "value": "n",
+            "error_type": "break_after_last",
+            "fr": "Il n’y a pas de pause après le dernier match : il y a une pause de moins que de matchs.",
+            "en": "There is no break after the last game: there is one break fewer than games."
+          }
+        ]
+      },
+      {
+        "id": "total",
+        "type": "number",
+        "skill": "g6-clock-planning",
+        "ask": {
+          "fr": "Combien de temps dure le tournoi, du début du premier match à la fin du dernier ?",
+          "en": "How long does the tournament last, from the start of the first game to the end of the last one?"
+        },
+        "value": "total",
+        "answer_type": "duration",
+        "hint": {
+          "fr": "Combien de minutes durent tous les matchs, et combien de minutes durent toutes les pauses ?",
+          "en": "How many minutes do all the games take, and how many minutes do all the breaks take?"
+        },
+        "explain": {
+          "fr": "{n} × {game} min = {play} min ; {breaks} × {brk} min = {brkmin} min ; {play} min + {brkmin} min = {total}",
+          "en": "{n} × {game} min = {play} min; {breaks} × {brk} min = {brkmin} min; {play} min + {brkmin} min = {total}"
+        },
+        "mistakes": [
+          {
+            "value": "play",
+            "error_type": "forgot_breaks",
+            "fr": "Tu as compté les matchs seulement. Ajoute les {breaks} pauses de {brk} minutes.",
+            "en": "You counted only the games. Add the {breaks} breaks of {brk} minutes."
+          },
+          {
+            "value": "n * (game + brk)",
+            "error_type": "break_after_last",
+            "fr": "Tu as compté une pause après le dernier match. Il n’y a que {breaks} pauses.",
+            "en": "You counted a break after the last game. There are only {breaks} breaks."
+          }
+        ]
+      },
+      {
+        "id": "end",
+        "type": "number",
+        "skill": "g6-clock-planning",
+        "ask": {
+          "fr": "À quelle heure le dernier match se termine-t-il ?",
+          "en": "What time does the last game end?"
+        },
+        "value": "end",
+        "answer_type": "clock_time",
+        "hint": {
+          "fr": "Quelle heure est-il {total} après {start} ?",
+          "en": "What time is it {total} after {start}?"
+        },
+        "explain": {
+          "fr": "{start} + {total} = {end}",
+          "en": "{start} + {total} = {end}"
+        },
+        "mistakes": [
+          {
+            "value": "start + play",
+            "error_type": "forgot_breaks",
+            "fr": "Tu as oublié les pauses entre les matchs.",
+            "en": "You forgot the breaks between the games."
+          }
+        ]
+      },
+      {
+        "id": "fits",
+        "type": "choice",
+        "skill": "g6-clock-planning",
+        "ask": {
+          "fr": "Le dernier match sera-t-il terminé quand le gymnase doit être libéré ?",
+          "en": "Will the last game be over by the time the gym must be free?"
+        },
+        "options": [
+          {
+            "fr": "Oui, il finira à temps",
+            "en": "Yes, it will end in time",
+            "correct": "end <= close",
+            "why_fr": "Compare {close} avec l’heure de la fin du dernier match.",
+            "why_en": "Compare {close} with the time the last game ends."
+          },
+          {
+            "fr": "Non, il finira trop tard",
+            "en": "No, it will end too late",
+            "correct": "end > close",
+            "why_fr": "Compare {close} avec l’heure de la fin du dernier match.",
+            "why_en": "Compare {close} with the time the last game ends."
+          }
+        ],
+        "hint": {
+          "fr": "Laquelle vient en premier : {end} ou {close} ?",
+          "en": "Which comes first: {end} or {close}?"
+        },
+        "explain": {
+          "fr": "Le dernier match finit à {end} ; le gymnase doit être libéré au plus tard à {close}.",
+          "en": "The last game ends at {end}; the gym must be free by {close} at the latest."
+        }
+      },
+      {
+        "id": "medals",
+        "type": "enough",
+        "skill": "g6-relevant-info",
+        "ask": {
+          "fr": "Pour savoir à quelle heure finit la remise des médailles, quelle information suffit ?",
+          "en": "To know what time the medal ceremony ends, which information is enough?"
+        },
+        "a": {
+          "fr": "La remise des médailles commence dès la fin du dernier match et dure {cer} minutes.",
+          "en": "The medal ceremony starts right after the last game and lasts {cer} minutes."
+        },
+        "b": {
+          "fr": "On remettra {medals} médailles.",
+          "en": "{medals} medals will be handed out."
+        },
+        "answer": "a",
+        "hint": {
+          "fr": "Laquelle des deux informations dit quand la remise commence et combien de temps elle dure ?",
+          "en": "Which of the two facts tells when the ceremony starts and how long it lasts?"
+        },
+        "explain": {
+          "fr": "Avec A, on ajoute la durée de la remise à l’heure de la fin du dernier match. Le nombre de médailles (B) ne dit rien sur l’heure.",
+          "en": "With A, add the length of the ceremony to the time the last game ends. The number of medals (B) says nothing about the time."
+        }
+      }
+    ]
+  },
+  {
+    "id": "m6-canoe-rental",
+    "kind": "mission",
+    "title": "Canoe rental: canoes needed, cost per canoe, total cost",
+    "schema": "rate",
+    "grades": [
+      6
+    ],
+    "level": "easy",
+    "theme": "outdoors",
+    "skills": [
+      "g6-rate-problem",
+      "g6-multiply",
+      "applications-g6"
+    ],
+    "people": [
+      "p1"
+    ],
+    "params": {
+      "seats": {
+        "from": [
+          2,
+          3
+        ]
+      },
+      "k": [
+        4,
+        9
+      ],
+      "rate": {
+        "money": [
+          12,
+          24
+        ],
+        "step": 0.5
+      },
+      "hours": [
+        2,
+        4
+      ]
+    },
+    "kinds": {
+      "people_n": "number"
+    },
+    "let": {
+      "people_n": "k * seats",
+      "canoes": "people_n / seats",
+      "per": "rate * hours",
+      "total": "per * canoes"
+    },
+    "goal": {
+      "fr": "Calcule le coût de la sortie en canot",
+      "en": "Work out the cost of the canoe outing"
+    },
+    "story": {
+      "fr": "{p1} et des amis du camp de jour vont faire du canot sur la rivière. Le groupe compte {people_n} personnes, et chaque canot accueille {seats} personnes. On remplit tous les canots. La location d’un canot coûte {rate:$} l’heure, et le groupe garde les canots pendant {hours} heures.",
+      "en": "{p1} and some friends from day camp are going canoeing on the river. There are {people_n} people in the group, and each canoe holds {seats} people. Every canoe is filled. Renting a canoe costs {rate:$} an hour, and the group keeps the canoes for {hours} hours."
+    },
+    "looking_for": [
+      {
+        "fr": "Combien coûte la location de tous les canots",
+        "en": "How much it costs to rent all the canoes",
+        "correct": true
+      },
+      {
+        "fr": "Combien de personnes vont dans chaque canot",
+        "en": "How many people go in each canoe"
+      },
+      {
+        "fr": "Combien de temps dure la sortie",
+        "en": "How long the outing lasts"
+      }
+    ],
+    "checkpoints": [
+      {
+        "id": "canoes",
+        "type": "number",
+        "skill": "g6-divisibility",
+        "ask": {
+          "fr": "Combien de canots le groupe doit-il louer ?",
+          "en": "How many canoes must the group rent?"
+        },
+        "value": "canoes",
+        "answer_type": "integer",
+        "unit": {
+          "fr": "canots",
+          "en": "canoes"
+        },
+        "hint": {
+          "fr": "Combien de groupes de {seats} personnes peut-on faire avec {people_n} personnes ?",
+          "en": "How many groups of {seats} people can you make with {people_n} people?"
+        },
+        "explain": {
+          "fr": "{people_n} ÷ {seats} = {canoes}",
+          "en": "{people_n} ÷ {seats} = {canoes}"
+        },
+        "mistakes": [
+          {
+            "value": "people_n * seats",
+            "error_type": "multiplied_not_divided",
+            "fr": "Tu as multiplié. On partage les {people_n} personnes en groupes de {seats} : on divise.",
+            "en": "You multiplied. The {people_n} people are split into groups of {seats}: divide."
+          },
+          {
+            "value": "people_n - seats",
+            "error_type": "subtracted_not_divided",
+            "fr": "Tu as soustrait. On cherche combien de groupes de {seats} il y a dans {people_n} : on divise.",
+            "en": "You subtracted. Find how many groups of {seats} there are in {people_n}: divide."
+          }
+        ]
+      },
+      {
+        "id": "per",
+        "type": "number",
+        "skill": "g6-rate-problem",
+        "ask": {
+          "fr": "Combien coûte la location d’un seul canot pour toute la sortie ?",
+          "en": "How much does it cost to rent one canoe for the whole outing?"
+        },
+        "value": "per",
+        "answer_type": "money",
+        "hint": {
+          "fr": "Combien coûte une heure, et pendant combien d’heures garde-t-on le canot ?",
+          "en": "How much is one hour, and for how many hours is the canoe kept?"
+        },
+        "explain": {
+          "fr": "{hours} × {rate:$} = {per:$}",
+          "en": "{hours} × {rate:$} = {per:$}"
+        },
+        "mistakes": [
+          {
+            "value": "rate + hours",
+            "error_type": "added_not_multiplied",
+            "fr": "Tu as additionné. Le canot coûte {rate:$} pour chaque heure : il faut {hours} fois {rate:$}.",
+            "en": "You added. The canoe costs {rate:$} for each hour: it is {hours} times {rate:$}."
+          },
+          {
+            "value": "rate",
+            "error_type": "one_hour_only",
+            "fr": "C’est le prix d’une seule heure. Le groupe garde le canot {hours} heures.",
+            "en": "That is the price of one hour only. The group keeps the canoe for {hours} hours."
+          }
+        ]
+      },
+      {
+        "id": "total",
+        "type": "number",
+        "skill": "g6-multiply",
+        "ask": {
+          "fr": "Combien coûte la location de tous les canots ?",
+          "en": "How much does it cost to rent all the canoes?"
+        },
+        "value": "total",
+        "answer_type": "money",
+        "hint": {
+          "fr": "Combien de canots loue-t-on, et combien coûte chacun pour la sortie ?",
+          "en": "How many canoes are rented, and how much does each one cost for the outing?"
+        },
+        "explain": {
+          "fr": "{canoes} × {per:$} = {total:$}",
+          "en": "{canoes} × {per:$} = {total:$}"
+        },
+        "mistakes": [
+          {
+            "value": "per * people_n",
+            "error_type": "counted_people",
+            "fr": "On paie par canot, pas par personne : multiplie par {canoes} canots.",
+            "en": "You pay per canoe, not per person: multiply by {canoes} canoes."
+          },
+          {
+            "value": "rate * canoes",
+            "error_type": "one_hour_only",
+            "fr": "Tu as compté une seule heure. Chaque canot coûte {per:$} pour les {hours} heures.",
+            "en": "You counted only one hour. Each canoe costs {per:$} for the {hours} hours."
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "m6-cookie-boxes",
+    "kind": "mission",
+    "title": "Bakery cookies: total, which box size leaves nothing over, number of boxes",
+    "schema": "equal-groups",
+    "grades": [
+      6
+    ],
+    "level": "easy",
+    "theme": "bakery",
+    "skills": [
+      "g6-divisibility",
+      "g6-multiply",
+      "applications-g6"
+    ],
+    "people": [
+      "p1"
+    ],
+    "params": {
+      "trays": [
+        3,
+        9
+      ],
+      "per": {
+        "from": [
+          12,
+          14,
+          15,
+          16,
+          18,
+          20,
+          21,
+          24,
+          25,
+          28,
+          30
+        ]
+      },
+      "b1": {
+        "from": [
+          6
+        ]
+      },
+      "b2": {
+        "from": [
+          8
+        ]
+      },
+      "b3": {
+        "from": [
+          9
+        ]
+      }
+    },
+    "let": {
+      "c": "trays * per",
+      "size": "b1 if c % b1 == 0 else (b2 if c % b2 == 0 else b3)",
+      "boxes": "c / size",
+      "r1": "c % b1",
+      "r2": "c % b2",
+      "r3": "c % b3"
+    },
+    "require": [
+      "(c % b1 == 0) + (c % b2 == 0) + (c % b3 == 0) == 1"
+    ],
+    "goal": {
+      "fr": "Emballe tous les biscuits sans qu’il en reste",
+      "en": "Pack all the cookies with none left over"
+    },
+    "story": {
+      "fr": "À la boulangerie, {p1} sort {trays} plaques de biscuits du four. Chaque plaque contient {per} biscuits. {p1.Il} veut mettre tous les biscuits dans des boîtes de la même grandeur, toutes pleines, sans qu’il reste de biscuits. La boulangerie a des boîtes de {b1}, de {b2} et de {b3} biscuits.",
+      "en": "At the bakery, {p1} takes {trays} trays of cookies out of the oven. Each tray holds {per} cookies. {p1.He} wants to put all the cookies in boxes of the same size, every box full, with no cookies left over. The bakery has boxes of {b1}, {b2} and {b3} cookies."
+    },
+    "looking_for": [
+      {
+        "fr": "Combien de boîtes pleines {p1} va remplir",
+        "en": "How many full boxes {p1} will fill",
+        "correct": true
+      },
+      {
+        "fr": "Combien de plaques sortent du four",
+        "en": "How many trays come out of the oven"
+      },
+      {
+        "fr": "Combien coûte une boîte de biscuits",
+        "en": "How much a box of cookies costs"
+      }
+    ],
+    "checkpoints": [
+      {
+        "id": "cookies",
+        "type": "number",
+        "skill": "g6-multiply",
+        "ask": {
+          "fr": "Combien de biscuits {p1} a-t-{p1.il} en tout ?",
+          "en": "How many cookies does {p1} have in all?"
+        },
+        "value": "c",
+        "answer_type": "integer",
+        "unit": {
+          "fr": "biscuits",
+          "en": "cookies"
+        },
+        "hint": {
+          "fr": "Combien de plaques y a-t-il, et combien de biscuits sur chaque plaque ?",
+          "en": "How many trays are there, and how many cookies are on each tray?"
+        },
+        "explain": {
+          "fr": "{trays} × {per} = {c}",
+          "en": "{trays} × {per} = {c}"
+        },
+        "mistakes": [
+          {
+            "value": "trays + per",
+            "error_type": "added_not_multiplied",
+            "fr": "Tu as additionné. Il y a {trays} plaques de {per} biscuits : il faut {trays} fois {per}.",
+            "en": "You added. There are {trays} trays of {per} cookies: it is {trays} times {per}."
+          }
+        ]
+      },
+      {
+        "id": "which",
+        "type": "choice",
+        "skill": "g6-divisibility",
+        "ask": {
+          "fr": "Quelle grandeur de boîte permet de tout emballer sans qu’il reste de biscuits ?",
+          "en": "Which box size lets {p1} pack everything with no cookies left over?"
+        },
+        "options": [
+          {
+            "fr": "Des boîtes de {b1} biscuits",
+            "en": "Boxes of {b1} cookies",
+            "correct": "c % b1 == 0",
+            "why_fr": "{c} n’est pas divisible par {b1} : il resterait {r1} {r1|biscuit|biscuits}.",
+            "why_en": "{c} is not divisible by {b1}: {r1} {r1|cookie|cookies} would be left over."
+          },
+          {
+            "fr": "Des boîtes de {b2} biscuits",
+            "en": "Boxes of {b2} cookies",
+            "correct": "c % b2 == 0",
+            "why_fr": "{c} n’est pas divisible par {b2} : il resterait {r2} {r2|biscuit|biscuits}.",
+            "why_en": "{c} is not divisible by {b2}: {r2} {r2|cookie|cookies} would be left over."
+          },
+          {
+            "fr": "Des boîtes de {b3} biscuits",
+            "en": "Boxes of {b3} cookies",
+            "correct": "c % b3 == 0",
+            "why_fr": "{c} n’est pas divisible par {b3} : il resterait {r3} {r3|biscuit|biscuits}.",
+            "why_en": "{c} is not divisible by {b3}: {r3} {r3|cookie|cookies} would be left over."
+          }
+        ],
+        "hint": {
+          "fr": "Par lequel de ces nombres {c} est-il divisible ?",
+          "en": "Which of these numbers is {c} divisible by?"
+        },
+        "explain": {
+          "fr": "{c} ÷ {size} = {boxes}, sans reste. Avec les autres boîtes, il resterait des biscuits.",
+          "en": "{c} ÷ {size} = {boxes}, with no remainder. With the other boxes, some cookies would be left over."
+        }
+      },
+      {
+        "id": "boxes",
+        "type": "number",
+        "skill": "g6-divisibility",
+        "ask": {
+          "fr": "Combien de boîtes pleines {p1} va-t-{p1.il} remplir ?",
+          "en": "How many full boxes will {p1} fill?"
+        },
+        "value": "boxes",
+        "answer_type": "integer",
+        "unit": {
+          "fr": "boîtes",
+          "en": "boxes"
+        },
+        "hint": {
+          "fr": "Combien de groupes de {size} biscuits peut-on faire avec {c} biscuits ?",
+          "en": "How many groups of {size} cookies can you make with {c} cookies?"
+        },
+        "explain": {
+          "fr": "{c} ÷ {size} = {boxes}",
+          "en": "{c} ÷ {size} = {boxes}"
+        },
+        "mistakes": [
+          {
+            "value": "c * size",
+            "error_type": "multiplied_not_divided",
+            "fr": "Tu as multiplié. On partage {c} biscuits en boîtes de {size} : on divise.",
+            "en": "You multiplied. {c} cookies are split into boxes of {size}: divide."
+          },
+          {
+            "value": "c - size",
+            "error_type": "subtracted_not_divided",
+            "fr": "Tu as enlevé une seule boîte. On cherche combien de fois {size} entre dans {c} : on divise.",
+            "en": "You took away only one box. Find how many times {size} goes into {c}: divide."
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "m6-equal-teams",
+    "kind": "mission",
+    "title": "Day-camp teams: prime factorization, largest number of equal teams, team size",
+    "schema": "equal-groups",
+    "grades": [
+      6
+    ],
+    "level": "medium",
+    "theme": "camp",
+    "skills": [
+      "g6-prime-factors",
+      "g6-divisibility",
+      "applications-g6"
+    ],
+    "people": [
+      "p1"
+    ],
+    "pick": {
+      "pair": [
+        {
+          "values": {
+            "a": 24,
+            "b": 36,
+            "cf": 6
+          },
+          "fr": {
+            "fa": "2 × 2 × 2 × 3",
+            "fn": "4 × 6",
+            "fw": "2 × 2 × 3 × 3"
+          },
+          "en": {
+            "fa": "2 × 2 × 2 × 3",
+            "fn": "4 × 6",
+            "fw": "2 × 2 × 3 × 3"
+          }
+        },
+        {
+          "values": {
+            "a": 18,
+            "b": 30,
+            "cf": 3
+          },
+          "fr": {
+            "fa": "2 × 3 × 3",
+            "fn": "2 × 9",
+            "fw": "2 × 2 × 3"
+          },
+          "en": {
+            "fa": "2 × 3 × 3",
+            "fn": "2 × 9",
+            "fw": "2 × 2 × 3"
+          }
+        },
+        {
+          "values": {
+            "a": 20,
+            "b": 30,
+            "cf": 5
+          },
+          "fr": {
+            "fa": "2 × 2 × 5",
+            "fn": "4 × 5",
+            "fw": "2 × 5 × 5"
+          },
+          "en": {
+            "fa": "2 × 2 × 5",
+            "fn": "4 × 5",
+            "fw": "2 × 5 × 5"
+          }
+        },
+        {
+          "values": {
+            "a": 28,
+            "b": 42,
+            "cf": 7
+          },
+          "fr": {
+            "fa": "2 × 2 × 7",
+            "fn": "4 × 7",
+            "fw": "2 × 3 × 7"
+          },
+          "en": {
+            "fa": "2 × 2 × 7",
+            "fn": "4 × 7",
+            "fw": "2 × 3 × 7"
+          }
+        },
+        {
+          "values": {
+            "a": 36,
+            "b": 48,
+            "cf": 6
+          },
+          "fr": {
+            "fa": "2 × 2 × 3 × 3",
+            "fn": "4 × 9",
+            "fw": "2 × 2 × 2 × 3"
+          },
+          "en": {
+            "fa": "2 × 2 × 3 × 3",
+            "fn": "4 × 9",
+            "fw": "2 × 2 × 2 × 3"
+          }
+        },
+        {
+          "values": {
+            "a": 30,
+            "b": 45,
+            "cf": 5
+          },
+          "fr": {
+            "fa": "2 × 3 × 5",
+            "fn": "3 × 10",
+            "fw": "3 × 3 × 5"
+          },
+          "en": {
+            "fa": "2 × 3 × 5",
+            "fn": "3 × 10",
+            "fw": "3 × 3 × 5"
+          }
+        },
+        {
+          "values": {
+            "a": 40,
+            "b": 56,
+            "cf": 4
+          },
+          "fr": {
+            "fa": "2 × 2 × 2 × 5",
+            "fn": "4 × 10",
+            "fw": "2 × 2 × 5 × 5"
+          },
+          "en": {
+            "fa": "2 × 2 × 2 × 5",
+            "fn": "4 × 10",
+            "fw": "2 × 2 × 5 × 5"
+          }
+        },
+        {
+          "values": {
+            "a": 45,
+            "b": 60,
+            "cf": 5
+          },
+          "fr": {
+            "fa": "3 × 3 × 5",
+            "fn": "5 × 9",
+            "fw": "3 × 5 × 5"
+          },
+          "en": {
+            "fa": "3 × 3 × 5",
+            "fn": "5 × 9",
+            "fw": "3 × 5 × 5"
+          }
+        },
+        {
+          "values": {
+            "a": 27,
+            "b": 45,
+            "cf": 3
+          },
+          "fr": {
+            "fa": "3 × 3 × 3",
+            "fn": "3 × 9",
+            "fw": "3 × 3 × 5"
+          },
+          "en": {
+            "fa": "3 × 3 × 3",
+            "fn": "3 × 9",
+            "fw": "3 × 3 × 5"
+          }
+        },
+        {
+          "values": {
+            "a": 32,
+            "b": 48,
+            "cf": 8
+          },
+          "fr": {
+            "fa": "2 × 2 × 2 × 2 × 2",
+            "fn": "4 × 8",
+            "fw": "2 × 2 × 2 × 2"
+          },
+          "en": {
+            "fa": "2 × 2 × 2 × 2 × 2",
+            "fn": "4 × 8",
+            "fw": "2 × 2 × 2 × 2"
+          }
+        }
+      ]
+    },
+    "let": {
+      "g": "gcd(pair_a, pair_b)",
+      "small": "pair_a / g",
+      "big": "pair_b / g",
+      "team": "(pair_a + pair_b) / g"
+    },
+    "goal": {
+      "fr": "Forme le plus grand nombre possible d’équipes identiques",
+      "en": "Make the greatest possible number of identical teams"
+    },
+    "story": {
+      "fr": "Au camp de jour, {p1} organise un grand tournoi de soccer. Il y a {pair_a} jeunes dans le groupe des petits et {pair_b} jeunes dans le groupe des grands. {p1.Il} veut former le plus grand nombre possible d’équipes identiques : chaque équipe doit avoir le même nombre de petits et le même nombre de grands, et tout le monde doit jouer.",
+      "en": "At day camp, {p1} is organizing a big soccer tournament. There are {pair_a} campers in the younger group and {pair_b} campers in the older group. {p1.He} wants to make the greatest possible number of identical teams: each team must have the same number of younger campers and the same number of older campers, and everyone must play."
+    },
+    "looking_for": [
+      {
+        "fr": "Combien d’équipes on peut former, au maximum, et combien de jeunes dans chacune",
+        "en": "The greatest number of teams, and how many campers are on each",
+        "correct": true
+      },
+      {
+        "fr": "Combien de jeunes y a-t-il au camp",
+        "en": "How many campers there are at the camp"
+      },
+      {
+        "fr": "Qui gagnera le tournoi",
+        "en": "Who will win the tournament"
+      }
+    ],
+    "checkpoints": [
+      {
+        "id": "factor",
+        "type": "choice",
+        "skill": "g6-prime-factors",
+        "shuffle": true,
+        "ask": {
+          "fr": "Laquelle de ces écritures est la décomposition de {pair_a} en facteurs premiers ?",
+          "en": "Which of these is the prime factorization of {pair_a}?"
+        },
+        "options": [
+          {
+            "fr": "{pair_a} = {pair.fa}",
+            "en": "{pair_a} = {pair.fa}",
+            "correct": true
+          },
+          {
+            "fr": "{pair_a} = {pair.fn}",
+            "en": "{pair_a} = {pair.fn}",
+            "correct": false,
+            "why_fr": "Le produit est juste, mais un des facteurs n’est pas un nombre premier : on peut encore le décomposer.",
+            "why_en": "The product is right, but one of the factors is not a prime number: it can still be broken down."
+          },
+          {
+            "fr": "{pair_a} = {pair.fw}",
+            "en": "{pair_a} = {pair.fw}",
+            "correct": false,
+            "why_fr": "Fais la multiplication : ce produit ne donne pas {pair_a}.",
+            "why_en": "Multiply it out: this product is not {pair_a}."
+          }
+        ],
+        "hint": {
+          "fr": "Quelle écriture n’utilise que des nombres premiers, et donne bien {pair_a} quand on multiplie ?",
+          "en": "Which one uses only prime numbers and really gives {pair_a} when you multiply?"
+        },
+        "explain": {
+          "fr": "{pair_a} = {pair.fa} : tous les facteurs sont premiers et leur produit donne {pair_a}.",
+          "en": "{pair_a} = {pair.fa}: every factor is prime and their product is {pair_a}."
+        }
+      },
+      {
+        "id": "teams",
+        "type": "number",
+        "skill": "g6-prime-factors",
+        "ask": {
+          "fr": "Combien d’équipes {p1} peut-{p1.il} former, au maximum ?",
+          "en": "What is the greatest number of teams {p1} can make?"
+        },
+        "value": "g",
+        "answer_type": "integer",
+        "unit": {
+          "fr": "équipes",
+          "en": "teams"
+        },
+        "hint": {
+          "fr": "Quel est le plus grand nombre qui divise à la fois {pair_a} et {pair_b} ?",
+          "en": "What is the greatest number that divides both {pair_a} and {pair_b}?"
+        },
+        "explain": {
+          "fr": "Le plus grand diviseur commun de {pair_a} et de {pair_b} est {g} : {g} équipes.",
+          "en": "The greatest common factor of {pair_a} and {pair_b} is {g}: {g} teams."
+        },
+        "mistakes": [
+          {
+            "value": "pair_cf",
+            "error_type": "common_not_greatest",
+            "fr": "{pair_cf} divise bien les deux nombres, mais ce n’est pas le plus grand diviseur commun : on peut former plus d’équipes.",
+            "en": "{pair_cf} does divide both numbers, but it is not the greatest common factor: more teams are possible."
+          },
+          {
+            "value": "lcm(pair_a, pair_b)",
+            "error_type": "used_multiple",
+            "fr": "C’est un multiple commun. Il faut un nombre qui divise {pair_a} et {pair_b} : un diviseur commun.",
+            "en": "That is a common multiple. You need a number that divides {pair_a} and {pair_b}: a common factor."
+          }
+        ]
+      },
+      {
+        "id": "small",
+        "type": "number",
+        "skill": "g6-divisibility",
+        "ask": {
+          "fr": "Combien de petits y aura-t-il dans chaque équipe ?",
+          "en": "How many younger campers will be on each team?"
+        },
+        "value": "small",
+        "answer_type": "integer",
+        "unit": {
+          "fr": "petits",
+          "en": "younger campers"
+        },
+        "hint": {
+          "fr": "Si on partage les {pair_a} petits entre les {g} équipes, combien chacune en reçoit-elle ?",
+          "en": "If the {pair_a} younger campers are shared among the {g} teams, how many does each get?"
+        },
+        "explain": {
+          "fr": "{pair_a} ÷ {g} = {small}",
+          "en": "{pair_a} ÷ {g} = {small}"
+        },
+        "mistakes": [
+          {
+            "value": "big",
+            "error_type": "wrong_group",
+            "fr": "Ça, c’est le nombre de grands par équipe. On demande les petits : {pair_a} ÷ {g}.",
+            "en": "That is the number of older campers per team. The question asks for the younger ones: {pair_a} ÷ {g}."
+          }
+        ]
+      },
+      {
+        "id": "team",
+        "type": "number",
+        "skill": "g6-divisibility",
+        "ask": {
+          "fr": "Combien de jeunes y aura-t-il en tout dans chaque équipe ?",
+          "en": "How many campers will be on each team in all?"
+        },
+        "value": "team",
+        "answer_type": "integer",
+        "unit": {
+          "fr": "jeunes",
+          "en": "campers"
+        },
+        "hint": {
+          "fr": "Combien de grands y a-t-il dans chaque équipe, en plus des {small} petits ?",
+          "en": "How many older campers are on each team, besides the {small} younger ones?"
+        },
+        "explain": {
+          "fr": "{pair_b} ÷ {g} = {big} grands ; {small} + {big} = {team}",
+          "en": "{pair_b} ÷ {g} = {big} older campers; {small} + {big} = {team}"
+        },
+        "mistakes": [
+          {
+            "value": "small",
+            "error_type": "forgot_group",
+            "fr": "Tu as compté seulement les petits. Ajoute les grands de chaque équipe.",
+            "en": "You counted only the younger campers. Add the older campers on each team."
+          },
+          {
+            "value": "pair_a + pair_b",
+            "error_type": "whole_camp",
+            "fr": "C’est le nombre de jeunes de tout le camp. Partage-les entre les {g} équipes.",
+            "en": "That is all the campers at the camp. Share them among the {g} teams."
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "m6-chain-message",
+    "kind": "mission",
+    "title": "Invitation chain: day 2, power notation, people reached on a later day",
+    "schema": "multi-step",
+    "grades": [
+      6
+    ],
+    "level": "easy",
+    "theme": "neighbourhood",
+    "skills": [
+      "g6-powers",
+      "applications-g6"
+    ],
+    "people": [
+      "p1"
+    ],
+    "pick": {
+      "pw": [
+        {
+          "values": {
+            "k": 2,
+            "d": 5
+          },
+          "fr": {
+            "ks": "²",
+            "ds": "⁵"
+          },
+          "en": {
+            "ks": "²",
+            "ds": "⁵"
+          }
+        },
+        {
+          "values": {
+            "k": 2,
+            "d": 6
+          },
+          "fr": {
+            "ks": "²",
+            "ds": "⁶"
+          },
+          "en": {
+            "ks": "²",
+            "ds": "⁶"
+          }
+        },
+        {
+          "values": {
+            "k": 3,
+            "d": 4
+          },
+          "fr": {
+            "ks": "³",
+            "ds": "⁴"
+          },
+          "en": {
+            "ks": "³",
+            "ds": "⁴"
+          }
+        },
+        {
+          "values": {
+            "k": 3,
+            "d": 5
+          },
+          "fr": {
+            "ks": "³",
+            "ds": "⁵"
+          },
+          "en": {
+            "ks": "³",
+            "ds": "⁵"
+          }
+        },
+        {
+          "values": {
+            "k": 3,
+            "d": 6
+          },
+          "fr": {
+            "ks": "³",
+            "ds": "⁶"
+          },
+          "en": {
+            "ks": "³",
+            "ds": "⁶"
+          }
+        },
+        {
+          "values": {
+            "k": 4,
+            "d": 5
+          },
+          "fr": {
+            "ks": "⁴",
+            "ds": "⁵"
+          },
+          "en": {
+            "ks": "⁴",
+            "ds": "⁵"
+          }
+        }
+      ]
+    },
+    "let": {
+      "day2": "pw_k * pw_k",
+      "dayd": "pw_k ** pw_d"
+    },
+    "goal": {
+      "fr": "Découvre combien de personnes l’invitation atteint",
+      "en": "Find out how many people the invitation reaches"
+    },
+    "story": {
+      "fr": "{p1} lance une chaîne d’invitations pour la fête du quartier. Le premier jour, {p1.il} envoie l’invitation à {pw_k} personnes. Chaque jour suivant, chaque personne qui a reçu l’invitation la veille l’envoie à {pw_k} nouvelles personnes.",
+      "en": "{p1} starts an invitation chain for the neighbourhood party. On the first day, {p1.he} sends the invitation to {pw_k} people. Each day after that, every person who got the invitation the day before sends it to {pw_k} new people."
+    },
+    "looking_for": [
+      {
+        "fr": "Combien de nouvelles personnes reçoivent l’invitation un jour donné",
+        "en": "How many new people get the invitation on a given day",
+        "correct": true
+      },
+      {
+        "fr": "Quand aura lieu la fête du quartier",
+        "en": "When the neighbourhood party will be"
+      }
+    ],
+    "checkpoints": [
+      {
+        "id": "day2",
+        "type": "number",
+        "skill": "g6-powers",
+        "ask": {
+          "fr": "Combien de nouvelles personnes reçoivent l’invitation le deuxième jour ?",
+          "en": "How many new people get the invitation on the second day?"
+        },
+        "value": "day2",
+        "answer_type": "integer",
+        "unit": {
+          "fr": "personnes",
+          "en": "people"
+        },
+        "hint": {
+          "fr": "Les {pw_k} personnes du premier jour l’envoient chacune à {pw_k} personnes : quelle multiplication faut-il faire ?",
+          "en": "The {pw_k} people of the first day each send it to {pw_k} people: what multiplication do you need?"
+        },
+        "explain": {
+          "fr": "{pw_k} × {pw_k} = {pw_k}² = {day2}",
+          "en": "{pw_k} × {pw_k} = {pw_k}² = {day2}"
+        },
+        "mistakes": [
+          {
+            "value": "pw_k + pw_k",
+            "error_type": "added_not_multiplied",
+            "fr": "Tu as additionné. Chacune des {pw_k} personnes envoie l’invitation à {pw_k} personnes : c’est {pw_k} × {pw_k}.",
+            "en": "You added. Each of the {pw_k} people sends it to {pw_k} people: that is {pw_k} × {pw_k}."
+          },
+          {
+            "value": "pw_k + pw_k * pw_k",
+            "error_type": "running_total",
+            "fr": "Tu as aussi compté les personnes du premier jour. On demande seulement les nouvelles personnes du deuxième jour.",
+            "en": "You also counted the people from the first day. The question asks only for the new people on the second day."
+          }
+        ]
+      },
+      {
+        "id": "power",
+        "type": "choice",
+        "skill": "g6-powers",
+        "shuffle": true,
+        "ask": {
+          "fr": "Quelle expression donne le nombre de nouvelles personnes qui reçoivent l’invitation le {pw_d}e jour ?",
+          "en": "Which expression gives the number of new people who get the invitation on day {pw_d}?"
+        },
+        "options": [
+          {
+            "fr": "{pw_k}{pw.ds}",
+            "en": "{pw_k}{pw.ds}",
+            "correct": true
+          },
+          {
+            "fr": "{pw_d}{pw.ks}",
+            "en": "{pw_d}{pw.ks}",
+            "correct": false,
+            "why_fr": "La base et l’exposant sont inversés : chaque jour, on multiplie encore par {pw_k}.",
+            "why_en": "The base and the exponent are swapped: each day, you multiply by {pw_k} again."
+          },
+          {
+            "fr": "{pw_k} × {pw_d}",
+            "en": "{pw_k} × {pw_d}",
+            "correct": false,
+            "why_fr": "Chaque jour, le nombre est multiplié par {pw_k} ; on n’ajoute pas {pw_k} chaque jour.",
+            "why_en": "Each day, the number is multiplied by {pw_k}; you do not add {pw_k} each day."
+          }
+        ],
+        "hint": {
+          "fr": "Combien de fois multiplie-t-on par {pw_k} pour arriver au {pw_d}e jour ?",
+          "en": "How many times do you multiply by {pw_k} to reach day {pw_d}?"
+        },
+        "explain": {
+          "fr": "Le premier jour : {pw_k} ; le deuxième : {pw_k}² ; … le {pw_d}e : {pw_k}{pw.ds}.",
+          "en": "First day: {pw_k}; second day: {pw_k}²; … day {pw_d}: {pw_k}{pw.ds}."
+        }
+      },
+      {
+        "id": "dayd",
+        "type": "number",
+        "skill": "g6-powers",
+        "ask": {
+          "fr": "Combien de nouvelles personnes reçoivent l’invitation le {pw_d}e jour ?",
+          "en": "How many new people get the invitation on day {pw_d}?"
+        },
+        "value": "dayd",
+        "answer_type": "integer",
+        "unit": {
+          "fr": "personnes",
+          "en": "people"
+        },
+        "hint": {
+          "fr": "Combien vaut {pw_k}{pw.ds}, c’est-à-dire {pw_k} multiplié par lui-même {pw_d} fois ?",
+          "en": "What is {pw_k}{pw.ds}, that is, {pw_k} multiplied by itself {pw_d} times?"
+        },
+        "explain": {
+          "fr": "{pw_k}{pw.ds} = {dayd}",
+          "en": "{pw_k}{pw.ds} = {dayd}"
+        },
+        "mistakes": [
+          {
+            "value": "pw_k * pw_d",
+            "error_type": "times_not_power",
+            "fr": "{pw_k} × {pw_d}, ce n’est pas une puissance. Il faut {pw_k} comme facteur {pw_d} fois.",
+            "en": "{pw_k} × {pw_d} is not a power. You need {pw_k} as a factor {pw_d} times."
+          },
+          {
+            "value": "pw_k ** (pw_d - 1)",
+            "error_type": "off_by_one",
+            "fr": "Il manque un jour. Le premier jour, c’est déjà {pw_k} personnes : le {pw_d}e jour, c’est {pw_k}{pw.ds}.",
+            "en": "One day is missing. The first day is already {pw_k} people: on day {pw_d}, it is {pw_k}{pw.ds}."
+          },
+          {
+            "value": "pw_d ** pw_k",
+            "error_type": "swapped",
+            "fr": "Tu as inversé la base et l’exposant. C’est {pw_k} qu’on multiplie {pw_d} fois.",
+            "en": "You swapped the base and the exponent. It is {pw_k} that is multiplied {pw_d} times."
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "m6-cash-register",
+    "kind": "mission",
+    "title": "Convenience store cashier: distributive mental math (n × 4.98 = n × 5 − n × 0.02)",
+    "schema": "multi-step",
+    "grades": [
+      6
+    ],
+    "level": "easy",
+    "theme": "store",
+    "skills": [
+      "g6-distributive",
+      "applications-g6"
+    ],
+    "people": [
+      "p1"
+    ],
+    "pick": {
+      "item": [
+        {
+          "fr": {
+            "p": "bouteilles de jus"
+          },
+          "en": {
+            "p": "bottles of juice"
+          }
+        },
+        {
+          "fr": {
+            "p": "sacs de croustilles"
+          },
+          "en": {
+            "p": "bags of chips"
+          }
+        },
+        {
+          "fr": {
+            "p": "paquets de cartes de hockey"
+          },
+          "en": {
+            "p": "packs of hockey cards"
+          }
+        },
+        {
+          "fr": {
+            "p": "pains tranchés"
+          },
+          "en": {
+            "p": "loaves of sliced bread"
+          }
+        }
+      ]
+    },
+    "params": {
+      "n": [
+        4,
+        9
+      ],
+      "r": {
+        "from": [
+          2,
+          3,
+          4,
+          5,
+          6
+        ]
+      },
+      "d": {
+        "from": [
+          0.01,
+          0.02,
+          0.05
+        ]
+      }
+    },
+    "kinds": {
+      "price": "money",
+      "dd": "money",
+      "big": "money",
+      "small": "money",
+      "total": "money"
+    },
+    "let": {
+      "price": "r - d",
+      "dd": "d",
+      "big": "n * r",
+      "small": "n * dd",
+      "total": "big - small"
+    },
+    "goal": {
+      "fr": "Calcule le total de tête, sans calculatrice",
+      "en": "Work out the total in your head, without a calculator"
+    },
+    "story": {
+      "fr": "{p1} travaille à la caisse d’un dépanneur. Un client achète {n} {item.p} à {price:$} l’unité. La caisse est en panne : {p1} calcule le total de tête. {p1.Il} se dit : « {price:$}, c’est presque {r:$}. »",
+      "en": "{p1} works at the cash register of a convenience store. A customer buys {n} {item.p} at {price:$} each. The register is broken: {p1} works out the total in {p1.his} head. {p1.He} thinks: “{price:$} is almost {r:$}.”"
+    },
+    "looking_for": [
+      {
+        "fr": "Combien le client doit payer en tout",
+        "en": "How much the customer must pay in all",
+        "correct": true
+      },
+      {
+        "fr": "Combien coûte un seul article",
+        "en": "How much one item costs"
+      }
+    ],
+    "checkpoints": [
+      {
+        "id": "which",
+        "type": "choice",
+        "skill": "g6-distributive",
+        "shuffle": true,
+        "ask": {
+          "fr": "Quel calcul donne le même résultat que {n} × {price:$} ?",
+          "en": "Which calculation gives the same result as {n} × {price:$}?"
+        },
+        "options": [
+          {
+            "fr": "{n} × {r:$} − {n} × {dd:$}",
+            "en": "{n} × {r:$} − {n} × {dd:$}",
+            "correct": true
+          },
+          {
+            "fr": "{n} × {r:$} − {dd:$}",
+            "en": "{n} × {r:$} − {dd:$}",
+            "correct": false,
+            "why_fr": "Chaque article coûte {dd:$} de moins que {r:$} : il faut enlever {dd:$} pour chacun des {n} articles, pas une seule fois.",
+            "why_en": "Each item costs {dd:$} less than {r:$}: take away {dd:$} for each of the {n} items, not just once."
+          },
+          {
+            "fr": "{n} × {r:$} + {n} × {dd:$}",
+            "en": "{n} × {r:$} + {n} × {dd:$}",
+            "correct": false,
+            "why_fr": "{price:$} est plus petit que {r:$} : il faut enlever la différence, pas l’ajouter.",
+            "why_en": "{price:$} is less than {r:$}: take the difference away, do not add it."
+          }
+        ],
+        "hint": {
+          "fr": "Combien de moins que {r:$} coûte chaque article, et combien y a-t-il d’articles ?",
+          "en": "How much less than {r:$} does each item cost, and how many items are there?"
+        },
+        "explain": {
+          "fr": "{price:$} = {r:$} − {dd:$}, donc {n} × {price:$} = {n} × {r:$} − {n} × {dd:$}.",
+          "en": "{price:$} = {r:$} − {dd:$}, so {n} × {price:$} = {n} × {r:$} − {n} × {dd:$}."
+        }
+      },
+      {
+        "id": "big",
+        "type": "number",
+        "skill": "g6-distributive",
+        "ask": {
+          "fr": "Combien font {n} × {r:$} ?",
+          "en": "What is {n} × {r:$}?"
+        },
+        "value": "big",
+        "answer_type": "money",
+        "hint": {
+          "fr": "Combien coûteraient {n} articles à {r:$} chacun ?",
+          "en": "How much would {n} items at {r:$} each cost?"
+        },
+        "explain": {
+          "fr": "{n} × {r:$} = {big:$}",
+          "en": "{n} × {r:$} = {big:$}"
+        },
+        "mistakes": [
+          {
+            "value": "n + r",
+            "error_type": "added_not_multiplied",
+            "fr": "Tu as additionné. {n} × {r:$}, c’est {n} fois {r:$}.",
+            "en": "You added. {n} × {r:$} means {n} times {r:$}."
+          }
+        ]
+      },
+      {
+        "id": "small",
+        "type": "number",
+        "skill": "g6-distributive",
+        "ask": {
+          "fr": "Combien font {n} × {dd:$} ?",
+          "en": "What is {n} × {dd:$}?"
+        },
+        "value": "small",
+        "answer_type": "money",
+        "hint": {
+          "fr": "Combien de cents fait {dd:$}, {n} fois ?",
+          "en": "How many cents is {dd:$}, {n} times?"
+        },
+        "explain": {
+          "fr": "{n} × {dd:$} = {small:$}",
+          "en": "{n} × {dd:$} = {small:$}"
+        },
+        "mistakes": [
+          {
+            "value": "n * d * 10",
+            "error_type": "place_value",
+            "fr": "Attention à la virgule : {dd:$}, ce sont des cents. {n} × {dd:$} = {small:$}.",
+            "en": "Watch the decimal point: {dd:$} is cents. {n} × {dd:$} = {small:$}."
+          }
+        ]
+      },
+      {
+        "id": "total",
+        "type": "number",
+        "skill": "g6-distributive",
+        "ask": {
+          "fr": "Combien le client doit-il payer en tout ?",
+          "en": "How much must the customer pay in all?"
+        },
+        "value": "n * price",
+        "answer_type": "money",
+        "hint": {
+          "fr": "Que faut-il enlever à {big:$} ?",
+          "en": "What must you take away from {big:$}?"
+        },
+        "explain": {
+          "fr": "{big:$} − {small:$} = {total:$}",
+          "en": "{big:$} − {small:$} = {total:$}"
+        },
+        "mistakes": [
+          {
+            "value": "big - d",
+            "error_type": "subtracted_once",
+            "fr": "Tu as enlevé {dd:$} une seule fois. Il faut l’enlever pour chacun des {n} articles : {small:$}.",
+            "en": "You took {dd:$} away only once. Take it away for each of the {n} items: {small:$}."
+          },
+          {
+            "value": "big + small",
+            "error_type": "added_difference",
+            "fr": "Chaque article coûte moins que {r:$} : il faut soustraire {small:$}, pas l’ajouter.",
+            "en": "Each item costs less than {r:$}: subtract {small:$}, do not add it."
+          },
+          {
+            "value": "big",
+            "error_type": "intermediate_answer",
+            "fr": "C’est le prix si chaque article coûtait {r:$}. Enlève maintenant {small:$}.",
+            "en": "That is the price if each item cost {r:$}. Now take away {small:$}."
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "m6-soccer-balls",
+    "kind": "mission",
+    "title": "Soccer ball order: estimate rounded up, is it enough?, partial products, left or missing (extra info, sufficiency)",
+    "schema": "multi-step",
+    "grades": [
+      6
+    ],
+    "level": "hard",
+    "theme": "sport",
+    "skills": [
+      "g6-estimate-product",
+      "g6-partial-products",
+      "g6-relevant-info"
+    ],
+    "people": [
+      "p1"
+    ],
+    "params": {
+      "n": [
+        23,
+        48
+      ],
+      "p": [
+        13,
+        39
+      ],
+      "budget": {
+        "int": [
+          600,
+          2000
+        ],
+        "step": 50
+      },
+      "games": [
+        12,
+        24
+      ],
+      "players": [
+        14,
+        22
+      ],
+      "days": [
+        3,
+        10
+      ]
+    },
+    "kinds": {
+      "p": "money",
+      "pt": "money",
+      "po": "money"
+    },
+    "let": {
+      "nu": "ceil(n / 10) * 10",
+      "pu": "ceil(p / 10) * 10",
+      "est": "nu * pu",
+      "nr": "round(n / 10) * 10",
+      "pr": "round(p / 10) * 10",
+      "pt": "p - p % 10",
+      "po": "p % 10",
+      "tens": "n * pt",
+      "ones": "n * po",
+      "exact": "n * p",
+      "left": "budget - exact",
+      "missing": "exact - budget"
+    },
+    "unused": [
+      "games"
+    ],
+    "require": [
+      "n % 10 != 0",
+      "p % 10 != 0",
+      "est != budget",
+      "abs(budget - exact) >= 20",
+      "abs(budget - exact) <= 600"
+    ],
+    "goal": {
+      "fr": "Vérifie si le club peut payer les ballons",
+      "en": "Check whether the club can pay for the balls"
+    },
+    "story": {
+      "fr": "Le club de soccer de {p1} commande {n} ballons neufs à {p:$} chacun. Le club a un budget de {budget:$} pour cette commande. La saison compte {games} matchs.",
+      "en": "{p1}’s soccer club is ordering {n} new balls at {p:$} each. The club has a budget of {budget:$} for this order. The season has {games} games."
+    },
+    "looking_for": [
+      {
+        "fr": "Si le budget suffit pour payer les ballons, et ce qui reste ou ce qui manque",
+        "en": "Whether the budget is enough to pay for the balls, and what is left or missing",
+        "correct": true
+      },
+      {
+        "fr": "Combien de matchs compte la saison",
+        "en": "How many games the season has"
+      },
+      {
+        "fr": "Combien coûte un ballon",
+        "en": "How much one ball costs"
+      }
+    ],
+    "checkpoints": [
+      {
+        "id": "est",
+        "type": "number",
+        "skill": "g6-estimate-product",
+        "ask": {
+          "fr": "Arrondis le nombre de ballons et le prix d’un ballon à la dizaine supérieure. Quelle estimation du coût obtiens-tu ?",
+          "en": "Round the number of balls and the price of one ball up to the next ten. What estimate of the cost do you get?"
+        },
+        "value": "est",
+        "answer_type": "money",
+        "hint": {
+          "fr": "À quelle dizaine supérieure arrondis-tu {n}, et à quelle dizaine supérieure arrondis-tu {p:$} ?",
+          "en": "What is {n} rounded up to the next ten, and what is {p:$} rounded up to the next ten?"
+        },
+        "explain": {
+          "fr": "{n} → {nu} et {p:$} → {pu} $ ; {nu} × {pu} $ = {est:$}",
+          "en": "{n} → {nu} and {p:$} → ${pu}; {nu} × ${pu} = {est:$}"
+        },
+        "mistakes": [
+          {
+            "value": "nr * pr",
+            "error_type": "rounded_nearest",
+            "fr": "Tu as arrondi à la dizaine la plus proche. Ici, on arrondit à la dizaine supérieure : {nu} × {pu} $.",
+            "en": "You rounded to the nearest ten. Here, round up to the next ten: {nu} × ${pu}."
+          },
+          {
+            "value": "nu * p",
+            "error_type": "rounded_one_factor",
+            "fr": "Tu as arrondi seulement le nombre de ballons. Arrondis aussi le prix : {pu} $.",
+            "en": "You rounded only the number of balls. Round the price too: ${pu}."
+          }
+        ]
+      },
+      {
+        "id": "sure",
+        "type": "choice",
+        "skill": "g6-estimate-product",
+        "ask": {
+          "fr": "Cette estimation suffit-elle pour être certain que le budget de {budget:$} est assez grand ?",
+          "en": "Is this estimate enough to be sure that the {budget:$} budget is big enough?"
+        },
+        "options": [
+          {
+            "fr": "Oui : le vrai coût est plus petit que l’estimation, et l’estimation ne dépasse pas le budget",
+            "en": "Yes: the real cost is less than the estimate, and the estimate is not more than the budget",
+            "correct": "est <= budget",
+            "why_fr": "L’estimation {est:$} dépasse le budget : elle ne permet pas d’être certain. Il faut calculer le coût exact.",
+            "why_en": "The estimate {est:$} is more than the budget: it does not let you be sure. You must work out the exact cost."
+          },
+          {
+            "fr": "Non : l’estimation dépasse le budget, il faut calculer le coût exact",
+            "en": "No: the estimate is more than the budget, so the exact cost must be worked out",
+            "correct": "est > budget",
+            "why_fr": "On a arrondi vers le haut : le vrai coût est plus petit que {est:$}, qui ne dépasse pas le budget. On peut donc être certain.",
+            "why_en": "We rounded up: the real cost is less than {est:$}, which is not more than the budget. So you can be sure."
+          }
+        ],
+        "hint": {
+          "fr": "Si on a arrondi vers le haut, le vrai coût est-il plus grand ou plus petit que l’estimation ?",
+          "en": "If you rounded up, is the real cost greater or less than the estimate?"
+        },
+        "explain": {
+          "fr": "Le vrai coût est plus petit que {est:$}. On compare {est:$} avec le budget de {budget:$}.",
+          "en": "The real cost is less than {est:$}. Compare {est:$} with the {budget:$} budget."
+        }
+      },
+      {
+        "id": "exact",
+        "type": "number",
+        "skill": "g6-partial-products",
+        "ask": {
+          "fr": "Combien coûtent exactement les {n} ballons ?",
+          "en": "Exactly how much do the {n} balls cost?"
+        },
+        "value": "exact",
+        "answer_type": "money",
+        "hint": {
+          "fr": "Peux-tu calculer {n} × {pt:$}, puis {n} × {po:$}, et additionner les deux produits ?",
+          "en": "Can you work out {n} × {pt:$}, then {n} × {po:$}, and add the two products?"
+        },
+        "explain": {
+          "fr": "{n} × {pt:$} = {tens} $ ; {n} × {po:$} = {ones} $ ; {tens} $ + {ones} $ = {exact:$}",
+          "en": "{n} × {pt:$} = ${tens}; {n} × {po:$} = ${ones}; ${tens} + ${ones} = {exact:$}"
+        },
+        "mistakes": [
+          {
+            "value": "tens + po",
+            "error_type": "partial_not_multiplied",
+            "fr": "Tu as oublié de multiplier les unités : il faut aussi {n} × {po:$}.",
+            "en": "You forgot to multiply the ones: you also need {n} × {po:$}."
+          },
+          {
+            "value": "tens",
+            "error_type": "missing_partial",
+            "fr": "Il manque un produit partiel : ajoute {n} × {po:$}.",
+            "en": "One partial product is missing: add {n} × {po:$}."
+          },
+          {
+            "value": "est",
+            "error_type": "estimate_not_exact",
+            "fr": "C’est l’estimation. On demande maintenant le coût exact.",
+            "en": "That is the estimate. Now the question asks for the exact cost."
+          }
+        ]
+      },
+      {
+        "id": "left",
+        "type": "number",
+        "skill": "g6-multiply",
+        "when": "exact < budget",
+        "ask": {
+          "fr": "Combien d’argent restera-t-il dans le budget après l’achat ?",
+          "en": "How much money will be left in the budget after the purchase?"
+        },
+        "value": "left",
+        "answer_type": "money",
+        "hint": {
+          "fr": "Quel est l’écart entre le budget et le coût exact ?",
+          "en": "What is the difference between the budget and the exact cost?"
+        },
+        "explain": {
+          "fr": "{budget:$} − {exact:$} = {left:$}",
+          "en": "{budget:$} − {exact:$} = {left:$}"
+        },
+        "mistakes": [
+          {
+            "value": "budget - est",
+            "error_type": "used_estimate",
+            "fr": "Tu as utilisé l’estimation. Pour ce qui reste, il faut le coût exact : {exact:$}.",
+            "en": "You used the estimate. What is left must come from the exact cost: {exact:$}."
+          },
+          {
+            "value": "exact",
+            "error_type": "intermediate_answer",
+            "fr": "{exact:$}, c’est le coût des ballons. On demande ce qui reste dans le budget.",
+            "en": "{exact:$} is the cost of the balls. The question asks what is left in the budget."
+          }
+        ]
+      },
+      {
+        "id": "missing",
+        "type": "number",
+        "skill": "g6-multiply",
+        "when": "exact > budget",
+        "ask": {
+          "fr": "Combien d’argent manque-t-il au club pour payer les ballons ?",
+          "en": "How much money is the club short to pay for the balls?"
+        },
+        "value": "missing",
+        "answer_type": "money",
+        "hint": {
+          "fr": "De combien le coût exact dépasse-t-il le budget ?",
+          "en": "By how much is the exact cost more than the budget?"
+        },
+        "explain": {
+          "fr": "{exact:$} − {budget:$} = {missing:$}",
+          "en": "{exact:$} − {budget:$} = {missing:$}"
+        },
+        "mistakes": [
+          {
+            "value": "est - budget",
+            "error_type": "used_estimate",
+            "fr": "Tu as utilisé l’estimation. Pour ce qui manque, il faut le coût exact : {exact:$}.",
+            "en": "You used the estimate. What is missing must come from the exact cost: {exact:$}."
+          },
+          {
+            "value": "exact",
+            "error_type": "intermediate_answer",
+            "fr": "{exact:$}, c’est le coût des ballons. On demande combien il manque.",
+            "en": "{exact:$} is the cost of the balls. The question asks how much is missing."
+          }
+        ]
+      },
+      {
+        "id": "share",
+        "type": "enough",
+        "skill": "g6-relevant-info",
+        "ask": {
+          "fr": "Pour savoir combien chaque joueur paierait si on partageait également le coût des ballons entre les joueurs, quelle information suffit ?",
+          "en": "To know how much each player would pay if the cost of the balls were shared equally among the players, which information is enough?"
+        },
+        "a": {
+          "fr": "Le club compte {players} joueurs.",
+          "en": "The club has {players} players."
+        },
+        "b": {
+          "fr": "Les ballons arriveront dans {days} jours.",
+          "en": "The balls will arrive in {days} days."
+        },
+        "answer": "a",
+        "hint": {
+          "fr": "Laquelle des deux informations dit en combien de parts on partage le coût ?",
+          "en": "Which of the two facts tells into how many shares the cost is split?"
+        },
+        "explain": {
+          "fr": "Avec A, on divise {exact:$} par le nombre de joueurs. Le délai de livraison (B) ne change rien.",
+          "en": "With A, divide {exact:$} by the number of players. The delivery time (B) changes nothing."
+        }
+      }
+    ]
+  },
+  {
+    "id": "m6-rain-tank",
+    "kind": "mission",
+    "title": "Rain barrel for the garden: volume in cm³, litres, days of watering, enough for the holidays?",
+    "schema": "measure",
+    "grades": [
+      6
+    ],
+    "level": "medium",
+    "theme": "garden",
+    "skills": [
+      "g6-volume-units",
+      "applications-g6"
+    ],
+    "people": [
+      "p1"
+    ],
+    "params": {
+      "len": {
+        "from": [
+          50,
+          60,
+          80,
+          100
+        ]
+      },
+      "wid": {
+        "from": [
+          40,
+          50
+        ]
+      },
+      "hei": {
+        "from": [
+          50,
+          60,
+          75,
+          80,
+          100
+        ]
+      },
+      "perday": {
+        "from": [
+          5,
+          8,
+          10,
+          12,
+          15,
+          20,
+          25
+        ]
+      },
+      "vac": [
+        7,
+        21
+      ]
+    },
+    "let": {
+      "vol": "len * wid * hei",
+      "litres": "vol / 1000",
+      "days": "litres / perday"
+    },
+    "require": [
+      "litres % perday == 0",
+      "days >= 5",
+      "days <= 30",
+      "days != vac"
+    ],
+    "goal": {
+      "fr": "Vérifie si l’eau de pluie suffira pendant les vacances",
+      "en": "Check whether the rainwater will last through the holidays"
+    },
+    "story": {
+      "fr": "{p1} récupère l’eau de pluie dans un bac en forme de prisme rectangulaire. À l’intérieur, le bac mesure {len} cm de longueur, {wid} cm de largeur et {hei} cm de hauteur. Le bac est plein. Pour arroser le potager, on utilise {perday} L d’eau par jour. La famille part en vacances pendant {vac} jours, et un voisin arrosera le potager chaque jour avec l’eau du bac.",
+      "en": "{p1} collects rainwater in a barrel shaped like a rectangular prism. On the inside, the barrel is {len} cm long, {wid} cm wide and {hei} cm high. The barrel is full. Watering the vegetable garden uses {perday} L of water a day. The family is going on holiday for {vac} days, and a neighbour will water the garden every day with the water from the barrel."
+    },
+    "looking_for": [
+      {
+        "fr": "Si l’eau du bac suffira pour toutes les vacances",
+        "en": "Whether the water in the barrel will last the whole holiday",
+        "correct": true
+      },
+      {
+        "fr": "Combien mesure le potager",
+        "en": "How big the vegetable garden is"
+      },
+      {
+        "fr": "Combien de temps il pleut",
+        "en": "How long it rains"
+      }
+    ],
+    "checkpoints": [
+      {
+        "id": "vol",
+        "type": "number",
+        "skill": "g6-volume-units",
+        "ask": {
+          "fr": "Quel est le volume d’eau dans le bac, en centimètres cubes ?",
+          "en": "What is the volume of water in the barrel, in cubic centimetres?"
+        },
+        "value": "vol",
+        "answer_type": "integer",
+        "unit": {
+          "fr": "cm³",
+          "en": "cm³"
+        },
+        "hint": {
+          "fr": "Comment calcule-t-on le volume d’un prisme rectangulaire à partir de sa longueur, de sa largeur et de sa hauteur ?",
+          "en": "How do you find the volume of a rectangular prism from its length, width and height?"
+        },
+        "explain": {
+          "fr": "{len} × {wid} × {hei} = {vol} cm³",
+          "en": "{len} × {wid} × {hei} = {vol} cm³"
+        },
+        "mistakes": [
+          {
+            "value": "len * wid",
+            "error_type": "base_area_only",
+            "fr": "C’est l’aire du fond du bac. Multiplie aussi par la hauteur, {hei} cm.",
+            "en": "That is the area of the bottom of the barrel. Multiply by the height, {hei} cm, too."
+          },
+          {
+            "value": "len + wid + hei",
+            "error_type": "added_not_multiplied",
+            "fr": "Tu as additionné les mesures. Le volume, c’est longueur × largeur × hauteur.",
+            "en": "You added the measurements. Volume is length × width × height."
+          }
+        ]
+      },
+      {
+        "id": "litres",
+        "type": "number",
+        "skill": "g6-volume-units",
+        "ask": {
+          "fr": "Combien de litres d’eau le bac contient-il ?",
+          "en": "How many litres of water does the barrel hold?"
+        },
+        "value": "litres",
+        "answer_type": "integer",
+        "unit": {
+          "fr": "L",
+          "en": "L"
+        },
+        "hint": {
+          "fr": "Combien de centimètres cubes y a-t-il dans un litre ?",
+          "en": "How many cubic centimetres are there in one litre?"
+        },
+        "explain": {
+          "fr": "1 L = 1000 cm³ ; {vol} ÷ 1000 = {litres} L",
+          "en": "1 L = 1000 cm³; {vol} ÷ 1000 = {litres} L"
+        },
+        "mistakes": [
+          {
+            "value": "vol / 100",
+            "error_type": "wrong_factor_100",
+            "fr": "Un litre, c’est 1000 cm³, pas 100 cm³ : divise par 1000.",
+            "en": "One litre is 1000 cm³, not 100 cm³: divide by 1000."
+          },
+          {
+            "value": "vol",
+            "error_type": "not_converted",
+            "fr": "C’est le volume en centimètres cubes. Convertis-le en litres : 1 L = 1000 cm³.",
+            "en": "That is the volume in cubic centimetres. Convert it to litres: 1 L = 1000 cm³."
+          }
+        ]
+      },
+      {
+        "id": "days",
+        "type": "number",
+        "skill": "applications-g6",
+        "ask": {
+          "fr": "Pendant combien de jours l’eau du bac permet-elle d’arroser le potager ?",
+          "en": "For how many days can the water in the barrel water the garden?"
+        },
+        "value": "days",
+        "answer_type": "integer",
+        "unit": {
+          "fr": "jours",
+          "en": "days"
+        },
+        "hint": {
+          "fr": "Combien de fois {perday} L entre-t-il dans {litres} L ?",
+          "en": "How many times does {perday} L go into {litres} L?"
+        },
+        "explain": {
+          "fr": "{litres} ÷ {perday} = {days} jours",
+          "en": "{litres} ÷ {perday} = {days} days"
+        },
+        "mistakes": [
+          {
+            "value": "litres * perday",
+            "error_type": "multiplied_not_divided",
+            "fr": "Tu as multiplié. On cherche combien de fois {perday} L entre dans {litres} L : on divise.",
+            "en": "You multiplied. Find how many times {perday} L goes into {litres} L: divide."
+          },
+          {
+            "value": "litres - perday",
+            "error_type": "one_day_only",
+            "fr": "C’est l’eau qui reste après une seule journée. On cherche le nombre de journées : on divise.",
+            "en": "That is the water left after only one day. You want the number of days: divide."
+          }
+        ]
+      },
+      {
+        "id": "enough",
+        "type": "choice",
+        "skill": "applications-g6",
+        "ask": {
+          "fr": "L’eau du bac suffira-t-elle pour arroser le potager pendant toutes les vacances ?",
+          "en": "Will the water in the barrel be enough to water the garden for the whole holiday?"
+        },
+        "options": [
+          {
+            "fr": "Oui, elle suffira",
+            "en": "Yes, it will be enough",
+            "correct": "days >= vac",
+            "why_fr": "Compare le nombre de jours d’arrosage avec la durée des vacances, {vac} jours.",
+            "why_en": "Compare the number of days of watering with the length of the holiday, {vac} days."
+          },
+          {
+            "fr": "Non, le bac sera vide avant la fin des vacances",
+            "en": "No, the barrel will be empty before the holiday ends",
+            "correct": "days < vac",
+            "why_fr": "Compare le nombre de jours d’arrosage avec la durée des vacances, {vac} jours.",
+            "why_en": "Compare the number of days of watering with the length of the holiday, {vac} days."
+          }
+        ],
+        "hint": {
+          "fr": "Lequel est le plus grand : {days} jours d’arrosage ou {vac} jours de vacances ?",
+          "en": "Which is greater: {days} days of watering or {vac} days of holiday?"
+        },
+        "explain": {
+          "fr": "L’eau dure {days} jours ; les vacances durent {vac} jours.",
+          "en": "The water lasts {days} days; the holiday lasts {vac} days."
+        }
+      }
+    ]
+  },
+  {
+    "id": "m6-round-tables",
+    "kind": "mission",
+    "title": "Spaghetti supper: table diameter, tablecloth size, which cloth, tables along a wall",
+    "schema": "measure",
+    "grades": [
+      6
+    ],
+    "level": "medium",
+    "theme": "school event",
+    "skills": [
+      "g6-circle-parts",
+      "applications-g6"
+    ],
+    "people": [
+      "p1"
+    ],
+    "facts": [
+      "cm_per_m"
+    ],
+    "params": {
+      "r": {
+        "from": [
+          40,
+          45,
+          50,
+          60,
+          75
+        ]
+      },
+      "h": {
+        "from": [
+          15,
+          20,
+          25,
+          30
+        ]
+      },
+      "x": {
+        "from": [
+          10,
+          20
+        ]
+      },
+      "y": {
+        "from": [
+          10,
+          20,
+          30
+        ]
+      },
+      "z": {
+        "from": [
+          20,
+          30,
+          40
+        ]
+      },
+      "wall": [
+        8,
+        15
+      ]
+    },
+    "let": {
+      "dt": "2 * r",
+      "need": "dt + 2 * h",
+      "s1": "need - x",
+      "s2": "need + y",
+      "s3": "need + y + z",
+      "wallcm": "wall * cm_per_m",
+      "tables": "floor(wallcm / dt)",
+      "rest": "wallcm - tables * dt"
+    },
+    "require": [
+      "(wall * cm_per_m) % dt != 0"
+    ],
+    "goal": {
+      "fr": "Prépare les tables rondes du souper spaghetti",
+      "en": "Set up the round tables for the spaghetti supper"
+    },
+    "story": {
+      "fr": "Pour le souper spaghetti de l’école, {p1} installe des tables rondes. Le rayon de chaque table mesure {r} cm. Chaque nappe ronde doit dépasser de {h} cm tout autour de la table. Le magasin vend des nappes rondes de {s3} cm, de {s1} cm et de {s2} cm de diamètre. Le long d’un mur de {wall} m, on place des tables en ligne, collées les unes aux autres.",
+      "en": "For the school spaghetti supper, {p1} is setting up round tables. The radius of each table is {r} cm. Each round tablecloth must hang {h} cm over the edge all around the table. The store sells round tablecloths with a diameter of {s3} cm, {s1} cm and {s2} cm. Along a wall {wall} m long, tables are set in a row, touching each other."
+    },
+    "looking_for": [
+      {
+        "fr": "Quelle nappe acheter et combien de tables placer le long du mur",
+        "en": "Which tablecloth to buy and how many tables fit along the wall",
+        "correct": true
+      },
+      {
+        "fr": "Combien de personnes viennent au souper",
+        "en": "How many people come to the supper"
+      },
+      {
+        "fr": "Combien coûte une nappe",
+        "en": "How much a tablecloth costs"
+      }
+    ],
+    "checkpoints": [
+      {
+        "id": "dt",
+        "type": "number",
+        "skill": "g6-circle-parts",
+        "ask": {
+          "fr": "Quel est le diamètre d’une table ?",
+          "en": "What is the diameter of one table?"
+        },
+        "value": "dt",
+        "answer_type": "integer",
+        "unit": {
+          "fr": "cm",
+          "en": "cm"
+        },
+        "hint": {
+          "fr": "Combien de rayons faut-il mettre bout à bout pour traverser le cercle en passant par le centre ?",
+          "en": "How many radii placed end to end go across the circle through its centre?"
+        },
+        "explain": {
+          "fr": "Diamètre = 2 × rayon = 2 × {r} cm = {dt} cm",
+          "en": "Diameter = 2 × radius = 2 × {r} cm = {dt} cm"
+        },
+        "mistakes": [
+          {
+            "value": "r / 2",
+            "error_type": "halved",
+            "fr": "Le diamètre est deux fois plus long que le rayon, pas deux fois plus court.",
+            "en": "The diameter is twice as long as the radius, not half as long."
+          }
+        ]
+      },
+      {
+        "id": "need",
+        "type": "number",
+        "skill": "g6-circle-parts",
+        "ask": {
+          "fr": "Quel diamètre la nappe doit-elle avoir, au minimum ?",
+          "en": "What is the smallest diameter the tablecloth can have?"
+        },
+        "value": "need",
+        "answer_type": "integer",
+        "unit": {
+          "fr": "cm",
+          "en": "cm"
+        },
+        "hint": {
+          "fr": "Si on traverse la nappe par le centre, combien de fois passe-t-on par une partie qui dépasse de {h} cm ?",
+          "en": "If you cross the tablecloth through the centre, how many times do you pass a part hanging {h} cm over the edge?"
+        },
+        "explain": {
+          "fr": "{h} cm + {dt} cm + {h} cm = {need} cm",
+          "en": "{h} cm + {dt} cm + {h} cm = {need} cm"
+        },
+        "mistakes": [
+          {
+            "value": "dt + h",
+            "error_type": "one_side_only",
+            "fr": "La nappe dépasse des deux côtés du diamètre : ajoute {h} cm deux fois.",
+            "en": "The tablecloth hangs over on both sides of the diameter: add {h} cm twice."
+          },
+          {
+            "value": "r + h",
+            "error_type": "used_radius",
+            "fr": "Tu as utilisé le rayon. Le diamètre de la nappe se mesure d’un bord à l’autre : pars du diamètre de la table, {dt} cm.",
+            "en": "You used the radius. The tablecloth’s diameter goes from edge to edge: start from the table’s diameter, {dt} cm."
+          }
+        ]
+      },
+      {
+        "id": "cloth",
+        "type": "choice",
+        "skill": "g6-circle-parts",
+        "ask": {
+          "fr": "Quelle nappe {p1} doit-{p1.il} acheter pour qu’elle soit assez grande, mais la plus petite possible ?",
+          "en": "Which tablecloth should {p1} buy so that it is big enough, but as small as possible?"
+        },
+        "options": [
+          {
+            "fr": "Celle de {s1} cm",
+            "en": "The {s1} cm one",
+            "correct": "s1 >= need",
+            "why_fr": "{s1} cm, c’est moins que les {need} cm nécessaires : la nappe ne dépasserait pas assez.",
+            "why_en": "{s1} cm is less than the {need} cm needed: the tablecloth would not hang over enough."
+          },
+          {
+            "fr": "Celle de {s2} cm",
+            "en": "The {s2} cm one",
+            "correct": "s2 >= need and s1 < need"
+          },
+          {
+            "fr": "Celle de {s3} cm",
+            "en": "The {s3} cm one",
+            "correct": "s3 >= need and s2 < need",
+            "why_fr": "Elle est assez grande, mais celle de {s2} cm l’est aussi et elle est plus petite.",
+            "why_en": "It is big enough, but the {s2} cm one is too, and it is smaller."
+          }
+        ],
+        "hint": {
+          "fr": "Quelles nappes mesurent au moins {need} cm, et laquelle de celles-là est la plus petite ?",
+          "en": "Which tablecloths measure at least {need} cm, and which of those is the smallest?"
+        },
+        "explain": {
+          "fr": "Il faut au moins {need} cm : {s1} cm est trop petit ; {s2} cm et {s3} cm conviennent ; la plus petite est {s2} cm.",
+          "en": "At least {need} cm is needed: {s1} cm is too small; {s2} cm and {s3} cm both work; the smaller one is {s2} cm."
+        }
+      },
+      {
+        "id": "tables",
+        "type": "number",
+        "skill": "g6-circle-parts",
+        "ask": {
+          "fr": "Combien de tables entières peut-on placer le long du mur ?",
+          "en": "How many whole tables can be placed along the wall?"
+        },
+        "value": "tables",
+        "answer_type": "integer",
+        "unit": {
+          "fr": "tables",
+          "en": "tables"
+        },
+        "hint": {
+          "fr": "Combien de centimètres mesure le mur, et combien de fois le diamètre d’une table y entre-t-il ?",
+          "en": "How many centimetres long is the wall, and how many times does one table’s diameter fit into it?"
+        },
+        "explain": {
+          "fr": "{wall} m = {wallcm} cm ; {wallcm} ÷ {dt} = {tables}, reste {rest} cm : {tables} tables entières.",
+          "en": "{wall} m = {wallcm} cm; {wallcm} ÷ {dt} = {tables}, remainder {rest} cm: {tables} whole tables."
+        },
+        "mistakes": [
+          {
+            "value": "floor(wall * cm_per_m / r)",
+            "error_type": "used_radius",
+            "fr": "Chaque table prend toute sa largeur, c’est-à-dire son diamètre ({dt} cm), pas son rayon.",
+            "en": "Each table takes up its whole width, its diameter ({dt} cm), not its radius."
+          },
+          {
+            "value": "ceil(wall * cm_per_m / dt)",
+            "error_type": "rounded_up",
+            "fr": "La dernière table ne rentrerait pas en entier : on garde seulement les tables entières, on arrondit vers le bas.",
+            "en": "The last table would not fit completely: keep only whole tables, so round down."
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "m6-city-map",
+    "kind": "mission",
+    "title": "Walk on the town map: final coordinates, quadrant, distance along the streets",
+    "schema": "measure",
+    "grades": [
+      6
+    ],
+    "level": "medium",
+    "theme": "town",
+    "signed": true,
+    "skills": [
+      "g6-cartesian-4q",
+      "g6-integer-number-line",
+      "applications-g6"
+    ],
+    "people": [
+      "p1"
+    ],
+    "pick": {
+      "ew": [
+        {
+          "values": {
+            "sx": 1
+          },
+          "fr": {
+            "dir": "vers l’est"
+          },
+          "en": {
+            "dir": "east"
+          }
+        },
+        {
+          "values": {
+            "sx": -1
+          },
+          "fr": {
+            "dir": "vers l’ouest"
+          },
+          "en": {
+            "dir": "west"
+          }
+        }
+      ],
+      "ns": [
+        {
+          "values": {
+            "sy": 1
+          },
+          "fr": {
+            "dir": "vers le nord"
+          },
+          "en": {
+            "dir": "north"
+          }
+        },
+        {
+          "values": {
+            "sy": -1
+          },
+          "fr": {
+            "dir": "vers le sud"
+          },
+          "en": {
+            "dir": "south"
+          }
+        }
+      ]
+    },
+    "params": {
+      "hx": [
+        -5,
+        5
+      ],
+      "hy": [
+        -5,
+        5
+      ],
+      "w": [
+        2,
+        8
+      ],
+      "s": [
+        2,
+        8
+      ],
+      "blk": {
+        "from": [
+          80,
+          100,
+          120,
+          150
+        ]
+      }
+    },
+    "let": {
+      "lx": "hx + ew_sx * w",
+      "ly": "hy + ns_sy * s",
+      "blocks": "w + s",
+      "dist": "blocks * blk"
+    },
+    "require": [
+      "hx != 0",
+      "hy != 0",
+      "lx != 0",
+      "ly != 0",
+      "abs(lx) <= 9",
+      "abs(ly) <= 9",
+      "lx * hx < 0 or ly * hy < 0"
+    ],
+    "goal": {
+      "fr": "Trouve où se trouve la bibliothèque et la distance parcourue",
+      "en": "Find where the library is and how far the walk is"
+    },
+    "story": {
+      "fr": "Sur le plan de la ville, l’hôtel de ville est à l’origine. L’axe des x pointe vers l’est et l’axe des y vers le nord. Chaque unité du plan représente un pâté de maisons de {blk} m. La maison de {p1} est au point ({hx}, {hy}). Pour aller à la bibliothèque, {p1.il} marche {w} pâtés de maisons {ew.dir}, puis {s} pâtés de maisons {ns.dir}, en suivant les rues.",
+      "en": "On the town map, the town hall is at the origin. The x-axis points east and the y-axis points north. Each unit on the map stands for one block, {blk} m long. {p1}’s house is at the point ({hx}, {hy}). To go to the library, {p1.he} walks {w} blocks {ew.dir}, then {s} blocks {ns.dir}, along the streets."
+    },
+    "looking_for": [
+      {
+        "fr": "Les coordonnées de la bibliothèque et la distance que {p1} parcourt",
+        "en": "The library’s coordinates and the distance {p1} walks",
+        "correct": true
+      },
+      {
+        "fr": "Les coordonnées de l’hôtel de ville",
+        "en": "The coordinates of the town hall"
+      },
+      {
+        "fr": "Combien de temps dure la marche",
+        "en": "How long the walk takes"
+      }
+    ],
+    "checkpoints": [
+      {
+        "id": "lxp",
+        "type": "number",
+        "skill": "g6-cartesian-4q",
+        "ask": {
+          "fr": "Quelle est la coordonnée x de la bibliothèque ?",
+          "en": "What is the x-coordinate of the library?"
+        },
+        "value": "hx + w",
+        "answer_type": "integer",
+        "unit": {
+          "fr": "(coordonnée x)",
+          "en": "(x-coordinate)"
+        },
+        "hint": {
+          "fr": "Aller vers l’est fait augmenter x, aller vers l’ouest le fait diminuer : où arrive-t-on en partant de x = {hx} ?",
+          "en": "Going east makes x bigger, going west makes it smaller: where do you end up starting from x = {hx}?"
+        },
+        "explain": {
+          "fr": "x : {hx}, puis {w} pâtés de maisons {ew.dir} → {lx}",
+          "en": "x: {hx}, then {w} blocks {ew.dir} → {lx}"
+        },
+        "mistakes": [
+          {
+            "value": "hx - ew_sx * w",
+            "error_type": "wrong_direction",
+            "fr": "Tu as pris le mauvais sens : vers l’est, x augmente ; vers l’ouest, x diminue.",
+            "en": "You went the wrong way: going east, x gets bigger; going west, x gets smaller."
+          },
+          {
+            "value": "ew_sx * w",
+            "error_type": "forgot_start",
+            "fr": "Tu as commencé à l’origine. {p1} part de sa maison, où x = {hx}.",
+            "en": "You started from the origin. {p1} starts from home, where x = {hx}."
+          }
+        ],
+        "when": "ew_sx == 1"
+      },
+      {
+        "id": "lxm",
+        "type": "number",
+        "skill": "g6-cartesian-4q",
+        "ask": {
+          "fr": "Quelle est la coordonnée x de la bibliothèque ?",
+          "en": "What is the x-coordinate of the library?"
+        },
+        "value": "hx - w",
+        "answer_type": "integer",
+        "unit": {
+          "fr": "(coordonnée x)",
+          "en": "(x-coordinate)"
+        },
+        "hint": {
+          "fr": "Aller vers l’est fait augmenter x, aller vers l’ouest le fait diminuer : où arrive-t-on en partant de x = {hx} ?",
+          "en": "Going east makes x bigger, going west makes it smaller: where do you end up starting from x = {hx}?"
+        },
+        "explain": {
+          "fr": "x : {hx}, puis {w} pâtés de maisons {ew.dir} → {lx}",
+          "en": "x: {hx}, then {w} blocks {ew.dir} → {lx}"
+        },
+        "mistakes": [
+          {
+            "value": "hx - ew_sx * w",
+            "error_type": "wrong_direction",
+            "fr": "Tu as pris le mauvais sens : vers l’est, x augmente ; vers l’ouest, x diminue.",
+            "en": "You went the wrong way: going east, x gets bigger; going west, x gets smaller."
+          },
+          {
+            "value": "ew_sx * w",
+            "error_type": "forgot_start",
+            "fr": "Tu as commencé à l’origine. {p1} part de sa maison, où x = {hx}.",
+            "en": "You started from the origin. {p1} starts from home, where x = {hx}."
+          }
+        ],
+        "when": "ew_sx == -1"
+      },
+      {
+        "id": "lyp",
+        "type": "number",
+        "skill": "g6-cartesian-4q",
+        "ask": {
+          "fr": "Quelle est la coordonnée y de la bibliothèque ?",
+          "en": "What is the y-coordinate of the library?"
+        },
+        "value": "hy + s",
+        "answer_type": "integer",
+        "unit": {
+          "fr": "(coordonnée y)",
+          "en": "(y-coordinate)"
+        },
+        "hint": {
+          "fr": "Aller vers le nord fait augmenter y, aller vers le sud le fait diminuer : où arrive-t-on en partant de y = {hy} ?",
+          "en": "Going north makes y bigger, going south makes it smaller: where do you end up starting from y = {hy}?"
+        },
+        "explain": {
+          "fr": "y : {hy}, puis {s} pâtés de maisons {ns.dir} → {ly}",
+          "en": "y: {hy}, then {s} blocks {ns.dir} → {ly}"
+        },
+        "mistakes": [
+          {
+            "value": "hy - ns_sy * s",
+            "error_type": "wrong_direction",
+            "fr": "Tu as pris le mauvais sens : vers le nord, y augmente ; vers le sud, y diminue.",
+            "en": "You went the wrong way: going north, y gets bigger; going south, y gets smaller."
+          },
+          {
+            "value": "ns_sy * s",
+            "error_type": "forgot_start",
+            "fr": "Tu as commencé à l’origine. {p1} part de sa maison, où y = {hy}.",
+            "en": "You started from the origin. {p1} starts from home, where y = {hy}."
+          }
+        ],
+        "when": "ns_sy == 1"
+      },
+      {
+        "id": "lym",
+        "type": "number",
+        "skill": "g6-cartesian-4q",
+        "ask": {
+          "fr": "Quelle est la coordonnée y de la bibliothèque ?",
+          "en": "What is the y-coordinate of the library?"
+        },
+        "value": "hy - s",
+        "answer_type": "integer",
+        "unit": {
+          "fr": "(coordonnée y)",
+          "en": "(y-coordinate)"
+        },
+        "hint": {
+          "fr": "Aller vers le nord fait augmenter y, aller vers le sud le fait diminuer : où arrive-t-on en partant de y = {hy} ?",
+          "en": "Going north makes y bigger, going south makes it smaller: where do you end up starting from y = {hy}?"
+        },
+        "explain": {
+          "fr": "y : {hy}, puis {s} pâtés de maisons {ns.dir} → {ly}",
+          "en": "y: {hy}, then {s} blocks {ns.dir} → {ly}"
+        },
+        "mistakes": [
+          {
+            "value": "hy - ns_sy * s",
+            "error_type": "wrong_direction",
+            "fr": "Tu as pris le mauvais sens : vers le nord, y augmente ; vers le sud, y diminue.",
+            "en": "You went the wrong way: going north, y gets bigger; going south, y gets smaller."
+          },
+          {
+            "value": "ns_sy * s",
+            "error_type": "forgot_start",
+            "fr": "Tu as commencé à l’origine. {p1} part de sa maison, où y = {hy}.",
+            "en": "You started from the origin. {p1} starts from home, where y = {hy}."
+          }
+        ],
+        "when": "ns_sy == -1"
+      },
+      {
+        "id": "quadpp",
+        "type": "choice",
+        "skill": "g6-cartesian-4q",
+        "ask": {
+          "fr": "Dans quel quadrant du plan se trouve la bibliothèque ?",
+          "en": "Which quadrant of the map is the library in?"
+        },
+        "options": [
+          {
+            "fr": "Quadrant I",
+            "en": "Quadrant I",
+            "correct": "(hx + w) > 0 and (hy + s) > 0"
+          },
+          {
+            "fr": "Quadrant II",
+            "en": "Quadrant II",
+            "correct": "(hx + w) < 0 and (hy + s) > 0"
+          },
+          {
+            "fr": "Quadrant III",
+            "en": "Quadrant III",
+            "correct": "(hx + w) < 0 and (hy + s) < 0"
+          },
+          {
+            "fr": "Quadrant IV",
+            "en": "Quadrant IV",
+            "correct": "(hx + w) > 0 and (hy + s) < 0"
+          }
+        ],
+        "hint": {
+          "fr": "La coordonnée x de la bibliothèque est-elle positive ou négative ? Et sa coordonnée y ?",
+          "en": "Is the library’s x-coordinate positive or negative? And its y-coordinate?"
+        },
+        "explain": {
+          "fr": "La bibliothèque est au point ({lx}, {ly}). I : (+, +) · II : (−, +) · III : (−, −) · IV : (+, −).",
+          "en": "The library is at the point ({lx}, {ly}). I: (+, +) · II: (−, +) · III: (−, −) · IV: (+, −)."
+        },
+        "when": "ew_sx == 1 and ns_sy == 1"
+      },
+      {
+        "id": "quadpm",
+        "type": "choice",
+        "skill": "g6-cartesian-4q",
+        "ask": {
+          "fr": "Dans quel quadrant du plan se trouve la bibliothèque ?",
+          "en": "Which quadrant of the map is the library in?"
+        },
+        "options": [
+          {
+            "fr": "Quadrant I",
+            "en": "Quadrant I",
+            "correct": "(hx + w) > 0 and (hy - s) > 0"
+          },
+          {
+            "fr": "Quadrant II",
+            "en": "Quadrant II",
+            "correct": "(hx + w) < 0 and (hy - s) > 0"
+          },
+          {
+            "fr": "Quadrant III",
+            "en": "Quadrant III",
+            "correct": "(hx + w) < 0 and (hy - s) < 0"
+          },
+          {
+            "fr": "Quadrant IV",
+            "en": "Quadrant IV",
+            "correct": "(hx + w) > 0 and (hy - s) < 0"
+          }
+        ],
+        "hint": {
+          "fr": "La coordonnée x de la bibliothèque est-elle positive ou négative ? Et sa coordonnée y ?",
+          "en": "Is the library’s x-coordinate positive or negative? And its y-coordinate?"
+        },
+        "explain": {
+          "fr": "La bibliothèque est au point ({lx}, {ly}). I : (+, +) · II : (−, +) · III : (−, −) · IV : (+, −).",
+          "en": "The library is at the point ({lx}, {ly}). I: (+, +) · II: (−, +) · III: (−, −) · IV: (+, −)."
+        },
+        "when": "ew_sx == 1 and ns_sy == -1"
+      },
+      {
+        "id": "quadmp",
+        "type": "choice",
+        "skill": "g6-cartesian-4q",
+        "ask": {
+          "fr": "Dans quel quadrant du plan se trouve la bibliothèque ?",
+          "en": "Which quadrant of the map is the library in?"
+        },
+        "options": [
+          {
+            "fr": "Quadrant I",
+            "en": "Quadrant I",
+            "correct": "(hx - w) > 0 and (hy + s) > 0"
+          },
+          {
+            "fr": "Quadrant II",
+            "en": "Quadrant II",
+            "correct": "(hx - w) < 0 and (hy + s) > 0"
+          },
+          {
+            "fr": "Quadrant III",
+            "en": "Quadrant III",
+            "correct": "(hx - w) < 0 and (hy + s) < 0"
+          },
+          {
+            "fr": "Quadrant IV",
+            "en": "Quadrant IV",
+            "correct": "(hx - w) > 0 and (hy + s) < 0"
+          }
+        ],
+        "hint": {
+          "fr": "La coordonnée x de la bibliothèque est-elle positive ou négative ? Et sa coordonnée y ?",
+          "en": "Is the library’s x-coordinate positive or negative? And its y-coordinate?"
+        },
+        "explain": {
+          "fr": "La bibliothèque est au point ({lx}, {ly}). I : (+, +) · II : (−, +) · III : (−, −) · IV : (+, −).",
+          "en": "The library is at the point ({lx}, {ly}). I: (+, +) · II: (−, +) · III: (−, −) · IV: (+, −)."
+        },
+        "when": "ew_sx == -1 and ns_sy == 1"
+      },
+      {
+        "id": "quadmm",
+        "type": "choice",
+        "skill": "g6-cartesian-4q",
+        "ask": {
+          "fr": "Dans quel quadrant du plan se trouve la bibliothèque ?",
+          "en": "Which quadrant of the map is the library in?"
+        },
+        "options": [
+          {
+            "fr": "Quadrant I",
+            "en": "Quadrant I",
+            "correct": "(hx - w) > 0 and (hy - s) > 0"
+          },
+          {
+            "fr": "Quadrant II",
+            "en": "Quadrant II",
+            "correct": "(hx - w) < 0 and (hy - s) > 0"
+          },
+          {
+            "fr": "Quadrant III",
+            "en": "Quadrant III",
+            "correct": "(hx - w) < 0 and (hy - s) < 0"
+          },
+          {
+            "fr": "Quadrant IV",
+            "en": "Quadrant IV",
+            "correct": "(hx - w) > 0 and (hy - s) < 0"
+          }
+        ],
+        "hint": {
+          "fr": "La coordonnée x de la bibliothèque est-elle positive ou négative ? Et sa coordonnée y ?",
+          "en": "Is the library’s x-coordinate positive or negative? And its y-coordinate?"
+        },
+        "explain": {
+          "fr": "La bibliothèque est au point ({lx}, {ly}). I : (+, +) · II : (−, +) · III : (−, −) · IV : (+, −).",
+          "en": "The library is at the point ({lx}, {ly}). I: (+, +) · II: (−, +) · III: (−, −) · IV: (+, −)."
+        },
+        "when": "ew_sx == -1 and ns_sy == -1"
+      },
+      {
+        "id": "dist",
+        "type": "number",
+        "skill": "applications-g6",
+        "ask": {
+          "fr": "Combien de mètres {p1} marche-t-{p1.il} pour aller de sa maison à la bibliothèque ?",
+          "en": "How many metres does {p1} walk from home to the library?"
+        },
+        "value": "dist",
+        "answer_type": "integer",
+        "unit": {
+          "fr": "m",
+          "en": "m"
+        },
+        "hint": {
+          "fr": "Combien de pâtés de maisons {p1} parcourt-{p1.il} en tout, et combien de mètres mesure chacun ?",
+          "en": "How many blocks does {p1} walk in all, and how many metres long is each one?"
+        },
+        "explain": {
+          "fr": "{w} + {s} = {blocks} pâtés de maisons ; {blocks} × {blk} m = {dist} m",
+          "en": "{w} + {s} = {blocks} blocks; {blocks} × {blk} m = {dist} m"
+        },
+        "mistakes": [
+          {
+            "value": "blocks",
+            "error_type": "blocks_not_metres",
+            "fr": "C’est le nombre de pâtés de maisons. Chacun mesure {blk} m : multiplie.",
+            "en": "That is the number of blocks. Each one is {blk} m long: multiply."
+          },
+          {
+            "value": "w * blk",
+            "error_type": "forgot_part",
+            "fr": "Tu as oublié une partie du trajet : {p1} marche aussi {s} pâtés de maisons {ns.dir}.",
+            "en": "You forgot part of the walk: {p1} also walks {s} blocks {ns.dir}."
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "m6-food-drive",
+    "kind": "mission",
+    "title": "Food drive: times as many, fewer than, total, goal reached? (extra info)",
+    "schema": "times-as-many",
+    "grades": [
+      6
+    ],
+    "level": "hard",
+    "theme": "community",
+    "skills": [
+      "g6-comparative-phrase",
+      "g6-relevant-info",
+      "applications-g6"
+    ],
+    "people": [
+      "p1",
+      "p2",
+      "p3"
+    ],
+    "params": {
+      "a": [
+        24,
+        60
+      ],
+      "k": {
+        "from": [
+          2,
+          3,
+          4
+        ]
+      },
+      "f": [
+        5,
+        20
+      ],
+      "goal": {
+        "int": [
+          200,
+          500
+        ],
+        "step": 25
+      },
+      "students": [
+        22,
+        30
+      ],
+      "days": [
+        5,
+        10
+      ]
+    },
+    "let": {
+      "b": "k * a",
+      "c": "b - f",
+      "tot": "a + b + c",
+      "left": "goal - tot",
+      "extra": "tot - goal"
+    },
+    "unused": [
+      "students",
+      "days"
+    ],
+    "require": [
+      "abs(goal - tot) >= 5",
+      "abs(goal - tot) <= 150"
+    ],
+    "goal": {
+      "fr": "Vérifie si les trois classes atteignent leur objectif",
+      "en": "Check whether the three classes reach their goal"
+    },
+    "story": {
+      "fr": "L’école organise une collecte de denrées pendant {days} jours. La classe de {p1}, qui compte {students} élèves, a recueilli {a} boîtes de conserve. La classe de {p2} en a recueilli {k} fois autant que la classe de {p1}. La classe de {p3} en a recueilli {f} de moins que la classe de {p2}. Ces trois classes espèrent amasser {goal} boîtes ensemble.",
+      "en": "The school is holding a food drive for {days} days. {p1}’s class, which has {students} students, collected {a} cans. {p2}’s class collected {k} times as many cans as {p1}’s class. {p3}’s class collected {f} fewer cans than {p2}’s class. These three classes hope to gather {goal} cans together."
+    },
+    "looking_for": [
+      {
+        "fr": "Si les trois classes atteignent leur objectif, et de combien",
+        "en": "Whether the three classes reach their goal, and by how much",
+        "correct": true
+      },
+      {
+        "fr": "Combien d’élèves compte la classe de {p1}",
+        "en": "How many students are in {p1}’s class"
+      },
+      {
+        "fr": "Combien de jours dure la collecte",
+        "en": "How many days the food drive lasts"
+      }
+    ],
+    "checkpoints": [
+      {
+        "id": "b",
+        "type": "number",
+        "skill": "g6-comparative-phrase",
+        "ask": {
+          "fr": "Combien de boîtes la classe de {p2} a-t-elle recueillies ?",
+          "en": "How many cans did {p2}’s class collect?"
+        },
+        "value": "b",
+        "answer_type": "integer",
+        "unit": {
+          "fr": "boîtes",
+          "en": "cans"
+        },
+        "hint": {
+          "fr": "« {k} fois autant que {a} » : quelle opération cela veut-il dire ?",
+          "en": "“{k} times as many as {a}”: what operation does that mean?"
+        },
+        "explain": {
+          "fr": "{k} × {a} = {b}",
+          "en": "{k} × {a} = {b}"
+        },
+        "mistakes": [
+          {
+            "value": "a + k",
+            "error_type": "added_not_multiplied",
+            "fr": "« {k} fois autant » veut dire qu’on multiplie par {k}, pas qu’on ajoute {k}.",
+            "en": "“{k} times as many” means multiply by {k}, not add {k}."
+          }
+        ]
+      },
+      {
+        "id": "c",
+        "type": "number",
+        "skill": "g6-comparative-phrase",
+        "ask": {
+          "fr": "Combien de boîtes la classe de {p3} a-t-elle recueillies ?",
+          "en": "How many cans did {p3}’s class collect?"
+        },
+        "value": "c",
+        "answer_type": "integer",
+        "unit": {
+          "fr": "boîtes",
+          "en": "cans"
+        },
+        "hint": {
+          "fr": "« {f} de moins que la classe de {p2} » : faut-il ajouter ou enlever {f}, et à quel nombre ?",
+          "en": "“{f} fewer than {p2}’s class”: should you add or take away {f}, and from which number?"
+        },
+        "explain": {
+          "fr": "{b} − {f} = {c}",
+          "en": "{b} − {f} = {c}"
+        },
+        "mistakes": [
+          {
+            "value": "b + f",
+            "error_type": "fewer_as_more",
+            "fr": "« De moins » veut dire que la classe de {p3} en a moins : on soustrait {f}.",
+            "en": "“Fewer” means {p3}’s class has fewer cans: subtract {f}."
+          },
+          {
+            "value": "a - f",
+            "error_type": "wrong_reference",
+            "fr": "On compare avec la classe de {p2} ({b} boîtes), pas avec celle de {p1}.",
+            "en": "The comparison is with {p2}’s class ({b} cans), not {p1}’s."
+          }
+        ]
+      },
+      {
+        "id": "tot",
+        "type": "number",
+        "skill": "g6-relevant-info",
+        "ask": {
+          "fr": "Combien de boîtes les trois classes ont-elles recueillies ensemble ?",
+          "en": "How many cans did the three classes collect together?"
+        },
+        "value": "tot",
+        "answer_type": "integer",
+        "unit": {
+          "fr": "boîtes",
+          "en": "cans"
+        },
+        "hint": {
+          "fr": "Combien de boîtes chaque classe a-t-elle recueillies ? Quels nombres de l’histoire ne servent pas ici ?",
+          "en": "How many cans did each class collect? Which numbers in the story are not needed here?"
+        },
+        "explain": {
+          "fr": "{a} + {b} + {c} = {tot}",
+          "en": "{a} + {b} + {c} = {tot}"
+        },
+        "mistakes": [
+          {
+            "value": "tot + students",
+            "error_type": "used_extra_info",
+            "fr": "Tu as ajouté le nombre d’élèves. Ce n’est pas un nombre de boîtes : cette information ne sert pas ici.",
+            "en": "You added the number of students. It is not a number of cans: that information is not needed here."
+          },
+          {
+            "value": "b + c",
+            "error_type": "forgot_part",
+            "fr": "Tu as oublié les {a} boîtes de la classe de {p1}.",
+            "en": "You forgot the {a} cans from {p1}’s class."
+          }
+        ]
+      },
+      {
+        "id": "reached",
+        "type": "choice",
+        "skill": "applications-g6",
+        "ask": {
+          "fr": "Les trois classes atteignent-elles leur objectif ?",
+          "en": "Do the three classes reach their goal?"
+        },
+        "options": [
+          {
+            "fr": "Oui, elles le dépassent",
+            "en": "Yes, they go past it",
+            "correct": "tot > goal",
+            "why_fr": "Compare le total des boîtes avec l’objectif de {goal} boîtes.",
+            "why_en": "Compare the total number of cans with the goal of {goal} cans."
+          },
+          {
+            "fr": "Non, il manque des boîtes",
+            "en": "No, some cans are missing",
+            "correct": "tot < goal",
+            "why_fr": "Compare le total des boîtes avec l’objectif de {goal} boîtes.",
+            "why_en": "Compare the total number of cans with the goal of {goal} cans."
+          }
+        ],
+        "hint": {
+          "fr": "Lequel est le plus grand : {tot} ou {goal} ?",
+          "en": "Which is greater: {tot} or {goal}?"
+        },
+        "explain": {
+          "fr": "Les classes ont {tot} boîtes ; l’objectif est de {goal} boîtes.",
+          "en": "The classes have {tot} cans; the goal is {goal} cans."
+        }
+      },
+      {
+        "id": "left",
+        "type": "number",
+        "skill": "applications-g6",
+        "when": "tot < goal",
+        "ask": {
+          "fr": "Combien de boîtes manque-t-il pour atteindre l’objectif ?",
+          "en": "How many more cans are needed to reach the goal?"
+        },
+        "value": "left",
+        "answer_type": "integer",
+        "unit": {
+          "fr": "boîtes",
+          "en": "cans"
+        },
+        "hint": {
+          "fr": "Quel est l’écart entre l’objectif et le total recueilli ?",
+          "en": "What is the difference between the goal and the total collected?"
+        },
+        "explain": {
+          "fr": "{goal} − {tot} = {left}",
+          "en": "{goal} − {tot} = {left}"
+        },
+        "mistakes": [
+          {
+            "value": "goal + tot",
+            "error_type": "added_not_subtracted",
+            "fr": "Pour trouver ce qui manque, on cherche l’écart : on soustrait.",
+            "en": "To find what is missing, find the difference: subtract."
+          }
+        ]
+      },
+      {
+        "id": "extra",
+        "type": "number",
+        "skill": "applications-g6",
+        "when": "tot > goal",
+        "ask": {
+          "fr": "De combien de boîtes les classes dépassent-elles l’objectif ?",
+          "en": "By how many cans do the classes go past the goal?"
+        },
+        "value": "extra",
+        "answer_type": "integer",
+        "unit": {
+          "fr": "boîtes",
+          "en": "cans"
+        },
+        "hint": {
+          "fr": "Quel est l’écart entre le total recueilli et l’objectif ?",
+          "en": "What is the difference between the total collected and the goal?"
+        },
+        "explain": {
+          "fr": "{tot} − {goal} = {extra}",
+          "en": "{tot} − {goal} = {extra}"
+        },
+        "mistakes": [
+          {
+            "value": "goal + tot",
+            "error_type": "added_not_subtracted",
+            "fr": "Pour trouver de combien on dépasse l’objectif, on cherche l’écart : on soustrait.",
+            "en": "To find by how much the goal is passed, find the difference: subtract."
+          }
+        ]
+      }
+    ]
+  }
+]
