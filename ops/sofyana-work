@@ -1,0 +1,103 @@
+#!/bin/bash
+# sofyana-work: only one agent (Claude, Gemini, Codex, a person...) works on
+# the Sofyana server at a time. Installed at /usr/local/bin/sofyana-work.
+#
+#   sofyana-work status
+#   sofyana-work take   <agent> <minutes> <what you will do>
+#   sofyana-work note   <agent> <text>
+#   sofyana-work extend <agent> <minutes>
+#   sofyana-work deploy <agent> <branch>    backup, ff-merge, migrate, static, restart
+#   sofyana-work free   <agent> <what you did>
+#   sofyana-work break  <who> <reason>      only when the person in charge says so
+set -euo pipefail
+DIR=/var/lib/sofyana-work
+LOCK=$DIR/lock
+LOG=$DIR/SERVER_WORK.md
+APP=/opt/sofyana-v2
+mkdir -p "$DIR"
+[ -f "$LOG" ] || printf '# Sofyana server work log\n\nAppend-only. One agent at a time: run `sofyana-work status`.\n\n' > "$LOG"
+
+now()   { date -u +%Y-%m-%dT%H:%MZ; }
+field() { sed -n "s/^$1: //p" "$LOCK/info" 2>/dev/null || true; }
+log()   { printf -- '- %s · %s\n' "$(now)" "$*" >> "$LOG"; }
+holder(){ [ -d "$LOCK" ] && field agent || true; }
+
+status() {
+  if [ -d "$LOCK" ]; then
+    echo "BUSY"; grep -v '^until_epoch' "$LOCK/info"
+    local u; u=$(field until_epoch)
+    if [ -n "$u" ] && [ "$(date +%s)" -gt "$u" ]; then
+      echo "OVERDUE: past its expected end. Do NOT break it yourself: ask the person in charge."
+    fi
+  else
+    echo "FREE"
+  fi
+  echo; echo "Recent work ($LOG):"; tail -n 8 "$LOG"
+}
+
+check_agent() {
+  [[ "${1:-}" =~ ^[a-z0-9][a-z0-9._-]{2,40}$ ]] || {
+    echo "Agent id must look like claude-ab12cd or gemini-ab12cd (lowercase, 3-41 chars)."; exit 4; }
+}
+
+need_holder() {
+  check_agent "${1:-}"
+  local h; h=$(holder)
+  if [ "$h" != "$1" ]; then
+    echo "Refused: the server is held by '${h:-nobody}', not '$1'."; echo; status; exit 3
+  fi
+}
+
+minutes() { [[ "${1:-}" =~ ^[0-9]+$ ]] && [ "$1" -ge 1 ] && [ "$1" -le 480 ] || { echo "Minutes: 1 to 480."; exit 4; }; }
+
+cmd=${1:-status}; shift || true
+case "$cmd" in
+  status) status ;;
+  take)
+    check_agent "${1:-}"; minutes "${2:-}"; a=$1 m=$2; shift 2
+    task="$*"; [ -n "$task" ] || { echo "Say what you will do."; exit 4; }
+    if ! mkdir "$LOCK" 2>/dev/null; then
+      echo "Refused: someone is already working on the server. Wait, or ask the person in charge."; echo; status; exit 2
+    fi
+    ue=$(( $(date +%s) + m*60 ))
+    printf 'agent: %s\ntask: %s\nsince: %s\nuntil: %s\nuntil_epoch: %s\n' \
+      "$a" "$task" "$(now)" "$(date -u -d "@$ue" +%Y-%m-%dT%H:%MZ)" "$ue" > "$LOCK/info"
+    log "TAKEN by $a for ${m} min: $task"
+    echo "OK: the server is yours, $a. Free it with: sofyana-work free $a \"<what you did>\"" ;;
+  note)
+    need_holder "${1:-}"; a=$1; shift; log "$a: $*" ;;
+  extend)
+    need_holder "${1:-}"; minutes "${2:-}"; ue=$(( $(date +%s) + $2*60 ))
+    sed -i "s/^until: .*/until: $(date -u -d "@$ue" +%Y-%m-%dT%H:%MZ)/; s/^until_epoch: .*/until_epoch: $ue/" "$LOCK/info"
+    log "$1 extended by $2 min" ; echo "OK" ;;
+  deploy)
+    need_holder "${1:-}"; a=$1; b=${2:?branch needed}
+    cd "$APP"
+    git rev-parse --verify -q "refs/heads/$b" >/dev/null || { echo "No branch $b here: push it first."; exit 5; }
+    git diff --quiet && git diff --cached --quiet || { echo "Working tree on the server has local changes: stop and ask."; exit 5; }
+    git merge-base --is-ancestor HEAD "$b" || { echo "$b does not contain the live commit $(git rev-parse --short HEAD): rebase it, no force."; exit 5; }
+    bk=/root/db-before-$(echo "$b" | tr -c 'a-zA-Z0-9-' '-' | sed 's/-*$//')-$(date -u +%Y%m%d-%H%M).sqlite3
+    .venv/bin/python - "$bk" <<'PY'
+import sqlite3, sys
+src = sqlite3.connect('db.sqlite3'); dst = sqlite3.connect(sys.argv[1])
+src.backup(dst); dst.close(); src.close()
+PY
+    old=$(git rev-parse --short HEAD)
+    git merge --ff-only "$b"
+    .venv/bin/python manage.py migrate --noinput
+    .venv/bin/python manage.py collectstatic --noinput | tail -n 1
+    systemctl restart sofyana; sleep 2
+    st=$(systemctl is-active sofyana || true)
+    log "DEPLOYED by $a: $b, $old -> $(git rev-parse --short HEAD), service $st, backup $bk"
+    echo "Deployed $old -> $(git rev-parse --short HEAD); service $st; backup $bk"
+    [ "$st" = active ] || exit 6 ;;
+  free)
+    need_holder "${1:-}"; a=$1; shift
+    log "FREED by $a: ${*:-(no summary)}"; rm -rf "$LOCK"; echo "OK: server free." ;;
+  break)
+    w=${1:?who}; shift; r="$*"; [ -n "$r" ] || { echo "Give a reason."; exit 4; }
+    [ -d "$LOCK" ] || { echo "Already free."; exit 0; }
+    log "BROKEN by $w ($r); was held by $(field agent): $(field task)"; rm -rf "$LOCK"; echo "OK: lock broken." ;;
+  help|-h|--help) sed -n '2,13p' "$0" ;;
+  *) echo "Unknown command. Try: sofyana-work help"; exit 4 ;;
+esac

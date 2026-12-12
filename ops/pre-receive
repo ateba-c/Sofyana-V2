@@ -1,0 +1,25 @@
+#!/bin/bash
+# Prod git hook (/opt/sofyana-v2/.git/hooks/pre-receive): a push is accepted
+# only from the agent holding the server lock, named with:  git push -o agent=<id> prod <branch>
+h=$(sed -n 's/^agent: //p' /var/lib/sofyana-work/lock/info 2>/dev/null)
+a=""
+for ((i = 0; i < ${GIT_PUSH_OPTION_COUNT:-0}; i++)); do
+  v=GIT_PUSH_OPTION_$i
+  case "${!v}" in agent=*) a=${!v#agent=} ;; esac
+done
+refuse() {
+  echo "*** Push refused: $1" >&2
+  echo "*** Server rules (read AGENTS.md in the repo):" >&2
+  echo "***   ssh root@<server> sofyana-work status" >&2
+  echo "***   ssh root@<server> sofyana-work take <agent-id> <minutes> \"<what>\"" >&2
+  echo "***   git push -o agent=<agent-id> prod <branch>" >&2
+  echo "***   ssh root@<server> sofyana-work deploy <agent-id> <branch>" >&2
+  echo "***   ssh root@<server> sofyana-work free <agent-id> \"<what you did>\"" >&2
+  exit 1
+}
+[ -n "$h" ] || refuse "nobody holds the server lock."
+[ "$a" = "$h" ] || refuse "the server is held by '$h' (you sent agent='${a:-none}')."
+while read -r old new ref; do
+  [ "$ref" = refs/heads/master ] && refuse "never push master directly; push a branch, then sofyana-work deploy."
+done
+exit 0
