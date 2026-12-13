@@ -578,7 +578,8 @@ def ai_passes_french_bar(sample, review_dict):
     """Strict §5.7.2 bar for AI certification of a French-subject sample."""
     if getattr(sample.skill.domain, 'subject', 'math') != 'fr':
         return False
-    if sample.status != QuestionSample.UNREVIEWED or sample.stale or sample.student_reports > 0:
+    # ``stale`` is not a bar: it means an earlier review saw older text, and this review saw the current text.
+    if sample.status != QuestionSample.UNREVIEWED or sample.student_reports > 0:
         return False
     if sample.lint_errors:
         return False
@@ -614,12 +615,15 @@ def save_reviews(samples, reviews, model, pending=None):
             if getattr(s.skill.domain, 'subject', 'math') == 'fr':
                 # only the Anthropic certifier may certify; any other model's review stays advisory
                 passes = is_certifier_model(model) and ai_passes_french_bar(s, r)
+                if passes and not QuestionSample.objects.filter(pk=s.pk, fingerprint=s.fingerprint).exists():
+                    passes = False          # regenerated while the AI was reading it: this review is of old text
                 if passes:
+                    s.stale = False         # the certifier has now seen exactly the current text
                     s.ai_approved = True
                     s.ai_approved_model = model
                     s.ai_approved_prompt_version = FRENCH_PROMPT_VERSION
                     s.ai_approved_at = timezone.now()
-                    s.save(update_fields=['ai_approved', 'ai_approved_model', 'ai_approved_prompt_version',
+                    s.save(update_fields=['stale', 'ai_approved', 'ai_approved_model', 'ai_approved_prompt_version',
                                           'ai_approved_at', 'updated_at'])
                     AuditEntry.objects.create(sample=s, user=None, action='ai_approved',
                                               note=f'{model} · {FRENCH_PROMPT_VERSION}')

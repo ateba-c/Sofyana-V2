@@ -179,6 +179,25 @@ class FrenchAICertificationGuardRailsTests(TestCase):
         self.assertFalse(s1.ai_approved)
         self.assertIn(self.skill.slug, out.getvalue())
 
+    def test_fresh_certifier_review_approves_a_regenerated_sample(self):
+        """qa_refresh marks a regenerated sample stale; a certifier review of the current text clears it."""
+        s = services._store(self.skill, 'easy', 103, _clean_fr_gen('easy'), 'fp-103', None)
+        s.stale = True
+        s.save(update_fields=['stale'])
+        ai_review.save_reviews([s], {s.pk: self._clean_review()}, model='anthropic:claude-opus-5-5')
+        s.refresh_from_db()
+        self.assertTrue(s.ai_approved)
+        self.assertFalse(s.stale)
+        self.assertEqual(certification.ai_approved_count(self.skill), 1)
+
+    def test_review_of_text_that_changed_meanwhile_does_not_certify(self):
+        s = services._store(self.skill, 'easy', 104, _clean_fr_gen('easy'), 'fp-104', None)
+        QuestionSample.objects.filter(pk=s.pk).update(fingerprint='fp-104-regenerated', stale=True)
+        ai_review.save_reviews([s], {s.pk: self._clean_review()}, model='anthropic:claude-opus-5-5')   # s holds fp-104
+        s.refresh_from_db()
+        self.assertFalse(s.ai_approved)
+        self.assertTrue(s.stale)
+
     def test_math_skills_are_never_ai_certified(self):
         math_skill = Skill.objects.filter(domain__subject='math').first()
         s = QuestionSample.objects.create(
