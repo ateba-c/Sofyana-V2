@@ -255,7 +255,7 @@ _PL_FRAMES = {
     'person': ('J’ai salué trois ___ ({sg}) dans la rue.', 'trois'),
     'animal': ('Ce matin, j’ai vu trois ___ ({sg}) près de la maison.', 'trois'),
 }
-_PL_FRAME_DEFAULT = ('Sur l’image, je compte quatre ___ ({sg}).', 'quatre')
+_PL_FRAME_DEFAULT = ('Dans la classe, il y a quatre ___ ({sg}).', 'quatre')
 
 
 def fr_g3_pluriel_regulier_gen(level='medium'):

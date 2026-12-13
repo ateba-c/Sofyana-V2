@@ -42,7 +42,7 @@ CHUNK = 4                       # samples per solve / review call (halved automa
 MAX_TOKENS = 16000              # reasoning models (deepseek-flash) think before answering: leave room
 CALL_TIMEOUT = 240              # seconds; long thinking must not hit the client's 60 s default and retry
 PENDING_TIMEOUT = timedelta(minutes=10)
-FRENCH_PROMPT_VERSION = 'fr-v4'
+FRENCH_PROMPT_VERSION = 'fr-v5'
 
 
 def is_enabled():
@@ -295,7 +295,8 @@ For each exercise return:
 - "order": for ordering, the items in a valid grammatical order (exact labels).
 - "matches": for mix_match, an object {left label: right option}.
 - "confident": true/false
-- "ambiguous": true if the exercise has more than one defensible interpretation or missing context
+- "ambiguous": true if YOU find more than one defensible answer or missing context. Do not speculate about how some
+  other answer key or teacher might grade it: if the exercise follows PFEQ grammar and you are sure, it is not ambiguous
 - "note": one short sentence in French when ambiguous, not confident, or broken; otherwise ""
 
 Return {"results": [ ... ]}."""
