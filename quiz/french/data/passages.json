@@ -49,17 +49,17 @@
         {
           "skill": "fr-g3-lecture-elements",
           "kind": "elements",
-          "prompt_fr": "Quand se passe cette sortie à la cabane à sucre?",
+          "prompt_fr": "Quand Émile, Camille et leur grand-père partent-ils à la cabane à sucre?",
           "correct": "Un samedi matin du mois de mars",
           "wrong": [
             "Un samedi matin du mois de mai",
-            "Un samedi midi du mois de mars",
+            "Un samedi soir du mois de mars",
             "Un dimanche matin du mois de mars"
           ],
-          "hint_fr": "Cherche dans le texte les mots qui disent quel jour, à quel moment de la journée et en quel mois se passe la sortie.",
-          "hint_en": "Look in the text for the words that tell which day, what time of day and which month the outing happens.",
-          "expl_fr": "Le texte commence par « Un samedi matin du mois de mars ». Midi est le moment du repas, pas celui du départ, et le texte ne parle ni de mai ni de dimanche.",
-          "expl_en": "The text begins with \"Un samedi matin du mois de mars\" (one Saturday morning in March). Noon is when they eat, not when they leave.",
+          "hint_fr": "Cherche dans le texte les mots qui disent quel jour, à quel moment de la journée et en quel mois ils partent.",
+          "hint_en": "Look in the text for the words that tell which day, what time of day and which month they leave.",
+          "expl_fr": "Le texte commence par « Un samedi matin du mois de mars » : c’est le moment où ils partent. Le texte ne parle ni du soir, ni de mai, ni de dimanche.",
+          "expl_en": "The text begins with \"Un samedi matin du mois de mars\" (one Saturday morning in March). That is when they leave; the text mentions no evening, no May and no Sunday.",
           "level": "hard"
         },
         {
@@ -857,7 +857,7 @@
         {
           "skill": "fr-g6-litterature-procedes",
           "kind": "procede",
-          "prompt_fr": "Quel procédé reconnaît-on dans les vers « Comme des confettis, légères, innombrables, / Elles peignent le parc »?",
+          "prompt_fr": "Quel procédé reconnaît-on dans le vers « Comme des confettis, légères, innombrables »?",
           "correct": "Une comparaison",
           "wrong": [
             "Une métaphore",
@@ -1344,8 +1344,8 @@
           ],
           "hint_fr": "Qui cherche cette « étoile immobile »? Relis ce que le gardien devait surveiller chaque nuit.",
           "hint_en": "Who is looking for this \"motionless star\"? Reread what the keeper had to watch over every night.",
-          "expl_fr": "Les navires cherchent la lumière fixe du phare, qui les guide comme une étoile qui ne bouge pas.",
-          "expl_en": "The ships look for the lighthouse’s fixed light, which guides them like a star that never moves.",
+          "expl_fr": "« Cette étoile immobile », c’est la lumière du phare : elle brille dans la nuit comme une étoile, mais elle ne bouge pas, et elle guide les navires. C’est une métaphore : l’auteur nomme la lumière directement « étoile », sans mot de comparaison comme « comme » ou « pareil à ».",
+          "expl_en": "\"This motionless star\" is the lighthouse light: it shines in the night like a star but never moves, and it guides the ships. It is a metaphor: the author calls the light a \"star\" directly, with no comparison word.",
           "level": "hard"
         },
         {

@@ -73,8 +73,8 @@ _RULE = {
                     'A determiner introduces the noun at the start of the noun phrase (sometimes with an adjective in between) and takes the noun’s gender and number.'),
     'adjectif': ('L’adjectif qualifie ou précise un nom; il reçoit le genre et le nombre de ce nom.',
                  'An adjective describes a noun and takes that noun’s gender and number.'),
-    'verbe': ('Le verbe se conjugue : on peut l’encadrer par « ne … pas » ou changer son temps.',
-              'A verb is conjugated: you can put "ne … pas" around it or change its tense.'),
+    'verbe': ('C’est le seul mot de la phrase qui change selon la personne et le temps (je chante, nous chantons, je chanterai).',
+              'It is the only word in the sentence that changes with the person and the tense (je chante, nous chantons, je chanterai).'),
     'pronom': ('Le pronom remplace un nom ou un groupe du nom, ou désigne la personne qui parle ou à qui l’on parle.',
                'A pronoun replaces a noun or noun phrase, or refers to the speaker or the listener.'),
     'adverbe': ('L’adverbe est invariable; il précise le sens d’un verbe, d’un adjectif ou d’un autre adverbe.',
@@ -242,7 +242,7 @@ def _why(s, i):
                 'it names a thing, a time or an idea in general')
     if c == 'verbe':
         demo = _neg_demo(toks, i)
-        return (f'il se conjugue; on peut l’encadrer par ne … pas (« {demo} »)',
+        return (f'il se conjugue; on peut l’encadrer par « ne … pas » (« {demo} »)',
                 f'it is conjugated; it can be wrapped with ne … pas ("{demo}")')
     return '', ''
 

@@ -138,7 +138,7 @@ def fr_g3_ordonner_mots_gen(level='medium'):
                + ', then '.join(parts_en[1:]) + '.')
     if 'cp' in roles:
         cp = groups[roles.index('cp')]
-        expl_fr += (f' « {cp} » est un complément de phrase : au début, il est suivi d’une virgule; '
+        expl_fr += (f' Le groupe « {cp} » est un complément de phrase : au début, il est suivi d’une virgule; '
                     'il peut aussi aller à la fin, sans virgule. '
                     + ' '.join(f'**{s}**' for s in sentences[1:]))
         expl_en += (f' "{cp}" is a sentence complement: at the start it is followed by a comma; '
@@ -222,7 +222,7 @@ def fr_g3_sujet_phrase_gen(level='medium'):
                     'whole group.')
     if pos in ('front', 'mid'):
         cp = item['cp']
-        expl_fr += (f' « {cp} » n’est pas le sujet : c’est un complément de phrase, qu’on peut effacer '
+        expl_fr += (f' Le groupe « {cp} » n’est pas le sujet : c’est un complément de phrase, qu’on peut effacer '
                     f'(« {core} ») ou déplacer (« {moved} »).')
         expl_en += (f' "{cp}" is not the subject: it is a sentence complement that can be deleted '
                     f'("{core}") or moved ("{moved}").')
@@ -245,7 +245,7 @@ def fr_g4_predicat_gen(level='medium'):
                'It is not part of the predicate.')
     if pos:
         cp = item['cp']
-        expl_fr += (f' « {cp} » est un complément de phrase : on peut l’effacer (« {core} ») et le déplacer '
+        expl_fr += (f' Le groupe « {cp} » est un complément de phrase : on peut l’effacer (« {core} ») et le déplacer '
                     f'(« {moved} »). Il ne fait pas partie du prédicat.')
         expl_en += (f' "{cp}" is a sentence complement: it can be deleted ("{core}") and moved ("{moved}"). '
                     'It is not part of the predicate.')

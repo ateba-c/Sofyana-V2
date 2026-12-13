@@ -42,7 +42,7 @@ CHUNK = 4                       # samples per solve / review call (halved automa
 MAX_TOKENS = 16000              # reasoning models (deepseek-flash) think before answering: leave room
 CALL_TIMEOUT = 240              # seconds; long thinking must not hit the client's 60 s default and retry
 PENDING_TIMEOUT = timedelta(minutes=10)
-FRENCH_PROMPT_VERSION = 'fr-v3'
+FRENCH_PROMPT_VERSION = 'fr-v4'
 
 
 def is_enabled():
@@ -169,6 +169,10 @@ def describe(sample, with_key):
                 v['row_options'] = {p['left']: p.get('options') or [] for p in q['pairs']}
             else:
                 v['right_options'] = sorted({p['right'] for p in q['pairs']})
+        spoken = ((q.get('dictation') or sample.payload.get('dictation') or {}).get('spoken')
+                  if isinstance(q.get('dictation') or sample.payload.get('dictation'), dict) else None)
+        if spoken:                        # dictée: what the child hears read aloud (text-to-speech), never shown
+            v['audio_heard'] = spoken
         if q.get('q_type') == 'text_input':
             v['answer_format'] = (q.get('input') or {}).get('hint', '') or q.get('answer_type', '')
         if q.get('bars'):                 # tap-to-build bar chart: the child sets one height per category
@@ -280,7 +284,8 @@ it is a math error or a broken question."""
 
 SOLVE_SYSTEM_FR = """You are a careful Québec elementary-school French teacher (PFEQ, français langue d'enseignement,
 grade {grade}). Solve each exercise strictly in Québec French using only what the student sees (passage if any, prompt,
-tokens, choices, items, pairs). Accents, cedillas, agreement and spelling matter strictly.
+tokens, choices, items, pairs) or hears ("audio_heard": the exact text read aloud to the child, as in a dictée — the
+child never sees it written). Accents, cedillas, agreement and spelling matter strictly.
 
 For each exercise return:
 - "id": the exercise id
@@ -385,6 +390,8 @@ def compare(q, res):
         got = [str(x) for x in res.get('order') or []]
         out['ai_answer'] = ' < '.join(got) or out['ai_answer']
         status = 'unsure' if not got else ('match' if got in accepted else 'mismatch')
+        if status == 'match' and len(accepted) > 1:
+            out['ambiguous'] = False      # several valid orders is expected here: every one of them is accepted
     elif qt == 'select_tokens':
         key_ids = [str(x) for x in (q.get('correct_token_ids') or [])]
         tok_text = {str(t['id']): t['text'] for t in (q.get('tokens') or []) if isinstance(t, dict)}

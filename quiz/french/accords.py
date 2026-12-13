@@ -12,6 +12,16 @@ import random
 from .kit import fr_mc, fr_typed, pick_distinct
 from .variant import filter_variant, load_data
 
+_KEEP_CIRCUMFLEX = {'dû', 'mûr', 'mûre', 'mûrs', 'mûres', 'sûr', 'sûre', 'sûrs', 'sûres', 'jeûne', 'jeûnes'}
+
+
+def _with_rectified(form):
+    """Accepted spellings: the traditional one first, plus the 1990 rectified one (î/û → i/u), taught in Québec."""
+    if form in _KEEP_CIRCUMFLEX or not any(c in form for c in 'îû'):
+        return [form]
+    return [form, form.replace('î', 'i').replace('û', 'u')]
+
+
 # Elision before a vowel or a mute h. 'hibou' has an h aspiré (le hibou, ce hibou), so it is not
 # listed; the mute-h words of the lexicon are listed by their beginning.
 _VOWELS = 'aeiouyéèêëàâîïôûœ'
@@ -266,9 +276,10 @@ def fr_g3_pluriel_regulier_gen(level='medium'):
         expl_en = (f'"{num}" means several, so "{n["sg"]}" goes in the plural. Like most nouns, it takes a silent -s: '
                    f'{num} **{n["pl"]}**.')
         if n['sg'].endswith('e') and not n['sg'].endswith('ée'):
-            expl_fr += f' Attention : « {n["sg"]}nt » serait une terminaison de verbe (ils chantent), pas de nom.'
+            expl_fr += (f' Attention : n’écris pas « {n["sg"]}nt » : -nt est une terminaison de verbe '
+                        '(ils chantent), jamais une marque du pluriel des noms.')
             expl_en += ' Careful: -nt is a verb ending, not a noun ending.'
-        return fr_typed(prompt, [n['pl']], hint_fr, hint_en, expl_fr, expl_en, answer_type='french_word')
+        return fr_typed(prompt, _with_rectified(n['pl']), hint_fr, hint_en, expl_fr, expl_en, answer_type='french_word')
     n = random.choice(pool)
     det = n['det_indef']
     hint_fr = 'Pour former le pluriel de la plupart des noms, on ajoute une lettre muette à la fin.'
@@ -292,7 +303,7 @@ def fr_g3_pluriel_regulier_gen(level='medium'):
             distractors.append((sg + 'x', 'agr_number', 'Ce nom prend un -s au pluriel, pas un -x.', 'This noun takes -s, not -x.'))
         return fr_mc(prompt, n['pl'], distractors, hint_fr, hint_en, expl_fr, expl_en)
     prompt = f'Écris le nom **{n["sg"]}** au pluriel : des ___.'
-    return fr_typed(prompt, [n['pl']], hint_fr, hint_en, expl_fr, expl_en, answer_type='french_word')
+    return fr_typed(prompt, _with_rectified(n['pl']), hint_fr, hint_en, expl_fr, expl_en, answer_type='french_word')
 
 
 def fr_g3_accord_determinant_gen(level='medium'):
@@ -342,7 +353,7 @@ def fr_g3_accord_determinant_gen(level='medium'):
         nb_fr = f'il porte la marque du pluriel ({_pl_mark(n)}), donc il y en a plusieurs'
         nb_en = f'it has the plural mark ({_pl_mark(n)}), so there are several'
     else:
-        nb_fr = 'il n’a pas de marque du pluriel, donc il y en a un seul'
+        nb_fr = f'il n’a pas de marque du pluriel, donc il y en a {"une seule" if g == "f" else "un seul"}'
         nb_en = 'it has no plural mark, so there is only one'
     prompt = f'Choisis le bon déterminant pour accorder le groupe du nom : « ___ {word} ».'
     hint_fr = 'Le nom est le donneur d’accord : trouve son genre (un ou une?) et son nombre (un seul ou plusieurs?).'

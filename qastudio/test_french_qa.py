@@ -277,3 +277,31 @@ class FrenchCertifierRoutingTests(TestCase):
         self.assertNotIn('temperature', seen)
         self.assertNotIn('temperature', seen.get('extra_body', {}))
         self.assertEqual(seen['model'], 'claude-opus-5-5')
+
+
+class FrenchSolverInputsTests(TestCase):
+    """The certifier's solver must see what the child sees or hears, and not be penalised for valid alternatives."""
+
+    def test_several_accepted_orders_are_not_an_ambiguity(self):
+        q = {'q_type': 'ordering',
+             'items': [{'label': 'ce soir', 'order': 1}, {'label': 'mon frère', 'order': 2}, {'label': 'cuisine', 'order': 3}],
+             'accepted_orders': [['mon frère', 'cuisine', 'ce soir']]}
+        res = {'order': ['mon frère', 'cuisine', 'ce soir'], 'ambiguous': True, 'confident': True}
+        self.assertEqual(ai_review.compare(q, res)['status'], 'match')
+        res_wrong = {'order': ['cuisine', 'mon frère', 'ce soir'], 'ambiguous': True, 'confident': True}
+        self.assertEqual(ai_review.compare(q, res_wrong)['status'], 'mismatch')
+
+    def test_single_order_ambiguity_still_counts(self):
+        q = {'q_type': 'ordering', 'items': [{'label': 'a', 'order': 1}, {'label': 'b', 'order': 2}]}
+        self.assertEqual(ai_review.compare(q, {'order': ['a', 'b'], 'ambiguous': True})['status'], 'unsure')
+
+    def test_dictee_solver_hears_the_audio_but_never_sees_the_key(self):
+        taxonomy.invalidate()
+        slug = 'fr-g3-dictee-mots'
+        from quiz.french import FRENCH_GENERATORS
+        skill = Skill.objects.get(slug=slug)
+        payload = FRENCH_GENERATORS[slug]('easy')
+        s = QuestionSample.objects.create(skill=skill, level='easy', seed=1, payload=payload, fingerprint='fp-dictee')
+        d, _ = ai_review.describe(s, with_key=False)
+        self.assertEqual(d['fr']['audio_heard'], payload['dictation']['spoken'])
+        self.assertNotIn('answer_key', d)

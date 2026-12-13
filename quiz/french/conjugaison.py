@@ -829,11 +829,11 @@ def _imperatif_help(v, pers_key, p_idx, correct):
                              '(et « aller ») suivent une règle spéciale.')
         hint_en = base_en + ' Then ask whether the ending stays the same: -er verbs (and "aller") follow a special rule for this person.'
         rule_fr = (f' Règle : à la 2e personne du singulier, les verbes en -er{" et « aller »" if inf == "aller" else ""} '
-                   f'perdent le -s du présent : « tu {ind} » → {correct}.')
+                   f'perdent le -s du présent (comme quelques verbes en -rir : ouvre, offre) : « tu {ind} » → {correct}.')
         rule_en = f' Rule: in the tu form, -er verbs (and "aller") drop the -s of the present: "tu {ind}" → {correct}.'
     elif v['group'] == 2 and pers_key == 'tu':
-        hint_fr = base_fr + ' Attention : la règle du -s qui tombe concerne seulement les verbes en -er.'
-        hint_en = base_en + ' Careful: the rule about dropping the -s only applies to -er verbs.'
+        hint_fr = base_fr + ' Attention : le -s ne tombe pas pour tous les verbes. Demande-toi à quel groupe appartient ce verbe.'
+        hint_en = base_en + ' Careful: the -s does not drop for every verb. Ask yourself which group this verb belongs to.'
         rule_fr = (f' Règle : les verbes en -ir comme « finir » gardent le -s à la 2e personne du singulier : '
                    f'« tu {ind} » → {correct}.')
         rule_en = f' Rule: -ir verbs like "finir" keep the -s in the tu form: "tu {ind}" → {correct}.'
