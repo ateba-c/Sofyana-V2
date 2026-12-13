@@ -86,8 +86,8 @@ def _spelling_note(v, form):
     """Explain -ger / -cer spelling changes when they occur."""
     inf = v['infinitive']
     if inf.endswith('ger') and ('gea' in form or 'geo' in form):
-        return (' On garde le « e » après le « g » devant a ou o pour conserver le son « j ».',
-                ' The "e" after "g" is kept before a or o to keep the soft g sound.')
+        return (' On ajoute un « e » après le « g » devant a ou o pour garder le son « j ».',
+                ' An "e" is added after "g" before a or o to keep the soft g sound.')
     if inf.endswith('cer') and 'ç' in form:
         return (' On met une cédille sous le « c » devant a ou o pour conserver le son « s ».',
                 ' A cedilla goes under "c" before a or o to keep the s sound.')
@@ -145,6 +145,13 @@ def _conjugate_exercise(v, tense, level, idx=None):
         endings, model = _PRESENT_ENDINGS[v['group']]
         hint_fr += f' Au présent, les verbes comme « {model} » se terminent par {endings}.'
         hint_en += f' In the present, verbs like "{model}" end in {endings}.'
+    if _spelling_note(v, correct)[0]:
+        if v['infinitive'].endswith('ger'):
+            hint_fr += ' Attention : devant a ou o, les verbes en -ger ont besoin d’un « e » après le « g » pour garder le son « j ».'
+            hint_en += ' Careful: before a or o, -ger verbs need an "e" after the "g" to keep the soft g sound.'
+        else:
+            hint_fr += ' Attention : devant a ou o, les verbes en -cer ont besoin d’une cédille pour garder le son « s ».'
+            hint_en += ' Careful: before a or o, -cer verbs need a cedilla to keep the s sound.'
     full = _subj_full(idx, pron, correct)
     note_fr, note_en = _spelling_note(v, correct)
     iss_fr, iss_en = _iss_note(v, tense, idx)
