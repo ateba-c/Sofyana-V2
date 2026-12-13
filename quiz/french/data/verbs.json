@@ -12,7 +12,7 @@
       "futur": ["aimerai", "aimeras", "aimera", "aimerons", "aimerez", "aimeront"],
       "conditionnel": ["aimerais", "aimerais", "aimerait", "aimerions", "aimeriez", "aimeraient"],
       "imperatif": {"tu": "aime", "nous": "aimons", "vous": "aimez"},
-      "object": "jouer dehors", "obj_inf": "jouer", "no_imp": true
+      "object": "jouer dehors", "obj_inf": "jouer", "no_imp": true, "objects": ["jouer dehors", "la musique", "les fraises"]
     },
     {
       "infinitive": "jouer", "group": 1, "regular": true, "aux": "avoir", "pp": "joué", "min_grade": 3,
@@ -21,7 +21,7 @@
       "futur": ["jouerai", "joueras", "jouera", "jouerons", "jouerez", "joueront"],
       "conditionnel": ["jouerais", "jouerais", "jouerait", "jouerions", "joueriez", "joueraient"],
       "imperatif": {"tu": "joue", "nous": "jouons", "vous": "jouez"},
-      "object": "au soccer"
+      "object": "au soccer", "objects": ["au soccer", "aux cartes", "dans la cour", "au hockey"]
     },
     {
       "infinitive": "parler", "group": 1, "regular": true, "aux": "avoir", "pp": "parlé", "min_grade": 3,
@@ -30,7 +30,7 @@
       "futur": ["parlerai", "parleras", "parlera", "parlerons", "parlerez", "parleront"],
       "conditionnel": ["parlerais", "parlerais", "parlerait", "parlerions", "parleriez", "parleraient"],
       "imperatif": {"tu": "parle", "nous": "parlons", "vous": "parlez"},
-      "object": "doucement"
+      "object": "doucement", "objects": ["doucement", "au téléphone", "avec la directrice"]
     },
     {
       "infinitive": "chanter", "group": 1, "regular": true, "aux": "avoir", "pp": "chanté", "min_grade": 3,
@@ -39,7 +39,7 @@
       "futur": ["chanterai", "chanteras", "chantera", "chanterons", "chanterez", "chanteront"],
       "conditionnel": ["chanterais", "chanterais", "chanterait", "chanterions", "chanteriez", "chanteraient"],
       "imperatif": {"tu": "chante", "nous": "chantons", "vous": "chantez"},
-      "object": "une chanson"
+      "object": "une chanson", "objects": ["une chanson", "dans la chorale", "très fort"]
     },
     {
       "infinitive": "marcher", "group": 1, "regular": true, "aux": "avoir", "pp": "marché", "min_grade": 3,
@@ -48,7 +48,7 @@
       "futur": ["marcherai", "marcheras", "marchera", "marcherons", "marcherez", "marcheront"],
       "conditionnel": ["marcherais", "marcherais", "marcherait", "marcherions", "marcheriez", "marcheraient"],
       "imperatif": {"tu": "marche", "nous": "marchons", "vous": "marchez"},
-      "object": "dans le parc"
+      "object": "dans le parc", "objects": ["dans le parc", "jusqu’à l’école", "sur le trottoir"]
     },
     {
       "infinitive": "regarder", "group": 1, "regular": true, "aux": "avoir", "pp": "regardé", "min_grade": 3,
@@ -57,7 +57,7 @@
       "futur": ["regarderai", "regarderas", "regardera", "regarderons", "regarderez", "regarderont"],
       "conditionnel": ["regarderais", "regarderais", "regarderait", "regarderions", "regarderiez", "regarderaient"],
       "imperatif": {"tu": "regarde", "nous": "regardons", "vous": "regardez"},
-      "object": "les étoiles"
+      "object": "les étoiles", "objects": ["les étoiles", "un film", "par la fenêtre"]
     },
     {
       "infinitive": "manger", "group": 1, "regular": true, "aux": "avoir", "pp": "mangé", "min_grade": 3,
@@ -66,7 +66,7 @@
       "futur": ["mangerai", "mangeras", "mangera", "mangerons", "mangerez", "mangeront"],
       "conditionnel": ["mangerais", "mangerais", "mangerait", "mangerions", "mangeriez", "mangeraient"],
       "imperatif": {"tu": "mange", "nous": "mangeons", "vous": "mangez"},
-      "object": "une pomme"
+      "object": "une pomme", "objects": ["une pomme", "à la cafétéria", "des crêpes"]
     },
     {
       "infinitive": "lancer", "group": 1, "regular": true, "aux": "avoir", "pp": "lancé", "min_grade": 4,
@@ -75,7 +75,7 @@
       "futur": ["lancerai", "lanceras", "lancera", "lancerons", "lancerez", "lanceront"],
       "conditionnel": ["lancerais", "lancerais", "lancerait", "lancerions", "lanceriez", "lanceraient"],
       "imperatif": {"tu": "lance", "nous": "lançons", "vous": "lancez"},
-      "object": "le ballon"
+      "object": "le ballon", "objects": ["le ballon", "une balle de neige", "la rondelle"]
     },
     {
       "infinitive": "finir", "group": 2, "regular": true, "aux": "avoir", "pp": "fini", "min_grade": 3,
@@ -84,7 +84,7 @@
       "futur": ["finirai", "finiras", "finira", "finirons", "finirez", "finiront"],
       "conditionnel": ["finirais", "finirais", "finirait", "finirions", "finiriez", "finiraient"],
       "imperatif": {"tu": "finis", "nous": "finissons", "vous": "finissez"},
-      "object": "le casse-tête"
+      "object": "le casse-tête", "objects": ["le casse-tête", "le travail", "le dessert"]
     },
     {
       "infinitive": "choisir", "group": 2, "regular": true, "aux": "avoir", "pp": "choisi", "min_grade": 3,
@@ -93,7 +93,7 @@
       "futur": ["choisirai", "choisiras", "choisira", "choisirons", "choisirez", "choisiront"],
       "conditionnel": ["choisirais", "choisirais", "choisirait", "choisirions", "choisiriez", "choisiraient"],
       "imperatif": {"tu": "choisis", "nous": "choisissons", "vous": "choisissez"},
-      "object": "un livre"
+      "object": "un livre", "objects": ["un livre", "une couleur", "un jeu"]
     },
     {
       "infinitive": "grandir", "group": 2, "regular": true, "aux": "avoir", "pp": "grandi", "min_grade": 3,
@@ -102,7 +102,7 @@
       "futur": ["grandirai", "grandiras", "grandira", "grandirons", "grandirez", "grandiront"],
       "conditionnel": ["grandirais", "grandirais", "grandirait", "grandirions", "grandiriez", "grandiraient"],
       "imperatif": {"tu": "grandis", "nous": "grandissons", "vous": "grandissez"},
-      "object": "vite", "no_imp": true
+      "object": "vite", "no_imp": true, "objects": ["vite", "chaque année", "beaucoup"]
     },
     {
       "infinitive": "réussir", "group": 2, "regular": true, "aux": "avoir", "pp": "réussi", "min_grade": 4,
@@ -111,7 +111,70 @@
       "futur": ["réussirai", "réussiras", "réussira", "réussirons", "réussirez", "réussiront"],
       "conditionnel": ["réussirais", "réussirais", "réussirait", "réussirions", "réussiriez", "réussiraient"],
       "imperatif": {"tu": "réussis", "nous": "réussissons", "vous": "réussissez"},
-      "object": "l’examen"
+      "object": "l’examen", "objects": ["l’examen", "le test", "le tour de magie"]
+    },
+    {
+      "infinitive": "danser", "group": 1, "regular": true, "aux": "avoir", "pp": "dansé", "min_grade": 3,
+      "present": ["danse", "danses", "danse", "dansons", "dansez", "dansent"],
+      "imparfait": ["dansais", "dansais", "dansait", "dansions", "dansiez", "dansaient"],
+      "futur": ["danserai", "danseras", "dansera", "danserons", "danserez", "danseront"],
+      "conditionnel": ["danserais", "danserais", "danserait", "danserions", "danseriez", "danseraient"],
+      "imperatif": {"tu": "danse", "nous": "dansons", "vous": "dansez"},
+      "object": "dans le gymnase", "objects": ["dans le gymnase", "sur la musique", "avec la classe"]
+    },
+    {
+      "infinitive": "dessiner", "group": 1, "regular": true, "aux": "avoir", "pp": "dessiné", "min_grade": 3,
+      "present": ["dessine", "dessines", "dessine", "dessinons", "dessinez", "dessinent"],
+      "imparfait": ["dessinais", "dessinais", "dessinait", "dessinions", "dessiniez", "dessinaient"],
+      "futur": ["dessinerai", "dessineras", "dessinera", "dessinerons", "dessinerez", "dessineront"],
+      "conditionnel": ["dessinerais", "dessinerais", "dessinerait", "dessinerions", "dessineriez", "dessineraient"],
+      "imperatif": {"tu": "dessine", "nous": "dessinons", "vous": "dessinez"},
+      "object": "un arbre", "objects": ["un arbre", "une maison", "au tableau"]
+    },
+    {
+      "infinitive": "écouter", "group": 1, "regular": true, "aux": "avoir", "pp": "écouté", "min_grade": 3,
+      "present": ["écoute", "écoutes", "écoute", "écoutons", "écoutez", "écoutent"],
+      "imparfait": ["écoutais", "écoutais", "écoutait", "écoutions", "écoutiez", "écoutaient"],
+      "futur": ["écouterai", "écouteras", "écoutera", "écouterons", "écouterez", "écouteront"],
+      "conditionnel": ["écouterais", "écouterais", "écouterait", "écouterions", "écouteriez", "écouteraient"],
+      "imperatif": {"tu": "écoute", "nous": "écoutons", "vous": "écoutez"},
+      "object": "la musique", "objects": ["la musique", "l’histoire", "les consignes"]
+    },
+    {
+      "infinitive": "ranger", "group": 1, "regular": true, "aux": "avoir", "pp": "rangé", "min_grade": 4,
+      "present": ["range", "ranges", "range", "rangeons", "rangez", "rangent"],
+      "imparfait": ["rangeais", "rangeais", "rangeait", "rangions", "rangiez", "rangeaient"],
+      "futur": ["rangerai", "rangeras", "rangera", "rangerons", "rangerez", "rangeront"],
+      "conditionnel": ["rangerais", "rangerais", "rangerait", "rangerions", "rangeriez", "rangeraient"],
+      "imperatif": {"tu": "range", "nous": "rangeons", "vous": "rangez"},
+      "object": "les crayons", "objects": ["les crayons", "les jouets", "le matériel"]
+    },
+    {
+      "infinitive": "remplir", "group": 2, "regular": true, "aux": "avoir", "pp": "rempli", "min_grade": 3,
+      "present": ["remplis", "remplis", "remplit", "remplissons", "remplissez", "remplissent"],
+      "imparfait": ["remplissais", "remplissais", "remplissait", "remplissions", "remplissiez", "remplissaient"],
+      "futur": ["remplirai", "rempliras", "remplira", "remplirons", "remplirez", "rempliront"],
+      "conditionnel": ["remplirais", "remplirais", "remplirait", "remplirions", "rempliriez", "rempliraient"],
+      "imperatif": {"tu": "remplis", "nous": "remplissons", "vous": "remplissez"},
+      "object": "la bouteille", "objects": ["la bouteille", "le seau", "la feuille"]
+    },
+    {
+      "infinitive": "réfléchir", "group": 2, "regular": true, "aux": "avoir", "pp": "réfléchi", "min_grade": 3,
+      "present": ["réfléchis", "réfléchis", "réfléchit", "réfléchissons", "réfléchissez", "réfléchissent"],
+      "imparfait": ["réfléchissais", "réfléchissais", "réfléchissait", "réfléchissions", "réfléchissiez", "réfléchissaient"],
+      "futur": ["réfléchirai", "réfléchiras", "réfléchira", "réfléchirons", "réfléchirez", "réfléchiront"],
+      "conditionnel": ["réfléchirais", "réfléchirais", "réfléchirait", "réfléchirions", "réfléchiriez", "réfléchiraient"],
+      "imperatif": {"tu": "réfléchis", "nous": "réfléchissons", "vous": "réfléchissez"},
+      "object": "longtemps", "objects": ["longtemps", "en silence"]
+    },
+    {
+      "infinitive": "bâtir", "group": 2, "regular": true, "aux": "avoir", "pp": "bâti", "min_grade": 4,
+      "present": ["bâtis", "bâtis", "bâtit", "bâtissons", "bâtissez", "bâtissent"],
+      "imparfait": ["bâtissais", "bâtissais", "bâtissait", "bâtissions", "bâtissiez", "bâtissaient"],
+      "futur": ["bâtirai", "bâtiras", "bâtira", "bâtirons", "bâtirez", "bâtiront"],
+      "conditionnel": ["bâtirais", "bâtirais", "bâtirait", "bâtirions", "bâtiriez", "bâtiraient"],
+      "imperatif": {"tu": "bâtis", "nous": "bâtissons", "vous": "bâtissez"},
+      "object": "un château de sable", "objects": ["un château de sable", "une cabane", "un fort de neige"]
     },
     {
       "infinitive": "être", "group": 3, "regular": false, "aux": "avoir", "pp": "été", "min_grade": 3,

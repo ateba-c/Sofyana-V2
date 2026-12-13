@@ -42,7 +42,7 @@ CHUNK = 4                       # samples per solve / review call (halved automa
 MAX_TOKENS = 16000              # reasoning models (deepseek-flash) think before answering: leave room
 CALL_TIMEOUT = 240              # seconds; long thinking must not hit the client's 60 s default and retry
 PENDING_TIMEOUT = timedelta(minutes=10)
-FRENCH_PROMPT_VERSION = 'fr-v1'
+FRENCH_PROMPT_VERSION = 'fr-v2'
 
 
 def is_enabled():
@@ -300,7 +300,9 @@ grade {grade}, OQLF typography) for Sofyana. The exercise itself is strictly in 
 explanations (en_help) are provided for English-speaking parents helping their children.
 
 Judge each exercise on these 6 criteria (true = OK):
-- rendering: no raw delimiters (| \\n {{ }} **), no markup leaks, clean UTF-8 accents.
+- rendering: no raw delimiters (| \\n {{ }}), no markup leaks, clean UTF-8 accents. Paired **text** is the app's bold
+  markup and is rendered as bold, so it is fine; only an unpaired or stray ** is a defect. The "1.", "2.", … before
+  choices are added by this review view to let you refer to them; the child does not see them.
 - clarity: clear instruction for grade {grade}, natural idiomatic Québec French (OQLF), official PFEQ grammar terms
   (groupe du nom, prédicat, complément de phrase, donneur/receveur d'accord), no unintended grammar errors.
 - structure: lists, tables, passages or tokens are cleanly structured.
@@ -315,6 +317,8 @@ Return {{"results": [{{"id": "...", "criteria": {{"rendering": {{"ok": bool, "re
 
 DIAGNOSE_SYSTEM_FR = """You are a senior developer and Québec elementary French educator (PFEQ, grade {grade}) reviewing
 ONE French exercise generator of Sofyana. Look for RECURRING generator defects across the sampled questions.
+Paired **text** is the app's bold markup (rendered as bold, not a defect), and the "1.", "2.", … before choices are
+added by the review view only: do not report either.
 
 Return {{"summary": "2-3 sentences in French on the overall quality of this generator",
          "issues": [{{"title": "short French title",

@@ -99,26 +99,58 @@ def _person_owner(v, tense, form):
     return ' ou '.join(f'« {_PRON_GROUP[i]} »' for i in idxs)
 
 
-def _conjugate_exercise(v, tense, level):
-    if level == 'hard':
-        # Plural persons and tu carry the endings children miss most (-ons, -ez, -ent, -s).
-        idx = random.choice([1, 3, 4, 5, 3, 4, 5])
-    else:
-        idx = random.randrange(6)
+_PRESENT_ENDINGS = {
+    1: ('-e, -es, -e, -ons, -ez, -ent', 'aimer'),
+    2: ('-is, -is, -it, -issons, -issez, -issent', 'finir'),
+}
+
+
+def _iss_note(v, tense, idx):
+    """2nd-group verbs (finir) insert -iss- in the present plural and the whole imparfait."""
+    if v.get('group') != 2 or not (tense == 'imparfait' or (tense == 'present' and idx >= 3)):
+        return '', ''
+    stem = v['infinitive'][:-2]
+    if tense == 'present':
+        return (f' Au pluriel, les verbes comme « finir » ajoutent « -iss- » avant la terminaison : '
+                f'nous {stem}issons, vous {stem}issez, ils {stem}issent.',
+                ' In the plural, verbs like "finir" add "-iss-" before the ending.')
+    return (f' À l’imparfait, les verbes comme « finir » gardent « -iss- » à toutes les personnes ({v[tense][idx]}).',
+            ' In the imperfect, verbs like "finir" keep "-iss-" for every person.')
+
+
+def _conjugate_exercise(v, tense, level, idx=None):
+    if idx is None:
+        if level == 'hard':
+            # Plural persons and tu carry the endings children miss most (-ons, -ez, -ent, -s).
+            idx = random.choice([1, 3, 4, 5, 3, 4, 5])
+        else:
+            idx = random.randrange(6)
     correct = v[tense][idx]
+    obj = random.choice(v.get('objects') or [v['object']])
     pron, _g = _pick_subject(idx)
     p_low = _pron_low(idx, pron)
     t_fr, t_en = _TENSE_LABELS[tense]
     blank = _subj_blank(idx, pron, correct)
-    prompt = f'Conjugue le verbe **{v["infinitive"]}** {t_fr} : {blank} {v["object"]}.'
-    hint_fr = (f'Pronom de conjugaison : « {p_low} » ({PERSONS[idx][1]}). '
-               f'Choisis la terminaison {t_fr} qui va avec cette personne.')
-    hint_en = f'Subject pronoun: "{p_low}" ({PERSONS[idx][2]}). Pick the ending {t_en} that goes with this person.'
+    typed = level != 'easy'
+    prompt = f'Conjugue le verbe **{v["infinitive"]}** {t_fr} : {blank} {obj}.'
+    if typed:
+        hint_fr = (f'Pronom de conjugaison : « {p_low} » ({PERSONS[idx][1]}). '
+                   f'Écris le verbe avec la terminaison {t_fr} qui va avec cette personne.')
+        hint_en = f'Subject pronoun: "{p_low}" ({PERSONS[idx][2]}). Write the verb with the ending {t_en} that goes with this person.'
+    else:
+        hint_fr = (f'Pronom de conjugaison : « {p_low} » ({PERSONS[idx][1]}). '
+                   f'Choisis la terminaison {t_fr} qui va avec cette personne.')
+        hint_en = f'Subject pronoun: "{p_low}" ({PERSONS[idx][2]}). Pick the ending {t_en} that goes with this person.'
+    if tense == 'present' and v.get('regular') and v.get('group') in _PRESENT_ENDINGS:
+        endings, model = _PRESENT_ENDINGS[v['group']]
+        hint_fr += f' Au présent, les verbes comme « {model} » se terminent par {endings}.'
+        hint_en += f' In the present, verbs like "{model}" end in {endings}.'
     full = _subj_full(idx, pron, correct)
     note_fr, note_en = _spelling_note(v, correct)
+    iss_fr, iss_en = _iss_note(v, tense, idx)
     expl_fr = (f'Avec « {p_low} » ({PERSONS[idx][1]}), le verbe « {v["infinitive"]} » {t_fr} s’écrit **{correct}** : '
-               f'« {full} {v["object"]}. »{note_fr}')
-    expl_en = f'With "{p_low}" ({PERSONS[idx][2]}), "{v["infinitive"]}" {t_en} is **{correct}**: "{full} {v["object"]}."{note_en}'
+               f'« {full} {obj}. »{note_fr}{iss_fr}')
+    expl_en = f'With "{p_low}" ({PERSONS[idx][2]}), "{v["infinitive"]}" {t_en} is **{correct}**: "{full} {obj}."{note_en}{iss_en}'
 
     if level == 'easy':
         other_persons = list(dict.fromkeys(v[tense][i] for i in range(6) if v[tense][i] != correct))
@@ -339,8 +371,20 @@ def fr_g3_etre_avoir_present_gen(level='medium'):
 
 def fr_g3_present_reguliers_gen(level='medium'):
     """FR-CONJ-010 — Conjuguer les verbes réguliers (-er, -ir) au présent."""
-    pool = _verbs(regular=True, max_grade=3 if level == 'easy' else 4)
-    return _conjugate_exercise(random.choice(pool), 'present', level)
+    # easy: choose among forms (-er verbs, any person; -ir verbs, singular only)
+    # medium: write it (-er verbs any person, -ir verbs singular)
+    # hard: write it where children slip: -ir plural (-iss-), -ger/-cer with « nous », other plurals
+    if level == 'hard':
+        pool = _verbs(regular=True, max_grade=4)
+        v = random.choice(pool)
+        if v['group'] == 2 or v['infinitive'][-3:] in ('ger', 'cer'):
+            idx = 3 if v['group'] == 1 else random.choice([3, 4, 5])
+        else:
+            idx = random.choice([1, 4, 5])
+    else:
+        v = random.choice(_verbs(regular=True, max_grade=3 if level == 'easy' else 4))
+        idx = random.randrange(6) if v['group'] == 1 else random.randrange(3)
+    return _conjugate_exercise(v, 'present', level, idx=idx)
 
 
 def fr_g4_present_irreguliers_gen(level='medium'):

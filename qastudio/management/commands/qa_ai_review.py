@@ -41,7 +41,8 @@ class Command(BaseCommand):
         skills = list(skills.order_by('domain__grade', 'order'))
         if opts['max_skills']:
             skills = skills[:opts['max_skills']]
-        self.stdout.write(f'Model {ai_review.model_name()} · {len(skills)} skill(s) · {opts["workers"]} workers')
+        models = sorted({ai_review.model_for(s) for s in skills}) or [ai_review.model_name()]
+        self.stdout.write(f'Model {" + ".join(models)} · {len(skills)} skill(s) · {opts["workers"]} workers')
         t0 = time.time()
         stats = {'clean': 0, 'minor': 0, 'major': 0, 'error': 0}
 
