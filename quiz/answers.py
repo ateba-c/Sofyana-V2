@@ -32,7 +32,7 @@ ANSWER_TYPES = [
     ('french_sentence', 'French sentence (accents & punctuation preserved, flexible spacing)'),
 ]
 NUMERIC_TYPES = {'integer', 'signed', 'decimal', 'fraction', 'money'}
-FRENCH_TYPES  = {'french_word', 'french_strict', 'french_sentence'}
+FRENCH_TYPES  = {'french_word', 'french_strict', 'french_sentence', 'french_punct'}   # french_punct: one sign (. ? !)
 
 _UNICODE_MINUS = '−'
 _SPACES = '   '          # nbsp, narrow nbsp, thin space
@@ -275,7 +275,7 @@ def check_answer(submitted, correct_answers, answer_type=None) -> bool:
 
     elif answer_type in FRENCH_TYPES:
         # Early return: never fall through to accent-stripping normalize_text() or parse_number().
-        case_sensitive = answer_type in ('french_strict', 'french_sentence')
+        case_sensitive = answer_type in ('french_strict', 'french_sentence', 'french_punct')
         sentence = answer_type == 'french_sentence'
         sub = normalize_french(submitted, case_sensitive=case_sensitive, sentence=sentence)
         if not sub:
@@ -344,6 +344,9 @@ def input_spec(answer_type, lang='en') -> dict:
         'french_strict':   dict(inputmode='text', pattern='', accent_bar=True,
                                 placeholder='Ta réponse…' if fr else 'Ta réponse (en français)…',
                                 hint='Fais attention aux majuscules, aux accents et à la ponctuation' if fr else 'Watch capitalization, accents and punctuation'),
+        'french_punct':    dict(inputmode='text', pattern='',
+                                placeholder='.  ?  !',
+                                hint='Tape un seul signe : . ou ? ou !' if fr else 'Type one sign: . or ? or !'),
         'french_sentence': dict(inputmode='text', pattern='', accent_bar=True,
                                 placeholder='Écris la phrase…' if fr else 'Écris la phrase en français…',
                                 hint='Majuscule au début, accents et ponctuation à la fin' if fr else 'Capital letter, accents and ending punctuation'),

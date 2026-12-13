@@ -5,11 +5,24 @@ Bank items may carry a ``level`` tag ('easy' | 'medium' | 'hard' or a list);
 untagged items serve every level.
 """
 import random
+import unicodedata
 
 from .kit import fr_mc, fr_order
 from .variant import filter_variant, load_data
 
 _LEVELS = ('easy', 'medium', 'hard')
+
+
+_ORDINALS = {1: '1re', 2: '2e', 3: '3e', 4: '4e', 5: '5e', 6: '6e'}
+
+
+def _plain(word):
+    return ''.join(c for c in unicodedata.normalize('NFD', word) if not unicodedata.combining(c)).lower()
+
+
+def _de(word):
+    """« de « X » » with elision before a vowel or mute h: « d’« ouvrir » »."""
+    return f'd’« {word} »' if _plain(word)[:1] in tuple('aeiouyh') else f'de « {word} »'
 
 
 def _data():
@@ -46,10 +59,11 @@ def fr_g3_mot_definition_gen(level='medium'):
 def fr_g3_synonymes_gen(level='medium'):
     """FR-VOC-002 — Identifier un synonyme."""
     item = random.choice(_pool(_data()['synonymes'], level))
-    prompt = f'Quel mot est un **synonyme** de « **{item["word"]}** »?'
+    w = item['word']
+    prompt = f'Quel mot est un **synonyme** {_de(w).replace(w, f"**{w}**")}?'
     hint_fr = 'Un synonyme est un mot de la même classe qui a un sens très proche. Essaie-le à la place de l’autre dans une phrase.'
     hint_en = 'A synonym is a word of the same class with a very similar meaning. Try swapping it into a sentence.'
-    expl_fr = f'« {item["syn"]} » a un sens très proche de « {item["word"]} » : ce sont des synonymes.'
+    expl_fr = f'« {item["syn"]} » a un sens très proche {_de(item["word"])} : ce sont des synonymes.'
     expl_en = f'"{item["syn"]}" has a very similar meaning to "{item["word"]}" ({item["gloss_en"]}): they are synonyms.'
     return fr_mc(prompt, item['syn'],
                  [(w, 'voc_meaning', expl_fr, expl_en) for w in item['wrong']],
@@ -59,10 +73,11 @@ def fr_g3_synonymes_gen(level='medium'):
 def fr_g3_antonymes_gen(level='medium'):
     """FR-VOC-003 — Identifier un antonyme (contraire)."""
     item = random.choice(_pool(_data()['antonymes'], level))
-    prompt = f'Quel mot est l’**antonyme** (le contraire) de « **{item["word"]}** »?'
+    w = item['word']
+    prompt = f'Quel mot est l’**antonyme** (le contraire) {_de(w).replace(w, f"**{w}**")}?'
     hint_fr = 'Un antonyme est un mot de la même classe qui veut dire le contraire.'
     hint_en = 'An antonym is a word of the same class with the opposite meaning.'
-    expl_fr = f'Le contraire de « {item["word"]} » est **{item["ant"]}**.'
+    expl_fr = f'Le contraire {_de(item["word"])} est **{item["ant"]}**.'
     expl_en = f'The opposite of "{item["word"]}" ({item["gloss_en"]}) is **{item["ant"]}**.'
     return fr_mc(prompt, item['ant'],
                  [(w, 'voc_meaning', expl_fr, expl_en) for w in item['wrong']],
@@ -74,12 +89,25 @@ def fr_g3_ordre_alphabetique_gen(level='medium'):
     lv = level if level in _LEVELS else 'medium'
     ordered = random.choice(_data()['alpha_sets'][lv])
     prompt = 'Place ces mots en **ordre alphabétique** (comme dans le dictionnaire).'
-    hint_fr = ('Compare la première lettre. Si elle est pareille, compare la deuxième, puis la troisième. '
-               'Les accents ne changent pas l’ordre.')
-    hint_en = ('Compare the first letter; if it is the same, compare the second, then the third. '
-               'Accents do not change the order.')
-    expl_fr = f'Ordre alphabétique : **{" → ".join(ordered)}**.'
-    expl_en = f'Alphabetical order: **{" → ".join(ordered)}**.'
+    hint_fr = ('Compare la première lettre de chaque mot. Si elle est pareille, compare la deuxième, '
+               'puis la suivante, et ainsi de suite jusqu’à trouver une lettre différente.')
+    hint_en = ('Compare the first letter of each word. If it is the same, compare the second, '
+               'then the next one, and so on until you find a different letter.')
+    if any(_plain(w) != w.lower() for w in ordered):
+        hint_fr += ' Les accents ne changent pas l’ordre.'
+        hint_en += ' Accents do not change the order.'
+    why_fr, why_en = [], []
+    for a, b in zip(ordered, ordered[1:]):
+        pa, pb = _plain(a), _plain(b)
+        i = next((k for k in range(min(len(pa), len(pb))) if pa[k] != pb[k]), None)
+        if i is None:   # one word is the start of the other: the shorter one comes first
+            why_fr.append(f'« {a} » avant « {b} » : le mot le plus court vient d’abord')
+            why_en.append(f'« {a} » before « {b} »: the shorter word comes first')
+        else:
+            why_fr.append(f'« {a} » avant « {b} » : à la {_ORDINALS.get(i + 1, f"{i + 1}e")} lettre, {pa[i]} vient avant {pb[i]}')
+            why_en.append(f'« {a} » before « {b} »: at letter {i + 1}, {pa[i]} comes before {pb[i]}')
+    expl_fr = f'Ordre alphabétique : **{" → ".join(ordered)}**. ' + '; '.join(why_fr) + '.'
+    expl_en = f'Alphabetical order: **{" → ".join(ordered)}**. ' + '; '.join(why_en) + '.'
     return fr_order(prompt, ordered, hint_fr, hint_en, expl_fr, expl_en)
 
 
@@ -143,10 +171,20 @@ def fr_g5_polysemie_gen(level='medium'):
 def fr_g5_mot_precis_gen(level='medium'):
     """FR-VOC-010/012 — Choisir un mot précis en contexte."""
     item = random.choice(_pool(_data()['mot_precis'], level))
-    prompt = (f'Quel verbe plus **précis** peut remplacer **{item["vague"]}** dans cette phrase, '
-              f'sans en changer le sens : « {item["sentence"]} »?')
-    hint_fr = 'Remplace le verbe en gras par chaque choix et relis la phrase : le sens doit rester le même, mais plus précis.'
-    hint_en = 'Swap each choice in for the bold verb and reread: the meaning must stay the same, only more precise.'
+    if ' ' in item['vague']:   # a group of words, not a single verb
+        prompt = (f'Lis la phrase : « {item["sentence"]} » Quel verbe peut remplacer à lui seul les mots '
+                  f'**{item["vague"]}**, sans changer le sens de la phrase?')
+        hint_fr = ('Remplace les mots en gras par chaque choix et relis la phrase : '
+                   'un seul verbe doit dire la même chose que tout le groupe de mots.')
+        hint_en = ('Swap each choice in for the bold words and reread: '
+                   'one single verb must say the same thing as the whole group of words.')
+    else:
+        prompt = (f'Lis la phrase : « {item["sentence"]} » Quel verbe plus **précis** peut remplacer '
+                  f'**{item["vague"]}**, sans changer le sens de la phrase?')
+        hint_fr = ('Remplace le verbe en gras par chaque choix et relis la phrase. '
+                   'Cherche les mots de la phrase qui t’aident : le sens doit rester le même, mais plus précis.')
+        hint_en = ('Swap each choice in for the bold verb and reread. '
+                   'Look for the words in the sentence that help you: the meaning must stay the same, only more precise.')
     return fr_mc(prompt, item['correct'],
                  [(w, 'voc_meaning', item['expl_fr'], item['expl_en']) for w in item['wrong']],
                  hint_fr, hint_en, item['expl_fr'], item['expl_en'])

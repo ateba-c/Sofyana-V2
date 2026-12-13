@@ -42,7 +42,7 @@ CHUNK = 4                       # samples per solve / review call (halved automa
 MAX_TOKENS = 16000              # reasoning models (deepseek-flash) think before answering: leave room
 CALL_TIMEOUT = 240              # seconds; long thinking must not hit the client's 60 s default and retry
 PENDING_TIMEOUT = timedelta(minutes=10)
-FRENCH_PROMPT_VERSION = 'fr-v2'
+FRENCH_PROMPT_VERSION = 'fr-v3'
 
 
 def is_enabled():
@@ -311,6 +311,10 @@ Judge each exercise on these 6 criteria (true = OK):
 - ambiguity: exactly one defensible answer (or all valid orders listed in accepted_orders); homophones disambiguated
   by context. Take the independent solver result seriously.
 - hint_quality: hint guides reasoning without giving away the answer; explanation clearly states the French rule.
+
+Judge each exercise on its own. Two exercises in this batch looking alike is a sampling effect, not a defect of
+either one (the generator diagnosis covers repetition). The answer checker treats straight (') and curly (’)
+apostrophes, and non-breaking spaces, as the same character, so a typed answer is not refused for those.
 
 Return {{"results": [{{"id": "...", "criteria": {{"rendering": {{"ok": bool, "reason": "..."}}, ... all 6 ...}},
          "verdict": "clean" | "minor" | "major", "summary": "...", "suggestion": null}}]}}."""

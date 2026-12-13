@@ -73,6 +73,16 @@ class FrenchQALintAndTaxonomyTests(TestCase):
         findings_err = lint.lint_payload(err_prompt, self.skill.slug)
         self.assertFalse(any(f['rule'] == 'LINT-10' for f in findings_err), findings_err)
 
+        # A letter's name is not an elision error (« le e »); a real missing elision still is (« le arbre »)
+        letter = dict(payload, hint_fr='Écoute le e de la fin : il sonne « è ».')
+        self.assertFalse(any(f['rule'] == 'LINT-10' for f in lint.lint_payload(letter, self.skill.slug)))
+        pron = dict(payload, hint_fr='Essaie de le remplacer par « avait ».')
+        self.assertFalse(any(f['rule'] == 'LINT-10' for f in lint.lint_payload(pron, self.skill.slug)))
+        contraction = dict(payload, hint_fr='Pense au bord de le lac.')
+        self.assertTrue(any(f['rule'] == 'LINT-10' for f in lint.lint_payload(contraction, self.skill.slug)))
+        elision = dict(payload, hint_fr='Regarde le arbre.')
+        self.assertTrue(any(f['rule'] == 'LINT-10' for f in lint.lint_payload(elision, self.skill.slug)))
+
     def test_select_tokens_lint_and_solver_compare(self):
         q = {
             'q_type': 'select_tokens',

@@ -98,6 +98,14 @@ class FrenchAnswerCheckerTests(TestCase):
             self.assertEqual(spec['inputmode'], 'text')
         self.assertFalse(answers.input_spec('integer', 'fr').get('accent_bar'))
 
+    def test_french_punct_is_one_exact_sign_without_accent_reminder(self):
+        self.assertTrue(answers.check_answer(' ! ', ['!'], 'french_punct'))
+        self.assertFalse(answers.check_answer('.', ['!'], 'french_punct'))
+        self.assertFalse(answers.check_answer('', ['!'], 'french_punct'))
+        spec = answers.input_spec('french_punct', 'fr')
+        self.assertFalse(spec.get('accent_bar'))
+        self.assertNotIn('accent', spec['hint'])
+
 
 class FrenchLocalizationTests(TestCase):
     def test_content_lang_fr_bypasses_translate_label_in_en_ui(self):

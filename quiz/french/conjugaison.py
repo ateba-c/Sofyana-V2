@@ -118,6 +118,59 @@ def _iss_note(v, tense, idx):
             ' In the imperfect, verbs like "finir" keep "-iss-" for every person.')
 
 
+_FUT_ENDINGS = ['ai', 'as', 'a', 'ons', 'ez', 'ont']
+_COND_ENDINGS = ['ais', 'ais', 'ait', 'ions', 'iez', 'aient']
+
+
+def _future_stem_help(v, tense, idx):
+    """Futur simple / conditionnel: name the stem (saur-, verr-, pourr-…) and show stem + ending.
+
+    Returns (hint_fr, hint_en, expl_fr, expl_en); empty strings for the other tenses.
+    """
+    if tense not in ('futur', 'conditionnel'):
+        return '', '', '', ''
+    ends = _FUT_ENDINGS if tense == 'futur' else _COND_ENDINGS
+    form = v[tense][idx]
+    end = ends[idx]
+    stem = form[:-len(end)]
+    inf = v['infinitive']
+    regular_stem = inf[:-1] if inf.endswith('re') else inf
+    ends_txt = ', '.join('-' + e for e in ends)
+    if tense == 'futur':
+        rule_fr = f'Au futur simple, on ajoute au radical du futur les terminaisons {ends_txt}.'
+        rule_en = f'In the simple future, add {ends_txt} to the future stem.'
+        stem_word_fr, stem_word_en = 'radical du futur', 'future stem'
+    else:
+        rule_fr = (f'Au conditionnel présent, on prend le même radical qu’au futur simple et on ajoute '
+                   f'les terminaisons de l’imparfait : {ends_txt}.')
+        rule_en = f'In the present conditional, take the future stem and add the imperfect endings: {ends_txt}.'
+        stem_word_fr, stem_word_en = 'radical du futur', 'future stem'
+    if stem != regular_stem:
+        if tense == 'futur':
+            tip_fr, tip_en = 'il se termine quand même par la lettre r', 'it still ends with the letter r'
+        else:
+            tip_fr, tip_en = 'pense au futur simple : « demain, je … »', 'think of the simple future: "demain, je …"'
+        hint_fr = (f' Attention : « {inf} » est irrégulier. Son {stem_word_fr} ne ressemble pas à l’infinitif '
+                   f'({tip_fr}). {rule_fr}')
+        hint_en = (f' Careful: "{inf}" is irregular. Its {stem_word_en} does not look like the infinitive '
+                   f'({tip_en}). {rule_en}')
+        expl_fr = (f' « {inf} » est irrégulier : son {stem_word_fr} est « {stem}- » (pas « {regular_stem}- »). '
+                   f'{stem} + -{end} = {form}.')
+        expl_en = f' "{inf}" is irregular: its {stem_word_en} is "{stem}-". {stem} + -{end} = {form}.'
+    else:
+        if inf.endswith('re'):
+            base_fr = f'l’infinitif sans son « e » final (« {stem}- »)'
+            base_en = f'the infinitive without its final e ("{stem}-")'
+        else:
+            base_fr = f'l’infinitif « {inf} »'
+            base_en = f'the infinitive "{inf}"'
+        hint_fr = f' {rule_fr} Pour ce verbe, le radical est {"l’infinitif sans son « e » final" if inf.endswith("re") else "l’infinitif"}.'
+        hint_en = f' {rule_en} For this verb, the stem is the infinitive{" without its final e" if inf.endswith("re") else ""}.'
+        expl_fr = f' Radical : {base_fr}, puis la terminaison -{end} : {stem} + -{end} = {form}.'
+        expl_en = f' Stem: {base_en}, then the ending -{end}: {stem} + -{end} = {form}.'
+    return hint_fr, hint_en, expl_fr, expl_en
+
+
 def _conjugate_exercise(v, tense, level, idx=None):
     if idx is None:
         if level == 'hard':
@@ -152,12 +205,16 @@ def _conjugate_exercise(v, tense, level, idx=None):
         else:
             hint_fr += ' Attention : devant a ou o, les verbes en -cer ont besoin d’une cédille pour garder le son « s ».'
             hint_en += ' Careful: before a or o, -cer verbs need a cedilla to keep the s sound.'
+    fh_fr, fh_en, fe_fr, fe_en = _future_stem_help(v, tense, idx)
+    hint_fr += fh_fr
+    hint_en += fh_en
     full = _subj_full(idx, pron, correct)
     note_fr, note_en = _spelling_note(v, correct)
     iss_fr, iss_en = _iss_note(v, tense, idx)
     expl_fr = (f'Avec « {p_low} » ({PERSONS[idx][1]}), le verbe « {v["infinitive"]} » {t_fr} s’écrit **{correct}** : '
-               f'« {full} {obj}. »{note_fr}{iss_fr}')
-    expl_en = f'With "{p_low}" ({PERSONS[idx][2]}), "{v["infinitive"]}" {t_en} is **{correct}**: "{full} {obj}."{note_en}{iss_en}'
+               f'« {full} {obj}. »{note_fr}{iss_fr}{fe_fr}')
+    expl_en = (f'With "{p_low}" ({PERSONS[idx][2]}), "{v["infinitive"]}" {t_en} is **{correct}**: '
+               f'"{full} {obj}."{note_en}{iss_en}{fe_en}')
 
     if level == 'easy':
         other_persons = list(dict.fromkeys(v[tense][i] for i in range(6) if v[tense][i] != correct))
@@ -186,30 +243,134 @@ def _sentence_with(v, tense, idx, pron):
     return f'{_subj_full(idx, pron, form)} {v["object"]}.', form
 
 
+# A believable wrong infinitive for each irregular verb: (word, error code, why fr, why en).
+_INF_TRAPS = {
+    'être': ('étre', 'orth_accent', '« être » s’écrit avec un accent circonflexe sur le e.', '"être" takes a circumflex accent.'),
+    'avoir': ('avoire', 'conj_infinitive', 'Les verbes en -oir ne prennent pas de e final : avoir.', '-oir verbs have no final e: avoir.'),
+    'aller': ('allir', 'conj_infinitive', 'On dit « il faut aller », pas « allir » : c’est un verbe en -er.', 'We say "il faut aller".'),
+    'faire': ('fair', 'orth_silent_letter', 'L’infinitif « faire » se termine par un e qu’on n’entend pas.', '"faire" ends with a silent e.'),
+    'dire': ('dir', 'orth_silent_letter', 'L’infinitif « dire » se termine par un e qu’on n’entend pas.', '"dire" ends with a silent e.'),
+    'venir': ('viendre', 'conj_infinitive', 'On dit « il faut venir » : l’infinitif ne garde pas le radical « viend- » du futur.', 'We say "il faut venir".'),
+    'voir': ('voyer', 'conj_infinitive', 'On dit « il faut voir » : « voy- » est un radical de conjugaison, pas l’infinitif.', 'We say "il faut voir".'),
+    'pouvoir': ('pouvir', 'conj_infinitive', 'On dit « il faut pouvoir » : ce verbe se termine par -oir.', 'This verb ends in -oir.'),
+    'vouloir': ('voulir', 'conj_infinitive', 'On dit « vouloir » : ce verbe se termine par -oir.', 'This verb ends in -oir.'),
+    'prendre': ('prender', 'conj_infinitive', 'On dit « il faut prendre » : ce verbe se termine par -re.', 'This verb ends in -re.'),
+    'savoir': ('savir', 'conj_infinitive', 'On dit « il faut savoir » : ce verbe se termine par -oir.', 'This verb ends in -oir.'),
+    'devoir': ('devir', 'conj_infinitive', 'On dit « devoir » : ce verbe se termine par -oir.', 'This verb ends in -oir.'),
+    'mettre': ('mettir', 'conj_infinitive', 'On dit « il faut mettre » : ce verbe se termine par -re.', 'This verb ends in -re.'),
+    'partir': ('parter', 'conj_infinitive', 'On dit « il faut partir » : ce verbe se termine par -ir.', 'This verb ends in -ir.'),
+    'lire': ('lir', 'orth_silent_letter', 'L’infinitif « lire » se termine par un e qu’on n’entend pas.', '"lire" ends with a silent e.'),
+    'écrire': ('écrir', 'orth_silent_letter', 'L’infinitif « écrire » se termine par un e qu’on n’entend pas.', '"écrire" ends with a silent e.'),
+}
+
+# Irregular verbs whose conjugated forms keep a stem close to the infinitive (dire → dit, lire → lisons).
+_INF_EASY_IRREG = {'dire', 'lire', 'écrire', 'partir', 'mettre'}
+
+
+def _infinitive_trap(v):
+    inf = v['infinitive']
+    if inf in _INF_TRAPS:
+        return _INF_TRAPS[inf]
+    stem = inf[:-2]
+    if v['group'] == 1:
+        wrong = stem + 'ir'
+        return (wrong, 'conj_infinitive', f'On dit « il faut {inf} », pas « il faut {wrong} » : c’est un verbe en -er.',
+                f'We say "il faut {inf}": it is an -er verb.')
+    wrong = stem + 'er'
+    return (wrong, 'conj_infinitive', f'On dit « il faut {inf} », pas « il faut {wrong} » : c’est un verbe en -ir, comme finir.',
+            f'We say "il faut {inf}": it is an -ir verb like finir.')
+
+
+def _verb_family_fr(v):
+    inf = v['infinitive']
+    if v.get('regular') and v['group'] == 1:
+        m = 'aimer' if inf != 'aimer' else 'chanter'
+        return f'C’est un verbe en -er, comme « {m} ».', f'It is an -er verb like "{m}".'
+    if v.get('regular') and v['group'] == 2:
+        m = 'finir' if inf != 'finir' else 'choisir'
+        return f'C’est un verbe en -ir, comme « {m} ».', f'It is an -ir verb like "{m}".'
+    return (f'Attention : « {inf} » est un verbe irrégulier, son radical change selon la personne et le temps.',
+            f'Careful: "{inf}" is irregular; its stem changes with the person and tense.')
+
+
 def fr_g3_infinitif_gen(level='medium'):
     """FR-CONJ-001 — Identifier l’infinitif d’un verbe conjugué."""
-    pool = _verbs(max_grade={'easy': 3, 'medium': 4}.get(level, 6))
+    # easy: regular verbs in the present; medium: regular verbs in other tenses or irregular verbs whose
+    # stem stays close; hard (typed): irregular verbs whose stem changes (viendrons, pourront, va).
+    if level == 'easy':
+        pool, tenses = _verbs(regular=True, max_grade=3), ['present']
+    elif level == 'medium':
+        pool = _verbs(regular=True, max_grade=4) + [v for v in _verbs(regular=False, max_grade=4)
+                                                     if v['infinitive'] in _INF_EASY_IRREG]
+        tenses = ['present', 'imparfait', 'futur']
+    else:
+        pool = [v for v in _verbs(regular=False, max_grade=6) if v['infinitive'] not in _INF_EASY_IRREG]
+        tenses = ['present', 'imparfait', 'futur']
     v = random.choice(pool)
-    tense = 'present' if level == 'easy' else random.choice(['present', 'imparfait', 'futur'])
+    tense = random.choice(tenses)
+    if level == 'medium' and v.get('regular') and tense == 'present':
+        tense = random.choice(['imparfait', 'futur'])
     idx = random.randrange(6)
     pron, _g = _pick_subject(idx)
     sentence, form = _sentence_with(v, tense, idx, pron)
+    inf = v['infinitive']
+    obj_inf = v.get('obj_inf')
     prompt = f'Lis la phrase : « {sentence} » Quel est l’infinitif du verbe conjugué?'
-    hint_fr = 'Repère le verbe conjugué, puis essaie de dire « il faut… » suivi de ce verbe : on entend alors son infinitif.'
-    hint_en = 'Find the conjugated verb, then try saying "il faut…" (one must…) with it: you will hear its infinitive.'
-    expl_fr = f'Le verbe conjugué est « {form} ». Son infinitif est **{v["infinitive"]}** (on dit « il faut {v["infinitive"]} »).'
-    expl_en = f'The conjugated verb is "{form}". Its infinitive is **{v["infinitive"]}**.'
-    if v.get('obj_inf'):
-        expl_fr += f' « {v["obj_inf"]} » est déjà à l’infinitif : ce n’est pas le verbe conjugué.'
-        expl_en += f' "{v["obj_inf"]}" is already an infinitive: it is not the conjugated verb.'
+    hint_fr = ('Trouve d’abord le verbe conjugué (c’est lui qu’on peut encadrer par « ne … pas »). '
+               'Puis dis « il faut… » devant ce verbe : la forme que tu dois employer après « il faut » est l’infinitif.')
+    hint_en = ('First find the conjugated verb (the one you can wrap with "ne … pas"). '
+               'Then say "il faut…" (one must…) before it: the form you need after "il faut" is the infinitive.')
+    if obj_inf:
+        hint_fr += ' Attention : cette phrase contient deux verbes, et l’un d’eux est déjà à l’infinitif.'
+        hint_en += ' Careful: this sentence has two verbs, and one is already an infinitive.'
+    elif not v.get('regular'):
+        ex = 'il va → aller' if inf != 'aller' else 'nous ferons → faire'
+        hint_fr += f' Attention : certains verbes changent beaucoup de radical ({ex}).'
+        hint_en += f' Careful: some verbs change their stem a lot ({ex}).'
+    ne = 'n’' if form[:1].lower() in _VOWELS else 'ne '
+    neg = f'{"Je" if idx == 0 else pron} {ne}{form}'
+    fam_fr, fam_en = _verb_family_fr(v)
+    expl_fr = (f'Le verbe conjugué est « {form} » : on peut l’encadrer (« {neg} pas… »). '
+               f'On dit « il faut {inf} » : son infinitif est **{inf}**. {fam_fr}')
+    expl_en = (f'The conjugated verb is "{form}" (it can be wrapped with "ne … pas"). '
+               f'We say "il faut {inf}": its infinitive is **{inf}**. {fam_en}')
+    if obj_inf:
+        expl_fr += f' « {obj_inf} » est déjà à l’infinitif : ce n’est pas le verbe conjugué.'
+        expl_en += f' "{obj_inf}" is already an infinitive: it is not the conjugated verb.'
     if level == 'hard':
-        return fr_typed(prompt, [v['infinitive']], hint_fr, hint_en, expl_fr, expl_en, answer_type='french_word')
-    others = [o['infinitive'] for o in pick_distinct(
-        [x for x in pool if x['infinitive'] not in (v['infinitive'], v.get('obj_inf'))], 3)]
-    return fr_mc(prompt, v['infinitive'],
-                 [(o, 'conj_radical', f'« {o} » n’est pas le verbe de cette phrase. Observe le radical de « {form} ».',
-                   'Look at the stem of the conjugated verb.') for o in others],
-                 hint_fr, hint_en, expl_fr, expl_en)
+        return fr_typed(prompt, [inf], hint_fr, hint_en, expl_fr, expl_en, answer_type='french_word')
+    # Distractors: what a child really answers for this verb.
+    distractors = [(form, 'conj_infinitive',
+                    f'« {form} » est la forme conjuguée qu’on lit dans la phrase : après « il faut », on ne dit pas « {form} ».',
+                    f'"{form}" is the conjugated form from the sentence, not the infinitive.')]
+    used = {inf, form}
+    extra = []
+    if obj_inf and obj_inf not in used:
+        extra.append((obj_inf, 'conj_infinitive',
+                      f'« {obj_inf} » est bien un infinitif, mais c’est l’autre verbe de la phrase : il n’est pas conjugué.',
+                      f'"{obj_inf}" is an infinitive, but it is the other verb of the sentence.'))
+    pp = v['pp']
+    if pp not in used:
+        extra.append((pp, 'conj_participle',
+                      f'« {pp} » est le participe passé (on dit « j’ai {pp} »), pas l’infinitif.' if v['aux'] == 'avoir'
+                      else f'« {pp} » est le participe passé, pas l’infinitif.',
+                      f'"{pp}" is the past participle, not the infinitive.'))
+    trap = _infinitive_trap(v)
+    if trap[0] not in used:
+        extra.append(trap)
+    if obj_inf and len(extra) == 3 and random.random() < 0.5:
+        extra[1], extra[2] = extra[2], extra[1]          # participle or misspelled infinitive, in turn
+    for t in ('present', 'futur', 'imparfait'):
+        f = v[t][idx]
+        if f not in used and f not in [e[0] for e in extra]:
+            extra.append((f, 'conj_infinitive', f'« {f} » est une autre forme conjuguée de ce verbe, pas l’infinitif.',
+                          f'"{f}" is another conjugated form of this verb.'))
+    for e in extra:
+        if len(distractors) == 3:
+            break
+        if e[0] not in [d[0] for d in distractors] and e[0] not in used:
+            distractors.append(e)
+    return fr_mc(prompt, inf, distractors, hint_fr, hint_en, expl_fr, expl_en)
 
 
 _NAMES_3SG = ['Léa', 'Samir', 'Maya', 'Félix']
@@ -234,48 +395,138 @@ def _generated_verb_sentence(tense, with_infinitive):
     words[-1] += '.'
     verb_pos = len(subj.split())
     tokens = [{'text': w, 'cls': 'verbe' if i == verb_pos else 'autre'} for i, w in enumerate(words)]
-    return tokens, v.get('obj_inf')
+    # Tense-change test: the same sentence at another time (only the conjugated verb changes).
+    if tense == 'present':
+        other, marker, marker_en = v['imparfait'][idx], 'Hier', 'Yesterday'
+    else:
+        other, marker, marker_en = v['present'][idx], 'Aujourd’hui', 'Today'
+    rest = ' '.join(words[verb_pos + 1:])
+    subj_low = subj if subj in _NAMES_3SG else subj.lower()
+    changed = f'{marker}, {subj_low} {other} {rest}'
+    tense_test = {'form': form, 'other': other, 'sentence': changed, 'marker_en': marker_en,
+                  'inf': v.get('obj_inf')}
+    return tokens, v.get('obj_inf'), tense_test
+
+
+# Small pronouns that can sit between the subject and the verb (« Mon ami me prête », « je la verrai »).
+_CLITICS = {'me', 'te', 'se', 'le', 'la', 'les', 'lui', 'leur', 'nous', 'vous', 'y', 'en'}
+_CLAUSE_START = {'et', 'mais', 'car', 'ou', 'donc', 'puis'}
+
+
+def _clitics_before(words, i):
+    """Index of the first object pronoun glued before the verb at position i (i if there is none)."""
+    j = i
+    while j - 1 >= 1 and words[j - 1].lower() in _CLITICS:
+        before = words[j - 2]
+        if before.endswith(',') or before.lower() in _CLAUSE_START:
+            break                                      # « Demain, nous visiterons » : « nous » is the subject
+        j -= 1
+    return j
+
+
+def _negated(words, i):
+    """« Le renard ne se cache pas… » — ne … pas wrapped around the verb (and its object pronouns)."""
+    j = _clitics_before(words, i)
+    verb = words[i].rstrip('.,?!')
+    first = words[j].lower() if j < i else verb.lower()
+    ne = 'n’' if first[:1] in _VOWELS else 'ne '
+    if j < i:
+        group = ' '.join([w if k else w.lower() for k, w in enumerate(words[j:i])] + [verb])
+    else:
+        group = verb
+    head = ' '.join(words[:j])
+    trail = '…' if words[i + 1:] else words[i][len(verb):]
+    out = f'{head} {ne}{group} pas{trail}'.strip()
+    return _cap(out), j < i, ' '.join(words[j:i])
 
 
 def fr_g3_verbe_conjugue_gen(level='medium'):
     """FR-CONJ-002 — Repérer le verbe conjugué dans une phrase (select_tokens)."""
     sents = filter_variant(load_data('classes_sentences.json')['sentences'])
-    single = [s for s in sents if sum(1 for t in s['tokens'] if t['cls'] == 'verbe') == 1]
-    any_verb = [s for s in sents if any(t['cls'] == 'verbe' for t in s['tokens'])]
-    inf_word = None
+
+    def n_verbs(s):
+        return sum(1 for t in s['tokens'] if t['cls'] == 'verbe')
+    # easy: short present sentences with one verb; medium: longer sentences or other tenses;
+    # hard: two verbs, an object pronoun before the verb, or an infinitive next to the conjugated verb.
+    easy = [s for s in sents if n_verbs(s) == 1 and s.get('level', 1) == 1]
+    medium = [s for s in sents if n_verbs(s) == 1 and s.get('level', 1) == 2]
+    hard = [s for s in sents if n_verbs(s) >= 1 and (n_verbs(s) > 1 or s.get('level', 1) == 3)]
+    inf_word = tense_test = None
     roll = random.random()
     if level == 'easy':
-        if roll < 0.6:
-            raw_tokens, inf_word = _generated_verb_sentence('present', False)
+        if roll < 0.5:
+            raw_tokens, inf_word, tense_test = _generated_verb_sentence('present', False)
         else:
-            raw_tokens = random.choice(single)['tokens']
+            raw_tokens = random.choice(easy)['tokens']
     elif level == 'medium':
         if roll < 0.4:
-            raw_tokens, inf_word = _generated_verb_sentence(random.choice(['imparfait', 'futur']), False)
+            raw_tokens, inf_word, tense_test = _generated_verb_sentence(random.choice(['imparfait', 'futur']), False)
         else:
-            raw_tokens = random.choice(single)['tokens']
+            raw_tokens = random.choice(medium)['tokens']
     else:
-        if roll < 0.4:
-            raw_tokens, inf_word = _generated_verb_sentence(random.choice(['present', 'imparfait', 'futur']), True)
+        if roll < 0.3:
+            raw_tokens, inf_word, tense_test = _generated_verb_sentence(random.choice(['present', 'imparfait', 'futur']), True)
         else:
-            raw_tokens = random.choice(any_verb)['tokens']
+            raw_tokens = random.choice(hard)['tokens']
     tokens = [{'id': f't{i}', 'text': t['text']} for i, t in enumerate(raw_tokens)]
-    v_ids = [f't{i}' for i, t in enumerate(raw_tokens) if t['cls'] == 'verbe']
-    v_words = [t['text'].rstrip('.,?!') for t in raw_tokens if t['cls'] == 'verbe']
+    words = [t['text'] for t in raw_tokens]
+    v_pos = [i for i, t in enumerate(raw_tokens) if t['cls'] == 'verbe']
+    v_ids = [f't{i}' for i in v_pos]
+    v_words = [words[i].rstrip('.,?!') for i in v_pos]
     multi = len(v_ids) > 1
+    tests = [_negated(words, i) for i in v_pos]
+    has_clitic = any(t[1] for t in tests)
     prompt = 'Touche tous les verbes conjugués dans cette phrase.' if multi else 'Touche le verbe conjugué dans cette phrase.'
-    hint_fr = 'Encadre le mot avec « ne … pas » ou change le temps de la phrase (hier, demain) : le mot qui change est le verbe conjugué.'
-    hint_en = 'Wrap the word with "ne … pas" or change the time of the sentence (yesterday, tomorrow): the word that changes is the conjugated verb.'
     if multi:
-        listed = ', '.join(f'« {w} »' for w in v_words[:-1]) + f' et « {v_words[-1]} »'
-        expl_fr = f'Cette phrase contient {len(v_words)} verbes conjugués : **{listed}**.'
-        expl_en = 'Conjugated verbs: **' + ', '.join(v_words) + '**.'
+        hint_fr = ('Essaie d’encadrer chaque mot avec « ne … pas », ou mets la phrase à un autre temps (passé, présent, futur) : '
+                   'les mots qui changent sont les verbes conjugués. Cette phrase en contient plus d’un.')
+        hint_en = ('Try wrapping each word with "ne … pas", or put the sentence in another tense (past, present, future): '
+                   'the words that change are the conjugated verbs. This sentence has more than one.')
     else:
-        expl_fr = f'Le verbe conjugué est **{v_words[0]}**.'
-        expl_en = f'The conjugated verb is **{v_words[0]}**.'
+        hint_fr = ('Essaie d’encadrer un mot avec « ne … pas », ou mets la phrase à un autre temps (passé, présent, futur) : '
+                   'le mot qui change est le verbe conjugué.')
+        hint_en = ('Try wrapping a word with "ne … pas", or put the sentence in another tense (past, present, future): '
+                   'the word that changes is the conjugated verb.')
+    if has_clitic:
+        hint_fr += (' Attention : un petit pronom (comme « me », « la », « se ») peut se placer juste devant le verbe; '
+                    '« ne … pas » l’encadre avec le verbe, mais il ne fait pas partie du verbe.')
+        hint_en += (' Careful: a small pronoun (like "me", "la", "se") can sit right before the verb; '
+                    '"ne … pas" wraps it together with the verb, but it is not part of the verb.')
     if inf_word:
-        expl_fr += f' « {inf_word} » est un verbe à l’infinitif : il n’est pas conjugué.'
-        expl_en += f' "{inf_word}" is an infinitive, so it is not conjugated.'
+        hint_fr += ' Un verbe à l’infinitif ne change pas quand on change le temps.'
+        hint_en += ' An infinitive does not change when the tense changes.'
+
+    parts_fr, parts_en, clit_notes = [], [], []
+    for w, (neg, clit, clit_words) in zip(v_words, tests):
+        parts_fr.append(f'**{w}** (« {neg} »)')
+        parts_en.append(f'**{w}** ("{neg}")')
+        if clit:
+            clit_notes.append(f' Le pronom « {clit_words} » reste collé devant le verbe dans le test, '
+                              f'mais il ne fait pas partie du verbe : le verbe conjugué est seulement « {w} ».')
+    rule_fr = ' Règle : le verbe conjugué est le mot qu’on peut encadrer par « ne … pas » et qui change quand on change le temps.'
+    rule_en = ' Rule: the conjugated verb is the word you can wrap with "ne … pas" and that changes when the tense changes.'
+    if multi:
+        listed_fr = ', '.join(parts_fr[:-1]) + ' et ' + parts_fr[-1]
+        expl_fr = (f'Cette phrase contient {len(v_words)} verbes conjugués; chacun peut être encadré par '
+                   f'« ne … pas » : {listed_fr}.')
+        expl_en = (f'This sentence has {len(v_words)} conjugated verbs; each can be wrapped with "ne … pas": '
+                   + ', '.join(parts_en) + '.')
+    else:
+        expl_fr = f'Le verbe conjugué est **{v_words[0]}** : on peut l’encadrer par « ne … pas » (« {tests[0][0]} »).'
+        expl_en = f'The conjugated verb is **{v_words[0]}**: it can be wrapped with "ne … pas" ("{tests[0][0]}").'
+    expl_fr += ''.join(clit_notes)
+    if clit_notes:
+        expl_en += ' The small pronoun before the verb is not part of the verb.'
+    if tense_test:
+        expl_fr += (f' On peut aussi changer le temps : « {tense_test["sentence"]} » — '
+                    f'« {tense_test["form"]} » devient « {tense_test["other"]} ».')
+        expl_en += (f' We can also change the tense ({tense_test["marker_en"]}): "{tense_test["form"]}" becomes '
+                    f'"{tense_test["other"]}".')
+    if inf_word:
+        expl_fr += f' « {inf_word} », lui, ne change pas : c’est un verbe à l’infinitif, il n’est pas conjugué.'
+        expl_en += f' "{inf_word}" does not change: it is an infinitive, so it is not conjugated.'
+    expl_fr += rule_fr
+    expl_en += rule_en
     return fr_tokens(prompt, tokens, v_ids, hint_fr, hint_en, expl_fr, expl_en,
                      multi=multi, error_type='class_confusion')
 
@@ -332,42 +583,82 @@ def fr_g3_personne_pronom_gen(level='medium'):
     return fr_mc(prompt, pron, distractors, hint_fr, hint_en, expl_fr, expl_en)
 
 
-# (sentence, answer, why fr, why en, level) — level 1: a time word helps; level 2: only the verb tells.
+# (sentence, answer, time words or None, verb, tense fr, tense en, level)
+# level 1: a time word at the start + a simple tense; level 2: a time word with an irregular verb, a compound
+# tense or a time word placed later; level 3: no time word, only the verb tells.
 _TIME_ITEMS = [
-    ('Hier, nous avons patiné sur le lac.', 'Passé', '« Hier » et « avons patiné » (passé composé) situent l’action dans le passé.', '"Hier" (yesterday) and the passé composé place the action in the past.', 1),
-    ('Autrefois, mon grand-père marchait jusqu’à l’école.', 'Passé', '« Autrefois » et « marchait » (imparfait) indiquent le passé.', '"Autrefois" (long ago) and the imperfect indicate the past.', 1),
-    ('L’été dernier, nous sommes allés au camp de jour.', 'Passé', '« L’été dernier » et « sommes allés » indiquent le passé.', '"L’été dernier" (last summer) indicates the past.', 1),
-    ('En ce moment, Léa lit un roman captivant.', 'Présent', '« En ce moment » et « lit » (présent) indiquent le présent.', '"En ce moment" (right now) indicates the present.', 1),
-    ('Aujourd’hui, les élèves chantent dans le gymnase.', 'Présent', '« Aujourd’hui » et « chantent » indiquent le présent.', '"Aujourd’hui" (today) indicates the present.', 1),
-    ('Maintenant, je range ma chambre.', 'Présent', '« Maintenant » et « range » indiquent le présent.', '"Maintenant" (now) indicates the present.', 1),
-    ('Demain, nous irons à la cabane à sucre.', 'Futur', '« Demain » et « irons » (futur simple) situent l’action dans le futur.', '"Demain" (tomorrow) places the action in the future.', 1),
-    ('La semaine prochaine, tu finiras ton projet.', 'Futur', '« La semaine prochaine » et « finiras » indiquent le futur.', '"La semaine prochaine" (next week) indicates the future.', 1),
-    ('Ce soir, mon père préparera une soupe.', 'Futur', '« Ce soir » et « préparera » (futur simple) indiquent le futur.', '"Ce soir" (tonight) and the simple future indicate the future.', 1),
-    ('Le chat dormait tranquillement sur le tapis.', 'Passé', '« dormait » est à l’imparfait, un temps du passé.', '"dormait" is in the imperfect, a past tense.', 2),
-    ('Mon oncle a pêché une grosse truite.', 'Passé', '« a pêché » est au passé composé, un temps du passé.', '"a pêché" is in the passé composé, a past tense.', 2),
-    ('Les enfants glissaient sur la butte.', 'Passé', '« glissaient » est à l’imparfait, un temps du passé.', '"glissaient" is in the imperfect, a past tense.', 2),
-    ('Les oiseaux reviendront au printemps.', 'Futur', '« reviendront » est au futur simple.', '"reviendront" is in the simple future.', 2),
-    ('Nous construirons un fort de neige.', 'Futur', '« construirons » est au futur simple.', '"construirons" is in the simple future.', 2),
-    ('Vous choisissez un livre à la bibliothèque.', 'Présent', '« choisissez » est au présent de l’indicatif.', '"choisissez" is in the present tense.', 2),
-    ('Ma sœur prépare des crêpes pour le déjeuner.', 'Présent', '« prépare » est au présent de l’indicatif.', '"prépare" is in the present tense.', 2),
+    ('Autrefois, mon grand-père marchait jusqu’à l’école.', 'Passé', 'Autrefois', 'marchait', 'imparfait', 'imperfect', 1),
+    ('Hier soir, nous regardions les étoiles.', 'Passé', 'Hier soir', 'regardions', 'imparfait', 'imperfect', 1),
+    ('L’hiver dernier, mes cousins patinaient sur le lac.', 'Passé', 'L’hiver dernier', 'patinaient', 'imparfait', 'imperfect', 1),
+    ('En ce moment, Léa lit un roman captivant.', 'Présent', 'En ce moment', 'lit', 'présent', 'present', 1),
+    ('Aujourd’hui, les élèves chantent dans le gymnase.', 'Présent', 'Aujourd’hui', 'chantent', 'présent', 'present', 1),
+    ('Maintenant, je range ma chambre.', 'Présent', 'Maintenant', 'range', 'présent', 'present', 1),
+    ('La semaine prochaine, tu finiras ton projet.', 'Futur', 'La semaine prochaine', 'finiras', 'futur simple', 'simple future', 1),
+    ('Ce soir, mon père préparera une soupe.', 'Futur', 'Ce soir', 'préparera', 'futur simple', 'simple future', 1),
+    ('Demain, Samir jouera au hockey.', 'Futur', 'Demain', 'jouera', 'futur simple', 'simple future', 1),
+    ('Hier, nous avons patiné sur le lac.', 'Passé', 'Hier', 'avons patiné', 'passé composé', 'passé composé', 2),
+    ('L’été dernier, nous sommes allés au camp de jour.', 'Passé', 'L’été dernier', 'sommes allés', 'passé composé', 'passé composé', 2),
+    ('L’an passé, j’ai appris à nager.', 'Passé', 'L’an passé', 'ai appris', 'passé composé', 'passé composé', 2),
+    ('Nous sommes à la bibliothèque en ce moment.', 'Présent', 'en ce moment', 'sommes', 'présent', 'present', 2),
+    ('Tous les jours, mon chien fait une longue promenade.', 'Présent', 'Tous les jours', 'fait', 'présent', 'present', 2),
+    ('Aujourd’hui, vous prenez l’autobus avec vos amis.', 'Présent', 'Aujourd’hui', 'prenez', 'présent', 'present', 2),
+    ('Demain, nous irons à la cabane à sucre.', 'Futur', 'Demain', 'irons', 'futur simple', 'simple future', 2),
+    ('Dans deux jours, vous ferez une sortie au musée.', 'Futur', 'Dans deux jours', 'ferez', 'futur simple', 'simple future', 2),
+    ('Ma tante viendra nous visiter la semaine prochaine.', 'Futur', 'la semaine prochaine', 'viendra', 'futur simple', 'simple future', 2),
+    ('Le chat dormait tranquillement sur le tapis.', 'Passé', None, 'dormait', 'imparfait', 'imperfect', 3),
+    ('Mon oncle a pêché une grosse truite.', 'Passé', None, 'a pêché', 'passé composé', 'passé composé', 3),
+    ('Les enfants glissaient sur la butte.', 'Passé', None, 'glissaient', 'imparfait', 'imperfect', 3),
+    ('Les joueurs sont arrivés à l’aréna.', 'Passé', None, 'sont arrivés', 'passé composé', 'passé composé', 3),
+    ('Les oiseaux reviendront dans notre jardin.', 'Futur', None, 'reviendront', 'futur simple', 'simple future', 3),
+    ('Nous construirons un fort de neige.', 'Futur', None, 'construirons', 'futur simple', 'simple future', 3),
+    ('Tu verras de belles aurores boréales.', 'Futur', None, 'verras', 'futur simple', 'simple future', 3),
+    ('Vous choisissez un livre à la bibliothèque.', 'Présent', None, 'choisissez', 'présent', 'present', 3),
+    ('Ma sœur prépare des crêpes pour le déjeuner.', 'Présent', None, 'prépare', 'présent', 'present', 3),
+    ('Elles écrivent une lettre à leur correspondante.', 'Présent', None, 'écrivent', 'présent', 'present', 3),
 ]
+
+_TENSE_CLUE = {
+    'imparfait': ('l’imparfait est un temps du passé (terminaisons -ais, -ait, -ions, -iez, -aient)',
+                  'the imperfect is a past tense'),
+    'passé composé': ('le passé composé (auxiliaire « avoir » ou « être » + participe passé) est un temps du passé',
+                      'the passé composé (auxiliary + past participle) is a past tense'),
+    'présent': ('le présent de l’indicatif dit ce qui se passe maintenant ou souvent', 'the present tells what happens now or often'),
+    'futur simple': ('le futur simple (terminaisons -rai, -ras, -ra, -rons, -rez, -ront) dit ce qui va se passer',
+                     'the simple future (endings -rai, -ras, -ra, -rons, -rez, -ront) tells what will happen'),
+}
+_AU = {'imparfait': 'à l’imparfait', 'passé composé': 'au passé composé', 'présent': 'au présent',
+       'futur simple': 'au futur simple'}
+_WHEN_FR = {'Passé': 'dans le passé', 'Présent': 'dans le présent', 'Futur': 'dans le futur'}
+_WHEN_EN = {'Passé': 'in the past', 'Présent': 'in the present', 'Futur': 'in the future'}
 
 
 def fr_g3_temps_ppf_gen(level='medium'):
     """FR-CONJ-007 — Distinguer passé, présent et futur en contexte."""
-    if level == 'easy':
-        pool = [i for i in _TIME_ITEMS if i[4] == 1]
-    elif level == 'hard':
-        pool = [i for i in _TIME_ITEMS if i[4] == 2]
-    else:
-        pool = _TIME_ITEMS
-    sent, ans, expl_fr, expl_en, _lvl = random.choice(pool)
+    lvl = {'easy': 1, 'medium': 2, 'hard': 3}.get(level, 2)
+    sent, ans, marker, verb, t_fr, t_en, _lvl = random.choice([i for i in _TIME_ITEMS if i[6] == lvl])
     prompt = f'Lis la phrase : « {sent} » À quel moment se passe l’action?'
-    hint_fr = 'Cherche un mot qui indique le moment (hier, maintenant, demain…) et observe la terminaison du verbe.'
-    hint_en = 'Look for a time word (yesterday, now, tomorrow…) and check the verb ending.'
-    distractors = [(t, 'conj_tense', 'Observe bien le temps du verbe et les mots qui indiquent le moment.', 'Check the verb tense and any time clue.')
+    if marker:
+        hint_fr = ('Cherche dans la phrase un mot ou un groupe de mots qui indique le moment, '
+                   'puis vérifie avec le temps du verbe.')
+        hint_en = 'Look for a word or group of words that tells when, then check it against the verb tense.'
+        clue_fr, clue_en = _TENSE_CLUE[t_fr]
+        expl_fr = (f'Le repère de temps « {marker} » indique le moment, et le verbe « {verb} » est {_AU[t_fr]} : '
+                   f'l’action se passe {_WHEN_FR[ans]}. Réponse : **{ans}**.')
+        expl_en = (f'The time word "{marker}" tells when, and the verb "{verb}" is in the {t_en}: the action happens '
+                   f'{_WHEN_EN[ans]}. Answer: **{ans}**.')
+    else:
+        hint_fr = ('Aucun mot de la phrase n’indique le moment : observe le verbe. Sa terminaison, ou un petit verbe '
+                   '(un auxiliaire) placé devant lui, te dit si l’action est passée, présente ou future.')
+        hint_en = ('No word in the sentence tells when: look at the verb. Its ending, or a small helping verb before it, '
+                   'tells you whether the action is past, present or future.')
+        clue_fr, clue_en = _TENSE_CLUE[t_fr]
+        expl_fr = (f'Aucun mot n’indique le moment : c’est le verbe qui le dit. « {verb} » est {_AU[t_fr]}; '
+                   f'{clue_fr}. Réponse : **{ans}**.')
+        expl_en = f'No time word here: the verb tells. "{verb}" is in the {t_en}; {clue_en}. Answer: **{ans}**.'
+    distractors = [(t, 'conj_tense', f'Relis le verbe « {verb} » : il est {_AU[t_fr]}, donc l’action ne se passe pas {_WHEN_FR[t]}.',
+                    f'Look again at "{verb}": it is in the {t_en}.')
                    for t in ('Passé', 'Présent', 'Futur') if t != ans]
-    return fr_mc(prompt, ans, distractors, hint_fr, hint_en, f'{expl_fr} Réponse : **{ans}**.', f'{expl_en} Answer: **{ans}**.')
+    return fr_mc(prompt, ans, distractors, hint_fr, hint_en, expl_fr, expl_en)
 
 
 def fr_g3_etre_avoir_present_gen(level='medium'):
@@ -515,27 +806,88 @@ _IMP_PERSONS = [
 ]
 
 
+def _imperatif_help(v, pers_key, p_idx, correct):
+    """Hint and rule for the imperative, matched to the verb group and the person asked."""
+    inf = v['infinitive']
+    ind = v['present'][p_idx]
+    base_fr = ('À l’impératif, il n’y a pas de pronom sujet : c’est la terminaison qui indique la personne. '
+               f'Pars du présent de l’indicatif (« {pers_key} … ») et enlève le pronom.')
+    base_en = ('The imperative has no subject pronoun: the ending shows the person. '
+               f'Start from the present indicative ("{pers_key} …") and drop the pronoun.')
+    er_like = v['group'] == 1 or inf == 'aller'
+    if inf in ('être', 'avoir'):
+        hint_fr = (f'À l’impératif, il n’y a pas de pronom sujet. Attention : « {inf} » est un verbe très irrégulier; '
+                   'son impératif ne vient pas du présent de l’indicatif, c’est une forme spéciale à retenir.')
+        hint_en = (f'The imperative has no subject pronoun. Careful: "{inf}" is very irregular; '
+                   'its imperative does not come from the present indicative, it is a special form to memorize.')
+        forms = ', '.join(v['imperatif'][k] for k in ('tu', 'nous', 'vous'))
+        rule_fr = (f' « {inf} » a un impératif spécial ({forms}), '
+                   f'différent du présent (« {pers_key} {ind} »).')
+        rule_en = f' "{inf}" has a special imperative, different from the present ("{pers_key} {ind}").'
+    elif er_like and pers_key == 'tu':
+        hint_fr = base_fr + (' Puis demande-toi si la terminaison reste la même : à cette personne, les verbes en -er '
+                             '(et « aller ») suivent une règle spéciale.')
+        hint_en = base_en + ' Then ask whether the ending stays the same: -er verbs (and "aller") follow a special rule for this person.'
+        rule_fr = (f' Règle : à la 2e personne du singulier, les verbes en -er{" et « aller »" if inf == "aller" else ""} '
+                   f'perdent le -s du présent : « tu {ind} » → {correct}.')
+        rule_en = f' Rule: in the tu form, -er verbs (and "aller") drop the -s of the present: "tu {ind}" → {correct}.'
+    elif v['group'] == 2 and pers_key == 'tu':
+        hint_fr = base_fr + ' Attention : la règle du -s qui tombe concerne seulement les verbes en -er.'
+        hint_en = base_en + ' Careful: the rule about dropping the -s only applies to -er verbs.'
+        rule_fr = (f' Règle : les verbes en -ir comme « finir » gardent le -s à la 2e personne du singulier : '
+                   f'« tu {ind} » → {correct}.')
+        rule_en = f' Rule: -ir verbs like "finir" keep the -s in the tu form: "tu {ind}" → {correct}.'
+    elif v['group'] == 2:
+        model = 'finir' if inf != 'finir' else 'choisir'
+        mstem = model[:-2]
+        hint_fr = base_fr + (f' Les verbes en -ir comme « {model} » ajoutent « -iss- » devant -ons et -ez '
+                             f'({mstem}issons, {mstem}issez).')
+        hint_en = base_en + f' -ir verbs like "{model}" add "-iss-" before -ons and -ez ({mstem}issons, {mstem}issez).'
+        stem = inf[:-2]
+        end = correct[len(stem) + 3:]
+        rule_fr = (f' Règle : au pluriel, les verbes en -ir comme « finir » ajoutent « -iss- » : '
+                   f'{stem} + iss + {end} = {correct}.')
+        rule_en = f' Rule: in the plural, -ir verbs like "finir" add "-iss-": {stem} + iss + {end} = {correct}.'
+    elif er_like:
+        hint_fr = base_fr
+        hint_en = base_en
+        rule_fr = f' On prend le présent sans le pronom : « {pers_key} {ind} » → {correct}.'
+        rule_en = f' Take the present without the pronoun: "{pers_key} {ind}" → {correct}.'
+    else:
+        hint_fr = base_fr + ' Ce verbe est irrégulier : regarde bien son radical au présent.'
+        hint_en = base_en + ' This verb is irregular: look carefully at its present-tense stem.'
+        rule_fr = f' On prend le présent sans le pronom, avec le même radical : « {pers_key} {ind} » → {correct}.'
+        rule_en = f' Take the present without the pronoun, same stem: "{pers_key} {ind}" → {correct}.'
+    return hint_fr, hint_en, rule_fr, rule_en
+
+
 def fr_g5_imperatif_gen(level='medium'):
     """FR-CONJ-017 — Conjuguer à l’impératif présent."""
+    # easy: choose among forms, regular verbs; medium: write it, regular verbs without the two traps;
+    # hard: write it where children slip: tu + -er (no -s), -ir plural (-iss-), irregular verbs.
     pool = [v for v in _verbs(max_grade=5 if level != 'hard' else 6, with_imperatif=True) if not v.get('no_imp')]
+    regular = [v for v in pool if v['regular']]
     if level == 'easy':
-        pool = [v for v in pool if v['regular']] or pool
-    v = random.choice(pool)
-    pers_key, p_idx, p_fr, p_en = random.choice(_IMP_PERSONS)
+        v = random.choice(regular)
+        pers = random.choice(_IMP_PERSONS)
+    elif level == 'medium':
+        v = random.choice(regular)
+        pers = random.choice(_IMP_PERSONS[1:]) if v['group'] == 1 else _IMP_PERSONS[0]
+    else:
+        if random.random() < 0.5:
+            v = random.choice([x for x in pool if not x['regular']])
+            pers = random.choice(_IMP_PERSONS)
+        else:
+            v = random.choice(regular)
+            pers = _IMP_PERSONS[0] if v['group'] == 1 else random.choice(_IMP_PERSONS[1:])
+    pers_key, p_idx, p_fr, p_en = pers
     obj = v.get('imp_object', v['object'])
     correct = v['imperatif'][pers_key]
     prompt = f'Conjugue le verbe **{v["infinitive"]}** à l’impératif présent, à la {p_fr} : « ___ {obj}! »'
-    example = next(e for e in ('chante', 'marche', 'regarde') if e != correct)
-    hint_fr = ('À l’impératif, il n’y a pas de pronom sujet : c’est la terminaison qui indique la personne. '
-               f'Attention : à la 2e personne du singulier, les verbes en -er ne prennent pas de -s (« {_cap(example)}! »).')
-    hint_en = ('The imperative has no subject pronoun: the ending shows the person. '
-               f'Careful: in the tu form, -er verbs take no -s ("{_cap(example)}!").')
+    hint_fr, hint_en, rule_fr, rule_en = _imperatif_help(v, pers_key, p_idx, correct)
     sentence = f'{_cap(correct)} {obj}!'
-    expl_fr = f'À l’impératif présent, à la {p_fr}, « {v["infinitive"]} » s’écrit **{correct}** : « {sentence} »'
-    expl_en = f'In the present imperative, {pers_key} form, "{v["infinitive"]}" is **{correct}**: "{sentence}"'
-    if pers_key == 'tu' and (v['group'] == 1 or v['infinitive'] == 'aller'):
-        expl_fr += ' Pas de -s à la 2e personne du singulier pour un verbe en -er ni pour « aller ».'
-        expl_en += ' No -s in the tu form for -er verbs or "aller".'
+    expl_fr = f'À l’impératif présent, à la {p_fr}, « {v["infinitive"]} » s’écrit **{correct}** : « {sentence} »{rule_fr}'
+    expl_en = f'In the present imperative, {pers_key} form, "{v["infinitive"]}" is **{correct}**: "{sentence}"{rule_en}'
     if level == 'easy':
         distractors = []
         for k, val in v['imperatif'].items():
@@ -564,57 +916,81 @@ def fr_g6_conditionnel_gen(level='medium'):
     return _conjugate_exercise(random.choice(pool), 'conditionnel', level)
 
 
-# (sentence with {} for the verb, infinitive of the -er verb, True if the infinitive is expected)
+# (sentence with {} for the verb, infinitive of the -er verb, word that calls for an infinitive or None
+#  when the auxiliary calls for a past participle, 'verbe' / 'prep' for that word)
 _ER_E_CASES = [
-    ('Léa aime {} au hockey l’hiver.', 'jouer', True),
-    ('Les élèves ont {} un beau dessin.', 'terminer', False),
-    ('Nous devons {} nos devoirs avant le souper.', 'terminer', True),
-    ('Mon frère a {} sa tuque dans l’autobus.', 'oublier', False),
-    ('Je vais {} mes amis au parc.', 'retrouver', True),
-    ('Tu as {} une excellente chanson.', 'chanter', False),
-    ('Pour {} la partie, il faut s’entraîner.', 'gagner', True),
-    ('Le vent a {} les feuilles d’érable.', 'emporter', False),
-    ('Il veut {} une lettre à sa grand-mère.', 'envoyer', True),
-    ('Nous avons {} des pommes au verger.', 'ramasser', False),
-    ('Elle commence à {} la neige.', 'pelleter', True),
-    ('Mes parents ont {} une cabane à sucre.', 'visiter', False),
-    ('Il faut {} les plantes avant de partir.', 'arroser', True),
-    ('J’ai {} mon vélo dans le garage.', 'ranger', False),
-    ('Vous pouvez {} vos bottes ici.', 'laisser', True),
-    ('Samir a {} la porte doucement.', 'fermer', False),
+    ('Léa aime {} au hockey l’hiver.', 'jouer', 'aime', 'verbe'),
+    ('Les élèves ont {} un beau dessin.', 'terminer', None, None),
+    ('Nous devons {} nos devoirs avant le souper.', 'terminer', 'devons', 'verbe'),
+    ('Mon frère a {} sa tuque dans l’autobus.', 'oublier', None, None),
+    ('Je vais {} mes amis au parc.', 'retrouver', 'vais', 'verbe'),
+    ('Tu as {} une excellente chanson.', 'chanter', None, None),
+    ('Pour {} la partie, il faut s’entraîner.', 'gagner', 'pour', 'prep'),
+    ('Le vent a {} les feuilles d’érable.', 'emporter', None, None),
+    ('Il veut {} une lettre à sa grand-mère.', 'envoyer', 'veut', 'verbe'),
+    ('Nous avons {} des pommes au verger.', 'ramasser', None, None),
+    ('Elle commence à {} la neige.', 'pelleter', 'à', 'prep'),
+    ('Mes parents ont {} une cabane à sucre.', 'visiter', None, None),
+    ('Il faut {} les plantes avant de partir.', 'arroser', 'faut', 'verbe'),
+    ('J’ai {} mon vélo dans le garage.', 'ranger', None, None),
+    ('Vous pouvez {} vos bottes ici.', 'laisser', 'pouvez', 'verbe'),
+    ('Samir a {} la porte doucement.', 'fermer', None, None),
+    ('Nous allons {} un bonhomme de neige.', 'fabriquer', 'allons', 'verbe'),
+    ('Mon père a {} une soupe aux légumes.', 'préparer', None, None),
+    ('Tu peux {} ton dessin au mur.', 'accrocher', 'peux', 'verbe'),
+    ('Les enfants ont {} dans la piscine.', 'nager', None, None),
+    ('Avant de {} dehors, mets ta tuque.', 'jouer', 'de', 'prep'),
+    ('Grand-maman a {} des biscuits à l’érable.', 'cuisiner', None, None),
+    ('Il est temps de {} la table.', 'débarrasser', 'de', 'prep'),
+    ('Vous avez {} le match à la télévision.', 'regarder', None, None),
 ]
 
 
 def fr_g6_infinitif_participe_gen(level='medium'):
     """FR-CONJ-019 — Distinguer l’infinitif (-er) et le participe passé (-é)."""
-    tmpl, inf, is_inf = random.choice(_ER_E_CASES)
+    tmpl, inf, trigger, trig_kind = random.choice(_ER_E_CASES)
+    is_inf = trigger is not None
     radical = inf[:-2]
     pp = radical + 'é'
     ez = radical + 'ez'
     ans, wrong = (inf, pp) if is_inf else (pp, inf)
-    sentence = tmpl.format(f'**{radical}___**')
+    sentence = tmpl.format(f'{radical}___')                 # no bold right next to the blank
     full = tmpl.format(ans)
     before = tmpl.split('{}')[0].split()
     aux_word = before[-1].split('’')[-1] if before else ''      # « J’ai » → « ai »
-    prompt = f'Complète le verbe avec la bonne terminaison (-er ou -é) : {sentence}'
     if level == 'hard':
         prompt = f'Écris le verbe au complet avec la bonne terminaison (-er ou -é) : {sentence}'
+    else:
+        prompt = f'Choisis la bonne forme du verbe pour compléter la phrase : {sentence}'
     hint_fr = ('Remplace le verbe par « vendre » ou par « vendu » : si « vendre » va bien, c’est un infinitif (-er); '
                'si « vendu » va bien, c’est un participe passé (-é).')
     hint_en = 'Replace the verb with "vendre" or "vendu": if "vendre" fits, it is an infinitive (-er); if "vendu" fits, it is a past participle (-é).'
     if is_inf:
-        expl_fr = f'On peut remplacer par « vendre » (et non « vendu ») : c’est un verbe à l’infinitif → **{inf}** (« {full.rstrip(".")} »).'
-        expl_en = f'"vendre" fits (not "vendu"): it is an infinitive → **{inf}**.'
+        if trig_kind == 'prep':
+            why_fr = f'Après la préposition « {trigger} », le verbe se met à l’infinitif.'
+            why_en = f'After the preposition "{trigger}", the verb is in the infinitive.'
+        else:
+            why_fr = f'Après le verbe conjugué « {trigger} », le deuxième verbe se met à l’infinitif.'
+            why_en = f'After the conjugated verb "{trigger}", the second verb is in the infinitive.'
+        expl_fr = (f'{why_fr} Vérification : on peut remplacer par « vendre » (et non « vendu ») '
+                   f'→ **{inf}** (« {full.rstrip(".")} »).')
+        expl_en = f'{why_en} Check: "vendre" fits (not "vendu") → **{inf}**.'
     else:
-        expl_fr = (f'Après l’auxiliaire « {aux_word} », on peut remplacer par « vendu » (et non « vendre ») : '
-                   f'c’est un participe passé → **{pp}** (« {full.rstrip(".")} »).')
-        expl_en = f'After the auxiliary "{aux_word}", "vendu" fits (not "vendre"): it is a past participle → **{pp}**.'
+        expl_fr = (f'Après l’auxiliaire « {aux_word} » (passé composé), on emploie le participe passé. '
+                   f'Vérification : on peut remplacer par « vendu » (et non « vendre ») → **{pp}** (« {full.rstrip(".")} »).')
+        expl_en = (f'After the auxiliary "{aux_word}" (passé composé), use the past participle. '
+                   f'Check: "vendu" fits (not "vendre") → **{pp}**.')
     if level == 'hard':
-        ending = 'er' if is_inf else 'é'
-        return fr_typed(prompt, [ans, ending, f'-{ending}'], hint_fr, hint_en, expl_fr, expl_en, answer_type='french_word')
+        return fr_typed(prompt, [ans], hint_fr, hint_en, expl_fr, expl_en, answer_type='french_word')
     rep_bad = 'vendu' if is_inf else 'vendre'
-    distractors = [(wrong, 'conj_participle', f'On ne peut pas remplacer par « {rep_bad} » ici.', f'"{rep_bad}" does not fit here.')]
+    kind_bad_fr = 'un participe passé' if is_inf else 'un infinitif'
+    distractors = [(wrong, 'conj_participle',
+                    f'« {wrong} » est {kind_bad_fr}, mais on ne peut pas remplacer par « {rep_bad} » ici.',
+                    f'"{rep_bad}" does not fit here.')]
     if level == 'medium':
-        distractors.append((ez, 'conj_person', f'La terminaison -ez va avec « vous » (vous {ez}) : ce n’est pas le cas ici.',
-                            'The -ez ending goes with "vous": not the case here.'))
+        after = trigger if is_inf else aux_word
+        distractors.append((ez, 'conj_person',
+                            f'« {ez} » est le verbe conjugué au présent avec « vous » (vous {ez}). '
+                            f'Ici, le verbe suit « {after} » : il ne se conjugue pas.',
+                            f'"{ez}" is the present tense with "vous"; here the verb follows "{after}" and is not conjugated.'))
     return fr_mc(prompt, ans, distractors, hint_fr, hint_en, expl_fr, expl_en)

@@ -27,7 +27,8 @@
           "hint_fr": "Relis la phrase qui commence par « Dans l’érablière ».",
           "hint_en": "Reread the sentence that begins with 'Dans l’érablière' (in the maple grove).",
           "expl_fr": "Le texte dit : « l’eau d’érable coule goutte à goutte dans des chaudières ».",
-          "expl_en": "The text says that maple sap (l’eau d’érable) drips into the buckets (chaudières)."
+          "expl_en": "The text says that maple sap (l’eau d’érable) drips into the buckets (chaudières).",
+          "level": "easy"
         },
         {
           "skill": "fr-g3-lecture-elements",
@@ -42,7 +43,8 @@
           "hint_fr": "Relis la première phrase pour repérer tous les personnages.",
           "hint_en": "Reread the first sentence to find all the characters.",
           "expl_fr": "La première phrase nomme les trois personnages : Émile, sa grande sœur Camille et leur grand-père.",
-          "expl_en": "The first sentence names the three characters: Émile, his big sister Camille and their grandfather."
+          "expl_en": "The first sentence names the three characters: Émile, his big sister Camille and their grandfather.",
+          "level": "easy"
         },
         {
           "skill": "fr-g3-lecture-elements",
@@ -50,14 +52,15 @@
           "prompt_fr": "Quand se passe cette sortie à la cabane à sucre?",
           "correct": "Un samedi matin du mois de mars",
           "wrong": [
-            "Un samedi matin du mois de décembre",
-            "Un dimanche soir du mois d’octobre",
-            "Un vendredi après-midi du mois de juillet"
+            "Un samedi matin du mois de mai",
+            "Un samedi midi du mois de mars",
+            "Un dimanche matin du mois de mars"
           ],
-          "hint_fr": "Regarde les tout premiers mots du texte.",
-          "hint_en": "Look at the very first words of the story.",
-          "expl_fr": "L’histoire commence par « Un samedi matin du mois de mars ».",
-          "expl_en": "The story begins with 'Un samedi matin du mois de mars' (one Saturday morning in March)."
+          "hint_fr": "Cherche dans le texte les mots qui disent quel jour, à quel moment de la journée et en quel mois se passe la sortie.",
+          "hint_en": "Look in the text for the words that tell which day, what time of day and which month the outing happens.",
+          "expl_fr": "Le texte commence par « Un samedi matin du mois de mars ». Midi est le moment du repas, pas celui du départ, et le texte ne parle ni de mai ni de dimanche.",
+          "expl_en": "The text begins with \"Un samedi matin du mois de mars\" (one Saturday morning in March). Noon is when they eat, not when they leave.",
+          "level": "hard"
         },
         {
           "skill": "fr-g3-lecture-explicite",
@@ -72,9 +75,17 @@
           "hint_fr": "Lis la toute dernière phrase du texte.",
           "hint_en": "Read the very last sentence of the text.",
           "expl_fr": "Émile enroule la tire dorée « autour de son bâton de bois ».",
-          "expl_en": "Émile rolls the golden maple taffy around his wooden stick (bâton de bois)."
+          "expl_en": "Émile rolls the golden maple taffy around his wooden stick (bâton de bois).",
+          "level": "easy"
         }
-      ]
+      ],
+      "order": {
+        "level": "easy",
+        "hint_fr": "Repère dans le texte les mots qui disent quand les choses se passent (le moment de la journée, « Ensuite »…).",
+        "hint_en": "Find the words in the text that tell when things happen (time of day, \"Ensuite\"…).",
+        "expl_fr": "« Un samedi matin », Émile, Camille et leur grand-père partent à la cabane à sucre. « À midi », la famille mange à une grande tablée. « Ensuite », tout le monde sort goûter à la tire, et c’est là qu’Émile enroule la tire autour de son bâton.",
+        "expl_en": "\"Un samedi matin\" they leave for the sugar shack. \"À midi\" the family eats. \"Ensuite\" everyone goes out for maple taffy, and that is when Émile rolls it on his stick."
+      }
     },
     {
       "id": "g3-castor-batisseur",
@@ -96,14 +107,15 @@
           "prompt_fr": "À quoi sert la queue plate et large du castor quand il nage?",
           "correct": "Elle lui sert de gouvernail",
           "wrong": [
-            "Elle lui sert à ronger les arbres",
-            "Elle lui sert à attraper des poissons",
-            "Elle lui sert à creuser la neige"
+            "Elle le pousse dans l’eau",
+            "Elle l’aide à garder l’eau dans l’étang",
+            "Elle l’aide à ronger les troncs d’arbres"
           ],
-          "hint_fr": "Relis la dernière phrase du texte.",
-          "hint_en": "Reread the last sentence of the text.",
-          "expl_fr": "Le texte précise que sa queue plate et large « lui sert de gouvernail » : elle l’aide à se diriger.",
-          "expl_en": "The text says its flat, wide tail serves as a rudder (gouvernail): it helps the beaver steer."
+          "hint_fr": "Cherche la partie du texte qui explique comment le castor nage. Attention : on y parle de deux parties de son corps.",
+          "hint_en": "Find the part of the text that explains how the beaver swims. Careful: it mentions two body parts.",
+          "expl_fr": "Le texte dit que sa queue plate et large « lui sert de gouvernail » : elle l’aide à se diriger. Ce sont ses pattes arrière palmées qui le poussent dans l’eau.",
+          "expl_en": "The text says its flat, wide tail \"lui sert de gouvernail\" (works as a rudder): it helps it steer. Its webbed back feet push it through the water.",
+          "level": "medium"
         },
         {
           "skill": "fr-g3-lecture-explicite",
@@ -118,7 +130,8 @@
           "hint_fr": "Cherche le mot « dents » dans le premier paragraphe.",
           "hint_en": "Look for the word 'dents' (teeth) in the first paragraph.",
           "expl_fr": "On lit : « Grâce à ses dents orange très solides ». Remarque : « orange » ne prend pas de s (des dents orange).",
-          "expl_en": "The text mentions its very strong orange teeth. Note for parents: the colour word 'orange' stays invariable in French (des dents orange)."
+          "expl_en": "The text mentions its very strong orange teeth. Note for parents: the colour word 'orange' stays invariable in French (des dents orange).",
+          "level": "easy"
         },
         {
           "skill": "fr-g3-lecture-explicite",
@@ -126,14 +139,15 @@
           "prompt_fr": "Où vit le castor, selon le texte?",
           "correct": "Près des rivières, des ruisseaux et des lacs",
           "wrong": [
-            "Au bord de la mer salée",
-            "Dans les grandes forêts sèches, loin de toute eau",
-            "Dans les grandes villes"
+            "Au bord de la mer",
+            "Dans les forêts, loin de l’eau",
+            "Dans les montagnes enneigées"
           ],
           "hint_fr": "Regarde la toute première phrase.",
           "hint_en": "Look at the very first sentence.",
           "expl_fr": "La première phrase dit que le castor vit « près des rivières, des ruisseaux et des lacs ».",
-          "expl_en": "The first sentence says the beaver lives near rivers, streams and lakes."
+          "expl_en": "The first sentence says the beaver lives near rivers, streams and lakes.",
+          "level": "easy"
         },
         {
           "skill": "fr-g4-lecture-idee-principale",
@@ -143,14 +157,22 @@
           "wrong": [
             "La nourriture préférée du castor",
             "Les dangers de l’hiver pour les animaux de la forêt",
-            "Les différentes sortes d’arbres du Canada"
+            "Le barrage que construit le castor avec des branches et de la boue"
           ],
           "hint_fr": "Demande-toi de qui parle tout le texte et ce qu’on explique sur lui dans chaque paragraphe.",
           "hint_en": "Ask yourself who the whole text is about and what each paragraph explains about it.",
-          "expl_fr": "Le premier paragraphe montre le castor qui bâtit (barrage, hutte); le deuxième, le castor qui nage.",
-          "expl_en": "Paragraph 1 shows the beaver building (dam, lodge); paragraph 2 shows the beaver swimming."
+          "expl_fr": "Le premier paragraphe montre le castor qui bâtit (barrage, hutte); le deuxième, le castor qui nage. Le barrage n’est qu’une partie du premier paragraphe : ce n’est pas le sujet de tout le texte.",
+          "expl_en": "Paragraph 1 shows the beaver building (dam, lodge); paragraph 2 shows it swimming. The dam is only part of paragraph 1, not the topic of the whole text.",
+          "level": "easy"
         }
-      ]
+      ],
+      "order": {
+        "level": "medium",
+        "hint_fr": "Le mot « ensuite » t’aide pour une étape. Pour les autres, demande-toi ce qui doit exister avant l’étape suivante.",
+        "hint_en": "The word \"ensuite\" helps with one step. For the others, ask what must exist before the next step.",
+        "expl_fr": "Le castor ronge d’abord des troncs d’arbres; « ensuite », avec les branches et la boue, il construit un barrage. Ce barrage retient l’eau et forme un étang : c’est seulement quand l’étang existe que le castor peut y bâtir sa hutte (« un étang calme où le castor bâtit sa hutte »).",
+        "expl_en": "First the beaver gnaws trees; \"ensuite\" it builds a dam with branches and mud. The dam holds water and forms a pond: only then can it build its lodge in the pond."
+      }
     },
     {
       "id": "g3-tuque-perdue",
@@ -172,14 +194,15 @@
           "prompt_fr": "Quel est le problème au début de l’histoire?",
           "correct": "Noah ne trouve plus sa tuque rouge",
           "wrong": [
-            "Noah a oublié son dîner à la maison",
-            "La glissade est fermée",
-            "Léa a perdu ses mitaines"
+            "Noah a oublié ses mitaines à la maison",
+            "La neige empêche les élèves de sortir dans la cour",
+            "Léa a perdu sa tuque rouge"
           ],
-          "hint_fr": "Relis la première phrase du récit.",
-          "hint_en": "Reread the first sentence of the story.",
+          "hint_fr": "Demande-toi ce qui ne va pas pour Noah au début du récit, avant que Léa arrive.",
+          "hint_en": "Ask yourself what is wrong for Noah at the start of the story, before Léa arrives.",
           "expl_fr": "Dès la première phrase, Noah remarque que sa tuque rouge à pompon « a disparu ».",
-          "expl_en": "In the first sentence, Noah notices that his red pompom toque has disappeared."
+          "expl_en": "In the first sentence, Noah notices that his red pompom toque has disappeared.",
+          "level": "medium"
         },
         {
           "skill": "fr-g3-lecture-elements",
@@ -194,7 +217,8 @@
           "hint_fr": "Cherche les indices de lieu dans le premier paragraphe.",
           "hint_en": "Look for clues about the place in the first paragraph.",
           "expl_fr": "Le texte parle de la récréation, des glissades et de « la cour de l’école ».",
-          "expl_en": "The text mentions recess, the slides and 'la cour de l’école' (the schoolyard)."
+          "expl_en": "The text mentions recess, the slides and 'la cour de l’école' (the schoolyard).",
+          "level": "medium"
         },
         {
           "skill": "fr-g3-lecture-explicite",
@@ -206,10 +230,11 @@
             "Sur un banc, près de la grande porte de l’école",
             "Dans le sac d’école de Noah, au vestiaire"
           ],
-          "hint_fr": "Relis la deuxième phrase du deuxième paragraphe.",
-          "hint_en": "Reread the second sentence of the second paragraph.",
+          "hint_fr": "Cherche le passage où Léa rend la tuque à Noah : elle explique où elle l’a trouvée.",
+          "hint_en": "Find the part where Léa gives the hat back to Noah: she says where she found it.",
           "expl_fr": "Léa a trouvé la tuque « accrochée à la clôture du terrain de soccer ».",
-          "expl_en": "Léa found the toque hanging on the fence of the soccer field."
+          "expl_en": "Léa found the toque hanging on the fence of the soccer field.",
+          "level": "medium"
         },
         {
           "skill": "fr-g4-lecture-inference",
@@ -224,9 +249,17 @@
           "hint_fr": "Pense à ce que fait Noah (il cherche vite, sans trouver) et au mot « Soulagé » à la fin.",
           "hint_en": "Think about what Noah does (he searches quickly without success) and the word 'Soulagé' (relieved) at the end.",
           "expl_fr": "Noah cherche vite sa tuque sans la trouver, puis il est « soulagé » quand Léa la lui rend : avant, il était donc inquiet.",
-          "expl_en": "Noah hurries to look for his toque and can’t find it, then feels relieved when Léa returns it, so he was worried before."
+          "expl_en": "Noah hurries to look for his toque and can’t find it, then feels relieved when Léa returns it, so he was worried before.",
+          "level": "easy"
         }
-      ]
+      ],
+      "order": {
+        "level": "easy",
+        "hint_fr": "Suis l’histoire de Noah du début à la fin : repère les mots qui montrent un changement (« Après la récréation », « Tout à coup »…).",
+        "hint_en": "Follow Noah’s story from start to end: find the words that show a change (\"Après la récréation\", \"Tout à coup\"…).",
+        "expl_fr": "« Après la récréation », Noah remarque que sa tuque a disparu, puis il retourne la chercher près des glissades. « Tout à coup », Léa arrive avec la tuque. « Soulagé », Noah la remercie et enfile sa tuque.",
+        "expl_en": "\"Après la récréation\" Noah notices his hat is gone, then looks for it. \"Tout à coup\" Léa arrives with it. Relieved, Noah thanks her and puts it on."
+      }
     },
     {
       "id": "g3-jardin-balcon",
@@ -255,7 +288,8 @@
           "hint_fr": "Relis la première phrase.",
           "hint_en": "Reread the first sentence.",
           "expl_fr": "Amira et son papa installent les bacs « sur le balcon de leur appartement ».",
-          "expl_en": "Amira and her dad set up the planter boxes on the balcony of their apartment."
+          "expl_en": "Amira and her dad set up the planter boxes on the balcony of their apartment.",
+          "level": "easy"
         },
         {
           "skill": "fr-g3-lecture-explicite",
@@ -263,14 +297,15 @@
           "prompt_fr": "Quelles graines Amira et son papa sèment-ils?",
           "correct": "Des radis, de la laitue et des haricots",
           "wrong": [
-            "Des carottes, des tomates et des petits pois",
-            "Des tulipes et des tournesols",
-            "Des pommes et des poires"
+            "Des radis, de la laitue et des tomates",
+            "Des radis seulement",
+            "Des carottes, de la laitue et des haricots"
           ],
-          "hint_fr": "Relis la deuxième phrase du premier paragraphe.",
-          "hint_en": "Reread the second sentence of the first paragraph.",
-          "expl_fr": "Ils sèment « des graines de radis, de laitue et de haricots ».",
-          "expl_en": "They sow radish, lettuce and bean seeds."
+          "hint_fr": "Les choix se ressemblent : compare chaque légume des choix avec ceux que le texte nomme quand Amira et son papa sèment.",
+          "hint_en": "The choices look alike: compare each vegetable in the choices with the ones the text names when Amira and her dad sow.",
+          "expl_fr": "Le texte dit qu’ils sèment « des graines de radis, de laitue et de haricots ». Les radis sont seulement les premiers légumes prêts, et le texte ne parle ni de tomates ni de carottes.",
+          "expl_en": "The text says they sow \"des graines de radis, de laitue et de haricots\" (radish, lettuce and bean seeds). The radishes are only the first vegetables ready; there are no tomatoes or carrots.",
+          "level": "hard"
         },
         {
           "skill": "fr-g3-lecture-explicite",
@@ -278,14 +313,15 @@
           "prompt_fr": "À quel moment de la journée Amira arrose-t-elle ses plants?",
           "correct": "Chaque soir après le souper",
           "wrong": [
-            "Tôt le matin, avant de partir à l’école",
-            "À midi, pendant le dîner",
-            "Seulement le samedi"
+            "Chaque soir avant le souper",
+            "Chaque matin avant l’école",
+            "À midi, pendant le dîner"
           ],
-          "hint_fr": "Regarde le début du deuxième paragraphe.",
-          "hint_en": "Look at the beginning of the second paragraph.",
-          "expl_fr": "Amira arrose ses plants « chaque soir après le souper ».",
-          "expl_en": "Amira waters her plants every evening after supper (in Québec, 'le souper' is the evening meal and 'le dîner' is lunch)."
+          "hint_fr": "Repère la phrase où Amira arrose ses plants, puis lis attentivement le groupe de mots qui dit quand : les choix se ressemblent.",
+          "hint_en": "Find the sentence where Amira waters her plants, then read carefully the words that say when: the choices look alike.",
+          "expl_fr": "Le texte dit qu’Amira arrose ses plants « chaque soir après le souper » : le soir, et après le souper, pas avant.",
+          "expl_en": "Amira waters her plants \"chaque soir après le souper\" (every evening after supper): in the evening, and after supper, not before.",
+          "level": "medium"
         },
         {
           "skill": "fr-g3-lecture-explicite",
@@ -300,9 +336,33 @@
           "hint_fr": "Relis l’avant-dernière phrase du texte.",
           "hint_en": "Reread the second-to-last sentence of the text.",
           "expl_fr": "Le texte dit : « les radis sont les premiers légumes prêts ».",
-          "expl_en": "The text says the radishes are the first vegetables to be ready."
+          "expl_en": "The text says the radishes are the first vegetables to be ready.",
+          "level": "easy"
+        },
+        {
+          "skill": "fr-g3-lecture-elements",
+          "kind": "elements",
+          "level": "medium",
+          "prompt_fr": "À quel moment de l’année Amira et son papa installent-ils leur potager?",
+          "correct": "À la fin du mois de mai",
+          "wrong": [
+            "Au début du mois de mai",
+            "À la fin du mois de mars",
+            "Quelques semaines après la fin du mois de mai"
+          ],
+          "hint_fr": "Cherche les mots qui indiquent le temps au tout début du récit, et lis-les en entier.",
+          "hint_en": "Look for the time words at the very beginning of the story, and read them in full.",
+          "expl_fr": "Le récit commence par « À la fin du mois de mai » : c’est le moment où ils installent les bacs et sèment les graines. « Quelques semaines plus tard », ce sont les radis qui sont prêts.",
+          "expl_en": "The story begins with \"À la fin du mois de mai\" (at the end of May): that is when they set up the boxes and sow. \"Quelques semaines plus tard\" is when the radishes are ready."
         }
-      ]
+      ],
+      "order": {
+        "level": "easy",
+        "hint_fr": "Repère les groupes de mots qui indiquent le temps : le mois, ce qui se passe chaque soir, ce qui arrive plus tard.",
+        "hint_en": "Find the groups of words that show time: the month, what happens every evening, what happens later.",
+        "expl_fr": "« À la fin du mois de mai », Amira et son papa installent les bacs, puis ils y sèment les graines. Ensuite, « chaque soir après le souper », Amira arrose ses plants. « Quelques semaines plus tard », les radis sont prêts et elle en cueille pour la salade.",
+        "expl_en": "\"À la fin du mois de mai\" they set up the boxes, then sow the seeds. \"Chaque soir\" Amira waters. \"Quelques semaines plus tard\" the radishes are ready and she picks some."
+      }
     },
     {
       "id": "g3-lettre-camp",
@@ -329,9 +389,10 @@
             "Léo, pour son frère"
           ],
           "hint_fr": "Regarde à qui on s’adresse au début et qui signe à la fin.",
-          "hint_en": "Check who is greeted at the top and who signs at the bottom.",
+          "hint_en": "Look at who is addressed at the beginning and who signs at the end.",
           "expl_fr": "Le texte commence par « Chère maman » et se termine par « Ton fils qui t’aime, Léo ».",
-          "expl_en": "The text opens with 'Chère maman' (Dear Mom) and ends with 'Ton fils qui t’aime, Léo' (Your loving son, Léo)."
+          "expl_en": "The text opens with 'Chère maman' (Dear Mom) and ends with 'Ton fils qui t’aime, Léo' (Your loving son, Léo).",
+          "level": "easy"
         },
         {
           "skill": "fr-g3-lecture-explicite",
@@ -343,10 +404,11 @@
             "Un grand feu de camp avec des chansons",
             "Une baignade au lac avec toute son équipe"
           ],
-          "hint_fr": "Cherche le mot « Demain » dans le texte.",
-          "hint_en": "Find the word 'Demain' (tomorrow) in the text.",
-          "expl_fr": "Léo écrit : « Demain, nous ferons une randonnée dans le sentier des érables. » Le canot et le feu de camp, c’était hier.",
-          "expl_en": "Léo writes that tomorrow they will hike the maple trail. Canoeing and the campfire happened yesterday."
+          "hint_fr": "Repère les mots qui indiquent le moment (hier, demain…) : quelles activités Léo a-t-il déjà faites, et laquelle est encore à venir?",
+          "hint_en": "Find the time words (yesterday, tomorrow…): which activities has Léo already done, and which one is still to come?",
+          "expl_fr": "Léo écrit : « Demain, nous ferons une randonnée dans le sentier des érables. » Le canot et le feu de camp, c’était « hier » : ces activités sont déjà passées.",
+          "expl_en": "Léo writes \"Demain, nous ferons une randonnée dans le sentier des érables\" (tomorrow, a hike). The canoe and the campfire were \"hier\" (yesterday).",
+          "level": "hard"
         },
         {
           "skill": "fr-g5-litterature-genres",
@@ -354,31 +416,56 @@
           "prompt_fr": "À quel genre de texte appartient cet écrit?",
           "correct": "Une lettre",
           "wrong": [
-            "Une recette",
+            "Un conte",
             "Un poème",
-            "Un conte"
+            "Un dialogue"
           ],
-          "hint_fr": "Observe le début (le lieu, la date, « Chère maman ») et la fin du texte.",
-          "hint_en": "Look at the top (place, date, 'Chère maman') and at the end of the text.",
-          "expl_fr": "Le lieu et la date, la formule d’appel (« Chère maman ») et la signature sont les marques d’une lettre.",
-          "expl_en": "The place and date, the greeting ('Chère maman') and the signature are the features of a letter."
+          "hint_fr": "Observe comment le texte commence et comment il se termine.",
+          "hint_en": "Look at how the text begins and how it ends.",
+          "expl_fr": "Le lieu et la date en haut, la formule d’appel (« Chère maman »), puis la signature à la fin (« Ton fils qui t’aime, Léo ») sont les marques d’une lettre. Il n’y a ni « Il était une fois », ni vers, ni tirets de dialogue.",
+          "expl_en": "The place and date at the top, the greeting (\"Chère maman\") and the signature at the end are the marks of a letter. There is no \"Il était une fois\", no verse and no dialogue dashes.",
+          "level": "easy"
         },
         {
           "skill": "fr-g3-lecture-explicite",
           "kind": "explicite",
-          "prompt_fr": "Qu’ont-ils mangé autour du feu de camp?",
+          "prompt_fr": "Qu’est-ce que Léo et son équipe ont mangé autour du feu de camp?",
           "correct": "Des guimauves grillées",
           "wrong": [
             "Des pommes grillées",
             "Des biscuits au chocolat",
-            "Des crêpes"
+            "Des hot-dogs"
           ],
           "hint_fr": "Relis la phrase qui parle du feu de camp.",
           "hint_en": "Reread the sentence about the campfire.",
-          "expl_fr": "Ils ont chanté en mangeant « des guimauves grillées ».",
-          "expl_en": "They sang while eating roasted marshmallows (guimauves grillées)."
+          "expl_fr": "Léo écrit : « nous avons chanté autour du feu de camp en mangeant des guimauves grillées ».",
+          "expl_en": "Léo writes that they sang around the campfire while eating \"des guimauves grillées\" (toasted marshmallows).",
+          "level": "easy"
+        },
+        {
+          "skill": "fr-g3-lecture-elements",
+          "kind": "elements",
+          "level": "hard",
+          "prompt_fr": "Où se trouve Léo quand il écrit cette lettre?",
+          "correct": "Au camp de vacances, à Mont-Tremblant",
+          "wrong": [
+            "À la maison, avec sa maman",
+            "Dans le sentier des érables",
+            "Sur le lac, dans un canot"
+          ],
+          "hint_fr": "Un indice de lieu est écrit avant même « Chère maman », et un autre se trouve dans la première phrase de la lettre.",
+          "hint_en": "One place clue is written even before \"Chère maman\", and another is in the first sentence of the letter.",
+          "expl_fr": "La lettre commence par « Mont-Tremblant, le 14 juillet », et Léo écrit : « Je m’amuse beaucoup au camp de vacances! » Il écrit donc du camp. Le sentier, il y ira demain; le canot, c’était hier; et sa maman est à la maison, c’est elle qui recevra la lettre.",
+          "expl_en": "The letter starts with \"Mont-Tremblant, le 14 juillet\" and Léo says he is having fun at summer camp. The trail is for tomorrow, the canoe was yesterday, and his mom is the one receiving the letter."
         }
-      ]
+      ],
+      "order": {
+        "level": "hard",
+        "hint_fr": "Attention : un des événements, le moment où Léo écrit sa lettre, n’est pas raconté comme les autres. Repère la date et les mots qui indiquent le temps, puis situe chaque action par rapport au jour où Léo écrit.",
+        "hint_en": "Careful: one event, the moment Léo writes his letter, is not told like the others. Find the date and the time words, then place each action in relation to the day Léo writes.",
+        "expl_fr": "Léo écrit sa lettre le 14 juillet : c’est « aujourd’hui » pour lui. « Hier matin », il a appris à pagayer, et « hier soir », il a chanté autour du feu : ces deux activités viennent avant la lettre. La randonnée aura lieu « demain », donc après la lettre.",
+        "expl_en": "Léo writes on July 14, \"today\" for him. \"Hier matin\" he learned to paddle and \"hier soir\" he sang by the fire: both come before the letter. The hike is \"demain\", so after the letter."
+      }
     },
     {
       "id": "g4-monarque-voyage",
@@ -404,10 +491,11 @@
             "Le Mexique possède de grandes forêts de montagne où les papillons passent l’hiver",
             "Les chenilles du monarque mangent seulement des feuilles d’asclépiade"
           ],
-          "hint_fr": "Une idée principale résume tout le texte, pas un seul détail. Combine le 1er paragraphe (le voyage) et le 2e (les plantes).",
-          "hint_en": "A main idea sums up the whole text, not just one detail. Combine paragraph 1 (the journey) and paragraph 2 (the plants).",
+          "hint_fr": "Une idée principale résume tout le texte, pas un seul détail. Trouve de quoi parle chaque paragraphe, puis cherche le choix qui regroupe les deux.",
+          "hint_en": "A main idea sums up the whole text, not one detail. Find what each paragraph is about, then pick the choice that covers both.",
           "expl_fr": "Le texte explique la longue migration du monarque vers le Mexique et le rôle vital du nectar et de l’asclépiade. Les autres choix sont de simples détails.",
-          "expl_en": "The text explains the monarch’s long migration and how it depends on nectar and milkweed. The other choices are single details."
+          "expl_en": "The text explains the monarch’s long migration and how it depends on nectar and milkweed. The other choices are single details.",
+          "level": "hard"
         },
         {
           "skill": "fr-g4-lecture-inference",
@@ -415,14 +503,15 @@
           "prompt_fr": "Que risquerait-il d’arriver aux monarques si l’asclépiade disparaissait?",
           "correct": "Les chenilles n’auraient plus de nourriture et l’espèce serait menacée",
           "wrong": [
-            "Rien ne changerait, car les papillons adultes peuvent boire le nectar des fleurs",
-            "Les papillons voleraient plus vite pour rejoindre le Mexique",
-            "Les femelles pondraient leurs œufs dans la neige du Québec"
+            "Pas grand-chose, car les papillons adultes peuvent boire le nectar des fleurs sauvages",
+            "Les monarques devraient partir plus tôt vers le Mexique pour trouver d’autres feuilles",
+            "Les femelles pondraient leurs œufs sur les fleurs sauvages, et les chenilles mangeraient du nectar"
           ],
-          "hint_fr": "Relis la dernière phrase : de quoi se nourrissent UNIQUEMENT les chenilles?",
-          "hint_en": "Reread the last sentence: what is the ONLY food of the caterpillars?",
-          "expl_fr": "Les chenilles mangent uniquement des feuilles d’asclépiade. Sans cette plante, les jeunes monarques ne pourraient pas survivre.",
-          "expl_en": "Caterpillars eat only milkweed leaves, so without milkweed young monarchs could not survive."
+          "hint_fr": "Relis le deuxième paragraphe : quelle partie de la vie du monarque dépend de l’asclépiade, et de quelle façon?",
+          "hint_en": "Reread the second paragraph: which part of the monarch’s life depends on milkweed, and how?",
+          "expl_fr": "Les chenilles « se nourrissent uniquement » des feuilles d’asclépiade. Sans cette plante, les jeunes monarques n’auraient rien à manger et ne pourraient pas devenir des papillons : l’espèce serait menacée. Le nectar nourrit seulement les adultes.",
+          "expl_en": "Caterpillars feed \"uniquement\" (only) on milkweed leaves. Without it, young monarchs could not grow into butterflies, so the species would be threatened. Nectar only feeds the adults.",
+          "level": "hard"
         },
         {
           "skill": "fr-g4-lecture-mot-contexte",
@@ -437,7 +526,8 @@
           "hint_fr": "Relis le premier paragraphe : où vont les papillons, et à quel moment de l’année?",
           "hint_en": "Reread paragraph 1: where do the butterflies go, and at what time of year?",
           "expl_fr": "Chaque automne, les monarques partent du Québec vers le Mexique : une migration est un grand voyage que des animaux refont selon les saisons.",
-          "expl_en": "Every autumn the monarchs fly from Québec to Mexico: a migration is a long journey animals make each year with the seasons."
+          "expl_en": "Every autumn the monarchs fly from Québec to Mexico: a migration is a long journey animals make each year with the seasons.",
+          "level": "medium"
         },
         {
           "skill": "fr-g5-lecture-referent",
@@ -449,10 +539,11 @@
             "Au Mexique",
             "Dans les forêts montagneuses"
           ],
-          "hint_fr": "Le pronom « y » remplace un endroit nommé juste avant. Relis la phrase précédente.",
-          "hint_en": "The pronoun 'y' stands for a place named just before. Reread the previous sentence.",
-          "expl_fr": "La phrase précédente se termine par « l’asclépiade » : les femelles pondent leurs œufs sur l’asclépiade.",
-          "expl_en": "The previous sentence ends with 'l’asclépiade' (milkweed): the females lay their eggs on milkweed."
+          "hint_fr": "Le pronom « y » remplace un groupe qui commence souvent par « à », « dans » ou « sur ». Remplace « y » par chaque choix : lequel donne une phrase vraie selon le texte?",
+          "hint_en": "The pronoun \"y\" replaces a group that often begins with \"à\", \"dans\" or \"sur\". Put each choice in place of \"y\": which one gives a sentence that is true according to the text?",
+          "expl_fr": "Le pronom « y » remplace un groupe introduit par une préposition comme « à », « dans » ou « sur ». Ici, il reprend l’asclépiade, nommée juste avant : « Les femelles pondent leurs œufs sur l’asclépiade », et les chenilles mangent ensuite ses feuilles. Les fleurs sauvages servent au nectar, pas à la ponte.",
+          "expl_en": "The pronoun \"y\" replaces a group introduced by a preposition like \"à\", \"dans\" or \"sur\". Here it refers back to the milkweed named just before: the females lay their eggs on the milkweed. Wildflowers are for nectar, not for eggs.",
+          "level": "medium"
         }
       ]
     },
@@ -483,7 +574,8 @@
           "hint_fr": "Que nous annonce souvent un ciel gris? Relie cet indice à « encore loin de la maison ».",
           "hint_en": "What does a grey sky often announce? Connect that clue with 'still far from home'.",
           "expl_fr": "Un ciel gris annonce souvent la pluie. Avec un pneu crevé, loin de la maison, Clara risque d’être mouillée.",
-          "expl_en": "A grey sky often means rain is coming. With a flat tire, far from home, Clara could get soaked."
+          "expl_en": "A grey sky often means rain is coming. With a flat tire, far from home, Clara could get soaked.",
+          "level": "easy"
         },
         {
           "skill": "fr-g4-lecture-mot-contexte",
@@ -491,14 +583,15 @@
           "prompt_fr": "Dans le texte, que sont des « rustines »?",
           "correct": "De petites pièces de caoutchouc qu’on colle sur un trou",
           "wrong": [
-            "Des gants de vélo imperméables qui protègent les mains de la pluie",
-            "Des barres énergétiques pour les longues randonnées",
-            "Des clochettes qu’on fixe sur le guidon du vélo"
+            "Des outils pour démonter la roue du vélo",
+            "Des bandes réfléchissantes qu’on colle sur le cadre du vélo",
+            "De petites pompes pour gonfler les pneus"
           ],
-          "hint_fr": "Regarde ce qu’elles font juste après avoir sorti la trousse de rustines.",
-          "hint_en": "Look at what they do right after taking out the 'trousse de rustines'.",
-          "expl_fr": "Avec la trousse de rustines, elles réparent la chambre à air : une rustine est une petite pièce qu’on colle pour boucher un trou.",
-          "expl_en": "With the patch kit they repair the inner tube: a 'rustine' is a small rubber patch glued over a puncture."
+          "hint_fr": "Regarde ce qu’elles font juste après avoir sorti la trousse de rustines. Attention : la pompe est nommée à part.",
+          "hint_en": "Look at what they do right after taking out the patch kit. Careful: the pump is named separately.",
+          "expl_fr": "Avec la trousse de rustines, elles réparent la chambre à air percée : une rustine est une petite pièce qu’on colle pour boucher un trou. La pompe, elle, est nommée à part (« une mini-pompe et une trousse de rustines »).",
+          "expl_en": "With the patch kit they repair the punctured inner tube: a \"rustine\" is a small patch glued over a hole. The pump is named separately.",
+          "level": "medium"
         },
         {
           "skill": "fr-g4-lecture-idee-principale",
@@ -507,13 +600,14 @@
           "correct": "Clara et sa tante réparent un pneu crevé juste avant la pluie",
           "wrong": [
             "Clara et sa tante se font surprendre par un gros orage sur la piste",
-            "Clara achète un nouveau vélo",
-            "Tante Sophie perd son sac de selle"
+            "Clara entend un sifflement et descend de son vélo, loin de la maison",
+            "Tante Sophie a une mini-pompe et une trousse de rustines dans son sac de selle"
           ],
-          "hint_fr": "Résume en une phrase le problème et sa solution.",
-          "hint_en": "Sum up the problem and its solution in one sentence.",
-          "expl_fr": "Le problème (un pneu crevé, loin de la maison) est réglé grâce à la trousse de tante Sophie, juste avant les premières gouttes.",
-          "expl_en": "The problem (a flat tire far from home) is solved with Aunt Sophie’s kit, just before the first drops fall."
+          "hint_fr": "Un bon résumé dit le problème et la façon dont il se règle. Un détail vrai du texte ne suffit pas.",
+          "hint_en": "A good summary states the problem and how it is solved. A true detail from the text is not enough.",
+          "expl_fr": "Le problème (un pneu crevé, loin de la maison) est réglé grâce à la trousse de tante Sophie, juste avant les premières gouttes. Les autres choix sont des détails du texte (le sifflement, le contenu du sac) ou une erreur : elles réparent le pneu avant la pluie, elles ne sont pas surprises par un orage.",
+          "expl_en": "The problem (a flat tire far from home) is solved with aunt Sophie’s kit, just before the first raindrops. The other choices are single details or wrong: they fix the tire before the rain.",
+          "level": "hard"
         },
         {
           "skill": "fr-g5-lecture-referent",
@@ -525,12 +619,20 @@
             "Du pneu arrière",
             "De la piste cyclable"
           ],
-          "hint_fr": "Relis la phrase qui précède immédiatement.",
-          "hint_en": "Reread the sentence just before.",
-          "expl_fr": "Tante Sophie ouvre « son sac de selle », puis elle « en » sort une mini-pompe : elle la sort de son sac de selle.",
-          "expl_en": "Aunt Sophie opens her saddle bag, then takes a mini-pump out of it: 'en' stands for 'de son sac de selle'."
+          "hint_fr": "Le pronom « en » remplace souvent un groupe qui commence par « de » (du, de la, des…). Remplace « en » par chaque choix : lequel garde le sens du texte?",
+          "hint_en": "The pronoun \"en\" often replaces a group beginning with \"de\" (du, de la, des…). Put each choice in place of \"en\": which one keeps the meaning of the text?",
+          "expl_fr": "« en » remplace un groupe introduit par « de ». Tante Sophie ouvre « son sac de selle », puis elle « en » sort une mini-pompe : elle la sort de son sac de selle. La trousse de rustines sort aussi du sac : elle ne contient pas la pompe.",
+          "expl_en": "\"en\" replaces a group introduced by \"de\". Aunt Sophie opens her saddlebag, then takes a mini pump out of it (\"en\" = de son sac de selle). The patch kit also comes out of the bag.",
+          "level": "hard"
         }
-      ]
+      ],
+      "order": {
+        "level": "medium",
+        "hint_fr": "Repère les mots qui marquent les étapes du récit (« Soudain », « Heureusement »…). Attention à la dernière phrase : elle parle de deux moments.",
+        "hint_en": "Find the words that mark the steps of the story (\"Soudain\", \"Heureusement\"…). Careful with the last sentence: it mentions two moments.",
+        "expl_fr": "« Soudain », le pneu arrière de Clara se dégonfle. « Heureusement », tante Sophie sort une mini-pompe et des rustines. Ensemble, elles réparent la chambre à air « juste avant les premières gouttes de pluie » : la pluie commence donc après la réparation, même si on en parle dans la même phrase.",
+        "expl_en": "\"Soudain\" the tire goes flat. \"Heureusement\" aunt Sophie takes out a pump and patches. They fix the tube \"juste avant les premières gouttes de pluie\": so the rain starts after the repair."
+      }
     },
     {
       "id": "g4-dialogue-biblio",
@@ -553,13 +655,14 @@
           "correct": "C’est un lecteur passionné qui aime les histoires imaginaires",
           "wrong": [
             "Il n’aime pas beaucoup lire et cherche un livre court",
-            "Il préfère de loin les livres documentaires sur les animaux marins",
-            "Il ouvre aujourd’hui son tout premier roman d’aventures"
+            "Il préfère les livres documentaires sur les animaux marins",
+            "Il n’a encore jamais lu de roman"
           ],
-          "hint_fr": "Relis la troisième réplique du dialogue, celle où Malik parle des dragons.",
-          "hint_en": "Reread the third line of the dialogue, where Malik talks about the dragon books.",
+          "hint_fr": "Relis ce que Malik raconte sur ses lectures passées.",
+          "hint_en": "Reread what Malik says about the books he has already read.",
           "expl_fr": "Malik adore les récits fantastiques, a lu toute une série et l’a même trouvée « trop courte » : il aime vraiment lire.",
-          "expl_en": "Malik loves fantasy, has read a whole series and even found it 'too short', so he is clearly a keen reader of imaginative stories."
+          "expl_en": "Malik loves fantasy, has read a whole series and even found it 'too short', so he is clearly a keen reader of imaginative stories.",
+          "level": "medium"
         },
         {
           "skill": "fr-g4-lecture-mot-contexte",
@@ -574,7 +677,8 @@
           "hint_fr": "Lis la phrase qui suit : la bibliothécaire est sûre que Malik « ne pourra plus le lâcher ».",
           "hint_en": "Read the next sentence: the librarian is sure Malik 'won’t be able to put it down'.",
           "expl_fr": "Un livre captivant est si intéressant qu’on ne peut plus le lâcher.",
-          "expl_en": "'Captivant' means gripping: so interesting you can’t put it down."
+          "expl_en": "'Captivant' means gripping: so interesting you can’t put it down.",
+          "level": "easy"
         },
         {
           "skill": "fr-g5-litterature-genres",
@@ -582,14 +686,15 @@
           "prompt_fr": "Sous quelle forme ce texte est-il écrit?",
           "correct": "Un dialogue",
           "wrong": [
+            "Une bande dessinée",
             "Une lettre",
-            "Un poème",
-            "Un mode d’emploi"
+            "Un poème"
           ],
           "hint_fr": "Observe le début de chaque ligne et la façon dont les personnages prennent la parole.",
           "hint_en": "Look at the start of each line and how the characters take turns speaking.",
-          "expl_fr": "Les tirets (—) marquent chaque changement de personne qui parle, et les verbes « dit » et « répond-elle » indiquent qui parle : c’est un dialogue.",
-          "expl_en": "Dashes (—) mark each new speaker, and the verbs 'dit' and 'répond-elle' show who is speaking: it is a dialogue."
+          "expl_fr": "Les tirets (—) marquent chaque changement de personne qui parle, et les verbes « dit » et « répond-elle » indiquent qui parle : c’est un dialogue. Il n’y a pas de dessins ni de bulles comme dans une bande dessinée.",
+          "expl_en": "The dashes (—) mark each change of speaker, and \"dit\" and \"répond-elle\" show who is speaking: it is a dialogue. There are no drawings or speech bubbles as in a comic.",
+          "level": "medium"
         },
         {
           "skill": "fr-g4-lecture-idee-principale",
@@ -598,15 +703,23 @@
           "correct": "Aider Malik à choisir un roman qui lui plaira",
           "wrong": [
             "Apprendre à réparer un livre abîmé",
-            "Organiser un voyage en bateau vers une île mystérieuse",
+            "Parler de la série sur les dragons que Malik a déjà lue",
             "Ranger les livres de la rangée B"
           ],
           "hint_fr": "Demande-toi pourquoi Malik parle à la bibliothécaire.",
           "hint_en": "Ask yourself why Malik is talking to the librarian.",
           "expl_fr": "Malik cherche un livre; la bibliothécaire lui pose une question sur ses goûts pour lui proposer un roman qui lui plaira.",
-          "expl_en": "Malik is looking for a book; the librarian asks about his tastes so she can suggest a novel he will enjoy."
+          "expl_en": "Malik is looking for a book; the librarian asks about his tastes so she can suggest a novel he will enjoy.",
+          "level": "easy"
         }
-      ]
+      ],
+      "order": {
+        "level": "medium",
+        "hint_fr": "Ce texte n’a pas de mots de temps : suis l’ordre des répliques (chaque tiret annonce une nouvelle prise de parole). Une question vient avant sa réponse.",
+        "hint_en": "This text has no time words: follow the order of the lines (each dash starts a new speaker). A question comes before its answer.",
+        "expl_fr": "Dans un dialogue, les répliques se suivent dans l’ordre. 1) Malik demande un livre d’aventures en mer. 2) La bibliothécaire lui pose une question : réaliste ou fantastique? 3) Malik répond qu’il adore les récits fantastiques. 4) La bibliothécaire l’invite alors à la suivre jusqu’à la rangée B.",
+        "expl_en": "In a dialogue, the lines follow one another. 1) Malik asks for a sea adventure book. 2) The librarian asks: realistic or fantasy? 3) Malik answers he loves fantasy. 4) She invites him to follow her to row B."
+      }
     },
     {
       "id": "g4-belugas",
@@ -635,22 +748,24 @@
           "hint_fr": "Relis la question posée au milieu du premier paragraphe et sa réponse.",
           "hint_en": "Reread the question in the middle of paragraph 1 and its answer.",
           "expl_fr": "Le premier paragraphe explique l’origine du surnom : les bélugas « chantent » sous l’eau avec des sifflements, des clics et des chants. Les autres choix viennent du deuxième paragraphe ou ne sont pas dans le texte.",
-          "expl_en": "Paragraph 1 explains the nickname 'sea canaries': belugas 'sing' underwater with whistles, clicks and songs. The other choices come from paragraph 2 or are not in the text."
+          "expl_en": "Paragraph 1 explains the nickname 'sea canaries': belugas 'sing' underwater with whistles, clicks and songs. The other choices come from paragraph 2 or are not in the text.",
+          "level": "medium"
         },
         {
           "skill": "fr-g4-lecture-inference",
           "kind": "inference",
           "prompt_fr": "Pourquoi le bruit des moteurs de bateaux peut-il nuire aux bélugas?",
-          "correct": "Parce que les bélugas se parlent avec des sons sous l’eau",
+          "correct": "Parce que le bruit peut couvrir les sons qu’ils utilisent pour communiquer",
           "wrong": [
-            "Parce que les bélugas n’entendent absolument rien quand ils sont sous l’eau",
-            "Parce que les bélugas vivent toujours seuls",
-            "Parce que le bruit change la couleur de leur peau"
+            "Parce que le bruit des moteurs fait pâlir la peau des jeunes bélugas",
+            "Parce que le bruit fait fuir les poissons que mangent les bélugas",
+            "Parce que le bruit empêche les petits de boire le lait de leur mère"
           ],
-          "hint_fr": "Relis le premier paragraphe : comment les bélugas communiquent-ils?",
-          "hint_en": "Reread paragraph 1: how do belugas communicate?",
-          "expl_fr": "Les bélugas communiquent avec des sifflements, des clics et des chants. Le bruit des moteurs peut couvrir ces sons et les empêcher de se comprendre.",
-          "expl_en": "Belugas communicate with whistles, clicks and songs; engine noise can drown out these sounds so they can’t hear each other."
+          "hint_fr": "Relis le premier paragraphe : qu’est-ce que les bélugas font sous l’eau grâce à des sons? Imagine ce qui arrive si un bruit très fort couvre ces sons.",
+          "hint_en": "Reread the first paragraph: what do belugas do underwater with sounds? Imagine what happens if a loud noise covers those sounds.",
+          "expl_fr": "Les bélugas communiquent avec des sifflements, des clics et des chants. Le bruit des moteurs peut couvrir ces sons et les empêcher de se comprendre. Le texte ne dit rien sur les poissons, et la peau pâlit avec l’âge, pas à cause du bruit.",
+          "expl_en": "Belugas communicate with whistles, clicks and songs. Engine noise can cover these sounds so they cannot understand each other. The text says nothing about fish, and the skin pales with age, not because of noise.",
+          "level": "hard"
         },
         {
           "skill": "fr-g4-lecture-inference",
@@ -660,12 +775,13 @@
           "wrong": [
             "Il est plus gros que les adultes",
             "Il chante plus fort que les adultes",
-            "Il nage toujours seul, très loin de sa mère et du troupeau"
+            "Sa peau est toute blanche, comme la neige"
           ],
           "hint_fr": "Compare la couleur d’un béluga à sa naissance et celle d’un béluga adulte.",
           "hint_en": "Compare a beluga’s colour at birth with an adult’s colour.",
           "expl_fr": "Le petit naît gris foncé, alors que l’adulte est tout blanc : un jeune béluga est donc plus foncé que les adultes.",
-          "expl_en": "Calves are born dark grey while adults are completely white, so a young beluga is darker than the adults."
+          "expl_en": "Calves are born dark grey while adults are completely white, so a young beluga is darker than the adults.",
+          "level": "medium"
         },
         {
           "skill": "fr-g4-lecture-mot-contexte",
@@ -680,9 +796,17 @@
           "hint_fr": "Regarde la fin de la phrase : « jusqu’à devenir toute blanche ».",
           "hint_en": "Look at the end of the sentence: 'until it becomes completely white'.",
           "expl_fr": "La peau passe du gris foncé au blanc : elle pâlit, c’est-à-dire qu’elle devient plus claire.",
-          "expl_en": "The skin goes from dark grey to white: 'pâlir' means to become paler, lighter."
+          "expl_en": "The skin goes from dark grey to white: 'pâlir' means to become paler, lighter.",
+          "level": "easy"
         }
-      ]
+      ],
+      "order": {
+        "level": "hard",
+        "hint_fr": "Attention : le texte ne présente pas la vie du béluga dans l’ordre. Repère les mots qui indiquent les âges de la vie.",
+        "hint_en": "Careful: the text does not present the beluga’s life in order. Find the words that show the stages of life.",
+        "expl_fr": "Le texte commence par l’adulte (« Tout blancs à l’âge adulte »), mais c’est la dernière étape. « À sa naissance », le petit est gris foncé; il nage collé contre sa mère et boit son lait. « Puis, au fil des années », sa peau pâlit, jusqu’à devenir toute blanche à l’âge adulte.",
+        "expl_en": "The text starts with the adult (\"Tout blancs à l’âge adulte\"), but that is the last stage. \"À sa naissance\" the calf is dark grey and nurses. \"Puis, au fil des années\" its skin pales until it is white as an adult."
+      }
     },
     {
       "id": "g4-poeme-automne",
@@ -704,14 +828,15 @@
           "prompt_fr": "À quel genre appartient ce texte?",
           "correct": "Un poème",
           "wrong": [
-            "Un article de journal",
-            "Une lettre",
-            "Une recette"
+            "Un texte informatif",
+            "Un conte",
+            "Une lettre"
           ],
-          "hint_fr": "Observe les lignes courtes (les vers), les deux groupes de lignes (les strophes) et les rimes (érables/innombrables, bruit/nuit).",
-          "hint_en": "Notice the short lines (verses), the two groups of lines (stanzas) and the rhymes.",
-          "expl_fr": "Les vers, les strophes et les rimes sont les marques d’un poème.",
-          "expl_en": "Verse lines, stanzas and rhymes are the features of a poem."
+          "hint_fr": "Observe la disposition du texte sur la page et écoute les sons à la fin des lignes.",
+          "hint_en": "Look at how the text is laid out on the page and listen to the sounds at the end of the lines.",
+          "expl_fr": "Le texte est écrit en vers (des lignes qui ne vont pas jusqu’au bout de la page), groupés en deux strophes, avec des rimes (érables/innombrables, bruit/nuit) : ce sont les marques d’un poème.",
+          "expl_en": "The text is written in lines of verse grouped in two stanzas, with rhymes (érables/innombrables, bruit/nuit): these are the marks of a poem.",
+          "level": "easy"
         },
         {
           "skill": "fr-g4-lecture-mot-contexte",
@@ -720,28 +845,30 @@
           "correct": "Les couleurs vives et brillantes des feuilles d’automne",
           "wrong": [
             "Une planche de bois pour transporter des boîtes",
-            "Une raquette de ping-pong",
-            "La boîte de peinture d’un artiste qui peint dans le parc"
+            "La boîte de peinture d’un artiste qui peint dans le parc",
+            "Les couleurs grises et sombres de la fin de l’automne"
           ],
           "hint_fr": "Un peintre mélange ses couleurs sur une palette. Ici, qui « peint » le parc?",
           "hint_en": "A painter mixes colours on a palette. Here, who is 'painting' the park?",
           "expl_fr": "Comme un peintre, octobre étale des couleurs vives (or, rouge, orange) : la « palette éclatante », ce sont les couleurs brillantes de l’automne.",
-          "expl_en": "Like a painter, October spreads bright colours (gold, red, orange): the 'dazzling palette' is autumn’s vivid colours."
+          "expl_en": "Like a painter, October spreads bright colours (gold, red, orange): the 'dazzling palette' is autumn’s vivid colours.",
+          "level": "medium"
         },
         {
           "skill": "fr-g6-litterature-procedes",
           "kind": "procede",
-          "prompt_fr": "Quel procédé reconnaît-on dans « Comme des confettis, légères, innombrables »?",
+          "prompt_fr": "Quel procédé reconnaît-on dans les vers « Comme des confettis, légères, innombrables, / Elles peignent le parc »?",
           "correct": "Une comparaison",
           "wrong": [
+            "Une métaphore",
             "Une personnification",
-            "Une onomatopée",
             "Une répétition"
           ],
-          "hint_fr": "Repère le mot « Comme », qui rapproche les feuilles et les confettis.",
-          "hint_en": "Spot the comparing word 'Comme' (like), which links the leaves and the confetti.",
-          "expl_fr": "Le mot « Comme » relie deux choses (les feuilles et les confettis) : c’est une comparaison.",
-          "expl_en": "Using 'Comme' to link the leaves to confetti makes it a simile (comparaison)."
+          "hint_fr": "Les feuilles deviennent-elles vraiment des confettis? Cherche le petit mot qui les met côte à côte.",
+          "hint_en": "Do the leaves really become confetti? Look for the small word that puts them side by side.",
+          "expl_fr": "Les feuilles (ce qu’on compare) sont comparées à des confettis (ce à quoi on les compare) : comme des confettis, elles sont légères et très nombreuses. Le mot « comme » relie les deux : c’est une comparaison. Sans « comme » (« les feuilles sont des confettis »), ce serait une métaphore.",
+          "expl_en": "The leaves are compared to confetti: like confetti, they are light and countless. The word \"comme\" links the two: it is a simile (comparaison). Without \"comme\", it would be a metaphor.",
+          "level": "medium"
         },
         {
           "skill": "fr-g4-lecture-idee-principale",
@@ -756,7 +883,8 @@
           "hint_fr": "Quel mois est nommé dans le poème? Que se passe-t-il dans la nature à ce moment-là?",
           "hint_en": "Which month is named in the poem? What is happening in nature at that time?",
           "expl_fr": "Le poème décrit les feuilles d’or d’octobre et ses couleurs éclatantes, juste avant que l’hiver « vienne tout enneiger ». Les confettis et la palette sont des images.",
-          "expl_en": "The poem describes October’s golden leaves and bright colours just before winter arrives. The confetti and the palette are images, not real objects."
+          "expl_en": "The poem describes October’s golden leaves and bright colours just before winter arrives. The confetti and the palette are images, not real objects.",
+          "level": "medium"
         }
       ]
     },
@@ -780,14 +908,15 @@
           "prompt_fr": "Qu’est-ce qui fait de ce texte une légende?",
           "correct": "Il mêle la vie réelle des bûcherons d’autrefois à un canot magique qui vole",
           "wrong": [
+            "Il raconte une histoire inventée qui commence par « Il était une fois » et se passe dans un pays imaginaire",
             "Il explique un phénomène scientifique à l’aide de faits vérifiés par des experts",
-            "Il raconte la vie d’une personne célèbre, avec des dates précises",
-            "Il donne les étapes à suivre pour fabriquer un canot"
+            "Il raconte la vie d’une personne célèbre, avec des dates précises"
           ],
-          "hint_fr": "Qu’est-ce qui pourrait être vrai dans ce texte? Qu’est-ce qui est magique?",
-          "hint_en": "What could be true in this text? What is magical?",
-          "expl_fr": "Une légende part d’un cadre réel (les chantiers forestiers d’autrefois), y ajoute du merveilleux (un canot volant) et se transmet de génération en génération, ici « autour du poêle à bois ».",
-          "expl_en": "A legend starts from a real setting (old logging camps), adds something marvellous (a flying canoe) and is passed down through generations, here 'around the wood stove'."
+          "hint_fr": "Qu’est-ce qui pourrait être vrai dans ce texte? Qu’est-ce qui est magique? Et comment cette histoire se transmet-elle?",
+          "hint_en": "What could be true in this text? What is magical? And how is this story passed on?",
+          "expl_fr": "Une légende part d’un cadre réel (les chantiers forestiers d’autrefois), y ajoute du merveilleux (un canot volant) et se transmet de génération en génération, ici « autour du poêle à bois ». Un conte, lui, commence souvent par « Il était une fois » et se passe dans un lieu imaginaire.",
+          "expl_en": "A legend starts from a real setting (old logging camps), adds something magical (a flying canoe) and is passed down, here \"autour du poêle à bois\". A folktale often starts with \"Il était une fois\" and is set in an imaginary place.",
+          "level": "hard"
         },
         {
           "skill": "fr-g6-litterature-quebec",
@@ -802,7 +931,8 @@
           "hint_fr": "Qui habite ce chantier, et où se trouve-t-il? Relis la première phrase.",
           "hint_en": "Who lives in this 'chantier', and where is it? Reread the first sentence.",
           "expl_fr": "Au Québec, un « chantier » était aussi un camp de bûcherons au fond des bois. Ici, les bûcherons y passent l’hiver, loin de leur village.",
-          "expl_en": "In Québec, a 'chantier' was also a logging camp deep in the woods. Here the loggers spend the winter there, far from their village."
+          "expl_en": "In Québec, a 'chantier' was also a logging camp deep in the woods. Here the loggers spend the winter there, far from their village.",
+          "level": "medium"
         },
         {
           "skill": "fr-g5-lecture-referent",
@@ -817,7 +947,8 @@
           "hint_fr": "Qui fait le voyage en canot? Relis la phrase précédente.",
           "hint_en": "Who travels in the canoe? Reread the previous sentence.",
           "expl_fr": "« Les hommes prirent place dans un grand canot » : « ils », ce sont ces bûcherons qui voyagent dans le canot.",
-          "expl_en": "'Les hommes prirent place dans un grand canot': 'ils' refers to these loggers travelling in the canoe."
+          "expl_en": "'Les hommes prirent place dans un grand canot': 'ils' refers to these loggers travelling in the canoe.",
+          "level": "easy"
         },
         {
           "skill": "fr-g5-lecture-details",
@@ -829,10 +960,11 @@
             "Les bûcherons s’ennuyaient tellement de leurs proches restés au village",
             "Le canot s’éleva aussitôt au-dessus des sapins enneigés"
           ],
-          "hint_fr": "Relis ce qui arrive au canot pendant le retour.",
-          "hint_en": "Reread what happens to the canoe on the way back.",
+          "hint_fr": "Quel événement du texte aurait pu être dangereux pour les bûcherons?",
+          "hint_en": "Which event in the text could have been dangerous for the lumberjacks?",
           "expl_fr": "Au retour, le canot mal dirigé accroche un pin et se renverse dans la neige : c’est la preuve que le voyage pouvait mal finir.",
-          "expl_en": "On the way back, the badly steered canoe clips a pine and tips over into the snow: proof the trip could go wrong."
+          "expl_en": "On the way back, the badly steered canoe clips a pine and tips over into the snow: proof the trip could go wrong.",
+          "level": "hard"
         }
       ]
     },
@@ -853,7 +985,7 @@
         {
           "skill": "fr-g5-lecture-referent",
           "kind": "referent",
-          "prompt_fr": "Dans la dernière phrase, que désigne le groupe « la machine »?",
+          "prompt_fr": "Dans la dernière phrase, le groupe du nom « la machine » reprend, comme un pronom, quelque chose qu’on a déjà nommé. Que désigne-t-il?",
           "correct": "Le petit robot sur roues",
           "wrong": [
             "Le capteur placé sous le robot",
@@ -863,7 +995,8 @@
           "hint_fr": "Demande-toi quel objet roule jusqu’à la ligne d’arrivée.",
           "hint_en": "Ask yourself which object rolls to the finish line.",
           "expl_fr": "« La machine » est une reprise qui désigne le petit robot de l’équipe, sans répéter le mot « robot ».",
-          "expl_en": "'La machine' is a substitute noun phrase referring to the team’s small robot, so the word 'robot' isn’t repeated."
+          "expl_en": "'La machine' is a substitute noun phrase referring to the team’s small robot, so the word 'robot' isn’t repeated.",
+          "level": "easy"
         },
         {
           "skill": "fr-g5-lecture-details",
@@ -878,7 +1011,8 @@
           "hint_fr": "Regarde comment elles se partagent le travail après le premier essai.",
           "hint_en": "Look at how they share the work after the first try.",
           "expl_fr": "Elles se partagent le travail : chacune règle une partie du problème (le capteur, puis la vitesse).",
-          "expl_en": "They split the work: each one handles part of the problem (the sensor, then the speed)."
+          "expl_en": "They split the work: each one handles part of the problem (the sensor, then the speed).",
+          "level": "easy"
         },
         {
           "skill": "fr-g4-lecture-mot-contexte",
@@ -893,7 +1027,8 @@
           "hint_fr": "Que doit faire le robot pour suivre cette ligne? Relis ce qui arrive au premier essai.",
           "hint_en": "What must the robot do to follow this line? Reread what happens on the first try.",
           "expl_fr": "Le robot doit tourner pour suivre la ligne : une ligne sinueuse fait des courbes et des détours.",
-          "expl_en": "The robot has to turn to follow the line: 'sinueuse' means winding, full of curves."
+          "expl_en": "The robot has to turn to follow the line: 'sinueuse' means winding, full of curves.",
+          "level": "easy"
         },
         {
           "skill": "fr-g5-lecture-details",
@@ -908,9 +1043,17 @@
           "hint_fr": "Que font-elles juste après l’échec du premier essai?",
           "hint_en": "What do they do right after the first try fails?",
           "expl_fr": "« Au lieu de se décourager », elles cherchent la cause du problème et tentent un deuxième essai, qui réussit.",
-          "expl_en": "'Instead of getting discouraged', they find the cause of the problem and try again, and the second try succeeds."
+          "expl_en": "'Instead of getting discouraged', they find the cause of the problem and try again, and the second try succeeds.",
+          "level": "medium"
         }
-      ]
+      ],
+      "order": {
+        "level": "medium",
+        "hint_fr": "Repère les mots qui numérotent les essais et ceux qui disent ce qui se passe entre les deux.",
+        "hint_en": "Find the words that number the attempts and those that tell what happens in between.",
+        "expl_fr": "D’abord, Jade et Samira ajustent leur robot « une dernière fois ». « Au premier essai », le robot renverse un cône. Après cet échec, Jade examine le capteur, « puis » Samira modifie la vitesse. « Au deuxième essai », le robot atteint la ligne d’arrivée.",
+        "expl_en": "First they adjust the robot \"une dernière fois\". \"Au premier essai\" it knocks over a cone. Then Jade checks the sensor, \"puis\" Samira changes the speed. \"Au deuxième essai\" it reaches the finish line."
+      }
     },
     {
       "id": "g5-abeilles-ville",
@@ -932,19 +1075,20 @@
           "prompt_fr": "Selon le texte, pourquoi la ville peut-elle être un bon milieu pour les abeilles?",
           "correct": "Elle offre une grande variété de fleurs, souvent sans pesticides",
           "wrong": [
-            "Il fait toujours chaud sur les toits de Montréal",
-            "Il n’y a aucune abeille sauvage en ville",
+            "Les toits de Montréal sont plus chauds que la campagne",
+            "Les abeilles sauvages leur laissent toutes les fleurs",
             "Les ruches installées sur les toits sont à l’abri de la pluie et du vent"
           ],
           "hint_fr": "Relis la deuxième phrase du premier paragraphe.",
           "hint_en": "Reread the second sentence of the first paragraph.",
           "expl_fr": "Le texte mentionne « une étonnante variété de fleurs » dans les parcs, les ruelles vertes et sur les balcons, « souvent sans pesticides ».",
-          "expl_en": "The text mentions a surprising variety of flowers in parks, green alleys and on balconies, often pesticide-free."
+          "expl_en": "The text mentions a surprising variety of flowers in parks, green alleys and on balconies, often pesticide-free.",
+          "level": "easy"
         },
         {
           "skill": "fr-g5-lecture-referent",
           "kind": "referent",
-          "prompt_fr": "Dans le deuxième paragraphe, que désigne le groupe « ces insectes »?",
+          "prompt_fr": "Dans le deuxième paragraphe, le groupe du nom « ces insectes » reprend, comme un pronom, des êtres déjà nommés. Que désigne-t-il?",
           "correct": "Les abeilles des ruches de Montréal",
           "wrong": [
             "Les spécialistes qui protègent les abeilles",
@@ -954,7 +1098,8 @@
           "hint_fr": "Demande-toi qui butine de fleur en fleur.",
           "hint_en": "Ask yourself who goes from flower to flower gathering nectar.",
           "expl_fr": "« Ces insectes » reprend les abeilles présentées au premier paragraphe.",
-          "expl_en": "'Ces insectes' refers back to the bees introduced in the first paragraph."
+          "expl_en": "'Ces insectes' refers back to the bees introduced in the first paragraph.",
+          "level": "easy"
         },
         {
           "skill": "fr-g4-lecture-mot-contexte",
@@ -963,13 +1108,14 @@
           "correct": "Qui poussent naturellement dans la région",
           "wrong": [
             "Qui viennent de pays lointains, de l’autre côté de l’océan",
-            "Qui sont fabriquées en plastique",
-            "Qui poussent seulement sous l’eau"
+            "Qui poussent seulement dans les jardins communautaires",
+            "Qui attirent seulement les abeilles des ruches"
           ],
-          "hint_fr": "Ces fleurs servent à nourrir les abeilles sauvages qui vivent ici, sur le même territoire.",
-          "hint_en": "These flowers are meant to feed the wild bees that live here, on the same territory.",
+          "hint_fr": "Pour qui faut-il planter ces fleurs, et où vivent ces abeilles? Relie les deux idées.",
+          "hint_en": "Who are these flowers planted for, and where do those bees live? Connect the two ideas.",
           "expl_fr": "Une plante indigène pousse naturellement dans une région : elle convient donc aux abeilles sauvages de cette région.",
-          "expl_en": "'Indigène' (native) describes a plant that grows naturally in the region, so it suits local wild bees."
+          "expl_en": "'Indigène' (native) describes a plant that grows naturally in the region, so it suits local wild bees.",
+          "level": "hard"
         },
         {
           "skill": "fr-g5-lecture-details",
@@ -977,14 +1123,15 @@
           "prompt_fr": "Quelle précision importante le mot « Toutefois » introduit-il dans la dernière phrase?",
           "correct": "Il faut aussi penser aux abeilles sauvages, pas seulement aux abeilles des ruches",
           "wrong": [
-            "Il faudrait fermer tous les jardins communautaires de la ville pour protéger les abeilles",
-            "Les abeilles des ruches ne servent à rien pour les fruits et légumes",
-            "Les ruches devraient être interdites sur tous les toits de la ville"
+            "Les abeilles des ruches nourrissent aussi les abeilles sauvages",
+            "Les fleurs des parcs et des balcons sont souvent traitées aux pesticides",
+            "Les abeilles des ruches pollinisent seulement les jardins communautaires"
           ],
-          "hint_fr": "Relis ce qui suit le mot « Toutefois ».",
-          "hint_en": "Reread what follows 'Toutefois' (however).",
-          "expl_fr": "« Toutefois » ajoute une mise en garde : il faut aussi planter des fleurs indigènes pour nourrir les abeilles sauvages.",
-          "expl_en": "'Toutefois' introduces a caution: native flowers must also be planted to feed wild bees."
+          "hint_fr": "Le mot « Toutefois » annonce une nuance. Relis ce qui le suit et compare avec ce que le texte disait avant.",
+          "hint_en": "\"Toutefois\" (however) signals a nuance. Reread what follows it and compare with what the text said before.",
+          "expl_fr": "« Toutefois » ajoute une mise en garde : il faut aussi planter des fleurs indigènes pour nourrir les abeilles sauvages. Le texte ne dit pas que les abeilles des ruches nourrissent les sauvages, et il précise que les fleurs de la ville sont « souvent sans pesticides ».",
+          "expl_en": "\"Toutefois\" adds a caution: native flowers must also be planted to feed wild bees. The text never says hive bees feed wild bees, and it says city flowers are \"souvent sans pesticides\".",
+          "level": "hard"
         }
       ]
     },
@@ -1014,8 +1161,9 @@
           ],
           "hint_fr": "Regarde les tout premiers mots et ce que font les animaux de l’histoire.",
           "hint_en": "Look at the very first words and at what the animals in the story do.",
-          "expl_fr": "La formule « Il était une fois », un temps et un lieu imprécis, et des animaux qui soignent, parlent ou invitent : ce sont des traits du conte.",
-          "expl_en": "'Il était une fois' (once upon a time), a vague time and place, and animals that heal and invite one another are features of a folktale."
+          "expl_fr": "La formule « Il était une fois », un temps et un lieu imprécis (une forêt profonde, « un soir ») et des animaux qui agissent comme des humains (un renard qui soigne une luciole, une luciole qui invite toute sa famille) : ce sont des traits du conte.",
+          "expl_en": "The opening \"Il était une fois\", a vague time and place, and animals that act like people (a fox who nurses a firefly, a firefly who invites her whole family) are features of a folktale.",
+          "level": "medium"
         },
         {
           "skill": "fr-g5-lecture-referent",
@@ -1030,7 +1178,8 @@
           "hint_fr": "Relis la phrase précédente : qui découvre qui?",
           "hint_en": "Reread the previous sentence: who finds whom?",
           "expl_fr": "Gaspard (« Il ») soigne la luciole blessée (« la ») : on ne soigne pas une fougère!",
-          "expl_en": "'Il' is Gaspard and 'la' is the injured firefly: he cares for the firefly, not the fern."
+          "expl_en": "'Il' is Gaspard and 'la' is the injured firefly: he cares for the firefly, not the fern.",
+          "level": "medium"
         },
         {
           "skill": "fr-g6-litterature-procedes",
@@ -1042,10 +1191,11 @@
             "Un rayon de lune qui traverse les branches",
             "Une rivière qui brille au fond de la forêt"
           ],
-          "hint_fr": "Imagine des dizaines de lucioles alignées le long du sentier.",
-          "hint_en": "Picture dozens of fireflies lined up along the path.",
-          "expl_fr": "Sans utiliser « comme », l’auteur appelle la file de lucioles lumineuses « un ruban de lumière » : c’est une métaphore.",
-          "expl_en": "Without using 'comme', the author calls the line of glowing fireflies 'a ribbon of light': that is a metaphor."
+          "hint_fr": "Relis ce qui se passe juste avant cette phrase : qui éclaire le sentier, et à quel moment?",
+          "hint_en": "Reread what happens just before this sentence: who lights the path, and when?",
+          "expl_fr": "Sans utiliser « comme », l’auteur appelle la file de lucioles qui éclaire le sentier « un ruban de lumière douce » : une longue ligne de lumière qui suit le chemin. C’est une métaphore.",
+          "expl_en": "Without \"comme\", the author calls the line of fireflies lighting the path \"a ribbon of soft light\": a long line of light along the path. It is a metaphor.",
+          "level": "medium"
         },
         {
           "skill": "fr-g5-lecture-details",
@@ -1060,9 +1210,17 @@
           "hint_fr": "Cherche ce que l’aide de Gaspard a changé pour tous les animaux de la forêt.",
           "hint_en": "Look for what Gaspard’s help changed for all the animals of the forest.",
           "expl_fr": "Gaspard aide une seule petite luciole; au bout du compte, toute la forêt en profite, car le sentier est éclairé pour tous.",
-          "expl_en": "Gaspard helps one tiny firefly, and in the end the whole forest benefits because the path is lit for everyone."
+          "expl_en": "Gaspard helps one tiny firefly, and in the end the whole forest benefits because the path is lit for everyone.",
+          "level": "hard"
         }
-      ]
+      ],
+      "order": {
+        "level": "hard",
+        "hint_fr": "Le conte commence par une situation qui se répète, puis un jour quelque chose change. Repère les mots qui marquent ce changement et ce qui arrive ensuite.",
+        "hint_en": "The tale starts with a situation that keeps happening, then one day something changes. Find the words that mark this change and what follows.",
+        "expl_fr": "Au début, « chaque soir », les animaux trébuchent dans l’ombre. « Un soir », Gaspard découvre une luciole blessée, puis il la soigne et l’abrite. « Une fois guérie », la luciole invite sa famille à éclairer le sentier : « depuis ce jour », plus personne ne trébuche.",
+        "expl_en": "At first, \"chaque soir\" the animals trip in the dark. \"Un soir\" Gaspard finds a hurt firefly, then nurses and shelters it. \"Une fois guérie\" the firefly invites her family to light the path: \"depuis ce jour\" nobody trips."
+      }
     },
     {
       "id": "g5-meteo-verglas",
@@ -1086,12 +1244,13 @@
           "wrong": [
             "Parce qu’il fait chaud au niveau du sol",
             "Parce que les gouttes tombent d’un nuage chaud, très loin au-dessus du sol",
-            "Parce que le vent les pousse vers le haut"
+            "Parce que la couche d’air plus chaud se trouve juste au-dessus du sol"
           ],
-          "hint_fr": "Relis la fin du premier paragraphe : comment est la couche d’air glacial?",
-          "hint_en": "Reread the end of paragraph 1: what is the freezing layer of air like?",
+          "hint_fr": "Suis le trajet des flocons, du nuage jusqu’au sol. Que traversent-ils juste avant de toucher le sol, et qu’est-ce que le texte dit de cette couche?",
+          "hint_en": "Follow the snowflakes from the cloud to the ground. What do they cross just before reaching the ground, and what does the text say about that layer?",
           "expl_fr": "La couche d’air glacial est « mince » : les gouttes la traversent trop vite pour geler. Elles gèlent seulement en touchant une surface.",
-          "expl_en": "The freezing layer is thin, so the drops pass through it too quickly to freeze; they only freeze when they hit a surface."
+          "expl_en": "The freezing layer is thin, so the drops pass through it too quickly to freeze; they only freeze when they hit a surface.",
+          "level": "hard"
         },
         {
           "skill": "fr-g5-lecture-referent",
@@ -1103,10 +1262,11 @@
             "Les trottoirs",
             "Les branches"
           ],
-          "hint_fr": "Qu’est-ce qui tombe du nuage froid et traverse la couche d’air plus chaud?",
-          "hint_en": "What falls from the cold cloud and passes through the warmer layer of air?",
+          "hint_fr": "Le pronom « les » reprend un groupe du nom pluriel placé avant lui dans la même phrase. Remonte la phrase et vérifie : qu’est-ce qui peut « fondre en pluie »?",
+          "hint_en": "The pronoun \"les\" refers back to a plural noun group earlier in the same sentence. Go back and check: what can \"melt into rain\"?",
           "expl_fr": "Ce sont les flocons tombés du nuage qui fondent dans la couche d’air plus chaud. Les gouttes de pluie sont le résultat de cette fonte.",
-          "expl_en": "'les' refers to the snowflakes, which melt in the warmer air. The raindrops are the result of that melting."
+          "expl_en": "'les' refers to the snowflakes, which melt in the warmer air. The raindrops are the result of that melting.",
+          "level": "hard"
         },
         {
           "skill": "fr-g6-litterature-procedes",
@@ -1116,12 +1276,13 @@
           "wrong": [
             "Une tortue qui se promène lentement sur la glace d’un lac gelé",
             "Une neige légère et poudreuse qui couvre le sol",
-            "Une flaque d’eau tiède qui disparaît au soleil"
+            "Une mince couche d’air glacial juste au-dessus du sol"
           ],
-          "hint_fr": "Pense à la carapace d’une tortue : dure, solide, qui enveloppe tout le corps.",
-          "hint_en": "Think of a turtle’s shell: hard, solid, covering the whole body.",
+          "hint_fr": "Pense à l’animal qui porte une carapace : à quoi lui sert-elle? Relis ensuite ce que font les gouttes quand elles touchent une surface gelée.",
+          "hint_en": "Think of the animal that has a shell: what is it for? Then reread what the drops do when they touch a frozen surface.",
           "expl_fr": "Sans utiliser « comme », l’auteur compare la glace à une carapace : c’est une métaphore. Elle évoque une couche dure qui enveloppe les branches et les fils.",
-          "expl_en": "Without using 'comme', the author likens the ice to a shell: a metaphor for a hard layer encasing branches and wires."
+          "expl_en": "Without using 'comme', the author likens the ice to a shell: a metaphor for a hard layer encasing branches and wires.",
+          "level": "medium"
         },
         {
           "skill": "fr-g5-lecture-details",
@@ -1136,7 +1297,8 @@
           "hint_fr": "Cherche les exemples concrets : la première phrase et la dernière phrase du texte.",
           "hint_en": "Look for the concrete examples in the first and last sentences of the text.",
           "expl_fr": "Le texte parle de « miroirs glissants » et de la tempête de 1998, qui a privé d’électricité plus d’un million de foyers.",
-          "expl_en": "The text mentions 'slippery mirrors' and the 1998 ice storm, which left more than a million Québec households without power."
+          "expl_en": "The text mentions 'slippery mirrors' and the 1998 ice storm, which left more than a million Québec households without power.",
+          "level": "medium"
         }
       ]
     },
@@ -1161,13 +1323,14 @@
           "correct": "Une personnification",
           "wrong": [
             "Une comparaison",
-            "Une rime",
-            "Une onomatopée"
+            "Une métaphore",
+            "Une répétition"
           ],
           "hint_fr": "Le brouillard peut-il vraiment « avaler »? Qui fait habituellement cette action?",
           "hint_en": "Can fog really 'swallow'? Who usually does that?",
-          "expl_fr": "On prête au brouillard une action d’être vivant, « avaler » : c’est une personnification. Il n’y a pas de mot « comme », donc ce n’est pas une comparaison.",
-          "expl_en": "The fog is given a living being’s action, 'swallowing': that is personification. There is no 'comme', so it is not a simile."
+          "expl_fr": "On prête au brouillard une action d’être vivant, « avaler » : c’est une personnification. Il n’y a pas de mot « comme », donc ce n’est pas une comparaison, et le brouillard n’est pas remplacé par autre chose, donc ce n’est pas une métaphore.",
+          "expl_en": "The fog is given a living being’s action, \"avaler\" (to swallow): personification. There is no \"comme\", so it is not a simile, and the fog is not replaced by something else, so it is not a metaphor.",
+          "level": "easy"
         },
         {
           "skill": "fr-g6-litterature-procedes",
@@ -1179,10 +1342,11 @@
             "La lune, à moitié cachée derrière l’épais brouillard du soir",
             "La lampe de poche que Thomas tient dans sa main"
           ],
-          "hint_fr": "Qui cherche cette « étoile immobile »? Qu’est-ce qui brille toute la nuit sans bouger, pour les navires?",
-          "hint_en": "Who is looking for this 'motionless star'? What shines all night without moving, for the ships?",
+          "hint_fr": "Qui cherche cette « étoile immobile »? Relis ce que le gardien devait surveiller chaque nuit.",
+          "hint_en": "Who is looking for this \"motionless star\"? Reread what the keeper had to watch over every night.",
           "expl_fr": "Les navires cherchent la lumière fixe du phare, qui les guide comme une étoile qui ne bouge pas.",
-          "expl_en": "The ships look for the lighthouse’s fixed light, which guides them like a star that never moves."
+          "expl_en": "The ships look for the lighthouse’s fixed light, which guides them like a star that never moves.",
+          "level": "hard"
         },
         {
           "skill": "fr-g6-litterature-quebec",
@@ -1194,10 +1358,11 @@
             "Parce que le brouillard cache toujours le fleuve",
             "Parce que le fleuve gèle complètement chaque hiver"
           ],
-          "hint_fr": "Pense à la géographie du Québec : plus le Saint-Laurent coule vers l’est, vers Rimouski et la Gaspésie, plus il s’élargit.",
-          "hint_en": "Think of Québec geography: the farther east the St. Lawrence flows, toward Rimouski and the Gaspé, the wider it gets.",
+          "hint_fr": "Pense à la géographie du Québec : comment le Saint-Laurent change-t-il en coulant vers l’est, vers Rimouski et la Gaspésie? Et son eau, est-elle douce comme celle d’un lac?",
+          "hint_en": "Think about Québec’s geography: how does the St. Lawrence change as it flows east toward Rimouski and the Gaspé? And is its water fresh like a lake’s?",
           "expl_fr": "À Rimouski, dans l’estuaire du Saint-Laurent, le fleuve mesure des dizaines de kilomètres de large et son eau est salée : on distingue à peine l’autre rive.",
-          "expl_en": "At Rimouski, in the St. Lawrence estuary, the river is tens of kilometres wide and salty, so the far shore is barely visible."
+          "expl_en": "At Rimouski, in the St. Lawrence estuary, the river is tens of kilometres wide and salty, so the far shore is barely visible.",
+          "level": "hard"
         },
         {
           "skill": "fr-g6-lecture-interpretation",
@@ -1207,12 +1372,13 @@
           "wrong": [
             "Les gardiens écrivaient des lettres de promesse aux marins",
             "Le phare ne fait jamais de bruit, pour ne pas réveiller les marins qui dorment dans leur cabine",
-            "Le phare appartient aux marins, mais personne n’en parle"
+            "Le phare rappelle aux marins le travail des anciens gardiens, aujourd’hui disparus"
           ],
-          "hint_fr": "Relie la phrase du grand-oncle (« pour que la lumière ne s’éteigne jamais ») aux navires qui « scrutaient la nuit ».",
-          "hint_en": "Connect the great-uncle’s words ('so that the light never goes out') with the ships 'searching the night'.",
+          "hint_fr": "Relie ce que raconte le grand-oncle sur le travail du gardien à ce que cherchaient les navires dans la nuit.",
+          "hint_en": "Connect what the great-uncle says about the keeper’s work with what the ships were looking for at night.",
           "expl_fr": "Sans dire un mot, le phare reste allumé chaque nuit : il « promet » aux marins qu’ils trouveront leur route et éviteront le danger.",
-          "expl_en": "Without a word, the lighthouse stays lit every night: it 'promises' sailors they will find their way and stay safe."
+          "expl_en": "Without a word, the lighthouse stays lit every night: it 'promises' sailors they will find their way and stay safe.",
+          "level": "hard"
         }
       ]
     },
@@ -1243,7 +1409,8 @@
           "hint_fr": "Relis le premier paragraphe : comment voyageaient les colons et les gens du pays?",
           "hint_en": "Reread paragraph 1: how did the settlers and the people of the country travel?",
           "expl_fr": "Les colons ont traversé l’océan en bateau et le fleuve était la grande route du pays : les mots des marins sont entrés dans la vie de tous les jours.",
-          "expl_en": "Settlers crossed the ocean by ship and the river was the country’s main road, so sailors’ words entered everyday speech."
+          "expl_en": "Settlers crossed the ocean by ship and the river was the country’s main road, so sailors’ words entered everyday speech.",
+          "level": "easy"
         },
         {
           "skill": "fr-g6-litterature-quebec",
@@ -1258,7 +1425,8 @@
           "hint_fr": "Relis la phrase qui explique à quoi servait une bûche, autrefois, près du poêle.",
           "hint_en": "Reread the sentence explaining what a log was used for near the stove long ago.",
           "expl_fr": "« Se tirer une bûche » est une invitation chaleureuse à s’asseoir, comme à l’époque où une bûche servait de siège.",
-          "expl_en": "'Se tirer une bûche' (pull up a log) is a warm invitation to sit down, from the days when a log served as a seat."
+          "expl_en": "'Se tirer une bûche' (pull up a log) is a warm invitation to sit down, from the days when a log served as a seat.",
+          "level": "medium"
         },
         {
           "skill": "fr-g6-litterature-quebec",
@@ -1270,15 +1438,16 @@
             "Quand quelqu’un vient de perdre sa tuque dans la cour d’école",
             "Pour dire à quelqu’un qu’il fait très chaud dehors"
           ],
-          "hint_fr": "Relis ce que veut dire cette expression : « Prépare-toi, ça va bouger! ».",
-          "hint_en": "Reread what this expression means: 'Get ready, things are about to get wild!'",
+          "hint_fr": "Relis la phrase du 2e paragraphe qui explique cette expression, puis cherche la situation qui y correspond.",
+          "hint_en": "Reread the sentence in paragraph 2 that explains this expression, then find the situation that matches it.",
           "expl_fr": "L’expression veut dire « Prépare-toi, ça va bouger! » : elle convient juste avant une descente rapide en traîneau.",
-          "expl_en": "The expression means 'Hold on tight, things are about to get wild!', which fits right before a fast sled ride."
+          "expl_en": "The expression means \"Prépare-toi, ça va bouger!\" (Get ready, things are about to move!): it fits just before a fast sled ride.",
+          "level": "hard"
         },
         {
           "skill": "fr-g5-lecture-referent",
           "kind": "referent",
-          "prompt_fr": "Dans la dernière phrase, que reprend le groupe « Ces images »?",
+          "prompt_fr": "Dans la dernière phrase, le groupe du nom « Ces images » reprend ce dont le texte a parlé. Que désigne-t-il?",
           "correct": "Les expressions imagées présentées dans le texte",
           "wrong": [
             "Les marins d’autrefois sur leurs grands navires",
@@ -1287,8 +1456,9 @@
           ],
           "hint_fr": "De quoi parle tout le texte depuis la première phrase?",
           "hint_en": "What has the whole text been about since the first sentence?",
-          "expl_fr": "« Ces images » reprend les expressions imagées du texte (« embarquer », « attacher sa tuque », « se tirer une bûche »).",
-          "expl_en": "'Ces images' refers back to the figurative expressions in the text ('embarquer', 'attache ta tuque', 'se tirer une bûche')."
+          "expl_fr": "« Ces images » reprend les expressions imagées présentées dans le texte (« embarquer », « débarquer », « Attache ta tuque avec de la broche! », « se tirer une bûche »).",
+          "expl_en": "\"Ces images\" refers to the colourful expressions in the text (\"embarquer\", \"débarquer\", \"Attache ta tuque avec de la broche!\", \"se tirer une bûche\").",
+          "level": "medium"
         },
         {
           "skill": "fr-g6-lecture-interpretation",
@@ -1303,7 +1473,8 @@
           "hint_fr": "Relis la toute dernière phrase du texte.",
           "hint_en": "Reread the very last sentence.",
           "expl_fr": "La conclusion affirme qu’« une langue évolue avec le territoire où elle vit » : les expressions gardent la trace de la navigation, de l’hiver et de la vie d’autrefois.",
-          "expl_en": "The conclusion says a language evolves with the land where it is spoken: the expressions carry traces of seafaring, winter and life long ago."
+          "expl_en": "The conclusion says a language evolves with the land where it is spoken: the expressions carry traces of seafaring, winter and life long ago.",
+          "level": "easy"
         }
       ]
     },
@@ -1328,28 +1499,30 @@
           "correct": "La personnification",
           "wrong": [
             "La comparaison",
-            "L’onomatopée",
+            "La métaphore",
             "La répétition"
           ],
           "hint_fr": "Qui, normalement, chuchote des secrets ou s’endort?",
           "hint_en": "Who normally whispers secrets or falls asleep?",
-          "expl_fr": "Le vent qui chuchote et les berges endormies reçoivent des actions humaines : c’est une personnification.",
-          "expl_en": "The wind whispering and the riverbanks sleeping are given human actions: that is personification."
+          "expl_fr": "Le vent qui chuchote et les berges endormies reçoivent des actions humaines : c’est une personnification. Il n’y a pas de mot « comme » (ce n’est pas une comparaison), et le vent n’est pas remplacé par autre chose : on lui prête seulement une action humaine (ce n’est pas une métaphore).",
+          "expl_en": "The whispering wind and the sleeping banks are given human actions: personification. There is no \"comme\" (not a simile), and the wind is not replaced by something else (not a metaphor).",
+          "level": "hard"
         },
         {
           "skill": "fr-g6-litterature-procedes",
           "kind": "procede",
-          "prompt_fr": "Au vers 2, quel procédé rapproche les glaces et des « radeaux blancs »?",
+          "prompt_fr": "Quel procédé reconnaît-on dans le vers « Ses glaces dérivent comme des radeaux blancs vers l’océan »?",
           "correct": "Une comparaison",
           "wrong": [
             "Une métaphore",
             "Une personnification",
-            "Une rime"
+            "Une répétition"
           ],
-          "hint_fr": "Repère le petit mot qui relie les glaces et les radeaux dans le deuxième vers.",
-          "hint_en": "Find the small linking word between the ice and the rafts in line 2.",
-          "expl_fr": "Le mot « comme » relie les glaces (ce qu’on compare) et des radeaux blancs (ce à quoi on les compare) : c’est une comparaison, pas une métaphore.",
-          "expl_en": "The word 'comme' links the ice floes to white rafts, so it is a simile (comparaison), not a metaphor."
+          "hint_fr": "Les glaces deviennent-elles vraiment des radeaux? Relis le vers mot à mot : un petit mot relie-t-il deux éléments?",
+          "hint_en": "Do the ice floes really become rafts? Reread the line word by word: does a small word link two things?",
+          "expl_fr": "Les glaces (ce qu’on compare) sont comparées à des radeaux blancs (ce à quoi on les compare) : elles flottent et dérivent sur l’eau, comme des radeaux. Le mot « comme » relie les deux : c’est une comparaison, pas une métaphore, qui n’aurait pas de mot de comparaison.",
+          "expl_en": "The ice floes are compared to white rafts: they float and drift like rafts. The word \"comme\" links them: it is a simile, not a metaphor, which would have no comparison word.",
+          "level": "hard"
         },
         {
           "skill": "fr-g6-litterature-procedes",
@@ -1359,12 +1532,13 @@
           "wrong": [
             "Un chevalier en armure qui traverse le fleuve gelé",
             "Un pont de métal gris",
-            "Des poissons qui sautent hors de l’eau"
+            "La neige qui recouvre les berges endormies"
           ],
-          "hint_fr": "Relis qui pose cette « armure d’argent » sur l’eau : le soleil d’hiver.",
-          "hint_en": "Check who lays this 'silver armour' on the water: the winter sun.",
-          "expl_fr": "Le soleil d’hiver fait briller la surface du fleuve : l’eau semble couverte d’une armure de métal argenté.",
-          "expl_en": "The winter sun makes the river’s surface shine, so the water looks covered in shining silver armour."
+          "hint_fr": "Relis tout le quatrième vers : qui pose cette « armure » sur l’eau? Imagine une armure d’argent au soleil : de quoi a-t-elle l’air?",
+          "hint_en": "Reread the whole fourth line: who lays this \"armour\" on the water? Picture silver armour in the sun: what does it look like?",
+          "expl_fr": "Le soleil d’hiver fait briller la surface du fleuve : l’eau semble couverte d’une armure de métal argenté. Sans mot de comparaison, l’auteur appelle ces reflets « une armure d’argent » : c’est une métaphore.",
+          "expl_en": "The winter sun makes the river’s surface shine: the water seems covered in silver armour. With no comparison word, the author calls these reflections \"a silver armour\": a metaphor.",
+          "level": "medium"
         },
         {
           "skill": "fr-g6-lecture-interpretation",
@@ -1374,12 +1548,13 @@
           "wrong": [
             "Un fleuve en colère, secoué par une violente tempête de neige",
             "Un paysage triste et sans beauté",
-            "Un fleuve chaud, comme en été"
+            "Un fleuve dangereux, bloqué par les glaces, où aucun bateau ne passe"
           ],
-          "hint_fr": "Observe les mots : « silence », « chuchote », « endormies », « argent », « tranquille ».",
-          "hint_en": "Notice the words: 'silence', 'chuchote', 'endormies', 'argent', 'tranquille'.",
-          "expl_fr": "Le silence, le chuchotement du vent, les reflets d’argent et le fleuve « tranquille » créent une image calme et majestueuse de l’hiver.",
-          "expl_en": "Silence, whispering wind, silvery light and a 'tranquil' river create a calm, majestic picture of winter."
+          "hint_fr": "Relève les mots qui décrivent les sons et la lumière dans le poème : donnent-ils une impression d’agitation ou de calme?",
+          "hint_en": "Pick out the words describing sounds and light in the poem: do they give a feeling of agitation or of calm?",
+          "expl_fr": "Le silence, le chuchotement du vent, les reflets d’argent et le fleuve « tranquille » créent une image calme et majestueuse de l’hiver. Le traversier qui trace son sillon montre aussi que le fleuve n’est pas bloqué.",
+          "expl_en": "The silence, the whispering wind, the silver reflections and the \"tranquille\" river create a calm, majestic picture. The ferry tracing its wake shows the river is not blocked.",
+          "level": "medium"
         },
         {
           "skill": "fr-g6-lecture-interpretation",
@@ -1391,10 +1566,11 @@
             "Que le fleuve s’ennuie de l’été et attend impatiemment son retour",
             "Que le traversier va bientôt arrêter de naviguer sur le fleuve"
           ],
-          "hint_fr": "Relis les mots « poursuit sa route », « fidèle » et « sans se soucier des saisons ».",
-          "hint_en": "Reread the words 'continues on its way', 'faithful' and 'without caring about the seasons'.",
-          "expl_fr": "Même en janvier, le fleuve « poursuit sa route vers la mer », « fidèle » : le poète montre sa force tranquille et constante.",
-          "expl_en": "Even in January the river 'continues on its way to the sea', 'faithful': the poet shows its calm, steady strength."
+          "hint_fr": "Compare ce qui change autour du fleuve dans la 2e strophe avec ce que fait le fleuve dans les deux derniers vers.",
+          "hint_en": "Compare what changes around the river in stanza 2 with what the river does in the last two lines.",
+          "expl_fr": "Même en janvier, le fleuve « poursuit sa route vers la mer », « fidèle et tranquille, sans se soucier des saisons » : peu importe la saison, il continue son chemin. Le poète montre sa force tranquille et constante.",
+          "expl_en": "Even in January, the river \"poursuit sa route vers la mer\", \"sans se soucier des saisons\": whatever the season, it keeps going. The poet shows its quiet, constant strength.",
+          "level": "hard"
         }
       ]
     },
@@ -1425,7 +1601,8 @@
           "hint_fr": "Relis la dernière phrase du premier paragraphe.",
           "hint_en": "Reread the last sentence of paragraph 1.",
           "expl_fr": "Le principe est simple : « on prend un livre qui nous tente et, en échange, on en dépose un qu’on a aimé ».",
-          "expl_en": "The idea is simple: take a book you like and, in exchange, leave one you enjoyed."
+          "expl_en": "The idea is simple: take a book you like and, in exchange, leave one you enjoyed.",
+          "level": "easy"
         },
         {
           "skill": "fr-g6-lecture-interpretation",
@@ -1433,14 +1610,15 @@
           "prompt_fr": "Pourquoi l’auteur affirme-t-il que ces boîtes sont « bien plus que de simples étagères extérieures »?",
           "correct": "Parce qu’elles rapprochent les voisins et font circuler le goût de la lecture",
           "wrong": [
-            "Parce qu’elles servent aussi à ranger des outils",
-            "Parce qu’elles coûtent très cher à construire",
+            "Parce qu’elles sont peintes de couleurs vives qui embellissent le coin des rues",
+            "Parce qu’elles sont fabriquées et entretenues par des voisins bénévoles",
             "Parce qu’elles remplacent complètement les bibliothèques et les librairies de la ville"
           ],
-          "hint_fr": "Relis la phrase qui suit dans le deuxième paragraphe.",
-          "hint_en": "Reread the next sentence in paragraph 2.",
-          "expl_fr": "Les boîtes « favorisent le partage entre voisins » et donnent une seconde vie aux livres : elles créent des liens, pas seulement de l’espace de rangement.",
-          "expl_en": "The boxes encourage sharing between neighbours and give books a second life: they build connections, not just storage space."
+          "hint_fr": "Relis la phrase qui suit dans le deuxième paragraphe : que permettent ces boîtes, au-delà de ranger des livres?",
+          "hint_en": "Reread the next sentence in paragraph 2: what do these boxes make possible, beyond storing books?",
+          "expl_fr": "Les boîtes « favorisent le partage entre voisins » et donnent une seconde vie aux livres : elles créent des liens, pas seulement de l’espace de rangement. Leurs couleurs et les bénévoles qui les fabriquent sont des détails vrais, mais ils n’expliquent pas pourquoi elles sont « bien plus » que des étagères.",
+          "expl_en": "The boxes \"favorisent le partage entre voisins\" and give books a second life: they create connections, not just storage. Their colours and the volunteers are true details but do not explain why they are \"much more\" than shelves.",
+          "level": "hard"
         },
         {
           "skill": "fr-g4-lecture-mot-contexte",
@@ -1455,7 +1633,8 @@
           "hint_fr": "Compare avec « oubliés au fond des placards ».",
           "hint_en": "Contrast it with 'forgotten at the back of closets'.",
           "expl_fr": "Au lieu de dormir au fond d’un placard, un roman déposé dans la boîte trouve de nouveaux lecteurs.",
-          "expl_en": "Instead of sitting forgotten in a closet, a novel left in the box finds new readers."
+          "expl_en": "Instead of sitting forgotten in a closet, a novel left in the box finds new readers.",
+          "level": "hard"
         },
         {
           "skill": "fr-g6-lecture-interpretation",
@@ -1463,14 +1642,15 @@
           "prompt_fr": "Que révèle le geste de glisser un petit mot de recommandation entre les pages?",
           "correct": "Le plaisir de partager son coup de cœur avec le prochain lecteur, même inconnu",
           "wrong": [
-            "L’oubli d’une feuille de devoir d’école entre les pages du livre",
+            "L’envie de prouver qu’on a vraiment lu le livre jusqu’au bout",
             "Une règle obligatoire que la ville impose à toutes les personnes qui empruntent un livre",
             "L’envie de retrouver son livre pour le reprendre le lendemain"
           ],
           "hint_fr": "Pense à ce que ressent le prochain lecteur en découvrant ce petit mot.",
           "hint_en": "Think about how the next reader feels when finding that note.",
-          "expl_fr": "Le mot « même » montre que ce geste n’est pas obligatoire : par plaisir, le lecteur transforme une lecture solitaire en échange chaleureux avec un inconnu du quartier.",
-          "expl_en": "This voluntary gesture turns solitary reading into a warm exchange with an unknown neighbour."
+          "expl_fr": "« Certains lecteurs » montre que ce geste n’est pas obligatoire : seulement quelques-uns le font. « même » souligne qu’ils vont plus loin que l’échange prévu. Par plaisir, ces lecteurs transforment une lecture solitaire en échange chaleureux avec un inconnu, « le prochain curieux ».",
+          "expl_en": "\"Certains lecteurs\" (some readers) shows the gesture is optional; \"même\" (even) shows they go beyond the expected exchange. For pleasure, they turn solitary reading into a warm exchange with a stranger.",
+          "level": "medium"
         }
       ]
     },
@@ -1494,14 +1674,15 @@
           "prompt_fr": "Quel procédé reconnaît-on dans « deux défenseurs se referment devant lui comme un étau »?",
           "correct": "Une comparaison",
           "wrong": [
+            "Une métaphore",
             "Une personnification",
-            "Une rime",
-            "Une onomatopée"
+            "Une répétition"
           ],
-          "hint_fr": "Repère le mot « comme », qui rapproche les deux défenseurs d’un outil qui serre.",
-          "hint_en": "Spot the word 'comme', which likens the two defenders to a clamping tool.",
-          "expl_fr": "Le mot « comme » compare les défenseurs qui bloquent Olivier à un étau, un outil qui serre très fort : c’est une comparaison.",
-          "expl_en": "'Comme' likens the defenders closing in on Olivier to a vise, a tool that clamps tight: a simile (comparaison)."
+          "hint_fr": "Les défenseurs deviennent-ils vraiment un outil? Cherche s’il y a un mot qui relie deux éléments.",
+          "hint_en": "Do the defenders really become a tool? Look for a word that links two things.",
+          "expl_fr": "Les défenseurs (ce qu’on compare) sont comparés à un étau (ce à quoi on les compare), un outil qui serre très fort : comme un étau, ils bloquent Olivier des deux côtés. Le mot « comme » relie les deux : c’est une comparaison, pas une métaphore.",
+          "expl_en": "The defenders are compared to a vise, a tool that squeezes hard: like a vise, they block Olivier from both sides. The word \"comme\" links them: a simile, not a metaphor.",
+          "level": "easy"
         },
         {
           "skill": "fr-g6-litterature-quebec",
@@ -1516,7 +1697,8 @@
           "hint_fr": "Au hockey, que montre le tableau indicateur, à part le temps qui reste?",
           "hint_en": "In hockey, what does the scoreboard show besides the time left?",
           "expl_fr": "Au Québec, le « pointage », c’est le score. Un pointage égal veut dire que les deux équipes sont à égalité.",
-          "expl_en": "In Québec French, 'le pointage' is the score; 'le pointage est égal' means the game is tied."
+          "expl_en": "In Québec French, 'le pointage' is the score; 'le pointage est égal' means the game is tied.",
+          "level": "easy"
         },
         {
           "skill": "fr-g6-lecture-interpretation",
@@ -1531,7 +1713,8 @@
           "hint_fr": "Que se passe-t-il juste après la passe d’Olivier? Et quelques secondes plus tard?",
           "hint_en": "What happens right after Olivier’s pass? And a few seconds later?",
           "expl_fr": "« Décisive » veut dire qui décide du résultat : grâce à la passe d’Olivier, Maya marque, puis la sirène annonce la fin du match.",
-          "expl_en": "'Décisive' means it decides the outcome: thanks to Olivier’s pass, Maya scores, then the horn ends the game."
+          "expl_en": "'Décisive' means it decides the outcome: thanks to Olivier’s pass, Maya scores, then the horn ends the game.",
+          "level": "easy"
         },
         {
           "skill": "fr-g6-lecture-interpretation",
@@ -1539,14 +1722,15 @@
           "prompt_fr": "Pourquoi Olivier sourit-il « plus fort que s’il avait marqué lui-même »?",
           "correct": "Il est heureux pour Maya et fier d’avoir aidé son équipe à gagner",
           "wrong": [
-            "Il trouve drôle que les défenseurs se soient trompés",
-            "Il ne voulait plus jouer au hockey et avait hâte de rentrer chez lui",
-            "Maya lui avait promis un cadeau s’il lui faisait une passe"
+            "Il est soulagé de ne pas avoir eu à tirer lui-même devant les deux défenseurs",
+            "Il est surtout content que la sirène annonce enfin la fin du match",
+            "Il trouve drôle que les défenseurs n’aient pas vu Maya"
           ],
-          "hint_fr": "Relis ce qu’on apprend sur Maya juste avant la passe.",
-          "hint_en": "Reread what we learn about Maya just before the pass.",
+          "hint_fr": "Relis ce qu’on apprend sur Maya juste avant la passe. Pourquoi ce but compte-t-il autant pour elle, et pour l’équipe?",
+          "hint_en": "Reread what we learn about Maya just before the pass. Why does this goal matter so much to her, and to the team?",
           "expl_fr": "Maya n’avait encore marqué aucun but cette saison. En bon capitaine, Olivier se réjouit davantage de la joie de sa coéquipière et de la victoire de l’équipe que de sa propre gloire.",
-          "expl_en": "Maya had not scored all season. As a good captain, Olivier is happier about his teammate’s joy and the team’s win than about personal glory."
+          "expl_en": "Maya had not scored all season. As a good captain, Olivier is happier about his teammate’s joy and the team’s win than about personal glory.",
+          "level": "hard"
         }
       ]
     }

@@ -183,7 +183,7 @@
       "futur": ["serai", "seras", "sera", "serons", "serez", "seront"],
       "conditionnel": ["serais", "serais", "serait", "serions", "seriez", "seraient"],
       "imperatif": {"tu": "sois", "nous": "soyons", "vous": "soyez"},
-      "object": "à l’heure"
+      "object": "à l’heure", "objects": ["à l’heure", "en retard", "à la maison"]
     },
     {
       "infinitive": "avoir", "group": 3, "regular": false, "aux": "avoir", "pp": "eu", "min_grade": 3,
@@ -192,7 +192,7 @@
       "futur": ["aurai", "auras", "aura", "aurons", "aurez", "auront"],
       "conditionnel": ["aurais", "aurais", "aurait", "aurions", "auriez", "auraient"],
       "imperatif": {"tu": "aie", "nous": "ayons", "vous": "ayez"},
-      "object": "un chat", "imp_object": "du courage"
+      "object": "un chat", "imp_object": "du courage", "objects": ["un chat", "faim", "de la chance"]
     },
     {
       "infinitive": "aller", "group": 3, "regular": false, "aux": "être", "pp": "allé", "min_grade": 3,
@@ -201,7 +201,7 @@
       "futur": ["irai", "iras", "ira", "irons", "irez", "iront"],
       "conditionnel": ["irais", "irais", "irait", "irions", "iriez", "iraient"],
       "imperatif": {"tu": "va", "nous": "allons", "vous": "allez"},
-      "object": "à la patinoire"
+      "object": "à la patinoire", "objects": ["à la patinoire", "au parc", "chez ma tante"]
     },
     {
       "infinitive": "faire", "group": 3, "regular": false, "aux": "avoir", "pp": "fait", "min_grade": 3,
@@ -210,7 +210,7 @@
       "futur": ["ferai", "feras", "fera", "ferons", "ferez", "feront"],
       "conditionnel": ["ferais", "ferais", "ferait", "ferions", "feriez", "feraient"],
       "imperatif": {"tu": "fais", "nous": "faisons", "vous": "faites"},
-      "object": "un dessin"
+      "object": "un dessin", "objects": ["un dessin", "du vélo", "un gâteau"]
     },
     {
       "infinitive": "dire", "group": 3, "regular": false, "aux": "avoir", "pp": "dit", "min_grade": 4,
@@ -219,7 +219,7 @@
       "futur": ["dirai", "diras", "dira", "dirons", "direz", "diront"],
       "conditionnel": ["dirais", "dirais", "dirait", "dirions", "diriez", "diraient"],
       "imperatif": {"tu": "dis", "nous": "disons", "vous": "dites"},
-      "object": "bonjour"
+      "object": "bonjour", "objects": ["bonjour", "la vérité", "merci"]
     },
     {
       "infinitive": "venir", "group": 3, "regular": false, "aux": "être", "pp": "venu", "min_grade": 4,
@@ -228,7 +228,7 @@
       "futur": ["viendrai", "viendras", "viendra", "viendrons", "viendrez", "viendront"],
       "conditionnel": ["viendrais", "viendrais", "viendrait", "viendrions", "viendriez", "viendraient"],
       "imperatif": {"tu": "viens", "nous": "venons", "vous": "venez"},
-      "object": "à l’école"
+      "object": "à l’école", "objects": ["à l’école", "au chalet", "en autobus"]
     },
     {
       "infinitive": "voir", "group": 3, "regular": false, "aux": "avoir", "pp": "vu", "min_grade": 4,
@@ -237,7 +237,7 @@
       "futur": ["verrai", "verras", "verra", "verrons", "verrez", "verront"],
       "conditionnel": ["verrais", "verrais", "verrait", "verrions", "verriez", "verraient"],
       "imperatif": {"tu": "vois", "nous": "voyons", "vous": "voyez"},
-      "object": "un oiseau", "no_imp": true
+      "object": "un oiseau", "no_imp": true, "objects": ["un oiseau", "un film", "la mer"]
     },
     {
       "infinitive": "pouvoir", "group": 3, "regular": false, "aux": "avoir", "pp": "pu", "min_grade": 4,
@@ -246,7 +246,7 @@
       "futur": ["pourrai", "pourras", "pourra", "pourrons", "pourrez", "pourront"],
       "conditionnel": ["pourrais", "pourrais", "pourrait", "pourrions", "pourriez", "pourraient"],
       "imperatif": null,
-      "object": "aider", "obj_inf": "aider"
+      "object": "aider", "obj_inf": "aider", "objects": ["aider", "venir demain", "jouer dehors"]
     },
     {
       "infinitive": "vouloir", "group": 3, "regular": false, "aux": "avoir", "pp": "voulu", "min_grade": 4,
@@ -255,7 +255,7 @@
       "futur": ["voudrai", "voudras", "voudra", "voudrons", "voudrez", "voudront"],
       "conditionnel": ["voudrais", "voudrais", "voudrait", "voudrions", "voudriez", "voudraient"],
       "imperatif": null,
-      "object": "lire", "obj_inf": "lire"
+      "object": "lire", "obj_inf": "lire", "objects": ["lire", "un chien", "du chocolat chaud"]
     },
     {
       "infinitive": "prendre", "group": 3, "regular": false, "aux": "avoir", "pp": "pris", "min_grade": 4,
@@ -264,7 +264,7 @@
       "futur": ["prendrai", "prendras", "prendra", "prendrons", "prendrez", "prendront"],
       "conditionnel": ["prendrais", "prendrais", "prendrait", "prendrions", "prendriez", "prendraient"],
       "imperatif": {"tu": "prends", "nous": "prenons", "vous": "prenez"},
-      "object": "l’autobus"
+      "object": "l’autobus", "objects": ["l’autobus", "le métro", "une photo"]
     },
     {
       "infinitive": "savoir", "group": 3, "regular": false, "aux": "avoir", "pp": "su", "min_grade": 5,
@@ -273,7 +273,7 @@
       "futur": ["saurai", "sauras", "saura", "saurons", "saurez", "sauront"],
       "conditionnel": ["saurais", "saurais", "saurait", "saurions", "sauriez", "sauraient"],
       "imperatif": {"tu": "sache", "nous": "sachons", "vous": "sachez"},
-      "object": "la réponse", "no_imp": true
+      "object": "la réponse", "no_imp": true, "objects": ["la réponse", "nager", "la leçon"]
     },
     {
       "infinitive": "devoir", "group": 3, "regular": false, "aux": "avoir", "pp": "dû", "min_grade": 5,
@@ -282,7 +282,7 @@
       "futur": ["devrai", "devras", "devra", "devrons", "devrez", "devront"],
       "conditionnel": ["devrais", "devrais", "devrait", "devrions", "devriez", "devraient"],
       "imperatif": null,
-      "object": "étudier", "obj_inf": "étudier"
+      "object": "étudier", "obj_inf": "étudier", "objects": ["étudier", "ranger la chambre", "partir tôt"]
     },
     {
       "infinitive": "mettre", "group": 3, "regular": false, "aux": "avoir", "pp": "mis", "min_grade": 4,
@@ -291,7 +291,7 @@
       "futur": ["mettrai", "mettras", "mettra", "mettrons", "mettrez", "mettront"],
       "conditionnel": ["mettrais", "mettrais", "mettrait", "mettrions", "mettriez", "mettraient"],
       "imperatif": {"tu": "mets", "nous": "mettons", "vous": "mettez"},
-      "object": "une tuque", "variant": "qc"
+      "object": "une tuque", "variant": "qc", "objects": ["une tuque", "la table", "des mitaines"]
     },
     {
       "infinitive": "partir", "group": 3, "regular": false, "aux": "être", "pp": "parti", "min_grade": 4,
@@ -300,7 +300,7 @@
       "futur": ["partirai", "partiras", "partira", "partirons", "partirez", "partiront"],
       "conditionnel": ["partirais", "partirais", "partirait", "partirions", "partiriez", "partiraient"],
       "imperatif": {"tu": "pars", "nous": "partons", "vous": "partez"},
-      "object": "tôt"
+      "object": "tôt", "objects": ["tôt", "en vacances", "à la pêche"]
     },
     {
       "infinitive": "lire", "group": 3, "regular": false, "aux": "avoir", "pp": "lu", "min_grade": 4,
@@ -309,7 +309,7 @@
       "futur": ["lirai", "liras", "lira", "lirons", "lirez", "liront"],
       "conditionnel": ["lirais", "lirais", "lirait", "lirions", "liriez", "liraient"],
       "imperatif": {"tu": "lis", "nous": "lisons", "vous": "lisez"},
-      "object": "un roman"
+      "object": "un roman", "objects": ["un roman", "une bande dessinée", "le journal"]
     },
     {
       "infinitive": "écrire", "group": 3, "regular": false, "aux": "avoir", "pp": "écrit", "min_grade": 4,
@@ -318,7 +318,7 @@
       "futur": ["écrirai", "écriras", "écrira", "écrirons", "écrirez", "écriront"],
       "conditionnel": ["écrirais", "écrirais", "écrirait", "écririons", "écririez", "écriraient"],
       "imperatif": {"tu": "écris", "nous": "écrivons", "vous": "écrivez"},
-      "object": "un courriel", "variant": "qc"
+      "object": "un courriel", "variant": "qc", "objects": ["un courriel", "une lettre", "un poème"]
     }
   ]
 }

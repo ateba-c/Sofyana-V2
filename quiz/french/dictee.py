@@ -13,16 +13,19 @@ from .variant import filter_variant, load_data
 
 
 _LEVELS = {'easy': {1}, 'medium': {1, 2}, 'hard': {2}}
+# Homophone dictation: level = number of homophone pairs in the sentence (1, 2, 3+).
+_LEVELS_BY_PAIRS = {'easy': {1}, 'medium': {2}, 'hard': {3}}
 
 
-def _dictee_gen(bank_key, answer_type='french_word', level='medium'):
+def _dictee_gen(bank_key, answer_type='french_word', level='medium', levels=_LEVELS):
     items = filter_variant(load_data('dictee.json')[bank_key])
-    pool = [x for x in items if x.get('level', 1) in _LEVELS.get(level, {1, 2})] or items
+    pool = [x for x in items if x.get('level', 1) in levels.get(level, {1, 2})] or items
     item = random.choice(pool)
     prompt = item['clue_fr']
     sep = ' ' if item['answer'][-1] in '.?!' else '. '
-    expl_fr = f'Bonne orthographe : **{item["answer"]}**{sep}{item["hint_fr"]}'
-    expl_en = f'Correct spelling: **{item["answer"]}**{sep}{item["hint_en"]}'
+    # The explanation states the rule applied to this item (never a copy of the hint).
+    expl_fr = f'Bonne orthographe : **{item["answer"]}**{sep}{item["rule_fr"]}'
+    expl_en = f'Correct spelling: **{item["answer"]}**{sep}{item["rule_en"]}'
     return fr_typed(
         prompt, [item['answer']],
         item['hint_fr'], item['hint_en'],
@@ -47,7 +50,7 @@ def fr_g4_dictee_accords_gen(level='medium'):
 
 def fr_g5_dictee_homophones_gen(level='medium'):
     """FR-ORTH-014..017 — Dictée courte avec homophones (5e année)."""
-    return _dictee_gen('homophones_g5', answer_type='french_sentence', level=level)
+    return _dictee_gen('homophones_g5', answer_type='french_sentence', level=level, levels=_LEVELS_BY_PAIRS)
 
 
 def fr_g6_dictee_phrases_gen(level='medium'):

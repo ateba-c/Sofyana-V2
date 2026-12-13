@@ -118,8 +118,18 @@ ERROR_TYPE_LABELS = {
     'read_inference':       {'en': 'Unsupported inference',         'fr': 'Inférence non appuyée par le texte'},
     'voc_meaning':          {'en': 'Vocabulary meaning error',      'fr': 'Erreur de sens du mot'},
     'lit_knowledge':        {'en': 'Genre or literary device',      'fr': 'Genre ou procédé littéraire'},
+    'agr_gender_number':    {'en': 'Gender and number agreement error', 'fr': 'Erreur d’accord en genre et en nombre'},
+    'orth_capital':         {'en': 'Capital letter error',          'fr': 'Erreur de majuscule'},
+    'punc_extra':           {'en': 'Extra or misplaced punctuation', 'fr': 'Ponctuation en trop ou mal placée'},
+    'punc_end_mark':        {'en': 'Wrong end-of-sentence mark',    'fr': 'Mauvais signe de fin de phrase'},
+    'conj_infinitive':      {'en': 'Infinitive not identified',     'fr': 'Infinitif mal trouvé ou mal écrit'},
     # Misc
     'distractor':           {'en': 'Random error',             'fr': 'Erreur aléatoire'},
+    'syn_structure':       {'en': 'Sentence or phrase structure error', 'fr': 'Erreur de construction (phrase ou groupe)'},
+    'syn_type':            {'en': 'Wrong sentence type',            'fr': 'Mauvais type de phrase'},
+    'syn_function':        {'en': 'Sentence part confused (subject, predicate, complement)', 'fr': 'Confusion de constituant (sujet, prédicat, complément)'},
+    'syn_manipulation':    {'en': 'Wrong syntactic test',           'fr': 'Mauvaise manipulation syntaxique'},
+    'orth_elision':        {'en': 'Missing elision (que → qu’)',    'fr': 'Élision oubliée (que → qu’)'},
 }
 
 

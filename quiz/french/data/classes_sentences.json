@@ -1,13 +1,13 @@
 {
-  "meta": {"source": "Curated original Sofyana annotated French sentences for Classes de mots (Grades 3-6, PFEQ)", "version": "2.0", "rules": "Every token is classed in context (PFEQ classes). No elisions, no contracted forms (au, du), no infinitives, no compound tenses and no negation, so every \"verbe\" token is a conjugated verb (also used by conjugaison.fr_g3_verbe_conjugue_gen). level: 1 easy, 2 medium, 3 tricky."},
+  "meta": {"source": "Curated original Sofyana annotated French sentences for Classes de mots (Grades 3-6, PFEQ)", "version": "2.0", "rules": "Every token is classed in context (PFEQ classes). No elisions, no contracted forms (au, du), no infinitives, no compound tenses and no negation, so every \"verbe\" token is a conjugated verb (also used by conjugaison.fr_g3_verbe_conjugue_gen). level: 1 easy, 2 medium, 3 tricky. Optional per-token fields: ref (head noun of a determinant/adjective, word modified by an adverb, group introduced by a preposition, [left, right] joined by a conjunction, antecedent or @person code of a pronoun, kind of a proper noun) used by explanations."},
   "sentences": [
     {
       "text": "Le chat noir dort.",
       "level": 1,
       "tokens": [
-        {"text": "Le", "cls": "determinant", "var": true},
+        {"text": "Le", "cls": "determinant", "var": true, "ref": "chat"},
         {"text": "chat", "cls": "nom_commun", "var": true, "gn_head": true},
-        {"text": "noir", "cls": "adjectif", "var": true},
+        {"text": "noir", "cls": "adjectif", "var": true, "ref": "chat"},
         {"text": "dort.", "cls": "verbe", "var": true}
       ]
     },
@@ -15,21 +15,21 @@
       "text": "Léa mange une pomme rouge.",
       "level": 1,
       "tokens": [
-        {"text": "Léa", "cls": "nom_propre", "var": false},
+        {"text": "Léa", "cls": "nom_propre", "var": false, "ref": "personne"},
         {"text": "mange", "cls": "verbe", "var": true},
-        {"text": "une", "cls": "determinant", "var": true},
+        {"text": "une", "cls": "determinant", "var": true, "ref": "pomme"},
         {"text": "pomme", "cls": "nom_commun", "var": true, "gn_head": true},
-        {"text": "rouge.", "cls": "adjectif", "var": true}
+        {"text": "rouge.", "cls": "adjectif", "var": true, "ref": "pomme"}
       ]
     },
     {
       "text": "Mon frère lit un livre.",
       "level": 1,
       "tokens": [
-        {"text": "Mon", "cls": "determinant", "var": true},
+        {"text": "Mon", "cls": "determinant", "var": true, "ref": "frère"},
         {"text": "frère", "cls": "nom_commun", "var": true, "gn_head": true},
         {"text": "lit", "cls": "verbe", "var": true},
-        {"text": "un", "cls": "determinant", "var": true},
+        {"text": "un", "cls": "determinant", "var": true, "ref": "livre"},
         {"text": "livre.", "cls": "nom_commun", "var": true, "gn_head": true}
       ]
     },
@@ -37,8 +37,8 @@
       "text": "La petite fille chante.",
       "level": 1,
       "tokens": [
-        {"text": "La", "cls": "determinant", "var": true},
-        {"text": "petite", "cls": "adjectif", "var": true},
+        {"text": "La", "cls": "determinant", "var": true, "ref": "fille"},
+        {"text": "petite", "cls": "adjectif", "var": true, "ref": "fille"},
         {"text": "fille", "cls": "nom_commun", "var": true, "gn_head": true},
         {"text": "chante.", "cls": "verbe", "var": true}
       ]
@@ -47,10 +47,10 @@
       "text": "Samir joue dans la cour.",
       "level": 1,
       "tokens": [
-        {"text": "Samir", "cls": "nom_propre", "var": false},
+        {"text": "Samir", "cls": "nom_propre", "var": false, "ref": "personne"},
         {"text": "joue", "cls": "verbe", "var": true},
-        {"text": "dans", "cls": "preposition", "var": false},
-        {"text": "la", "cls": "determinant", "var": true},
+        {"text": "dans", "cls": "preposition", "var": false, "ref": "la cour"},
+        {"text": "la", "cls": "determinant", "var": true, "ref": "cour"},
         {"text": "cour.", "cls": "nom_commun", "var": true, "gn_head": true}
       ]
     },
@@ -58,9 +58,9 @@
       "text": "Nous aimons la neige.",
       "level": 1,
       "tokens": [
-        {"text": "Nous", "cls": "pronom", "var": true},
+        {"text": "Nous", "cls": "pronom", "var": true, "ref": "@1p"},
         {"text": "aimons", "cls": "verbe", "var": true},
-        {"text": "la", "cls": "determinant", "var": true},
+        {"text": "la", "cls": "determinant", "var": true, "ref": "neige"},
         {"text": "neige.", "cls": "nom_commun", "var": true, "gn_head": true}
       ]
     },
@@ -69,21 +69,21 @@
       "level": 1,
       "variant": "qc",
       "tokens": [
-        {"text": "Tu", "cls": "pronom", "var": true},
+        {"text": "Tu", "cls": "pronom", "var": true, "ref": "@2s"},
         {"text": "portes", "cls": "verbe", "var": true},
-        {"text": "une", "cls": "determinant", "var": true},
+        {"text": "une", "cls": "determinant", "var": true, "ref": "tuque"},
         {"text": "tuque", "cls": "nom_commun", "var": true, "gn_head": true},
-        {"text": "bleue.", "cls": "adjectif", "var": true}
+        {"text": "bleue.", "cls": "adjectif", "var": true, "ref": "tuque"}
       ]
     },
     {
       "text": "Elle dessine un grand soleil.",
       "level": 1,
       "tokens": [
-        {"text": "Elle", "cls": "pronom", "var": true},
+        {"text": "Elle", "cls": "pronom", "var": true, "ref": "@3"},
         {"text": "dessine", "cls": "verbe", "var": true},
-        {"text": "un", "cls": "determinant", "var": true},
-        {"text": "grand", "cls": "adjectif", "var": true},
+        {"text": "un", "cls": "determinant", "var": true, "ref": "soleil"},
+        {"text": "grand", "cls": "adjectif", "var": true, "ref": "soleil"},
         {"text": "soleil.", "cls": "nom_commun", "var": true, "gn_head": true}
       ]
     },
@@ -91,11 +91,11 @@
       "text": "Les oiseaux chantent dans le jardin.",
       "level": 1,
       "tokens": [
-        {"text": "Les", "cls": "determinant", "var": true},
+        {"text": "Les", "cls": "determinant", "var": true, "ref": "oiseaux"},
         {"text": "oiseaux", "cls": "nom_commun", "var": true, "gn_head": true},
         {"text": "chantent", "cls": "verbe", "var": true},
-        {"text": "dans", "cls": "preposition", "var": false},
-        {"text": "le", "cls": "determinant", "var": true},
+        {"text": "dans", "cls": "preposition", "var": false, "ref": "le jardin"},
+        {"text": "le", "cls": "determinant", "var": true, "ref": "jardin"},
         {"text": "jardin.", "cls": "nom_commun", "var": true, "gn_head": true}
       ]
     },
@@ -104,64 +104,64 @@
       "level": 1,
       "variant": "qc",
       "tokens": [
-        {"text": "Maya", "cls": "nom_propre", "var": false},
+        {"text": "Maya", "cls": "nom_propre", "var": false, "ref": "personne"},
         {"text": "habite", "cls": "verbe", "var": true},
-        {"text": "à", "cls": "preposition", "var": false},
-        {"text": "Québec.", "cls": "nom_propre", "var": false}
+        {"text": "à", "cls": "preposition", "var": false, "ref": "Québec"},
+        {"text": "Québec.", "cls": "nom_propre", "var": false, "ref": "lieu"}
       ]
     },
     {
       "text": "Ma tante a un chat gris.",
       "level": 1,
       "tokens": [
-        {"text": "Ma", "cls": "determinant", "var": true},
+        {"text": "Ma", "cls": "determinant", "var": true, "ref": "tante"},
         {"text": "tante", "cls": "nom_commun", "var": true, "gn_head": true},
         {"text": "a", "cls": "verbe", "var": true},
-        {"text": "un", "cls": "determinant", "var": true},
+        {"text": "un", "cls": "determinant", "var": true, "ref": "chat"},
         {"text": "chat", "cls": "nom_commun", "var": true, "gn_head": true},
-        {"text": "gris.", "cls": "adjectif", "var": true}
+        {"text": "gris.", "cls": "adjectif", "var": true, "ref": "chat"}
       ]
     },
     {
       "text": "Le bébé dort bien.",
       "level": 1,
       "tokens": [
-        {"text": "Le", "cls": "determinant", "var": true},
+        {"text": "Le", "cls": "determinant", "var": true, "ref": "bébé"},
         {"text": "bébé", "cls": "nom_commun", "var": true, "gn_head": true},
         {"text": "dort", "cls": "verbe", "var": true},
-        {"text": "bien.", "cls": "adverbe", "var": false}
+        {"text": "bien.", "cls": "adverbe", "var": false, "ref": "dort"}
       ]
     },
     {
       "text": "Je bois un jus froid.",
       "level": 1,
       "tokens": [
-        {"text": "Je", "cls": "pronom", "var": true},
+        {"text": "Je", "cls": "pronom", "var": true, "ref": "@1s"},
         {"text": "bois", "cls": "verbe", "var": true},
-        {"text": "un", "cls": "determinant", "var": true},
+        {"text": "un", "cls": "determinant", "var": true, "ref": "jus"},
         {"text": "jus", "cls": "nom_commun", "var": true, "gn_head": true},
-        {"text": "froid.", "cls": "adjectif", "var": true}
+        {"text": "froid.", "cls": "adjectif", "var": true, "ref": "jus"}
       ]
     },
     {
       "text": "Ils jouent avec Léo.",
       "level": 1,
       "tokens": [
-        {"text": "Ils", "cls": "pronom", "var": true},
+        {"text": "Ils", "cls": "pronom", "var": true, "ref": "@3"},
         {"text": "jouent", "cls": "verbe", "var": true},
-        {"text": "avec", "cls": "preposition", "var": false},
-        {"text": "Léo.", "cls": "nom_propre", "var": false}
+        {"text": "avec", "cls": "preposition", "var": false, "ref": "Léo"},
+        {"text": "Léo.", "cls": "nom_propre", "var": false, "ref": "personne"}
       ]
     },
     {
       "text": "Le soleil brille et les enfants rient.",
       "level": 1,
       "tokens": [
-        {"text": "Le", "cls": "determinant", "var": true},
+        {"text": "Le", "cls": "determinant", "var": true, "ref": "soleil"},
         {"text": "soleil", "cls": "nom_commun", "var": true, "gn_head": true},
         {"text": "brille", "cls": "verbe", "var": true},
-        {"text": "et", "cls": "conjonction", "var": false},
-        {"text": "les", "cls": "determinant", "var": true},
+        {"text": "et", "cls": "conjonction", "var": false, "ref": ["Le soleil brille", "les enfants rient"]},
+        {"text": "les", "cls": "determinant", "var": true, "ref": "enfants"},
         {"text": "enfants", "cls": "nom_commun", "var": true, "gn_head": true},
         {"text": "rient.", "cls": "verbe", "var": true}
       ]
@@ -171,29 +171,29 @@
       "level": 1,
       "notes": {"adverbe": {"fr": "« très » précise l’adverbe « bien », qui précise le verbe « chantez ».", "en": "\"très\" modifies the adverb \"bien\", which modifies the verb \"chantez\"."}},
       "tokens": [
-        {"text": "Vous", "cls": "pronom", "var": true},
+        {"text": "Vous", "cls": "pronom", "var": true, "ref": "@2p"},
         {"text": "chantez", "cls": "verbe", "var": true},
-        {"text": "très", "cls": "adverbe", "var": false},
-        {"text": "bien.", "cls": "adverbe", "var": false}
+        {"text": "très", "cls": "adverbe", "var": false, "ref": "bien"},
+        {"text": "bien.", "cls": "adverbe", "var": false, "ref": "chantez"}
       ]
     },
     {
       "text": "La soupe est chaude.",
       "level": 1,
       "tokens": [
-        {"text": "La", "cls": "determinant", "var": true},
+        {"text": "La", "cls": "determinant", "var": true, "ref": "soupe"},
         {"text": "soupe", "cls": "nom_commun", "var": true, "gn_head": true},
         {"text": "est", "cls": "verbe", "var": true},
-        {"text": "chaude.", "cls": "adjectif", "var": true}
+        {"text": "chaude.", "cls": "adjectif", "var": true, "ref": "soupe"}
       ]
     },
     {
       "text": "Il lance la balle.",
       "level": 1,
       "tokens": [
-        {"text": "Il", "cls": "pronom", "var": true},
+        {"text": "Il", "cls": "pronom", "var": true, "ref": "@3"},
         {"text": "lance", "cls": "verbe", "var": true},
-        {"text": "la", "cls": "determinant", "var": true},
+        {"text": "la", "cls": "determinant", "var": true, "ref": "balle"},
         {"text": "balle.", "cls": "nom_commun", "var": true, "gn_head": true}
       ]
     },
@@ -201,51 +201,51 @@
       "text": "Elles rient souvent.",
       "level": 1,
       "tokens": [
-        {"text": "Elles", "cls": "pronom", "var": true},
+        {"text": "Elles", "cls": "pronom", "var": true, "ref": "@3"},
         {"text": "rient", "cls": "verbe", "var": true},
-        {"text": "souvent.", "cls": "adverbe", "var": false}
+        {"text": "souvent.", "cls": "adverbe", "var": false, "ref": "rient"}
       ]
     },
     {
       "text": "Tu cours vite.",
       "level": 1,
       "tokens": [
-        {"text": "Tu", "cls": "pronom", "var": true},
+        {"text": "Tu", "cls": "pronom", "var": true, "ref": "@2s"},
         {"text": "cours", "cls": "verbe", "var": true},
-        {"text": "vite.", "cls": "adverbe", "var": false}
+        {"text": "vite.", "cls": "adverbe", "var": false, "ref": "cours"}
       ]
     },
     {
       "text": "Nous lisons un conte amusant.",
       "level": 1,
       "tokens": [
-        {"text": "Nous", "cls": "pronom", "var": true},
+        {"text": "Nous", "cls": "pronom", "var": true, "ref": "@1p"},
         {"text": "lisons", "cls": "verbe", "var": true},
-        {"text": "un", "cls": "determinant", "var": true},
+        {"text": "un", "cls": "determinant", "var": true, "ref": "conte"},
         {"text": "conte", "cls": "nom_commun", "var": true, "gn_head": true},
-        {"text": "amusant.", "cls": "adjectif", "var": true}
+        {"text": "amusant.", "cls": "adjectif", "var": true, "ref": "conte"}
       ]
     },
     {
       "text": "Le ciel est bleu.",
       "level": 1,
       "tokens": [
-        {"text": "Le", "cls": "determinant", "var": true},
+        {"text": "Le", "cls": "determinant", "var": true, "ref": "ciel"},
         {"text": "ciel", "cls": "nom_commun", "var": true, "gn_head": true},
         {"text": "est", "cls": "verbe", "var": true},
-        {"text": "bleu.", "cls": "adjectif", "var": true}
+        {"text": "bleu.", "cls": "adjectif", "var": true, "ref": "ciel"}
       ]
     },
     {
       "text": "Paul mange une pomme ou une poire.",
       "level": 1,
       "tokens": [
-        {"text": "Paul", "cls": "nom_propre", "var": false},
+        {"text": "Paul", "cls": "nom_propre", "var": false, "ref": "personne"},
         {"text": "mange", "cls": "verbe", "var": true},
-        {"text": "une", "cls": "determinant", "var": true},
+        {"text": "une", "cls": "determinant", "var": true, "ref": "pomme"},
         {"text": "pomme", "cls": "nom_commun", "var": true, "gn_head": true},
-        {"text": "ou", "cls": "conjonction", "var": false},
-        {"text": "une", "cls": "determinant", "var": true},
+        {"text": "ou", "cls": "conjonction", "var": false, "ref": ["une pomme", "une poire"]},
+        {"text": "une", "cls": "determinant", "var": true, "ref": "poire"},
         {"text": "poire.", "cls": "nom_commun", "var": true, "gn_head": true}
       ]
     },
@@ -253,10 +253,10 @@
       "text": "Je joue avec mon chien.",
       "level": 1,
       "tokens": [
-        {"text": "Je", "cls": "pronom", "var": true},
+        {"text": "Je", "cls": "pronom", "var": true, "ref": "@1s"},
         {"text": "joue", "cls": "verbe", "var": true},
-        {"text": "avec", "cls": "preposition", "var": false},
-        {"text": "mon", "cls": "determinant", "var": true},
+        {"text": "avec", "cls": "preposition", "var": false, "ref": "mon chien"},
+        {"text": "mon", "cls": "determinant", "var": true, "ref": "chien"},
         {"text": "chien.", "cls": "nom_commun", "var": true, "gn_head": true}
       ]
     },
@@ -264,13 +264,13 @@
       "text": "Les petits chats noirs dorment sur le sofa.",
       "level": 2,
       "tokens": [
-        {"text": "Les", "cls": "determinant", "var": true},
-        {"text": "petits", "cls": "adjectif", "var": true},
+        {"text": "Les", "cls": "determinant", "var": true, "ref": "chats"},
+        {"text": "petits", "cls": "adjectif", "var": true, "ref": "chats"},
         {"text": "chats", "cls": "nom_commun", "var": true, "gn_head": true},
-        {"text": "noirs", "cls": "adjectif", "var": true},
+        {"text": "noirs", "cls": "adjectif", "var": true, "ref": "chats"},
         {"text": "dorment", "cls": "verbe", "var": true},
-        {"text": "sur", "cls": "preposition", "var": false},
-        {"text": "le", "cls": "determinant", "var": true},
+        {"text": "sur", "cls": "preposition", "var": false, "ref": "le sofa"},
+        {"text": "le", "cls": "determinant", "var": true, "ref": "sofa"},
         {"text": "sofa.", "cls": "nom_commun", "var": true, "gn_head": true}
       ]
     },
@@ -278,26 +278,26 @@
       "text": "Mon grand frère lit souvent un roman passionnant.",
       "level": 2,
       "tokens": [
-        {"text": "Mon", "cls": "determinant", "var": true},
-        {"text": "grand", "cls": "adjectif", "var": true},
+        {"text": "Mon", "cls": "determinant", "var": true, "ref": "frère"},
+        {"text": "grand", "cls": "adjectif", "var": true, "ref": "frère"},
         {"text": "frère", "cls": "nom_commun", "var": true, "gn_head": true},
         {"text": "lit", "cls": "verbe", "var": true},
-        {"text": "souvent", "cls": "adverbe", "var": false},
-        {"text": "un", "cls": "determinant", "var": true},
+        {"text": "souvent", "cls": "adverbe", "var": false, "ref": "lit"},
+        {"text": "un", "cls": "determinant", "var": true, "ref": "roman"},
         {"text": "roman", "cls": "nom_commun", "var": true, "gn_head": true},
-        {"text": "passionnant.", "cls": "adjectif", "var": true}
+        {"text": "passionnant.", "cls": "adjectif", "var": true, "ref": "roman"}
       ]
     },
     {
       "text": "Nous marchons lentement dans la belle forêt.",
       "level": 2,
       "tokens": [
-        {"text": "Nous", "cls": "pronom", "var": true},
+        {"text": "Nous", "cls": "pronom", "var": true, "ref": "@1p"},
         {"text": "marchons", "cls": "verbe", "var": true},
-        {"text": "lentement", "cls": "adverbe", "var": false},
-        {"text": "dans", "cls": "preposition", "var": false},
-        {"text": "la", "cls": "determinant", "var": true},
-        {"text": "belle", "cls": "adjectif", "var": true},
+        {"text": "lentement", "cls": "adverbe", "var": false, "ref": "marchons"},
+        {"text": "dans", "cls": "preposition", "var": false, "ref": "la belle forêt"},
+        {"text": "la", "cls": "determinant", "var": true, "ref": "forêt"},
+        {"text": "belle", "cls": "adjectif", "var": true, "ref": "forêt"},
         {"text": "forêt.", "cls": "nom_commun", "var": true, "gn_head": true}
       ]
     },
@@ -305,26 +305,26 @@
       "text": "Samir et Maya choisissent des pommes sucrées.",
       "level": 2,
       "tokens": [
-        {"text": "Samir", "cls": "nom_propre", "var": false},
-        {"text": "et", "cls": "conjonction", "var": false},
-        {"text": "Maya", "cls": "nom_propre", "var": false},
+        {"text": "Samir", "cls": "nom_propre", "var": false, "ref": "personne"},
+        {"text": "et", "cls": "conjonction", "var": false, "ref": ["Samir", "Maya"]},
+        {"text": "Maya", "cls": "nom_propre", "var": false, "ref": "personne"},
         {"text": "choisissent", "cls": "verbe", "var": true},
-        {"text": "des", "cls": "determinant", "var": true},
+        {"text": "des", "cls": "determinant", "var": true, "ref": "pommes"},
         {"text": "pommes", "cls": "nom_commun", "var": true, "gn_head": true},
-        {"text": "sucrées.", "cls": "adjectif", "var": true}
+        {"text": "sucrées.", "cls": "adjectif", "var": true, "ref": "pommes"}
       ]
     },
     {
       "text": "Elles observent un oiseau bleu sur la branche.",
       "level": 2,
       "tokens": [
-        {"text": "Elles", "cls": "pronom", "var": true},
+        {"text": "Elles", "cls": "pronom", "var": true, "ref": "@3"},
         {"text": "observent", "cls": "verbe", "var": true},
-        {"text": "un", "cls": "determinant", "var": true},
+        {"text": "un", "cls": "determinant", "var": true, "ref": "oiseau"},
         {"text": "oiseau", "cls": "nom_commun", "var": true, "gn_head": true},
-        {"text": "bleu", "cls": "adjectif", "var": true},
-        {"text": "sur", "cls": "preposition", "var": false},
-        {"text": "la", "cls": "determinant", "var": true},
+        {"text": "bleu", "cls": "adjectif", "var": true, "ref": "oiseau"},
+        {"text": "sur", "cls": "preposition", "var": false, "ref": "la branche"},
+        {"text": "la", "cls": "determinant", "var": true, "ref": "branche"},
         {"text": "branche.", "cls": "nom_commun", "var": true, "gn_head": true}
       ]
     },
@@ -333,13 +333,13 @@
       "level": 2,
       "variant": "qc",
       "tokens": [
-        {"text": "Tu", "cls": "pronom", "var": true},
+        {"text": "Tu", "cls": "pronom", "var": true, "ref": "@2s"},
         {"text": "termines", "cls": "verbe", "var": true},
-        {"text": "toujours", "cls": "adverbe", "var": false},
-        {"text": "tes", "cls": "determinant", "var": true},
+        {"text": "toujours", "cls": "adverbe", "var": false, "ref": "termines"},
+        {"text": "tes", "cls": "determinant", "var": true, "ref": "devoirs"},
         {"text": "devoirs", "cls": "nom_commun", "var": true, "gn_head": true},
-        {"text": "avant", "cls": "preposition", "var": false},
-        {"text": "le", "cls": "determinant", "var": true},
+        {"text": "avant", "cls": "preposition", "var": false, "ref": "le souper"},
+        {"text": "le", "cls": "determinant", "var": true, "ref": "souper"},
         {"text": "souper.", "cls": "nom_commun", "var": true, "gn_head": true}
       ]
     },
@@ -348,12 +348,12 @@
       "level": 2,
       "variant": "qc",
       "tokens": [
-        {"text": "Je", "cls": "pronom", "var": true},
+        {"text": "Je", "cls": "pronom", "var": true, "ref": "@1s"},
         {"text": "range", "cls": "verbe", "var": true},
-        {"text": "mes", "cls": "determinant", "var": true},
+        {"text": "mes", "cls": "determinant", "var": true, "ref": "patins"},
         {"text": "patins", "cls": "nom_commun", "var": true, "gn_head": true},
-        {"text": "neufs", "cls": "adjectif", "var": true},
-        {"text": "avec", "cls": "preposition", "var": false},
+        {"text": "neufs", "cls": "adjectif", "var": true, "ref": "patins"},
+        {"text": "avec", "cls": "preposition", "var": false, "ref": "soin"},
         {"text": "soin.", "cls": "nom_commun", "var": true, "gn_head": true}
       ]
     },
@@ -361,41 +361,41 @@
       "text": "La pluie tombe, mais les enfants jouent dehors.",
       "level": 2,
       "tokens": [
-        {"text": "La", "cls": "determinant", "var": true},
+        {"text": "La", "cls": "determinant", "var": true, "ref": "pluie"},
         {"text": "pluie", "cls": "nom_commun", "var": true, "gn_head": true},
         {"text": "tombe,", "cls": "verbe", "var": true},
-        {"text": "mais", "cls": "conjonction", "var": false},
-        {"text": "les", "cls": "determinant", "var": true},
+        {"text": "mais", "cls": "conjonction", "var": false, "ref": ["La pluie tombe", "les enfants jouent dehors"]},
+        {"text": "les", "cls": "determinant", "var": true, "ref": "enfants"},
         {"text": "enfants", "cls": "nom_commun", "var": true, "gn_head": true},
         {"text": "jouent", "cls": "verbe", "var": true},
-        {"text": "dehors.", "cls": "adverbe", "var": false}
+        {"text": "dehors.", "cls": "adverbe", "var": false, "ref": "jouent"}
       ]
     },
     {
       "text": "Vous écoutez attentivement, car cette histoire est fascinante.",
       "level": 2,
       "tokens": [
-        {"text": "Vous", "cls": "pronom", "var": true},
+        {"text": "Vous", "cls": "pronom", "var": true, "ref": "@2p"},
         {"text": "écoutez", "cls": "verbe", "var": true},
-        {"text": "attentivement,", "cls": "adverbe", "var": false},
-        {"text": "car", "cls": "conjonction", "var": false},
-        {"text": "cette", "cls": "determinant", "var": true},
+        {"text": "attentivement,", "cls": "adverbe", "var": false, "ref": "écoutez"},
+        {"text": "car", "cls": "conjonction", "var": false, "ref": ["Vous écoutez attentivement", "cette histoire est fascinante"]},
+        {"text": "cette", "cls": "determinant", "var": true, "ref": "histoire"},
         {"text": "histoire", "cls": "nom_commun", "var": true, "gn_head": true},
         {"text": "est", "cls": "verbe", "var": true},
-        {"text": "fascinante.", "cls": "adjectif", "var": true}
+        {"text": "fascinante.", "cls": "adjectif", "var": true, "ref": "histoire"}
       ]
     },
     {
       "text": "Félix prépare une soupe chaude pour sa grand-mère.",
       "level": 2,
       "tokens": [
-        {"text": "Félix", "cls": "nom_propre", "var": false},
+        {"text": "Félix", "cls": "nom_propre", "var": false, "ref": "personne"},
         {"text": "prépare", "cls": "verbe", "var": true},
-        {"text": "une", "cls": "determinant", "var": true},
+        {"text": "une", "cls": "determinant", "var": true, "ref": "soupe"},
         {"text": "soupe", "cls": "nom_commun", "var": true, "gn_head": true},
-        {"text": "chaude", "cls": "adjectif", "var": true},
-        {"text": "pour", "cls": "preposition", "var": false},
-        {"text": "sa", "cls": "determinant", "var": true},
+        {"text": "chaude", "cls": "adjectif", "var": true, "ref": "soupe"},
+        {"text": "pour", "cls": "preposition", "var": false, "ref": "sa grand-mère"},
+        {"text": "sa", "cls": "determinant", "var": true, "ref": "grand-mère"},
         {"text": "grand-mère.", "cls": "nom_commun", "var": true, "gn_head": true}
       ]
     },
@@ -404,14 +404,14 @@
       "level": 2,
       "variant": "qc",
       "tokens": [
-        {"text": "Ma", "cls": "determinant", "var": true},
+        {"text": "Ma", "cls": "determinant", "var": true, "ref": "cousine"},
         {"text": "cousine", "cls": "nom_commun", "var": true, "gn_head": true},
         {"text": "patine", "cls": "verbe", "var": true},
-        {"text": "sur", "cls": "preposition", "var": false},
-        {"text": "la", "cls": "determinant", "var": true},
+        {"text": "sur", "cls": "preposition", "var": false, "ref": "la glace"},
+        {"text": "la", "cls": "determinant", "var": true, "ref": "glace"},
         {"text": "glace", "cls": "nom_commun", "var": true, "gn_head": true},
-        {"text": "avec", "cls": "preposition", "var": false},
-        {"text": "ses", "cls": "determinant", "var": true},
+        {"text": "avec", "cls": "preposition", "var": false, "ref": "ses amies"},
+        {"text": "ses", "cls": "determinant", "var": true, "ref": "amies"},
         {"text": "amies.", "cls": "nom_commun", "var": true, "gn_head": true}
       ]
     },
@@ -421,38 +421,38 @@
       "variant": "qc",
       "notes": {"nom_propre": {"fr": "« Saint-Laurent » et « Québec » désignent un fleuve et un lieu précis : ce sont des noms propres, même avec un déterminant devant « Québec ».", "en": "\"Saint-Laurent\" and \"Québec\" name one specific river and place: proper nouns, even with a determiner before \"Québec\"."}},
       "tokens": [
-        {"text": "Le", "cls": "determinant", "var": true},
+        {"text": "Le", "cls": "determinant", "var": true, "ref": "fleuve"},
         {"text": "fleuve", "cls": "nom_commun", "var": true, "gn_head": true},
-        {"text": "Saint-Laurent", "cls": "nom_propre", "var": false},
+        {"text": "Saint-Laurent", "cls": "nom_propre", "var": false, "ref": "fleuve"},
         {"text": "traverse", "cls": "verbe", "var": true},
-        {"text": "le", "cls": "determinant", "var": true},
-        {"text": "Québec.", "cls": "nom_propre", "var": false}
+        {"text": "le", "cls": "determinant", "var": true, "ref": "Québec"},
+        {"text": "Québec.", "cls": "nom_propre", "var": false, "ref": "lieu"}
       ]
     },
     {
       "text": "Demain, nous visiterons un musée immense.",
       "level": 2,
       "tokens": [
-        {"text": "Demain,", "cls": "adverbe", "var": false},
-        {"text": "nous", "cls": "pronom", "var": true},
+        {"text": "Demain,", "cls": "adverbe", "var": false, "ref": "visiterons"},
+        {"text": "nous", "cls": "pronom", "var": true, "ref": "@1p"},
         {"text": "visiterons", "cls": "verbe", "var": true},
-        {"text": "un", "cls": "determinant", "var": true},
+        {"text": "un", "cls": "determinant", "var": true, "ref": "musée"},
         {"text": "musée", "cls": "nom_commun", "var": true, "gn_head": true},
-        {"text": "immense.", "cls": "adjectif", "var": true}
+        {"text": "immense.", "cls": "adjectif", "var": true, "ref": "musée"}
       ]
     },
     {
       "text": "Le lapin blanc mange une carotte ou une pomme.",
       "level": 2,
       "tokens": [
-        {"text": "Le", "cls": "determinant", "var": true},
+        {"text": "Le", "cls": "determinant", "var": true, "ref": "lapin"},
         {"text": "lapin", "cls": "nom_commun", "var": true, "gn_head": true},
-        {"text": "blanc", "cls": "adjectif", "var": true},
+        {"text": "blanc", "cls": "adjectif", "var": true, "ref": "lapin"},
         {"text": "mange", "cls": "verbe", "var": true},
-        {"text": "une", "cls": "determinant", "var": true},
+        {"text": "une", "cls": "determinant", "var": true, "ref": "carotte"},
         {"text": "carotte", "cls": "nom_commun", "var": true, "gn_head": true},
-        {"text": "ou", "cls": "conjonction", "var": false},
-        {"text": "une", "cls": "determinant", "var": true},
+        {"text": "ou", "cls": "conjonction", "var": false, "ref": ["une carotte", "une pomme"]},
+        {"text": "une", "cls": "determinant", "var": true, "ref": "pomme"},
         {"text": "pomme.", "cls": "nom_commun", "var": true, "gn_head": true}
       ]
     },
@@ -460,13 +460,13 @@
       "text": "Chaque élève apporte un cahier et un crayon.",
       "level": 2,
       "tokens": [
-        {"text": "Chaque", "cls": "determinant", "var": true},
+        {"text": "Chaque", "cls": "determinant", "var": true, "ref": "élève"},
         {"text": "élève", "cls": "nom_commun", "var": true, "gn_head": true},
         {"text": "apporte", "cls": "verbe", "var": true},
-        {"text": "un", "cls": "determinant", "var": true},
+        {"text": "un", "cls": "determinant", "var": true, "ref": "cahier"},
         {"text": "cahier", "cls": "nom_commun", "var": true, "gn_head": true},
-        {"text": "et", "cls": "conjonction", "var": false},
-        {"text": "un", "cls": "determinant", "var": true},
+        {"text": "et", "cls": "conjonction", "var": false, "ref": ["un cahier", "un crayon"]},
+        {"text": "un", "cls": "determinant", "var": true, "ref": "crayon"},
         {"text": "crayon.", "cls": "nom_commun", "var": true, "gn_head": true}
       ]
     },
@@ -475,12 +475,12 @@
       "level": 2,
       "variant": "qc",
       "tokens": [
-        {"text": "Ton", "cls": "determinant", "var": true},
+        {"text": "Ton", "cls": "determinant", "var": true, "ref": "chandail"},
         {"text": "chandail", "cls": "nom_commun", "var": true, "gn_head": true},
-        {"text": "rouge", "cls": "adjectif", "var": true},
+        {"text": "rouge", "cls": "adjectif", "var": true, "ref": "chandail"},
         {"text": "est", "cls": "verbe", "var": true},
-        {"text": "sur", "cls": "preposition", "var": false},
-        {"text": "la", "cls": "determinant", "var": true},
+        {"text": "sur", "cls": "preposition", "var": false, "ref": "la chaise"},
+        {"text": "la", "cls": "determinant", "var": true, "ref": "chaise"},
         {"text": "chaise.", "cls": "nom_commun", "var": true, "gn_head": true}
       ]
     },
@@ -488,13 +488,13 @@
       "text": "Le petit garçon court vite vers sa maman.",
       "level": 2,
       "tokens": [
-        {"text": "Le", "cls": "determinant", "var": true},
-        {"text": "petit", "cls": "adjectif", "var": true},
+        {"text": "Le", "cls": "determinant", "var": true, "ref": "garçon"},
+        {"text": "petit", "cls": "adjectif", "var": true, "ref": "garçon"},
         {"text": "garçon", "cls": "nom_commun", "var": true, "gn_head": true},
         {"text": "court", "cls": "verbe", "var": true},
-        {"text": "vite", "cls": "adverbe", "var": false},
-        {"text": "vers", "cls": "preposition", "var": false},
-        {"text": "sa", "cls": "determinant", "var": true},
+        {"text": "vite", "cls": "adverbe", "var": false, "ref": "court"},
+        {"text": "vers", "cls": "preposition", "var": false, "ref": "sa maman"},
+        {"text": "sa", "cls": "determinant", "var": true, "ref": "maman"},
         {"text": "maman.", "cls": "nom_commun", "var": true, "gn_head": true}
       ]
     },
@@ -502,26 +502,26 @@
       "text": "Pendant la récréation, les élèves jouent ensemble.",
       "level": 2,
       "tokens": [
-        {"text": "Pendant", "cls": "preposition", "var": false},
-        {"text": "la", "cls": "determinant", "var": true},
+        {"text": "Pendant", "cls": "preposition", "var": false, "ref": "la récréation"},
+        {"text": "la", "cls": "determinant", "var": true, "ref": "récréation"},
         {"text": "récréation,", "cls": "nom_commun", "var": true, "gn_head": true},
-        {"text": "les", "cls": "determinant", "var": true},
+        {"text": "les", "cls": "determinant", "var": true, "ref": "élèves"},
         {"text": "élèves", "cls": "nom_commun", "var": true, "gn_head": true},
         {"text": "jouent", "cls": "verbe", "var": true},
-        {"text": "ensemble.", "cls": "adverbe", "var": false}
+        {"text": "ensemble.", "cls": "adverbe", "var": false, "ref": "jouent"}
       ]
     },
     {
       "text": "Les feuilles rouges tombent lentement dans notre cour.",
       "level": 2,
       "tokens": [
-        {"text": "Les", "cls": "determinant", "var": true},
+        {"text": "Les", "cls": "determinant", "var": true, "ref": "feuilles"},
         {"text": "feuilles", "cls": "nom_commun", "var": true, "gn_head": true},
-        {"text": "rouges", "cls": "adjectif", "var": true},
+        {"text": "rouges", "cls": "adjectif", "var": true, "ref": "feuilles"},
         {"text": "tombent", "cls": "verbe", "var": true},
-        {"text": "lentement", "cls": "adverbe", "var": false},
-        {"text": "dans", "cls": "preposition", "var": false},
-        {"text": "notre", "cls": "determinant", "var": true},
+        {"text": "lentement", "cls": "adverbe", "var": false, "ref": "tombent"},
+        {"text": "dans", "cls": "preposition", "var": false, "ref": "notre cour"},
+        {"text": "notre", "cls": "determinant", "var": true, "ref": "cour"},
         {"text": "cour.", "cls": "nom_commun", "var": true, "gn_head": true}
       ]
     },
@@ -529,12 +529,12 @@
       "text": "Mes amis arrivent bientôt, car la fête commence.",
       "level": 2,
       "tokens": [
-        {"text": "Mes", "cls": "determinant", "var": true},
+        {"text": "Mes", "cls": "determinant", "var": true, "ref": "amis"},
         {"text": "amis", "cls": "nom_commun", "var": true, "gn_head": true},
         {"text": "arrivent", "cls": "verbe", "var": true},
-        {"text": "bientôt,", "cls": "adverbe", "var": false},
-        {"text": "car", "cls": "conjonction", "var": false},
-        {"text": "la", "cls": "determinant", "var": true},
+        {"text": "bientôt,", "cls": "adverbe", "var": false, "ref": "arrivent"},
+        {"text": "car", "cls": "conjonction", "var": false, "ref": ["Mes amis arrivent bientôt", "la fête commence"]},
+        {"text": "la", "cls": "determinant", "var": true, "ref": "fête"},
         {"text": "fête", "cls": "nom_commun", "var": true, "gn_head": true},
         {"text": "commence.", "cls": "verbe", "var": true}
       ]
@@ -544,14 +544,14 @@
       "level": 2,
       "variant": "qc",
       "tokens": [
-        {"text": "Vous", "cls": "pronom", "var": true},
+        {"text": "Vous", "cls": "pronom", "var": true, "ref": "@2p"},
         {"text": "aimez", "cls": "verbe", "var": true},
-        {"text": "le", "cls": "determinant", "var": true},
+        {"text": "le", "cls": "determinant", "var": true, "ref": "hockey"},
         {"text": "hockey,", "cls": "nom_commun", "var": true, "gn_head": true},
-        {"text": "mais", "cls": "conjonction", "var": false},
-        {"text": "nous", "cls": "pronom", "var": true},
+        {"text": "mais", "cls": "conjonction", "var": false, "ref": ["Vous aimez le hockey", "nous préférons le soccer"]},
+        {"text": "nous", "cls": "pronom", "var": true, "ref": "@1p"},
         {"text": "préférons", "cls": "verbe", "var": true},
-        {"text": "le", "cls": "determinant", "var": true},
+        {"text": "le", "cls": "determinant", "var": true, "ref": "soccer"},
         {"text": "soccer.", "cls": "nom_commun", "var": true, "gn_head": true}
       ]
     },
@@ -560,13 +560,13 @@
       "level": 2,
       "variant": "qc",
       "tokens": [
-        {"text": "Nous", "cls": "pronom", "var": true},
+        {"text": "Nous", "cls": "pronom", "var": true, "ref": "@1p"},
         {"text": "mangeons", "cls": "verbe", "var": true},
-        {"text": "des", "cls": "determinant", "var": true},
+        {"text": "des", "cls": "determinant", "var": true, "ref": "fraises"},
         {"text": "fraises", "cls": "nom_commun", "var": true, "gn_head": true},
-        {"text": "sucrées", "cls": "adjectif", "var": true},
-        {"text": "et", "cls": "conjonction", "var": false},
-        {"text": "des", "cls": "determinant", "var": true},
+        {"text": "sucrées", "cls": "adjectif", "var": true, "ref": "fraises"},
+        {"text": "et", "cls": "conjonction", "var": false, "ref": ["des fraises sucrées", "des bleuets"]},
+        {"text": "des", "cls": "determinant", "var": true, "ref": "bleuets"},
         {"text": "bleuets.", "cls": "nom_commun", "var": true, "gn_head": true}
       ]
     },
@@ -574,12 +574,12 @@
       "text": "Elle porte une longue robe verte.",
       "level": 2,
       "tokens": [
-        {"text": "Elle", "cls": "pronom", "var": true},
+        {"text": "Elle", "cls": "pronom", "var": true, "ref": "@3"},
         {"text": "porte", "cls": "verbe", "var": true},
-        {"text": "une", "cls": "determinant", "var": true},
-        {"text": "longue", "cls": "adjectif", "var": true},
+        {"text": "une", "cls": "determinant", "var": true, "ref": "robe"},
+        {"text": "longue", "cls": "adjectif", "var": true, "ref": "robe"},
         {"text": "robe", "cls": "nom_commun", "var": true, "gn_head": true},
-        {"text": "verte.", "cls": "adjectif", "var": true}
+        {"text": "verte.", "cls": "adjectif", "var": true, "ref": "robe"}
       ]
     },
     {
@@ -588,35 +588,35 @@
       "variant": "qc",
       "notes": {"pronom": {"fr": "« la » est placé devant le verbe « trouve » et remplace « sa tuque » : c’est un pronom.", "en": "\"la\" comes before the verb \"trouve\" and replaces \"sa tuque\": it is a pronoun."}},
       "tokens": [
-        {"text": "Ma", "cls": "determinant", "var": true},
+        {"text": "Ma", "cls": "determinant", "var": true, "ref": "sœur"},
         {"text": "sœur", "cls": "nom_commun", "var": true, "gn_head": true},
         {"text": "cherche", "cls": "verbe", "var": true},
-        {"text": "sa", "cls": "determinant", "var": true},
+        {"text": "sa", "cls": "determinant", "var": true, "ref": "tuque"},
         {"text": "tuque", "cls": "nom_commun", "var": true, "gn_head": true},
-        {"text": "et", "cls": "conjonction", "var": false},
-        {"text": "Paul", "cls": "nom_propre", "var": false},
-        {"text": "la", "cls": "pronom", "var": true},
+        {"text": "et", "cls": "conjonction", "var": false, "ref": ["Ma sœur cherche sa tuque", "Paul la trouve sous le lit"]},
+        {"text": "Paul", "cls": "nom_propre", "var": false, "ref": "personne"},
+        {"text": "la", "cls": "pronom", "var": true, "ref": "sa tuque"},
         {"text": "trouve", "cls": "verbe", "var": true},
-        {"text": "sous", "cls": "preposition", "var": false},
-        {"text": "le", "cls": "determinant", "var": true},
+        {"text": "sous", "cls": "preposition", "var": false, "ref": "le lit"},
+        {"text": "le", "cls": "determinant", "var": true, "ref": "lit"},
         {"text": "lit.", "cls": "nom_commun", "var": true, "gn_head": true}
       ]
     },
     {
       "text": "Les enfants aiment leur chien et ils lui donnent un os.",
       "level": 3,
-      "notes": {"determinant": {"fr": "« leur » est placé devant le nom « chien » : ici, c’est un déterminant.", "en": "\"leur\" comes before the noun \"chien\": here it is a determiner."}, "pronom": {"fr": "« ils » remplace « les enfants » et « lui » remplace « au chien » : ce sont des pronoms.", "en": "\"ils\" replaces \"les enfants\" and \"lui\" replaces \"au chien\": both are pronouns."}},
+      "notes": {"determinant": {"fr": "« leur » est placé devant le nom « chien » : ici, c’est un déterminant.", "en": "\"leur\" comes before the noun \"chien\": here it is a determiner."}, "pronom": {"fr": "« ils » remplace « les enfants » et « lui » remplace « à leur chien » : ce sont des pronoms.", "en": "\"ils\" replaces \"les enfants\" and \"lui\" replaces \"à leur chien\": both are pronouns."}},
       "tokens": [
-        {"text": "Les", "cls": "determinant", "var": true},
+        {"text": "Les", "cls": "determinant", "var": true, "ref": "enfants"},
         {"text": "enfants", "cls": "nom_commun", "var": true, "gn_head": true},
         {"text": "aiment", "cls": "verbe", "var": true},
-        {"text": "leur", "cls": "determinant", "var": true},
+        {"text": "leur", "cls": "determinant", "var": true, "ref": "chien"},
         {"text": "chien", "cls": "nom_commun", "var": true, "gn_head": true},
-        {"text": "et", "cls": "conjonction", "var": false},
-        {"text": "ils", "cls": "pronom", "var": true},
-        {"text": "lui", "cls": "pronom", "var": true},
+        {"text": "et", "cls": "conjonction", "var": false, "ref": ["Les enfants aiment leur chien", "ils lui donnent un os"]},
+        {"text": "ils", "cls": "pronom", "var": true, "ref": "Les enfants"},
+        {"text": "lui", "cls": "pronom", "var": true, "ref": "=à leur chien"},
         {"text": "donnent", "cls": "verbe", "var": true},
-        {"text": "un", "cls": "determinant", "var": true},
+        {"text": "un", "cls": "determinant", "var": true, "ref": "os"},
         {"text": "os.", "cls": "nom_commun", "var": true, "gn_head": true}
       ]
     },
@@ -625,12 +625,12 @@
       "level": 3,
       "notes": {"adjectif": {"fr": "« gris » qualifie le nom « ciel », même s’il est placé après le verbe « est ».", "en": "\"gris\" describes the noun \"ciel\", even though it comes after the verb \"est\"."}, "adverbe": {"fr": "« très » précise l’adjectif « gris » : c’est un adverbe.", "en": "\"très\" modifies the adjective \"gris\": it is an adverb."}},
       "tokens": [
-        {"text": "Le", "cls": "determinant", "var": true},
+        {"text": "Le", "cls": "determinant", "var": true, "ref": "ciel"},
         {"text": "ciel", "cls": "nom_commun", "var": true, "gn_head": true},
         {"text": "est", "cls": "verbe", "var": true},
-        {"text": "très", "cls": "adverbe", "var": false},
-        {"text": "gris", "cls": "adjectif", "var": true},
-        {"text": "ce", "cls": "determinant", "var": true},
+        {"text": "très", "cls": "adverbe", "var": false, "ref": "gris"},
+        {"text": "gris", "cls": "adjectif", "var": true, "ref": "ciel"},
+        {"text": "ce", "cls": "determinant", "var": true, "ref": "matin"},
         {"text": "matin.", "cls": "nom_commun", "var": true, "gn_head": true}
       ]
     },
@@ -639,12 +639,12 @@
       "level": 3,
       "notes": {"determinant": {"fr": "« Trois » est placé devant le nom « canards » : c’est un déterminant numéral.", "en": "\"Trois\" comes before the noun \"canards\": it is a number determiner."}},
       "tokens": [
-        {"text": "Trois", "cls": "determinant", "var": true},
+        {"text": "Trois", "cls": "determinant", "var": true, "ref": "canards"},
         {"text": "canards", "cls": "nom_commun", "var": true, "gn_head": true},
         {"text": "nagent", "cls": "verbe", "var": true},
-        {"text": "tranquillement", "cls": "adverbe", "var": false},
-        {"text": "sur", "cls": "preposition", "var": false},
-        {"text": "le", "cls": "determinant", "var": true},
+        {"text": "tranquillement", "cls": "adverbe", "var": false, "ref": "nagent"},
+        {"text": "sur", "cls": "preposition", "var": false, "ref": "le lac"},
+        {"text": "le", "cls": "determinant", "var": true, "ref": "lac"},
         {"text": "lac.", "cls": "nom_commun", "var": true, "gn_head": true}
       ]
     },
@@ -654,12 +654,12 @@
       "notes": {"nom_commun": {"fr": "« Lundi » a une majuscule seulement parce qu’il commence la phrase : les jours de la semaine sont des noms communs.", "en": "\"Lundi\" is capitalized only because it starts the sentence: days of the week are common nouns in French."}, "nom_propre": {"fr": "« Lundi » a une majuscule seulement parce qu’il commence la phrase : c’est un nom commun.", "en": "\"Lundi\" is capitalized only because it starts the sentence: it is a common noun."}},
       "tokens": [
         {"text": "Lundi,", "cls": "nom_commun", "var": true, "gn_head": true},
-        {"text": "Noémie", "cls": "nom_propre", "var": false},
+        {"text": "Noémie", "cls": "nom_propre", "var": false, "ref": "personne"},
         {"text": "prendra", "cls": "verbe", "var": true},
-        {"text": "le", "cls": "determinant", "var": true},
+        {"text": "le", "cls": "determinant", "var": true, "ref": "train"},
         {"text": "train", "cls": "nom_commun", "var": true, "gn_head": true},
-        {"text": "avec", "cls": "preposition", "var": false},
-        {"text": "son", "cls": "determinant", "var": true},
+        {"text": "avec", "cls": "preposition", "var": false, "ref": "son père"},
+        {"text": "son", "cls": "determinant", "var": true, "ref": "père"},
         {"text": "père.", "cls": "nom_commun", "var": true, "gn_head": true}
       ]
     },
@@ -668,11 +668,11 @@
       "level": 3,
       "notes": {"adjectif": {"fr": "« gentil » qualifie le nom « chien », même s’il est placé après le verbe « semble ».", "en": "\"gentil\" describes the noun \"chien\", even though it comes after the verb \"semble\"."}},
       "tokens": [
-        {"text": "Ce", "cls": "determinant", "var": true},
-        {"text": "gros", "cls": "adjectif", "var": true},
+        {"text": "Ce", "cls": "determinant", "var": true, "ref": "chien"},
+        {"text": "gros", "cls": "adjectif", "var": true, "ref": "chien"},
         {"text": "chien", "cls": "nom_commun", "var": true, "gn_head": true},
         {"text": "semble", "cls": "verbe", "var": true},
-        {"text": "gentil.", "cls": "adjectif", "var": true}
+        {"text": "gentil.", "cls": "adjectif", "var": true, "ref": "chien"}
       ]
     },
     {
@@ -680,12 +680,12 @@
       "level": 3,
       "notes": {"pronom": {"fr": "« leur » est placé devant le verbe « racontons » : ici, c’est un pronom (il veut dire « à eux » ou « à elles »).", "en": "\"leur\" comes before the verb \"racontons\": here it is a pronoun (\"to them\")."}},
       "tokens": [
-        {"text": "Nous", "cls": "pronom", "var": true},
-        {"text": "leur", "cls": "pronom", "var": true},
+        {"text": "Nous", "cls": "pronom", "var": true, "ref": "@1p"},
+        {"text": "leur", "cls": "pronom", "var": true, "ref": "@3_dat"},
         {"text": "racontons", "cls": "verbe", "var": true},
-        {"text": "une", "cls": "determinant", "var": true},
+        {"text": "une", "cls": "determinant", "var": true, "ref": "histoire"},
         {"text": "histoire", "cls": "nom_commun", "var": true, "gn_head": true},
-        {"text": "drôle.", "cls": "adjectif", "var": true}
+        {"text": "drôle.", "cls": "adjectif", "var": true, "ref": "histoire"}
       ]
     },
     {
@@ -693,13 +693,13 @@
       "level": 3,
       "notes": {"pronom": {"fr": "« se » accompagne le verbe « se cacher » : c’est un pronom.", "en": "\"se\" goes with the verb \"se cacher\": it is a pronoun."}},
       "tokens": [
-        {"text": "Le", "cls": "determinant", "var": true},
+        {"text": "Le", "cls": "determinant", "var": true, "ref": "renard"},
         {"text": "renard", "cls": "nom_commun", "var": true, "gn_head": true},
-        {"text": "se", "cls": "pronom", "var": true},
+        {"text": "se", "cls": "pronom", "var": true, "ref": "=se"},
         {"text": "cache", "cls": "verbe", "var": true},
-        {"text": "derrière", "cls": "preposition", "var": false},
-        {"text": "un", "cls": "determinant", "var": true},
-        {"text": "grand", "cls": "adjectif", "var": true},
+        {"text": "derrière", "cls": "preposition", "var": false, "ref": "un grand sapin"},
+        {"text": "un", "cls": "determinant", "var": true, "ref": "sapin"},
+        {"text": "grand", "cls": "adjectif", "var": true, "ref": "sapin"},
         {"text": "sapin.", "cls": "nom_commun", "var": true, "gn_head": true}
       ]
     },
@@ -707,13 +707,13 @@
       "text": "On mange souvent des crêpes chez Maya.",
       "level": 3,
       "tokens": [
-        {"text": "On", "cls": "pronom", "var": true},
+        {"text": "On", "cls": "pronom", "var": true, "ref": "@on"},
         {"text": "mange", "cls": "verbe", "var": true},
-        {"text": "souvent", "cls": "adverbe", "var": false},
-        {"text": "des", "cls": "determinant", "var": true},
+        {"text": "souvent", "cls": "adverbe", "var": false, "ref": "mange"},
+        {"text": "des", "cls": "determinant", "var": true, "ref": "crêpes"},
         {"text": "crêpes", "cls": "nom_commun", "var": true, "gn_head": true},
-        {"text": "chez", "cls": "preposition", "var": false},
-        {"text": "Maya.", "cls": "nom_propre", "var": false}
+        {"text": "chez", "cls": "preposition", "var": false, "ref": "Maya"},
+        {"text": "Maya.", "cls": "nom_propre", "var": false, "ref": "personne"}
       ]
     },
     {
@@ -721,12 +721,12 @@
       "level": 3,
       "notes": {"determinant": {"fr": "« Quelques » est placé devant le nom « flocons » : c’est un déterminant.", "en": "\"Quelques\" comes before the noun \"flocons\": it is a determiner."}},
       "tokens": [
-        {"text": "Quelques", "cls": "determinant", "var": true},
+        {"text": "Quelques", "cls": "determinant", "var": true, "ref": "flocons"},
         {"text": "flocons", "cls": "nom_commun", "var": true, "gn_head": true},
         {"text": "tombent", "cls": "verbe", "var": true},
-        {"text": "doucement", "cls": "adverbe", "var": false},
-        {"text": "sur", "cls": "preposition", "var": false},
-        {"text": "la", "cls": "determinant", "var": true},
+        {"text": "doucement", "cls": "adverbe", "var": false, "ref": "tombent"},
+        {"text": "sur", "cls": "preposition", "var": false, "ref": "la ville"},
+        {"text": "la", "cls": "determinant", "var": true, "ref": "ville"},
         {"text": "ville.", "cls": "nom_commun", "var": true, "gn_head": true}
       ]
     },
@@ -735,15 +735,15 @@
       "level": 3,
       "notes": {"adverbe": {"fr": "« trop » précise l’adjectif « longue » : c’est un adverbe.", "en": "\"trop\" modifies the adjective \"longue\": it is an adverb."}},
       "tokens": [
-        {"text": "Cette", "cls": "determinant", "var": true},
+        {"text": "Cette", "cls": "determinant", "var": true, "ref": "chanson"},
         {"text": "chanson", "cls": "nom_commun", "var": true, "gn_head": true},
         {"text": "est", "cls": "verbe", "var": true},
-        {"text": "trop", "cls": "adverbe", "var": false},
-        {"text": "longue,", "cls": "adjectif", "var": true},
-        {"text": "mais", "cls": "conjonction", "var": false},
-        {"text": "elle", "cls": "pronom", "var": true},
+        {"text": "trop", "cls": "adverbe", "var": false, "ref": "longue"},
+        {"text": "longue,", "cls": "adjectif", "var": true, "ref": "chanson"},
+        {"text": "mais", "cls": "conjonction", "var": false, "ref": ["Cette chanson est trop longue", "elle est belle"]},
+        {"text": "elle", "cls": "pronom", "var": true, "ref": "Cette chanson"},
         {"text": "est", "cls": "verbe", "var": true},
-        {"text": "belle.", "cls": "adjectif", "var": true}
+        {"text": "belle.", "cls": "adjectif", "var": true, "ref": "chanson"}
       ]
     },
     {
@@ -751,16 +751,16 @@
       "level": 3,
       "notes": {"pronom": {"fr": "Le premier « la » est devant le verbe « verrai » et remplace « ma grand-mère » : c’est un pronom. Le deuxième « la » est devant le nom « gare » : c’est un déterminant.", "en": "The first \"la\" comes before the verb \"verrai\" and replaces \"ma grand-mère\": a pronoun. The second \"la\" comes before the noun \"gare\": a determiner."}, "determinant": {"fr": "Le « la » devant le nom « gare » est un déterminant. Le « la » devant le verbe « verrai » est un pronom.", "en": "The \"la\" before the noun \"gare\" is a determiner. The \"la\" before the verb \"verrai\" is a pronoun."}},
       "tokens": [
-        {"text": "Ma", "cls": "determinant", "var": true},
+        {"text": "Ma", "cls": "determinant", "var": true, "ref": "grand-mère"},
         {"text": "grand-mère", "cls": "nom_commun", "var": true, "gn_head": true},
         {"text": "arrive", "cls": "verbe", "var": true},
-        {"text": "demain", "cls": "adverbe", "var": false},
-        {"text": "et", "cls": "conjonction", "var": false},
-        {"text": "je", "cls": "pronom", "var": true},
-        {"text": "la", "cls": "pronom", "var": true},
+        {"text": "demain", "cls": "adverbe", "var": false, "ref": "arrive"},
+        {"text": "et", "cls": "conjonction", "var": false, "ref": ["Ma grand-mère arrive demain", "je la verrai à la gare"]},
+        {"text": "je", "cls": "pronom", "var": true, "ref": "@1s"},
+        {"text": "la", "cls": "pronom", "var": true, "ref": "Ma grand-mère"},
         {"text": "verrai", "cls": "verbe", "var": true},
-        {"text": "à", "cls": "preposition", "var": false},
-        {"text": "la", "cls": "determinant", "var": true},
+        {"text": "à", "cls": "preposition", "var": false, "ref": "la gare"},
+        {"text": "la", "cls": "determinant", "var": true, "ref": "gare"},
         {"text": "gare.", "cls": "nom_commun", "var": true, "gn_head": true}
       ]
     },
@@ -769,15 +769,15 @@
       "level": 3,
       "notes": {"adverbe": {"fr": "Ici, « fort » précise le verbe « travaille » et ne s’accorde pas : c’est un adverbe.", "en": "Here \"fort\" modifies the verb \"travaille\" and does not agree: it is an adverb."}},
       "tokens": [
-        {"text": "Notre", "cls": "determinant", "var": true},
+        {"text": "Notre", "cls": "determinant", "var": true, "ref": "équipe"},
         {"text": "équipe", "cls": "nom_commun", "var": true, "gn_head": true},
         {"text": "gagne", "cls": "verbe", "var": true},
-        {"text": "souvent,", "cls": "adverbe", "var": false},
-        {"text": "car", "cls": "conjonction", "var": false},
-        {"text": "elle", "cls": "pronom", "var": true},
+        {"text": "souvent,", "cls": "adverbe", "var": false, "ref": "gagne"},
+        {"text": "car", "cls": "conjonction", "var": false, "ref": ["Notre équipe gagne souvent", "elle travaille très fort"]},
+        {"text": "elle", "cls": "pronom", "var": true, "ref": "Notre équipe"},
         {"text": "travaille", "cls": "verbe", "var": true},
-        {"text": "très", "cls": "adverbe", "var": false},
-        {"text": "fort.", "cls": "adverbe", "var": false}
+        {"text": "très", "cls": "adverbe", "var": false, "ref": "fort"},
+        {"text": "fort.", "cls": "adverbe", "var": false, "ref": "travaille"}
       ]
     },
     {
@@ -785,11 +785,11 @@
       "level": 3,
       "notes": {"pronom": {"fr": "« me » est placé devant le verbe « prête » : c’est un pronom (il veut dire « à moi »).", "en": "\"me\" comes before the verb \"prête\": it is a pronoun (\"to me\")."}},
       "tokens": [
-        {"text": "Mon", "cls": "determinant", "var": true},
+        {"text": "Mon", "cls": "determinant", "var": true, "ref": "ami"},
         {"text": "ami", "cls": "nom_commun", "var": true, "gn_head": true},
-        {"text": "me", "cls": "pronom", "var": true},
+        {"text": "me", "cls": "pronom", "var": true, "ref": "@1s_dat"},
         {"text": "prête", "cls": "verbe", "var": true},
-        {"text": "son", "cls": "determinant", "var": true},
+        {"text": "son", "cls": "determinant", "var": true, "ref": "ballon"},
         {"text": "ballon.", "cls": "nom_commun", "var": true, "gn_head": true}
       ]
     },
@@ -798,13 +798,13 @@
       "level": 3,
       "notes": {"pronom": {"fr": "« nous » est placé devant le verbe « explique » : ici, c’est un pronom qui veut dire « à nous ».", "en": "\"nous\" comes before the verb \"explique\": here it is a pronoun meaning \"to us\"."}},
       "tokens": [
-        {"text": "Notre", "cls": "determinant", "var": true},
+        {"text": "Notre", "cls": "determinant", "var": true, "ref": "enseignante"},
         {"text": "enseignante", "cls": "nom_commun", "var": true, "gn_head": true},
-        {"text": "nous", "cls": "pronom", "var": true},
+        {"text": "nous", "cls": "pronom", "var": true, "ref": "@1p_dat"},
         {"text": "explique", "cls": "verbe", "var": true},
-        {"text": "une", "cls": "determinant", "var": true},
+        {"text": "une", "cls": "determinant", "var": true, "ref": "règle"},
         {"text": "règle", "cls": "nom_commun", "var": true, "gn_head": true},
-        {"text": "difficile.", "cls": "adjectif", "var": true}
+        {"text": "difficile.", "cls": "adjectif", "var": true, "ref": "règle"}
       ]
     },
     {
@@ -812,12 +812,12 @@
       "level": 3,
       "notes": {"adjectif": {"fr": "« lourds » et « gris » qualifient le nom « nuages », même s’ils sont placés après le verbe « semblent ».", "en": "\"lourds\" and \"gris\" describe the noun \"nuages\", even though they come after the verb \"semblent\"."}},
       "tokens": [
-        {"text": "Les", "cls": "determinant", "var": true},
+        {"text": "Les", "cls": "determinant", "var": true, "ref": "nuages"},
         {"text": "nuages", "cls": "nom_commun", "var": true, "gn_head": true},
         {"text": "semblent", "cls": "verbe", "var": true},
-        {"text": "lourds", "cls": "adjectif", "var": true},
-        {"text": "et", "cls": "conjonction", "var": false},
-        {"text": "gris.", "cls": "adjectif", "var": true}
+        {"text": "lourds", "cls": "adjectif", "var": true, "ref": "nuages"},
+        {"text": "et", "cls": "conjonction", "var": false, "ref": ["lourds", "gris"]},
+        {"text": "gris.", "cls": "adjectif", "var": true, "ref": "nuages"}
       ]
     },
     {
@@ -825,26 +825,26 @@
       "level": 3,
       "notes": {"adverbe": {"fr": "« vraiment » précise l’adjectif « passionnant » : c’est un adverbe.", "en": "\"vraiment\" modifies the adjective \"passionnant\": it is an adverb."}, "adjectif": {"fr": "« passionnant » qualifie le nom « livre », même s’il est placé après le verbe « est ».", "en": "\"passionnant\" describes the noun \"livre\", even though it comes after the verb \"est\"."}},
       "tokens": [
-        {"text": "Ce", "cls": "determinant", "var": true},
+        {"text": "Ce", "cls": "determinant", "var": true, "ref": "livre"},
         {"text": "livre", "cls": "nom_commun", "var": true, "gn_head": true},
         {"text": "est", "cls": "verbe", "var": true},
-        {"text": "vraiment", "cls": "adverbe", "var": false},
-        {"text": "passionnant!", "cls": "adjectif", "var": true}
+        {"text": "vraiment", "cls": "adverbe", "var": false, "ref": "passionnant"},
+        {"text": "passionnant!", "cls": "adjectif", "var": true, "ref": "livre"}
       ]
     },
     {
       "text": "Mon cousin arrive ce soir et il dormira ici.",
       "level": 3,
       "tokens": [
-        {"text": "Mon", "cls": "determinant", "var": true},
+        {"text": "Mon", "cls": "determinant", "var": true, "ref": "cousin"},
         {"text": "cousin", "cls": "nom_commun", "var": true, "gn_head": true},
         {"text": "arrive", "cls": "verbe", "var": true},
-        {"text": "ce", "cls": "determinant", "var": true},
+        {"text": "ce", "cls": "determinant", "var": true, "ref": "soir"},
         {"text": "soir", "cls": "nom_commun", "var": true, "gn_head": true},
-        {"text": "et", "cls": "conjonction", "var": false},
-        {"text": "il", "cls": "pronom", "var": true},
+        {"text": "et", "cls": "conjonction", "var": false, "ref": ["Mon cousin arrive ce soir", "il dormira ici"]},
+        {"text": "il", "cls": "pronom", "var": true, "ref": "Mon cousin"},
         {"text": "dormira", "cls": "verbe", "var": true},
-        {"text": "ici.", "cls": "adverbe", "var": false}
+        {"text": "ici.", "cls": "adverbe", "var": false, "ref": "dormira"}
       ]
     },
     {
@@ -852,18 +852,116 @@
       "level": 3,
       "notes": {"pronom": {"fr": "« les » est placé devant le verbe « prête » et remplace « ses jouets » : ici, c’est un pronom.", "en": "\"les\" comes before the verb \"prête\" and replaces \"ses jouets\": here it is a pronoun."}, "determinant": {"fr": "« les » devant le verbe « prête » n’est pas un déterminant : c’est un pronom qui remplace « ses jouets ».", "en": "\"les\" before the verb \"prête\" is not a determiner: it is a pronoun replacing \"ses jouets\"."}},
       "tokens": [
-        {"text": "Félix", "cls": "nom_propre", "var": false},
+        {"text": "Félix", "cls": "nom_propre", "var": false, "ref": "personne"},
         {"text": "aime", "cls": "verbe", "var": true},
-        {"text": "ses", "cls": "determinant", "var": true},
+        {"text": "ses", "cls": "determinant", "var": true, "ref": "jouets"},
         {"text": "jouets,", "cls": "nom_commun", "var": true, "gn_head": true},
-        {"text": "mais", "cls": "conjonction", "var": false},
-        {"text": "il", "cls": "pronom", "var": true},
-        {"text": "les", "cls": "pronom", "var": true},
+        {"text": "mais", "cls": "conjonction", "var": false, "ref": ["Félix aime ses jouets", "il les prête à sa sœur"]},
+        {"text": "il", "cls": "pronom", "var": true, "ref": "Félix"},
+        {"text": "les", "cls": "pronom", "var": true, "ref": "ses jouets"},
         {"text": "prête", "cls": "verbe", "var": true},
-        {"text": "à", "cls": "preposition", "var": false},
-        {"text": "sa", "cls": "determinant", "var": true},
+        {"text": "à", "cls": "preposition", "var": false, "ref": "sa sœur"},
+        {"text": "sa", "cls": "determinant", "var": true, "ref": "sœur"},
         {"text": "sœur.", "cls": "nom_commun", "var": true, "gn_head": true}
       ]
+    },
+    {
+      "text": "Ce matin, elle prépare une tarte.",
+      "level": 2,
+      "tokens": [
+        {"text": "Ce", "cls": "determinant", "var": true, "ref": "matin"},
+        {"text": "matin,", "cls": "nom_commun", "var": true, "gn_head": true},
+        {"text": "elle", "cls": "pronom", "var": true, "ref": "@3"},
+        {"text": "prépare", "cls": "verbe", "var": true},
+        {"text": "une", "cls": "determinant", "var": true, "ref": "tarte"},
+        {"text": "tarte.", "cls": "nom_commun", "var": true, "gn_head": true}
+      ]
+    },
+    {
+      "text": "Mon père arrive et il prépare le souper.",
+      "level": 2,
+      "tokens": [
+        {"text": "Mon", "cls": "determinant", "var": true, "ref": "père"},
+        {"text": "père", "cls": "nom_commun", "var": true, "gn_head": true},
+        {"text": "arrive", "cls": "verbe", "var": true},
+        {"text": "et", "cls": "conjonction", "var": false, "ref": ["Mon père arrive", "il prépare le souper"]},
+        {"text": "il", "cls": "pronom", "var": true, "ref": "Mon père"},
+        {"text": "prépare", "cls": "verbe", "var": true},
+        {"text": "le", "cls": "determinant", "var": true, "ref": "souper"},
+        {"text": "souper.", "cls": "nom_commun", "var": true, "gn_head": true}
+      ],
+      "variant": "qc"
+    },
+    {
+      "text": "Le chat de Léa dort, car il est fatigué.",
+      "level": 2,
+      "tokens": [
+        {"text": "Le", "cls": "determinant", "var": true, "ref": "chat"},
+        {"text": "chat", "cls": "nom_commun", "var": true, "gn_head": true},
+        {"text": "de", "cls": "preposition", "var": false, "ref": "Léa"},
+        {"text": "Léa", "cls": "nom_propre", "var": true, "gn_head": true, "ref": "personne"},
+        {"text": "dort,", "cls": "verbe", "var": true},
+        {"text": "car", "cls": "conjonction", "var": false, "ref": ["Le chat de Léa dort", "il est fatigué"]},
+        {"text": "il", "cls": "pronom", "var": true, "ref": "Le chat de Léa"},
+        {"text": "est", "cls": "verbe", "var": true},
+        {"text": "fatigué.", "cls": "adjectif", "var": true, "ref": "chat"}
+      ]
+    },
+    {
+      "text": "Ma cousine chante et nous dansons avec elle.",
+      "level": 2,
+      "tokens": [
+        {"text": "Ma", "cls": "determinant", "var": true, "ref": "cousine"},
+        {"text": "cousine", "cls": "nom_commun", "var": true, "gn_head": true},
+        {"text": "chante", "cls": "verbe", "var": true},
+        {"text": "et", "cls": "conjonction", "var": false, "ref": ["Ma cousine chante", "nous dansons avec elle"]},
+        {"text": "nous", "cls": "pronom", "var": true, "ref": "@1p"},
+        {"text": "dansons", "cls": "verbe", "var": true},
+        {"text": "avec", "cls": "preposition", "var": false, "ref": "elle"},
+        {"text": "elle.", "cls": "pronom", "var": true, "ref": "Ma cousine"}
+      ]
+    },
+    {
+      "text": "Samedi, Zoé et sa mère visitent Montréal.",
+      "level": 3,
+      "tokens": [
+        {"text": "Samedi,", "cls": "nom_commun", "var": true, "gn_head": true},
+        {"text": "Zoé", "cls": "nom_propre", "var": true, "gn_head": true, "ref": "personne"},
+        {"text": "et", "cls": "conjonction", "var": false, "ref": ["Samedi, Zoé", "sa mère"]},
+        {"text": "sa", "cls": "determinant", "var": true, "ref": "mère"},
+        {"text": "mère", "cls": "nom_commun", "var": true, "gn_head": true},
+        {"text": "visitent", "cls": "verbe", "var": true},
+        {"text": "Montréal.", "cls": "nom_propre", "var": true, "gn_head": true, "ref": "lieu"}
+      ],
+      "variant": "qc",
+      "notes": {"nom_commun": {"fr": "« Samedi » a une majuscule seulement parce qu’il commence la phrase : les jours de la semaine sont des noms communs.", "en": "\"Samedi\" is capitalized only because it starts the sentence: days of the week are common nouns in French."}, "nom_propre": {"fr": "« Samedi » a une majuscule seulement parce qu’il commence la phrase : c’est un nom commun. « Zoé » et « Montréal » désignent une personne et une ville précises : ce sont des noms propres.", "en": "\"Samedi\" is capitalized only because it starts the sentence: it is a common noun. \"Zoé\" and \"Montréal\" name one specific person and city: they are proper nouns."}}
+    },
+    {
+      "text": "Mardi, mon oncle Marc arrive à Gatineau.",
+      "level": 3,
+      "tokens": [
+        {"text": "Mardi,", "cls": "nom_commun", "var": true, "gn_head": true},
+        {"text": "mon", "cls": "determinant", "var": true, "ref": "oncle"},
+        {"text": "oncle", "cls": "nom_commun", "var": true, "gn_head": true},
+        {"text": "Marc", "cls": "nom_propre", "var": true, "ref": "personne"},
+        {"text": "arrive", "cls": "verbe", "var": true},
+        {"text": "à", "cls": "preposition", "var": false, "ref": "Gatineau"},
+        {"text": "Gatineau.", "cls": "nom_propre", "var": true, "gn_head": true, "ref": "lieu"}
+      ],
+      "variant": "qc",
+      "notes": {"nom_commun": {"fr": "« Mardi » a une majuscule seulement parce qu’il commence la phrase : les jours de la semaine sont des noms communs.", "en": "\"Mardi\" is capitalized only because it starts the sentence: days of the week are common nouns in French."}, "nom_propre": {"fr": "« Mardi » a une majuscule seulement parce qu’il commence la phrase : c’est un nom commun. « Marc » et « Gatineau » désignent une personne et une ville précises : ce sont des noms propres.", "en": "\"Mardi\" is capitalized only because it starts the sentence: it is a common noun. \"Marc\" and \"Gatineau\" name one specific person and city: they are proper nouns."}}
+    },
+    {
+      "text": "Nous lui offrons un cadeau.",
+      "level": 3,
+      "tokens": [
+        {"text": "Nous", "cls": "pronom", "var": true, "ref": "@1p"},
+        {"text": "lui", "cls": "pronom", "var": true, "ref": "@3_dat"},
+        {"text": "offrons", "cls": "verbe", "var": true},
+        {"text": "un", "cls": "determinant", "var": true, "ref": "cadeau"},
+        {"text": "cadeau.", "cls": "nom_commun", "var": true, "gn_head": true}
+      ],
+      "notes": {"pronom": {"fr": "« lui » est placé devant le verbe « offrons » : c’est un pronom qui veut dire « à lui » ou « à elle ».", "en": "\"lui\" comes before the verb \"offrons\": it is a pronoun meaning \"to him\" or \"to her\"."}}
     }
   ]
 }

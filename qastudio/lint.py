@@ -314,7 +314,12 @@ def rule_length(q, lang, max_len=450, warn_len=260):
 
 _EN_ONE_PLURAL = re.compile(r'\b1 (?!\w*ss\b)([a-z]+s)\b')
 _EN_A_VOWEL = re.compile(r'(?:^|(?<=[\s(]))a (?!one|once|uni|use|usu|eu|ur)([aeio]\w+)')
-_FR_DE_LE = re.compile(r'\b(de|à) (le|les)\b', re.I)
+_FR_DE_LE = re.compile(r'\b(de|à) (le|les) (\w+)', re.I)
+# « de le » / « à les » contract (du, aux) unless le/les is a pronoun before a verb: « essaie de le remplacer ».
+_PRONOUN_VERBS = {'remplacer', 'trouver', 'écrire', 'dire', 'voir', 'mettre', 'lire', 'placer', 'utiliser',
+                  'accorder', 'conjuguer', 'encadrer', 'déplacer', 'effacer', 'changer', 'remplir', 'répéter',
+                  'prononcer', 'entendre', 'aider', 'ranger', 'reconnaître', 'comparer', 'chercher', 'souligner',
+                  'faire', 'prendre', 'garder', 'compter', 'classer', 'relire', 'corriger', 'écouter'}
 _FR_ELISION = re.compile(r"(?<![-‑])\b(le|la|de|que|je|ne|se|me|te)\s+([aeiouéèêàâîôû]\w*)")   # not « écris-la avec »
 _FR_ONE_PLURAL = re.compile(r'\b1 ([a-zà-ÿ]+s)\b')
 _FR_SINGULAR_S = {'fois', 'mois', 'pas', 'bus', 'cas', 'prix', 'bras', 'corps', 'souris', 'temps', 'poids', 'jus',
@@ -342,11 +347,12 @@ def rule_grammar(q, lang):
             if m:
                 return [_f('LINT-10', WARN, f'{where}: « {m.group(0)} » (an before a vowel)', lang)]
         else:
-            m = _FR_DE_LE.search(text)
+            m = next((x for x in _FR_DE_LE.finditer(text) if x.group(3).lower() not in _PRONOUN_VERBS), None)
             if m:
                 return [_f('LINT-10', WARN, f'{where}: « {m.group(0)} » (du / des / au / aux)', lang)]
             m = _FR_ELISION.search(text)
-            if m and m.group(2).lower() not in ('onze', 'un', 'une', 'huit', 'huitième', 'oui', 'y'):
+            # a single letter is a letter's name: « le e », « le a » are correct
+            if m and len(m.group(2)) > 1 and m.group(2).lower() not in ('onze', 'un', 'une', 'huit', 'huitième', 'oui', 'y'):
                 return [_f('LINT-10', WARN, f"{where}: « {m.group(0)} » (élision : l', d', qu'…)", lang)]
             m = _FR_ONE_PLURAL.search(text)
             if m and m.group(1).lower() not in _FR_SINGULAR_S:
