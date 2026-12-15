@@ -169,10 +169,10 @@ def build_og_banner(lang, out_path):
 # ─────────────────────────────────────────────────────────────────────────────
 # 2. Square Facebook Posts (1080 x 1080)
 # ─────────────────────────────────────────────────────────────────────────────
-def build_fb_hero(lang, out_path):
-    W = H = 1080
+def build_fb_hero(lang, out_path, H=1080):
+    W = 1080
     canvas = Image.new('RGB', (W, H), CREAM)
-    hero = cover_crop(Image.open(RAW_HERO).convert('RGB'), W, 620, align_x=0.88, align_y=0.45)
+    hero = cover_crop(Image.open(RAW_HERO).convert('RGB'), W, H - 460, align_x=0.88, align_y=0.45)
     canvas.paste(hero, (0, 460))
 
     # Smooth top-to-bottom fade over top of photo
@@ -182,8 +182,8 @@ def build_fb_hero(lang, out_path):
         a = int(255 * (1 - (y - 440) / 180))
         fd.line([(0, y), (W, y)], fill=(255, 248, 240, a))
     # Bottom dark scrim for footer strip
-    for y in range(940, H):
-        a = int(220 * ((y - 940) / (H - 940)))
+    for y in range(H - 140, H):
+        a = int(220 * ((y - (H - 140)) / 140))
         fd.line([(0, y), (W, y)], fill=(28, 16, 24, a))
     canvas = Image.alpha_composite(canvas.convert('RGBA'), fade).convert('RGB')
     draw = ImageDraw.Draw(canvas)
@@ -220,17 +220,17 @@ def build_fb_hero(lang, out_path):
         by += 44
 
     # Footer bar
-    rounded_rect(draw, (56, 972, W - 56, 1044), radius=24, fill=INK)
+    rounded_rect(draw, (56, H - 108, W - 56, H - 36), radius=24, fill=INK)
     f_foot = font(26)
     fw = draw.textlength(footer, font=f_foot)
-    draw.text(((W - fw) / 2, 991), footer, font=f_foot, fill=WHITE)
+    draw.text(((W - fw) / 2, H - 89), footer, font=f_foot, fill=WHITE)
 
     canvas.save(out_path, format='PNG', optimize=True)
     print('Wrote', out_path)
 
 
-def build_fb_square_art(art_path, badge_txt, title_a, title_b, subtitle, footer_txt, accent_color, out_path):
-    W = H = 1080
+def build_fb_square_art(art_path, badge_txt, title_a, title_b, subtitle, footer_txt, accent_color, out_path, H=1080):
+    W = 1080
     art = cover_crop(Image.open(art_path).convert('RGB'), W, H)
 
     # Top light veil for razor-sharp headline readability
@@ -253,10 +253,10 @@ def build_fb_square_art(art_path, badge_txt, title_a, title_b, subtitle, footer_
     draw_wrapped(draw, 52, 248, subtitle, font(26, bold=True), W - 104, SOFT, line_gap=8)
 
     # Bottom crisp pill banner
-    rounded_rect(draw, (48, 972, W - 48, 1044), radius=24, fill=INK)
+    rounded_rect(draw, (48, H - 108, W - 48, H - 36), radius=24, fill=INK)
     f_foot = font(25)
     fw = draw.textlength(footer_txt, font=f_foot)
-    draw.text(((W - fw) / 2, 992), footer_txt, font=f_foot, fill=WHITE)
+    draw.text(((W - fw) / 2, H - 88), footer_txt, font=f_foot, fill=WHITE)
 
     canvas.save(out_path, format='PNG', optimize=True)
     print('Wrote', out_path)
@@ -301,11 +301,11 @@ def build_explainer_gif(lang, out_path):
     if lang == 'fr':
         d.text((36, 92), 'Les maths du primaire,', font=font(40), fill=INK)
         d.text((36, 140), 'adaptées à chaque enfant.', font=font(38), fill=BRAND)
-        draw_wrapped(d, 36, 198, 'Conforme au programme du Québec (PFEQ) · 3e à 6e année · 100 % sans pub', font(21), S - 72, SOFT, 6)
+        draw_wrapped(d, 36, 198, 'Basé sur le programme du Québec (PFEQ) · 3e à 6e année · 100 % sans pub', font(21), S - 72, SOFT, 6)
     else:
         d.text((36, 92), 'Elementary math,', font=font(42), fill=INK)
         d.text((36, 140), 'adapted to every child.', font=font(40), fill=BRAND)
-        draw_wrapped(d, 36, 198, 'Aligned with the Quebec Curriculum (PFEQ) · Grades 3 to 6 · 100% ad-free', font(21), S - 72, SOFT, 6)
+        draw_wrapped(d, 36, 198, 'Built on the Quebec Curriculum (PFEQ) · Grades 3 to 6 · 100% ad-free', font(21), S - 72, SOFT, 6)
     paste_rounded(im, hero_art, 36, 290, radius=28)
     scenes.append(im)
 
@@ -464,39 +464,80 @@ def build_explainer_gif(lang, out_path):
     print('Wrote', out_path, f'({out_path.stat().st_size // 1024} KB)')
 
 
+def build_page_cover(out_path):
+    """Facebook Page cover, 1640x924. Desktop shows only the middle 1640x624 band
+    (y 150-774); phones show the whole 16:9 image. Keep text inside the band."""
+    W, H = 1640, 924
+    canvas = Image.new('RGB', (W, H), CREAM)
+    art_w = 980
+    art = cover_crop(Image.open(RAW_HERO).convert('RGB'), art_w, H, align_x=0.75, align_y=0.45)
+    canvas.paste(art, (W - art_w, 0))
+    veil = Image.new('RGBA', (W, H), (0, 0, 0, 0))
+    vd = ImageDraw.Draw(veil)
+    for x in range(W - art_w, W - art_w + 260):   # fade the art's left edge into the cream
+        a = int(255 * (1 - (x - (W - art_w)) / 260))
+        vd.line([(x, 0), (x, H)], fill=(255, 248, 240, a))
+    canvas = Image.alpha_composite(canvas.convert('RGBA'), veil).convert('RGB')
+    d = ImageDraw.Draw(canvas)
+    x0 = 100
+    draw_pill(d, x0, 200, "GRATUIT JUSQU'AU 15 JANVIER 2027", font(26), BRAND, WHITE, pad_x=26, pad_y=12)
+    d.text((x0, 280), 'Les maths du primaire,', font=font(60), fill=INK)
+    d.text((x0, 354), 'adaptées à chaque enfant.', font=font(56), fill=BRAND)
+    draw_wrapped(d, x0, 446, "Programme du Québec, 3e à 6e année · Photo d'un devoir → exercices en 1 clic · Suivi parent",
+                 font(29, bold=True), 640, SOFT, line_gap=10)
+    draw_pill(d, x0, 600, 'www.sofyana.app', font(30), INK, WHITE, pad_x=30, pad_y=14)
+    canvas.save(out_path, format='PNG', optimize=True)
+    print('Wrote', out_path)
+
+
+def build_profile_picture(out_path):
+    """Page profile picture, 720x720: the star logo (Facebook crops it to a circle)."""
+    S = 720
+    im = Image.new('RGB', (S, S), BRAND)
+    d = ImageDraw.Draw(im)
+    d.ellipse((-120, -120, 300, 300), fill=(251, 146, 60))
+    d.ellipse((440, 440, 860, 860), fill=BRAND_DARK)
+    draw_star(d, S / 2, S / 2 + 10, 250, 112, (254, 240, 138), outline=None)
+    im.save(out_path, format='PNG', optimize=True)
+    print('Wrote', out_path)
+
+
 def main():
     OUT_DIR.mkdir(parents=True, exist_ok=True)
     # 1. Open Graph banners for Facebook link sharing on https://www.sofyana.app/
     build_og_banner('fr', OG_DIR / 'og-sofyana-fr.png')
     build_og_banner('en', OG_DIR / 'og-sofyana-en.png')
 
-    # 2. Square Facebook posts (ready to upload to Quebec parent groups!)
-    build_fb_hero('fr', OUT_DIR / 'fb-01-lancement-gratuit-fr.png')
-    build_fb_hero('en', OUT_DIR / 'fb-04-launch-free-en.png')
+    # 2. Feed images: 1:1 (1080x1080) and 4:5 (1080x1350, takes more room in the mobile feed)
+    for H, suffix in ((1080, ''), (1350, '-4x5')):
+        build_fb_hero('fr', OUT_DIR / f'fb-01-lancement-gratuit-fr{suffix}.png', H=H)
+        build_fb_hero('en', OUT_DIR / f'fb-04-launch-free-en{suffix}.png', H=H)
+        build_fb_square_art(
+            RAW_PHOTO,
+            badge_txt='NOUVEAU · PHOTO DEVOIR',
+            title_a='Prenez le devoir en photo,',
+            title_b='Sofyana trouve les exercices !',
+            subtitle='Votre enfant bloque sur une notion vue en classe ? Prenez la feuille en photo ou décrivez-la, puis assignez-lui des exercices illimités en 1 clic.',
+            footer_txt="Gratuit jusqu'au 15 janvier 2027 · Sans carte · www.sofyana.app",
+            accent_color=BRAND,
+            out_path=OUT_DIR / f'fb-02-photo-devoir-fr{suffix}.png', H=H,
+        )
+        build_fb_square_art(
+            RAW_ADAPT,
+            badge_txt='ADAPTATIF + SUIVI PARENT',
+            title_a='Plus votre enfant progresse,',
+            title_b='plus le défi grandit !',
+            subtitle='Tableau de bord parent complet : temps de pratique, forces, points à améliorer, recommandations personnalisées et enfants illimités.',
+            footer_txt="Programme du Québec · Gratuit jusqu'au 15 janv. 2027 · sofyana.app",
+            accent_color=TEAL_DARK,
+            out_path=OUT_DIR / f'fb-03-adaptatif-dashboard-fr{suffix}.png', H=H,
+        )
 
-    build_fb_square_art(
-        RAW_PHOTO,
-        badge_txt='NOUVEAU · PHOTO DEVOIR',
-        title_a='Prenez le devoir en photo,',
-        title_b='Sofyana trouve les exercices !',
-        subtitle='Votre enfant bloque sur une notion vue en classe ? Prenez la feuille en photo ou décrivez-la, puis assignez-lui des exercices illimités en 1 clic.',
-        footer_txt="Gratuit jusqu'au 15 janvier 2027 · Sans carte · www.sofyana.app",
-        accent_color=BRAND,
-        out_path=OUT_DIR / 'fb-02-photo-devoir-fr.png',
-    )
+    # 3. Facebook Page cover + profile picture
+    build_page_cover(OUT_DIR / 'page-cover-1640x924.png')
+    build_profile_picture(OUT_DIR / 'page-profile-720.png')
 
-    build_fb_square_art(
-        RAW_ADAPT,
-        badge_txt='ADAPTATIF + SUIVI PARENT',
-        title_a='Plus votre enfant progresse,',
-        title_b='plus le défi grandit !',
-        subtitle='Tableau de bord parent complet : temps de pratique, forces, points à améliorer, recommandations personnalisées et enfants illimités.',
-        footer_txt="Programme du Québec · Gratuit jusqu'au 15 janv. 2027 · sofyana.app",
-        accent_color=TEAL_DARK,
-        out_path=OUT_DIR / 'fb-03-adaptatif-dashboard-fr.png',
-    )
-
-    # 3. Animated Explainer GIFs (FR + EN)
+    # 4. Animated Explainer GIFs (FR + EN)
     build_explainer_gif('fr', OUT_DIR / 'sofyana-explainer-fr.gif')
     build_explainer_gif('en', OUT_DIR / 'sofyana-explainer-en.gif')
 
