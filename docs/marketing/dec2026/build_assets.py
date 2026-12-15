@@ -137,7 +137,7 @@ def build_og_banner(lang, out_path):
 
     # Top brand + promo badge
     draw_brand_logo(draw, 52, 42, size=48)
-    badge = 'GRATUIT TOUT DÉCEMBRE 2026' if lang == 'fr' else 'FREE ALL DECEMBER 2026'
+    badge = "GRATUIT JUSQU'AU 15 JANVIER 2027" if lang == 'fr' else 'FREE UNTIL JANUARY 15, 2027'
     draw_pill(draw, 52, 114, badge, font(20), BRAND, WHITE, pad_x=20, pad_y=9)
 
     # Headline
@@ -191,7 +191,7 @@ def build_fb_hero(lang, out_path):
     draw.rectangle((0, 0, W, 14), fill=BRAND)
     draw_brand_logo(draw, 56, 44, size=50)
 
-    pill_txt = 'GRATUIT TOUT DÉCEMBRE 2026' if lang == 'fr' else 'FREE ALL DECEMBER 2026'
+    pill_txt = "GRATUIT JUSQU'AU 15 JANVIER 2027" if lang == 'fr' else 'FREE UNTIL JANUARY 15, 2027'
     pw, _ = draw_pill(draw, 56, 118, pill_txt, font(24), BRAND, WHITE, pad_x=24, pad_y=11)
 
     if lang == 'fr':
@@ -202,7 +202,7 @@ def build_fb_hero(lang, out_path):
             "Photo d'un devoir → exercices trouvés + assignés en 1 clic",
             'Tableau de bord parent : temps, forces, défis & enfants illimités',
         ]
-        footer = 'Aucune carte de crédit · Sans condition · www.sofyana.app'
+        footer = 'Aucune carte de crédit · Sans engagement · www.sofyana.app'
     else:
         draw.text((56, 192), 'Help your child master math', font=font(54), fill=INK)
         draw.text((56, 260), 'without homework battles.', font=font(54), fill=BRAND)
@@ -211,7 +211,7 @@ def build_fb_hero(lang, out_path):
             'Snap a homework photo → instant matching practice & 1-click assign',
             'Parent dashboard: time, strengths, recommendations & unlimited kids',
         ]
-        footer = 'No credit card · No questions asked · www.sofyana.app'
+        footer = 'No credit card · No strings attached · www.sofyana.app'
 
     by = 344
     for b in bullets:
@@ -268,7 +268,7 @@ def build_fb_square_art(art_path, badge_txt, title_a, title_b, subtitle, footer_
 def _gif_header(draw, W, step_idx, total_steps, lang):
     draw.rectangle((0, 0, W, 10), fill=BRAND)
     draw_brand_logo(draw, 36, 28, size=34)
-    pill = 'GRATUIT DÉCEMBRE 2026' if lang == 'fr' else 'FREE DECEMBER 2026'
+    pill = 'GRATUIT → 15 JANV. 2027' if lang == 'fr' else 'FREE → JAN. 15, 2027'
     f_p = font(15)
     pw = draw.textlength(pill, font=f_p) + 28
     draw_pill(draw, W - 36 - pw, 30, pill, f_p, BRAND_LIGHT, BRAND, pad_x=14, pad_y=6, outline=BRAND)
@@ -401,7 +401,7 @@ def build_explainer_gif(lang, out_path):
         cy += 108
     scenes.append(im)
 
-    # Scene 6: Big CTA Offer — December 2026 Free
+    # Scene 6: Big CTA Offer — free until 2027-01-15
     im = Image.new('RGB', (S, S), BRAND)
     d = ImageDraw.Draw(im)
     # Warm diagonal decorative circles
@@ -412,17 +412,20 @@ def build_explainer_gif(lang, out_path):
     draw_brand_logo(d, 250, 90, size=48)
 
     if lang == 'fr':
-        draw_pill(d, 164, 166, 'OFFRE DE DÉCEMBRE 2026', font(22), BRAND_LIGHT, BRAND, pad_x=28, pad_y=10)
-        t1, t2 = '100 % GRATUIT', 'tout décembre 2026'
-        sub1 = 'Aucune carte de crédit · Sans condition'
+        offer = 'OFFRE DE LANCEMENT'
+        t1, t2 = '100 % GRATUIT', "jusqu'au 15 janvier 2027"
+        sub1 = 'Aucune carte de crédit · Sans engagement'
         sub2 = 'Exercices illimités · Enfants illimités · PFEQ'
         cta = 'www.sofyana.app'
     else:
-        draw_pill(d, 174, 166, 'DECEMBER 2026 OFFER', font(22), BRAND_LIGHT, BRAND, pad_x=28, pad_y=10)
-        t1, t2 = '100% FREE', 'all December 2026'
-        sub1 = 'No credit card · No questions asked'
+        offer = 'LAUNCH OFFER'
+        t1, t2 = '100% FREE', 'until January 15, 2027'
+        sub1 = 'No credit card · No strings attached'
         sub2 = 'Unlimited exercises · Unlimited kids · PFEQ'
         cta = 'www.sofyana.app'
+
+    ow = d.textlength(offer, font=font(22)) + 56
+    draw_pill(d, (S - ow) / 2, 166, offer, font(22), BRAND_LIGHT, BRAND, pad_x=28, pad_y=10)
 
     for txt, fnt, y, col in [
         (t1, font(64), 232, BRAND),
@@ -468,8 +471,8 @@ def main():
     build_og_banner('en', OG_DIR / 'og-sofyana-en.png')
 
     # 2. Square Facebook posts (ready to upload to Quebec parent groups!)
-    build_fb_hero('fr', OUT_DIR / 'fb-01-decembre-gratuit-fr.png')
-    build_fb_hero('en', OUT_DIR / 'fb-04-free-december-en.png')
+    build_fb_hero('fr', OUT_DIR / 'fb-01-lancement-gratuit-fr.png')
+    build_fb_hero('en', OUT_DIR / 'fb-04-launch-free-en.png')
 
     build_fb_square_art(
         RAW_PHOTO,
@@ -477,7 +480,7 @@ def main():
         title_a='Prenez le devoir en photo,',
         title_b='Sofyana trouve les exercices !',
         subtitle='Votre enfant bloque sur une notion vue en classe ? Prenez la feuille en photo ou décrivez-la, puis assignez-lui des exercices illimités en 1 clic.',
-        footer_txt='Gratuit tout décembre 2026 · Sans carte de crédit · www.sofyana.app',
+        footer_txt="Gratuit jusqu'au 15 janvier 2027 · Sans carte · www.sofyana.app",
         accent_color=BRAND,
         out_path=OUT_DIR / 'fb-02-photo-devoir-fr.png',
     )
@@ -485,10 +488,10 @@ def main():
     build_fb_square_art(
         RAW_ADAPT,
         badge_txt='ADAPTATIF + SUIVI PARENT',
-        title_a='Plus il progresse,',
+        title_a='Plus votre enfant progresse,',
         title_b='plus le défi grandit !',
         subtitle='Tableau de bord parent complet : temps de pratique, forces, points à améliorer, recommandations personnalisées et enfants illimités.',
-        footer_txt='Programme du Québec (PFEQ) · Gratuit décembre 2026 · www.sofyana.app',
+        footer_txt="Programme du Québec · Gratuit jusqu'au 15 janv. 2027 · sofyana.app",
         accent_color=TEAL_DARK,
         out_path=OUT_DIR / 'fb-03-adaptatif-dashboard-fr.png',
     )

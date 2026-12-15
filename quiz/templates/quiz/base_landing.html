@@ -4,14 +4,14 @@
   <meta charset="UTF-8"/>
   <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
   <title>{% block title %}Sofyana — {% if cur_lang == 'fr' %}Maths du primaire adaptatives · Programme du Québec{% else %}Adaptive Elementary Math · Quebec Curriculum{% endif %}{% endblock %}</title>
-  <meta name="description" content="{% block meta_description %}{% if cur_lang == 'fr' %}Exercices illimités et adaptatifs conformes au programme du Québec (PFEQ). Suivi parent complet, photo d'un devoir pour trouver les exercices, recommandations personnalisées et enfants illimités. Gratuit tout décembre 2026, sans carte de crédit.{% else %}Unlimited adaptive exercises aligned with the Quebec curriculum (PFEQ). Full parent dashboard, snap a photo of homework to find matching practice, smart recommendations, and unlimited kids. Free all December 2026, no credit card.{% endif %}{% endblock %}"/>
+  <meta name="description" content="{% block meta_description %}{% if cur_lang == 'fr' %}Exercices illimités et adaptatifs conformes au programme du Québec (PFEQ). Suivi parent complet, photo d'un devoir pour trouver les exercices, recommandations personnalisées et enfants illimités. Gratuit jusqu'au 15 janvier 2027, sans carte de crédit.{% else %}Unlimited adaptive exercises aligned with the Quebec curriculum (PFEQ). Full parent dashboard, snap a photo of homework to find matching practice, smart recommendations, and unlimited kids. Free until January 15, 2027, no credit card.{% endif %}{% endblock %}"/>
   {# Open Graph & Twitter Cards for rich Facebook parent group link previews (self-hosted on sofyana.app) #}
   <meta property="og:type" content="website"/>
   <meta property="og:site_name" content="Sofyana"/>
   <meta property="og:locale" content="{% if cur_lang == 'fr' %}fr_CA{% else %}en_CA{% endif %}"/>
   <meta property="og:url" content="https://www.sofyana.app{% block og_path %}/{% endblock %}?lang={{ cur_lang }}"/>
-  <meta property="og:title" content="{% block og_title %}{% if cur_lang == 'fr' %}Sofyana — Gratuit tout décembre 2026 · Maths du primaire (Québec){% else %}Sofyana — Free all December 2026 · Adaptive Quebec Elementary Math{% endif %}{% endblock %}"/>
-  <meta property="og:description" content="{% block og_description %}{% if cur_lang == 'fr' %}Prenez un devoir en photo, assignez des exercices, suivez le temps de pratique, les forces et les recommandations. Autant d'enfants que vous voulez. Gratuit tout décembre 2026, sans carte de crédit.{% else %}Snap a photo of homework, assign exercises, track practice time, strengths and next-step recommendations. Add as many kids as you want. Free all December 2026, no credit card.{% endif %}{% endblock %}"/>
+  <meta property="og:title" content="{% block og_title %}{% if cur_lang == 'fr' %}Sofyana — Gratuit jusqu'au 15 janvier 2027 · Maths du primaire (Québec){% else %}Sofyana — Free until Jan. 15, 2027 · Adaptive Quebec Elementary Math{% endif %}{% endblock %}"/>
+  <meta property="og:description" content="{% block og_description %}{% if cur_lang == 'fr' %}Prenez un devoir en photo, assignez des exercices, suivez le temps de pratique, les forces et les recommandations. Autant d'enfants que vous voulez. Gratuit jusqu'au 15 janvier 2027, sans carte de crédit.{% else %}Snap a photo of homework, assign exercises, track practice time, strengths and next-step recommendations. Add as many kids as you want. Free until January 15, 2027, no credit card.{% endif %}{% endblock %}"/>
   <meta property="og:image" content="https://www.sofyana.app/static/quiz/img/{% block og_image %}og-sofyana-{{ cur_lang }}.png{% endblock %}"/>
   <meta property="og:image:width" content="1200"/>
   <meta property="og:image:height" content="630"/>
@@ -53,10 +53,10 @@
   <link rel="stylesheet" href="{% static 'quiz/css/tw-landing.css' %}">
 </head>
 <body class="font-sans antialiased">
-  <!-- December 2026 Free Promo Ribbon -->
+  <!-- Launch offer ribbon: free until 2027-01-15 -->
   <div class="bg-gradient-to-r from-brand via-amber-500 to-brand-dark text-white">
     <div class="mx-auto flex max-w-6xl flex-wrap items-center justify-center gap-x-3 gap-y-1 px-4 py-2 text-center text-xs font-extrabold sm:text-sm">
-      <span>🎁 {% if cur_lang == 'fr' %}Offre de décembre 2026 : 100 % gratuit tout le mois — aucune carte de crédit, sans condition !{% else %}December 2026 Offer: 100% free all month — no credit card, no questions asked!{% endif %}</span>
+      <span>🎁 {% if cur_lang == 'fr' %}Offre de lancement : 100 % gratuit jusqu'au 15 janvier 2027 — aucune carte de crédit, sans engagement !{% else %}Launch offer: 100% free until January 15, 2027 — no credit card, no strings attached!{% endif %}</span>
       <a href="{% url 'quiz:parent_register' %}?lang={{ cur_lang }}" class="inline-flex items-center rounded-full bg-white/20 px-3 py-0.5 text-xs font-black text-white underline-offset-2 hover:bg-white/30 transition">
         {% if cur_lang == 'fr' %}Créer un compte parent →{% else %}Create parent account →{% endif %}
       </a>

@@ -11,7 +11,7 @@ class LandingAndCompetitionsMarketingTests(TestCase):
     def test_landing_fr_has_parent_positioning_dec2026_offer_and_og_tags(self):
         r = self.client.get('/?lang=fr')
         self.assertEqual(r.status_code, 200)
-        self.assertContains(r, 'Gratuit tout décembre 2026')
+        self.assertContains(r, "Gratuit jusqu'au 15 janvier 2027")
         self.assertContains(r, 'Aucune carte de crédit')
         self.assertContains(r, 'Programme du Québec (PFEQ)')
         self.assertContains(r, 'Prenez un devoir en photo')
@@ -22,7 +22,7 @@ class LandingAndCompetitionsMarketingTests(TestCase):
     def test_landing_en_has_english_positioning_and_og_tags(self):
         r = self.client.get('/?lang=en')
         self.assertEqual(r.status_code, 200)
-        self.assertContains(r, 'Free all December 2026')
+        self.assertContains(r, 'Free until January 15, 2027')
         self.assertContains(r, 'No credit card')
         self.assertContains(r, 'Snap a photo of class work')
         self.assertContains(r, 'Add as many kids as you want')
@@ -50,5 +50,5 @@ class LandingAndCompetitionsMarketingTests(TestCase):
     def test_parent_register_shows_dec2026_free_copy(self):
         r = self.client.get('/parent/register/?lang=fr')
         self.assertEqual(r.status_code, 200)
-        self.assertContains(r, 'Gratuit tout décembre 2026')
+        self.assertContains(r, "Gratuit jusqu'au 15 janvier 2027")
         self.assertContains(r, "autant d'enfants que vous voulez")

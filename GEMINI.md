@@ -66,3 +66,6 @@ Read and follow AGENTS.md (server lock rules included) before touching the produ
 - **Marketing campaign kit (`docs/marketing/dec2026/`):** Generated 3 Nano Banana illustrations (`raw/`), reproducible Pillow builder (`build_assets.py`), 4 square Facebook visuals (`fb-01`–`fb-04`), 2 animated 6-scene explainer GIFs (`sofyana-explainer-fr.gif`, `sofyana-explainer-en.gif`), interactive FR/EN HTML5 explainer/video deck (`explainer_deck.html` with 16:9 / 1:1 / 9:16 recording modes), and full messaging/group-post playbook (`CAMPAIGN_PLAYBOOK.md`).
 - **Tests:** `manage.py check`, `makemigrations --check --dry-run`, and 68/68 tests passed (including new `quiz/test_marketing_pages.py` and `test_no_third_party.py`).
 - **Next step:** Schedule a weekend competition in Django Admin before the first Facebook group wave, and refresh Meta's Sharing Debugger on `https://www.sofyana.app/` so Facebook caches the new OG banners.
+
+### 2026-12-14 — Offer extended to Jan. 15, 2027 + launch review (Claude, `marketing-dec2026`)
+- Site, OG banners, FB images, GIFs and deck now say "Gratuit jusqu'au 15 janvier 2027 / Free until January 15, 2027". Fixed nginx upload limit (1 MB default → 413 on phone photos). Playbook rewritten for a brand-Page + paid-ads launch (Dec. 18–21): `docs/marketing/dec2026/CAMPAIGN_PLAYBOOK.md` §0 (checklist) and §8 (open owner decisions).
