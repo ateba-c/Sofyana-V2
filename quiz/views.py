@@ -398,6 +398,37 @@ def index(request):
         if live_lg:
             lecture_grade = next((g for g in (grade_filter, student and student.grade) if g in live_lg), live_lg[0])
 
+    # Landing page grade cards: live skill counts per grade so copy never goes stale
+    landing_grades = []
+    if is_guest:
+        grade_meta = {
+            1: ('🌱', '1re année', 'Grade 1', 'Nombres, additions, formes et premières mesures.', 'Numbers, addition, shapes and early measurement.'),
+            2: ('🌼', '2e année', 'Grade 2', 'Calcul mental, regroupements, heure et monnaie.', 'Mental math, regrouping, time and money.'),
+            3: ('➕', '3e année', 'Grade 3', 'Numération, multiplication, fractions, géométrie, mesure et stats.', 'Number sense, multiplication, fractions, geometry, measurement & stats.'),
+            4: ('📐', '4e année', 'Grade 4', 'Multiplication, division, décimaux, aire, périmètre et problèmes.', 'Multiplication, division, decimals, area, perimeter & word problems.'),
+            5: ('➗', '5e année', 'Grade 5', 'Priorité des opérations, fractions, décimaux, volumes et probabilités.', 'Order of operations, fractions, decimals, volume & probability.'),
+            6: ('🚀', '6e année', 'Grade 6', 'Pourcentages, nombres entiers, géométrie avancée et préparation secondaire.', 'Percentages, integers, advanced geometry & high-school readiness.'),
+        }
+        counts = {}
+        for g in topic_groups_:
+            gr = g.get('grade')
+            counts[gr] = counts.get(gr, 0) + len(g['topics'])
+        for gr in available_grades():
+            if counts.get(gr):
+                icon, lbl_fr, lbl_en, desc_fr, desc_en = grade_meta.get(gr, ('📘', f'{gr}e année', f'Grade {gr}', '', ''))
+                landing_grades.append({
+                    'grade': gr, 'icon': icon, 'count': counts[gr],
+                    'label_fr': lbl_fr, 'label_en': lbl_en,
+                    'desc_fr': desc_fr, 'desc_en': desc_en,
+                })
+        if counts.get(None):
+            landing_grades.append({
+                'grade': 0, 'icon': '🔢', 'count': counts[None],
+                'label_fr': 'Fondamentaux (tous niveaux)', 'label_en': 'Core skills (all grades)',
+                'desc_fr': 'Révision transversale : calcul, fractions, logique et mesures.',
+                'desc_en': 'Cross-grade review: arithmetic, fractions, logic and measurement.',
+            })
+
     # The home panel's tabs: homework, the whole catalogue of the chosen grade, recent skills.
     open_assignments = sum(1 for a in parent_assignments if not a.completed_at)
     tab = request.GET.get('tab')
@@ -409,6 +440,7 @@ def index(request):
         'subject':            subject,
         'topic_groups':       topic_groups_,
         'skill_count':        sum(len(g['topics']) for g in topic_groups_),
+        'landing_grades':     landing_grades,
         'recent_count':       recent_count,
         'is_guest':           is_guest,
         'parent_assignments': parent_assignments,

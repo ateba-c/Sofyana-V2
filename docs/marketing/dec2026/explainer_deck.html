@@ -1,0 +1,552 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sofyana — Présentation &amp; Vidéo Explicative (Décembre 2026)</title>
+  <style>
+    :root {
+      --brand: #F97316;
+      --brand-dark: #EA580C;
+      --brand-light: #FFF7ED;
+      --amber: #F59E0B;
+      --teal: #0EA5E9;
+      --teal-dark: #0284C7;
+      --teal-light: #E0F2FE;
+      --lime: #65A30D;
+      --lime-light: #F7FEE7;
+      --ink: #1C1018;
+      --soft: #3B4D8A;
+      --cream: #FFF8F0;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      min-height: 100vh;
+      background: radial-gradient(circle at top, #1E1B4B 0%, #0F172A 100%);
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      color: var(--ink);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      gap: 14px;
+    }
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      background: rgba(255,255,255,0.10);
+      border: 1px solid rgba(255,255,255,0.16);
+      padding: 8px 14px;
+      border-radius: 999px;
+      backdrop-filter: blur(12px);
+      color: #fff;
+      font-size: 13px;
+      font-weight: 700;
+    }
+    .toolbar button {
+      border: none;
+      border-radius: 999px;
+      padding: 7px 14px;
+      font-weight: 800;
+      font-size: 12px;
+      cursor: pointer;
+      transition: transform .15s, background .15s;
+    }
+    .toolbar button:hover { transform: scale(1.04); }
+    .btn-primary { background: var(--brand); color: #fff; }
+    .btn-ghost { background: rgba(255,255,255,0.15); color: #fff; }
+    .btn-ghost.active { background: #fff; color: var(--brand-dark); }
+
+    /* Stage aspect ratios for screen-recording Facebook Video (16:9), Feed (1:1), or Reel (9:16) */
+    .stage {
+      position: relative;
+      width: min(1040px, 95vw);
+      aspect-ratio: 16 / 9;
+      background: linear-gradient(135deg, #FFF8F0 0%, #FFFFFF 55%, #EEF2FF 100%);
+      border-radius: 32px;
+      overflow: hidden;
+      box-shadow: 0 30px 90px rgba(0, 0, 0, 0.45);
+      border: 6px solid rgba(255,255,255,0.22);
+      transition: width .3s, aspect-ratio .3s;
+    }
+    .stage.ratio-1-1 {
+      width: min(720px, 92vw);
+      aspect-ratio: 1 / 1;
+    }
+    .stage.ratio-9-16 {
+      width: min(440px, 90vw);
+      aspect-ratio: 9 / 16;
+    }
+    .top-bar {
+      position: absolute; top: 0; left: 0; right: 0; height: 8px;
+      background: linear-gradient(90deg, var(--brand), var(--amber), var(--teal));
+      z-index: 20;
+    }
+    .brand-mark {
+      position: absolute; top: 24px; left: 32px; z-index: 20;
+      display: flex; align-items: center; gap: 10px;
+    }
+    .brand-icon {
+      width: 40px; height: 40px; border-radius: 13px;
+      background: linear-gradient(135deg, var(--amber), var(--brand));
+      display: grid; place-items: center; font-size: 22px;
+      box-shadow: 0 6px 16px rgba(249,115,22,0.30);
+    }
+    .brand-name { font-size: 24px; font-weight: 900; color: var(--ink); letter-spacing: -0.02em; }
+    .promo-chip {
+      position: absolute; top: 26px; right: 32px; z-index: 20;
+      background: var(--brand); color: #fff;
+      padding: 8px 16px; border-radius: 999px;
+      font-size: 12px; font-weight: 900; letter-spacing: 0.06em; text-transform: uppercase;
+      box-shadow: 0 8px 20px rgba(249,115,22,0.28);
+    }
+
+    .slide {
+      position: absolute; inset: 0;
+      padding: 86px 44px 58px;
+      display: grid;
+      grid-template-columns: 1.05fr 0.95fr;
+      align-items: center;
+      gap: 32px;
+      opacity: 0;
+      pointer-events: none;
+      transform: translateY(18px) scale(0.985);
+      transition: opacity .55s ease, transform .55s ease;
+    }
+    .slide.active {
+      opacity: 1;
+      pointer-events: auto;
+      transform: translateY(0) scale(1);
+    }
+    .slide.full {
+      grid-template-columns: 1fr;
+      text-align: center;
+      justify-items: center;
+    }
+    .stage.ratio-9-16 .slide {
+      grid-template-columns: 1fr;
+      padding: 82px 24px 54px;
+      gap: 16px;
+      text-align: center;
+    }
+    .stage.ratio-1-1 .slide {
+      grid-template-columns: 1fr;
+      padding: 82px 34px 54px;
+      gap: 18px;
+    }
+    .tag {
+      display: inline-block;
+      background: var(--brand-light);
+      color: var(--brand-dark);
+      border: 1.5px solid #FED7AA;
+      border-radius: 999px;
+      padding: 6px 14px;
+      font-size: 12px;
+      font-weight: 900;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      margin-bottom: 14px;
+    }
+    h1 {
+      font-size: clamp(28px, 3.6vw, 48px);
+      line-height: 1.08;
+      font-weight: 900;
+      color: var(--ink);
+      letter-spacing: -0.02em;
+    }
+    h1 span { color: var(--brand); }
+    p.lead {
+      margin-top: 14px;
+      font-size: clamp(15px, 1.5vw, 19px);
+      line-height: 1.5;
+      color: var(--soft);
+      font-weight: 700;
+    }
+    .pills {
+      margin-top: 18px;
+      display: flex; flex-wrap: wrap; gap: 8px;
+    }
+    .stage.ratio-9-16 .pills { justify-content: center; }
+    .pill {
+      background: #fff;
+      border: 1.5px solid #FED7AA;
+      border-radius: 999px;
+      padding: 7px 14px;
+      font-size: 13px;
+      font-weight: 800;
+      color: var(--ink);
+      box-shadow: 0 4px 12px rgba(28,16,24,0.05);
+    }
+    .art-frame {
+      width: 100%;
+      border-radius: 26px;
+      overflow: hidden;
+      box-shadow: 0 18px 46px rgba(28,16,24,0.14);
+      border: 4px solid #fff;
+      background: #fff;
+    }
+    .art-frame img {
+      display: block;
+      width: 100%;
+      height: 100%;
+      max-height: 390px;
+      object-fit: cover;
+    }
+    .stage.ratio-9-16 .art-frame img { max-height: 250px; }
+    .stage.ratio-1-1 .art-frame img { max-height: 280px; }
+
+    .ui-stack {
+      display: grid;
+      gap: 12px;
+      width: 100%;
+    }
+    .ui-card {
+      background: #fff;
+      border-radius: 20px;
+      padding: 15px 18px;
+      border: 1.5px solid rgba(99,102,241,0.12);
+      box-shadow: 0 8px 24px rgba(28,16,24,0.06);
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      text-align: left;
+      animation: popIn .55s ease both;
+    }
+    .ui-card:nth-child(2) { animation-delay: .12s; }
+    .ui-card:nth-child(3) { animation-delay: .24s; }
+    .ui-card:nth-child(4) { animation-delay: .36s; }
+    @keyframes popIn {
+      from { opacity: 0; transform: translateX(18px); }
+      to   { opacity: 1; transform: translateX(0); }
+    }
+    .ui-badge {
+      width: 46px; height: 46px; border-radius: 14px;
+      display: grid; place-items: center; font-size: 22px; flex-shrink: 0;
+    }
+    .ui-title { font-size: 15px; font-weight: 900; color: var(--ink); }
+    .ui-sub { font-size: 13px; font-weight: 700; color: var(--soft); margin-top: 2px; }
+
+    .cta-slide {
+      background: linear-gradient(135deg, var(--brand) 0%, var(--amber) 55%, var(--brand-dark) 100%);
+      color: #fff;
+    }
+    .cta-box {
+      background: #fff;
+      color: var(--ink);
+      border-radius: 30px;
+      padding: 32px 40px;
+      max-width: 720px;
+      width: 100%;
+      box-shadow: 0 24px 64px rgba(124,45,18,0.32);
+    }
+    .cta-url {
+      display: inline-block;
+      margin-top: 20px;
+      background: var(--ink);
+      color: #fff;
+      padding: 14px 34px;
+      border-radius: 18px;
+      font-size: 24px;
+      font-weight: 900;
+      letter-spacing: 0.01em;
+    }
+
+    .progress-wrap {
+      position: absolute; bottom: 18px; left: 32px; right: 32px; z-index: 20;
+      display: flex; align-items: center; gap: 8px;
+    }
+    .seg {
+      flex: 1; height: 6px; border-radius: 999px;
+      background: rgba(28,16,24,0.12); overflow: hidden; cursor: pointer;
+    }
+    .seg-fill {
+      height: 100%; width: 0%; background: var(--brand); border-radius: 999px;
+      transition: width .2s linear;
+    }
+    .seg.done .seg-fill { width: 100%; }
+    .seg.current .seg-fill { width: 100%; }
+    .hint-note {
+      color: rgba(255,255,255,0.68);
+      font-size: 12px;
+      font-weight: 600;
+      text-align: center;
+    }
+  </style>
+</head>
+<body>
+  <div class="toolbar">
+    <button class="btn-primary" id="playBtn" onclick="togglePlay()">▶ Lancer la vidéo (36 s)</button>
+    <button class="btn-ghost" onclick="prevSlide()">←</button>
+    <span id="counter">1 / 7</span>
+    <button class="btn-ghost" onclick="nextSlide()">→</button>
+    <span>|</span>
+    <button class="btn-ghost active" id="langFr" onclick="setLang('fr')">FR Québec</button>
+    <button class="btn-ghost" id="langEn" onclick="setLang('en')">English</button>
+    <span>|</span>
+    <button class="btn-ghost active" id="r16" onclick="setRatio('16-9')">16:9 Vidéo</button>
+    <button class="btn-ghost" id="r11" onclick="setRatio('1-1')">1:1 Carré FB</button>
+    <button class="btn-ghost" id="r916" onclick="setRatio('9-16')">9:16 Reel</button>
+  </div>
+
+  <div class="stage" id="stage">
+    <div class="top-bar"></div>
+    <div class="brand-mark">
+      <div class="brand-icon">⭐</div>
+      <div class="brand-name">Sofyana</div>
+    </div>
+    <div class="promo-chip" data-fr="🎁 Gratuit tout décembre 2026" data-en="🎁 Free all December 2026">🎁 Gratuit tout décembre 2026</div>
+
+    <!-- SLIDE 1: HOOK -->
+    <section class="slide active">
+      <div>
+        <div class="tag" data-fr="⚜️ Programme du Québec (PFEQ)" data-en="⚜️ Quebec Curriculum (PFEQ)">⚜️ Programme du Québec (PFEQ)</div>
+        <h1 data-fr="Les maths du primaire, <span>adaptées à chaque enfant.</span>" data-en="Elementary math, <span>adapted to every child.</span>">Les maths du primaire, <span>adaptées à chaque enfant.</span></h1>
+        <p class="lead" data-fr="Des exercices illimités pour la 3e à la 6e année, avec un tableau de bord parent complet pour suivre, aider et encourager — sans stress." data-en="Unlimited exercises for Grades 3 to 6, paired with a complete parent dashboard to track, guide, and cheer them on — stress-free.">Des exercices illimités pour la 3e à la 6e année, avec un tableau de bord parent complet pour suivre, aider et encourager — sans stress.</p>
+        <div class="pills">
+          <span class="pill" data-fr="✓ 230+ compétences PFEQ" data-en="✓ 230+ Quebec skills">✓ 230+ compétences PFEQ</span>
+          <span class="pill" data-fr="✓ 100 % sans pub" data-en="✓ 100% ad-free">✓ 100 % sans pub</span>
+          <span class="pill" data-fr="✓ Sans carte de crédit" data-en="✓ No credit card">✓ Sans carte de crédit</span>
+        </div>
+      </div>
+      <div class="art-frame"><img src="raw/hero_family.jpg" alt="Parent and child learning on Sofyana" /></div>
+    </section>
+
+    <!-- SLIDE 2: SNAP A PHOTO OF HOMEWORK -->
+    <section class="slide">
+      <div>
+        <div class="tag" data-fr="📷 Recherche par photo ou mots" data-en="📷 Snap a photo or describe">📷 Recherche par photo ou mots</div>
+        <h1 data-fr="Prenez le devoir en photo, <span>Sofyana trouve les exercices !</span>" data-en="Snap a photo of homework, <span>get matching practice!</span>">Prenez le devoir en photo, <span>Sofyana trouve les exercices !</span></h1>
+        <p class="lead" data-fr="Votre enfant révise une notion vue en classe ? Photographiez la feuille (ou importez un PDF) ou décrivez-la simplement : Sofyana trouve aussitôt les bons entraînements." data-en="Studying a topic from class? Take a picture of the worksheet (or upload a PDF) or describe it in your own words — Sofyana immediately matches the exact skills.">Votre enfant révise une notion vue en classe ? Photographiez la feuille (ou importez un PDF) ou décrivez-la simplement : Sofyana trouve aussitôt les bons entraînements.</p>
+        <div class="pills">
+          <span class="pill" data-fr="📷 Photo d'une feuille" data-en="📷 Worksheet photo">📷 Photo d'une feuille</span>
+          <span class="pill" data-fr="📄 PDF ou document" data-en="📄 PDF or doc">📄 PDF ou document</span>
+          <span class="pill" data-fr="📝 Assignation en 1 clic" data-en="📝 1-click assign">📝 Assignation en 1 clic</span>
+        </div>
+      </div>
+      <div class="art-frame"><img src="raw/photo_homework.jpg" alt="Snap a photo of homework" /></div>
+    </section>
+
+    <!-- SLIDE 3: ADAPTIVE & UNLIMITED -->
+    <section class="slide">
+      <div>
+        <div class="tag" data-fr="🧠 Moteur 100 % adaptatif" data-en="🧠 Truly adaptive engine">🧠 Moteur 100 % adaptatif</div>
+        <h1 data-fr="Plus il réussit, <span>plus le défi grandit !</span>" data-en="The stronger they get, <span>the harder it becomes!</span>">Plus il réussit, <span>plus le défi grandit !</span></h1>
+        <p class="lead" data-fr="Sofyana ajuste automatiquement la difficulté selon les réponses de votre enfant — avec des exercices illimités générés à neuf chaque fois et des indices bienveillants." data-en="Sofyana automatically scales difficulty up as your child gains mastery — with unlimited freshly generated exercises and helpful hints whenever they get stuck.">Sofyana ajuste automatiquement la difficulté selon les réponses de votre enfant — avec des exercices illimités générés à neuf chaque fois et des indices bienveillants.</p>
+        <div class="pills">
+          <span class="pill" data-fr="∞ Exercices illimités" data-en="∞ Unlimited exercises">∞ Exercices illimités</span>
+          <span class="pill" data-fr="💡 Indices ciblés" data-en="💡 Targeted hints">💡 Indices ciblés</span>
+          <span class="pill" data-fr="⭐ Étoiles &amp; avatars" data-en="⭐ Stars &amp; avatars">⭐ Étoiles &amp; avatars</span>
+        </div>
+      </div>
+      <div class="art-frame"><img src="raw/adaptive_dashboard.jpg" alt="Adaptive stepping stones and parent dashboard" /></div>
+    </section>
+
+    <!-- SLIDE 4: PARENT DASHBOARD -->
+    <section class="slide">
+      <div>
+        <div class="tag" data-fr="📊 Tableau de bord parent" data-en="📊 Parent dashboard">📊 Tableau de bord parent</div>
+        <h1 data-fr="Voyez exactement <span>ce que vos enfants ont fait.</span>" data-en="See exactly <span>what your kids practised.</span>">Voyez exactement <span>ce que vos enfants ont fait.</span></h1>
+        <p class="lead" data-fr="Temps de pratique, journal complet de chaque réponse, forces, points à améliorer et recommandations personnalisées : tout est clair en un clin d'œil." data-en="Practice time, full daily log of every answer, strengths, weak areas, and next-step recommendations — crystal clear at a glance.">Temps de pratique, journal complet de chaque réponse, forces, points à améliorer et recommandations personnalisées : tout est clair en un clin d'œil.</p>
+      </div>
+      <div class="ui-stack">
+        <div class="ui-card">
+          <div class="ui-badge" style="background:var(--teal-light)">⏱</div>
+          <div>
+            <div class="ui-title" data-fr="Temps de pratique &amp; journal quotidien" data-en="Practice time &amp; daily journal">Temps de pratique &amp; journal quotidien</div>
+            <div class="ui-sub" data-fr="32 min cette semaine · Chaque réponse et explication visible" data-en="32 min this week · Every answer &amp; explanation visible">32 min cette semaine · Chaque réponse et explication visible</div>
+          </div>
+        </div>
+        <div class="ui-card">
+          <div class="ui-badge" style="background:var(--lime-light)">💪</div>
+          <div>
+            <div class="ui-title" data-fr="Points forts &amp; notions à consolider" data-en="Strengths &amp; areas to improve">Points forts &amp; notions à consolider</div>
+            <div class="ui-sub" data-fr="Fractions 94 % ✓ · Division avec reste à retravailler" data-en="Fractions 94% ✓ · Division with remainder needs review">Fractions 94 % ✓ · Division avec reste à retravailler</div>
+          </div>
+        </div>
+        <div class="ui-card">
+          <div class="ui-badge" style="background:var(--brand-light)">🎯</div>
+          <div>
+            <div class="ui-title" data-fr="Recommandations sur mesure" data-en="Smart next recommendations">Recommandations sur mesure</div>
+            <div class="ui-sub" data-fr="Sofyana propose exactement quoi pratiquer ensuite" data-en="Sofyana tells you exactly what to practise next">Sofyana propose exactement quoi pratiquer ensuite</div>
+          </div>
+        </div>
+        <div class="ui-card">
+          <div class="ui-badge" style="background:#FEF3C7">📝</div>
+          <div>
+            <div class="ui-title" data-fr="Assignation de devoirs en 1 clic" data-en="1-click homework assignments">Assignation de devoirs en 1 clic</div>
+            <div class="ui-sub" data-fr="L'exercice apparaît tout de suite sur l'écran de l'enfant" data-en="Appears immediately on your child's home screen">L'exercice apparaît tout de suite sur l'écran de l'enfant</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 5: UNLIMITED KIDS -->
+    <section class="slide">
+      <div>
+        <div class="tag" data-fr="👨‍👩‍👧‍👦 Pour toute la famille" data-en="👨‍👩‍👧‍👦 Built for the whole family">👨‍👩‍👧‍👦 Pour toute la famille</div>
+        <h1 data-fr="Inscrivez-vous et ajoutez <span>autant d'enfants que vous voulez !</span>" data-en="Sign up and add <span>as many kids as you want!</span>">Inscrivez-vous et ajoutez <span>autant d'enfants que vous voulez !</span></h1>
+        <p class="lead" data-fr="Un seul compte parent regroupe toute la fratrie : chacun avance à son niveau scolaire, avec son propre avatar, ses étoiles et son suivi individuel." data-en="One parent account manages every sibling — each child progresses in their own grade with their own avatar, stars, and personalized dashboard.">Un seul compte parent regroupe toute la fratrie : chacun avance à son niveau scolaire, avec son propre avatar, ses étoiles et son suivi individuel.</p>
+      </div>
+      <div class="ui-stack">
+        <div class="ui-card">
+          <div class="ui-badge" style="background:var(--brand-light)">🦊</div>
+          <div>
+            <div class="ui-title" data-fr="Léo · 3e année (PFEQ)" data-en="Leo · Grade 3 (PFEQ)">Léo · 3e année (PFEQ)</div>
+            <div class="ui-sub" data-fr="42 exercices cette semaine · Niveau en hausse ▲" data-en="42 exercises this week · Leveling up ▲">42 exercices cette semaine · Niveau en hausse ▲</div>
+          </div>
+        </div>
+        <div class="ui-card">
+          <div class="ui-badge" style="background:var(--teal-light)">🦋</div>
+          <div>
+            <div class="ui-title" data-fr="Maya · 5e année (PFEQ)" data-en="Maya · Grade 5 (PFEQ)">Maya · 5e année (PFEQ)</div>
+            <div class="ui-sub" data-fr="Devoir assigné : Décimaux complété à 100 % ✓" data-en="Assigned task: Decimals completed 100% ✓">Devoir assigné : Décimaux complété à 100 % ✓</div>
+          </div>
+        </div>
+        <div class="ui-card">
+          <div class="ui-badge" style="background:var(--lime-light)">🦖</div>
+          <div>
+            <div class="ui-title" data-fr="Noah · 6e année (PFEQ)" data-en="Noah · Grade 6 (PFEQ)">Noah · 6e année (PFEQ)</div>
+            <div class="ui-sub" data-fr="Prêt pour la compétition du week-end 🏆" data-en="Ready for the weekend competition 🏆">Prêt pour la compétition du week-end 🏆</div>
+          </div>
+        </div>
+        <div class="ui-card" style="border-style:dashed; border-color:var(--brand)">
+          <div class="ui-badge" style="background:var(--brand); color:#fff">＋</div>
+          <div>
+            <div class="ui-title" style="color:var(--brand)" data-fr="Ajouter un autre enfant — sans limite !" data-en="Add another child — no limit!">Ajouter un autre enfant — sans limite !</div>
+            <div class="ui-sub" data-fr="Créez ou reliez tous vos enfants en 15 secondes" data-en="Create or link every child in 15 seconds">Créez ou reliez tous vos enfants en 15 secondes</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 6: WEEKEND COMPETITIONS -->
+    <section class="slide">
+      <div>
+        <div class="tag" data-fr="🏆 Compétitions du week-end" data-en="🏆 Weekend competitions">🏆 Compétitions du week-end</div>
+        <h1 data-fr="Des défis amicaux <span>pour garder la motivation !</span>" data-en="Friendly challenges <span>that make kids excited!</span>">Des défis amicaux <span>pour garder la motivation !</span></h1>
+        <p class="lead" data-fr="Chaque week-end, une heure de maths excitante avec classement par niveau en direct (pseudos seulement, 100 % confidentiel) et un mois gratuit pour le top 5 de chaque année." data-en="Every weekend, an exciting 1-hour math challenge with live grade leaderboards (privacy-first usernames only) and a free month for the top 5 of every grade.">Chaque week-end, une heure de maths excitante avec classement par niveau en direct (pseudos seulement, 100 % confidentiel) et un mois gratuit pour le top 5 de chaque année.</p>
+      </div>
+      <div class="ui-stack">
+        <div class="ui-card">
+          <div class="ui-badge" style="background:#FEF3C7">🥇</div>
+          <div>
+            <div class="ui-title" data-fr="Top 5 par niveau = 1 mois gratuit" data-en="Top 5 per grade = 1 free month">Top 5 par niveau = 1 mois gratuit</div>
+            <div class="ui-sub" data-fr="Et tous les participants gardent les étoiles gagnées !" data-en="And everyone keeps every star they earned!">Et tous les participants gardent les étoiles gagnées !</div>
+          </div>
+        </div>
+        <div class="ui-card">
+          <div class="ui-badge" style="background:var(--brand-light)">🎲</div>
+          <div>
+            <div class="ui-title" data-fr="Équitable : nombres uniques par enfant" data-en="Fair play: unique numbers per child">Équitable : nombres uniques par enfant</div>
+            <div class="ui-sub" data-fr="Mêmes compétences, 40 questions progressives de 1 à 4 pts" data-en="Same skills, 40 progressive questions worth 1 to 4 pts">Mêmes compétences, 40 questions progressives de 1 à 4 pts</div>
+          </div>
+        </div>
+        <div class="ui-card">
+          <div class="ui-badge" style="background:var(--teal-light)">🔒</div>
+          <div>
+            <div class="ui-title" data-fr="100 % sécuritaire : pseudos seulement" data-en="100% safe: usernames only">100 % sécuritaire : pseudos seulement</div>
+            <div class="ui-sub" data-fr="Jamais de vrai nom, jamais de publicité, corrections à la fin" data-en="Never real names, never ads, full corrections after closing">Jamais de vrai nom, jamais de publicité, corrections à la fin</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 7: DECEMBER 2026 FREE CTA -->
+    <section class="slide full cta-slide">
+      <div class="cta-box">
+        <div class="tag" style="margin-bottom:10px" data-fr="🎁 Offre spéciale de décembre 2026" data-en="🎁 Special December 2026 Offer">🎁 Offre spéciale de décembre 2026</div>
+        <h1 style="font-size:clamp(34px,4.5vw,56px)" data-fr="<span>100 % GRATUIT</span><br/>tout décembre 2026" data-en="<span>100% FREE</span><br/>all December 2026"><span>100 % GRATUIT</span><br/>tout décembre 2026</h1>
+        <p class="lead" style="margin-top:12px" data-fr="Aucune carte de crédit · Aucune question posée · Enfants illimités · Exercices illimités conformes au programme du Québec" data-en="No credit card · No questions asked · Unlimited kids · Unlimited Quebec-aligned adaptive exercises">Aucune carte de crédit · Aucune question posée · Enfants illimités · Exercices illimités conformes au programme du Québec</p>
+        <div class="cta-url">https://www.sofyana.app/</div>
+      </div>
+    </section>
+
+    <div class="progress-wrap" id="progress"></div>
+  </div>
+
+  <div class="hint-note" data-fr="Astuce : cliquez « Lancer la vidéo » et enregistrez votre écran (Windows + Alt + R) en 16:9, 1:1 ou 9:16 pour publier directement sur Facebook !" data-en="Tip: click Play Video and screen-record (Win + Alt + R) in 16:9, 1:1, or 9:16 to upload directly as a Facebook Video or Reel!">
+    Astuce : cliquez « Lancer la vidéo » et enregistrez votre écran (Windows + Alt + R) en 16:9, 1:1 ou 9:16 pour publier directement sur Facebook !
+  </div>
+
+  <script>
+    const slides = [...document.querySelectorAll('.slide')];
+    const progressEl = document.getElementById('progress');
+    const counterEl = document.getElementById('counter');
+    const playBtn = document.getElementById('playBtn');
+    const stage = document.getElementById('stage');
+    let idx = 0, playing = false, timer = null, curLang = 'fr';
+    const SLIDE_MS = 5200;
+
+    slides.forEach((_, i) => {
+      const seg = document.createElement('div');
+      seg.className = 'seg';
+      seg.innerHTML = '<div class="seg-fill"></div>';
+      seg.onclick = () => { stopPlay(); show(i); };
+      progressEl.appendChild(seg);
+    });
+    const segs = [...document.querySelectorAll('.seg')];
+
+    function show(n) {
+      idx = (n + slides.length) % slides.length;
+      slides.forEach((s, i) => s.classList.toggle('active', i === idx));
+      segs.forEach((s, i) => {
+        s.classList.toggle('done', i < idx);
+        s.classList.toggle('current', i === idx);
+      });
+      counterEl.textContent = `${idx + 1} / ${slides.length}`;
+    }
+    function nextSlide() { show(idx + 1); }
+    function prevSlide() { show(idx - 1); }
+
+    function togglePlay() {
+      if (playing) { stopPlay(); return; }
+      playing = true;
+      updatePlayLabel();
+      if (idx === slides.length - 1) show(0);
+      timer = setInterval(() => {
+        if (idx === slides.length - 1) { stopPlay(); return; }
+        nextSlide();
+      }, SLIDE_MS);
+    }
+    function stopPlay() {
+      playing = false;
+      clearInterval(timer);
+      updatePlayLabel();
+    }
+    function updatePlayLabel() {
+      if (curLang === 'fr') playBtn.textContent = playing ? '⏸ Pause' : '▶ Lancer la vidéo (36 s)';
+      else playBtn.textContent = playing ? '⏸ Pause' : '▶ Play video (36s)';
+    }
+
+    function setLang(lang) {
+      curLang = lang;
+      document.documentElement.lang = lang;
+      document.getElementById('langFr').classList.toggle('active', lang === 'fr');
+      document.getElementById('langEn').classList.toggle('active', lang === 'en');
+      document.querySelectorAll('[data-fr]').forEach(el => {
+        el.innerHTML = el.getAttribute('data-' + lang);
+      });
+      updatePlayLabel();
+    }
+
+    function setRatio(r) {
+      stage.classList.remove('ratio-1-1', 'ratio-9-16');
+      if (r !== '16-9') stage.classList.add('ratio-' + r);
+      document.getElementById('r16').classList.toggle('active', r === '16-9');
+      document.getElementById('r11').classList.toggle('active', r === '1-1');
+      document.getElementById('r916').classList.toggle('active', r === '9-16');
+    }
+
+    document.addEventListener('keydown', e => {
+      if (e.key === 'ArrowRight') { stopPlay(); nextSlide(); }
+      if (e.key === 'ArrowLeft')  { stopPlay(); prevSlide(); }
+      if (e.key === ' ')          { e.preventDefault(); togglePlay(); }
+    });
+    show(0);
+  </script>
+</body>
+</html>

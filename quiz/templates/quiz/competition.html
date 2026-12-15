@@ -1,9 +1,17 @@
 {% extends base_template %}
 {% block title %}{{ title }} — Sofyana{% endblock %}
+{% block og_path %}/competitions/{{ comp.pk }}/{% endblock %}
+{% block og_title %}🏆 {{ title }} — Sofyana{% endblock %}
+{% block og_description %}{% if lang == 'fr' %}Compétition de maths Sofyana : {{ comp.duration_minutes }} min, {{ comp.questions }} questions, classement par niveau et 1 mois gratuit pour le top {{ comp.winners }} !{% else %}Sofyana maths competition: {{ comp.duration_minutes }} min, {{ comp.questions }} questions, grade leaderboard, and 1 free month for the top {{ comp.winners }}!{% endif %}{% endblock %}
 
 {% block content %}
-<div class="mx-auto max-w-4xl space-y-5">
-  <a href="{% url 'quiz:competitions' %}?lang={{ lang }}" class="inline-block text-sm font-black text-brand">‹ {% if lang == 'fr' %}Toutes les compétitions{% else %}All competitions{% endif %}</a>
+<div class="mx-auto max-w-5xl space-y-6 pb-6">
+  <div class="flex items-center justify-between gap-3">
+    <a href="{% url 'quiz:competitions' %}?lang={{ lang }}"
+       class="inline-flex items-center gap-1.5 rounded-full bg-white px-4 py-2 text-sm font-black text-brand shadow-card border border-brand-light hover:bg-brand-light transition">
+      ‹ {% if lang == 'fr' %}Toutes les compétitions{% else %}All competitions{% endif %}
+    </a>
+  </div>
   {% include 'partials/competition_card.html' %}
   {% include 'partials/competition_boards.html' %}
 </div>

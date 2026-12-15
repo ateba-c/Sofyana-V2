@@ -1,9 +1,21 @@
-{% with cur_lang=lang|default:'en' %}<!DOCTYPE html>
+{% with cur_lang=lang|default:'fr' %}<!DOCTYPE html>
 <html lang="{{ cur_lang }}">
 <head>
   <meta charset="UTF-8"/>
   <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-  <title>{% block title %}Sofyana{% endblock %}</title>
+  <title>{% block title %}Sofyana — {% if cur_lang == 'fr' %}Maths du primaire adaptatives · Programme du Québec{% else %}Adaptive Elementary Math · Quebec Curriculum{% endif %}{% endblock %}</title>
+  <meta name="description" content="{% block meta_description %}{% if cur_lang == 'fr' %}Exercices illimités et adaptatifs conformes au programme du Québec (PFEQ). Suivi parent complet, photo d'un devoir pour trouver les exercices, recommandations personnalisées et enfants illimités. Gratuit tout décembre 2026, sans carte de crédit.{% else %}Unlimited adaptive exercises aligned with the Quebec curriculum (PFEQ). Full parent dashboard, snap a photo of homework to find matching practice, smart recommendations, and unlimited kids. Free all December 2026, no credit card.{% endif %}{% endblock %}"/>
+  {# Open Graph & Twitter Cards for rich Facebook parent group link previews (self-hosted on sofyana.app) #}
+  <meta property="og:type" content="website"/>
+  <meta property="og:site_name" content="Sofyana"/>
+  <meta property="og:locale" content="{% if cur_lang == 'fr' %}fr_CA{% else %}en_CA{% endif %}"/>
+  <meta property="og:url" content="https://www.sofyana.app{% block og_path %}/{% endblock %}?lang={{ cur_lang }}"/>
+  <meta property="og:title" content="{% block og_title %}{% if cur_lang == 'fr' %}Sofyana — Gratuit tout décembre 2026 · Maths du primaire (Québec){% else %}Sofyana — Free all December 2026 · Adaptive Quebec Elementary Math{% endif %}{% endblock %}"/>
+  <meta property="og:description" content="{% block og_description %}{% if cur_lang == 'fr' %}Prenez un devoir en photo, assignez des exercices, suivez le temps de pratique, les forces et les recommandations. Autant d'enfants que vous voulez. Gratuit tout décembre 2026, sans carte de crédit.{% else %}Snap a photo of homework, assign exercises, track practice time, strengths and next-step recommendations. Add as many kids as you want. Free all December 2026, no credit card.{% endif %}{% endblock %}"/>
+  <meta property="og:image" content="https://www.sofyana.app/static/quiz/img/{% block og_image %}og-sofyana-{{ cur_lang }}.png{% endblock %}"/>
+  <meta property="og:image:width" content="1200"/>
+  <meta property="og:image:height" content="630"/>
+  <meta name="twitter:card" content="summary_large_image"/>
   <link rel="icon" type="image/svg+xml" href="/static/quiz/img/favicon.svg">
   <link rel="apple-touch-icon" href="/static/quiz/img/icons/apple-touch-icon.png">
   <link rel="manifest" href="/manifest.webmanifest?lang={{ cur_lang }}">
@@ -41,30 +53,40 @@
   <link rel="stylesheet" href="{% static 'quiz/css/tw-landing.css' %}">
 </head>
 <body class="font-sans antialiased">
+  <!-- December 2026 Free Promo Ribbon -->
+  <div class="bg-gradient-to-r from-brand via-amber-500 to-brand-dark text-white">
+    <div class="mx-auto flex max-w-6xl flex-wrap items-center justify-center gap-x-3 gap-y-1 px-4 py-2 text-center text-xs font-extrabold sm:text-sm">
+      <span>🎁 {% if cur_lang == 'fr' %}Offre de décembre 2026 : 100 % gratuit tout le mois — aucune carte de crédit, sans condition !{% else %}December 2026 Offer: 100% free all month — no credit card, no questions asked!{% endif %}</span>
+      <a href="{% url 'quiz:parent_register' %}?lang={{ cur_lang }}" class="inline-flex items-center rounded-full bg-white/20 px-3 py-0.5 text-xs font-black text-white underline-offset-2 hover:bg-white/30 transition">
+        {% if cur_lang == 'fr' %}Créer un compte parent →{% else %}Create parent account →{% endif %}
+      </a>
+    </div>
+  </div>
+
   <!-- Horizontal nav -->
-  <header style="position:sticky;top:0;z-index:50;background:rgba(255,255,255,0.88);backdrop-filter:blur(14px);border-bottom:1px solid rgba(99,102,241,0.10);">
-    <div class="mx-auto flex max-w-6xl items-center justify-between gap-4 px-5 py-3 sm:px-8">
+  <header style="position:sticky;top:0;z-index:50;background:rgba(255,255,255,0.90);backdrop-filter:blur(14px);border-bottom:1px solid rgba(99,102,241,0.10);">
+    <div class="mx-auto flex max-w-6xl items-center justify-between gap-3 px-5 py-3 sm:px-8">
       <!-- Logo -->
       <a href="/?lang={{ cur_lang }}" class="flex items-center gap-2.5 shrink-0">
         <div class="flex h-10 w-10 items-center justify-center rounded-2xl bg-gradient-to-br from-amber to-brand text-xl shadow-card">⭐</div>
         <span class="font-display text-2xl font-extrabold" style="color:#1C1018">Sofyana</span>
       </a>
-      <!-- Right: lang + CTA -->
+      <!-- Right: nav + lang + CTA -->
       <div class="flex items-center gap-2">
-        <a href="{% url 'quiz:competitions' %}?lang={{ cur_lang }}" class="hidden rounded-xl px-3 py-2.5 text-sm font-black text-brand hover:bg-brand-light sm:inline-block">🏆 {% if cur_lang == 'fr' %}Compétitions{% else %}Competitions{% endif %}</a>
+        <a href="{% url 'quiz:competitions' %}?lang={{ cur_lang }}" class="inline-flex items-center gap-1 rounded-xl px-2.5 py-2 text-xs font-black text-brand hover:bg-brand-light sm:px-3 sm:py-2.5 sm:text-sm">🏆 <span class="hidden sm:inline">{% if cur_lang == 'fr' %}Compétitions{% else %}Competitions{% endif %}</span></a>
         <div class="flex rounded-xl p-0.5" style="border:1px solid #FED7AA;background:white">
-          <a href="?lang=en" class="rounded-[0.55rem] px-3 py-1.5 text-xs font-black transition {% if cur_lang == 'en' %}bg-brand text-white{% else %}text-brand/60 hover:text-brand{% endif %}">EN</a>
-          <a href="?lang=fr" class="rounded-[0.55rem] px-3 py-1.5 text-xs font-black transition {% if cur_lang == 'fr' %}bg-brand text-white{% else %}text-brand/60 hover:text-brand{% endif %}">FR</a>
+          <a href="?lang=en" class="rounded-[0.55rem] px-2.5 py-1.5 text-xs font-black transition {% if cur_lang == 'en' %}bg-brand text-white{% else %}text-brand/60 hover:text-brand{% endif %}">EN</a>
+          <a href="?lang=fr" class="rounded-[0.55rem] px-2.5 py-1.5 text-xs font-black transition {% if cur_lang == 'fr' %}bg-brand text-white{% else %}text-brand/60 hover:text-brand{% endif %}">FR</a>
         </div>
         <a href="{% url 'quiz:login' %}?lang={{ cur_lang }}"
-           class="rounded-xl px-4 py-2.5 text-sm font-black transition"
+           class="rounded-xl px-3 py-2 text-xs font-black transition sm:px-4 sm:py-2.5 sm:text-sm"
            style="border:1px solid #FED7AA;background:white;color:#F97316">
           {% if cur_lang == 'fr' %}Connexion{% else %}Log in{% endif %}
         </a>
-        <a href="{% url 'quiz:register' %}?lang={{ cur_lang }}"
-           class="rounded-xl px-5 py-2.5 text-sm font-black text-white shadow-card transition hover:opacity-90"
+        <a href="{% url 'quiz:parent_register' %}?lang={{ cur_lang }}"
+           class="rounded-xl px-3.5 py-2 text-xs font-black text-white shadow-card transition hover:opacity-90 sm:px-5 sm:py-2.5 sm:text-sm"
            style="background:#F97316">
-          {% if cur_lang == 'fr' %}Commencer{% else %}Start free{% endif %}
+          {% if cur_lang == 'fr' %}Essayer gratuit{% else %}Start free{% endif %}
         </a>
       </div>
     </div>
@@ -73,7 +95,7 @@
   <main class="mx-auto max-w-6xl px-5 py-4 sm:px-8 sm:py-8">
     {% block content %}{% endblock %}
     <footer class="mx-auto max-w-6xl px-4 py-8 text-center text-xs font-bold text-slate-500">
-      © 2026 Sofyana · <a href="{% url 'quiz:legal' %}?lang={{ lang|default:'fr' }}" class="underline hover:text-brand">{% if lang == 'en' %}Privacy and terms{% else %}Confidentialité et conditions{% endif %}</a>
+      © 2026 Sofyana · {% if cur_lang == 'fr' %}Programme de formation de l'école québécoise (PFEQ) · Sans publicité{% else %}Quebec Education Program (PFEQ) · Ad-free{% endif %} · <a href="{% url 'quiz:legal' %}?lang={{ cur_lang }}" class="underline hover:text-brand">{% if cur_lang == 'en' %}Privacy and terms{% else %}Confidentialité et conditions{% endif %}</a>
     </footer>
   </main>
   <script>if ('serviceWorker' in navigator) window.addEventListener('load', () => navigator.serviceWorker.register('/sw.js').catch(() => {}));</script>
