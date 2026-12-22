@@ -428,8 +428,8 @@
         "type": "choice",
         "skill": "applications-g6",
         "ask": {
-          "fr": "Quelle fraction écrit ce que l’on sait ?",
-          "en": "Which fraction writes what we know?"
+          "fr": "Quelle fraction représente ce que l’on sait ?",
+          "en": "Which fraction shows what we know?"
         },
         "options": [
           {
@@ -469,8 +469,8 @@
         "type": "choice",
         "skill": "applications-g6",
         "ask": {
-          "fr": "Quelle fraction écrit ce que l’on cherche ?",
-          "en": "Which fraction writes what we are looking for?"
+          "fr": "Quelle fraction représente ce que l’on cherche ?",
+          "en": "Which fraction shows what we are looking for?"
         },
         "options": [
           {
@@ -740,8 +740,8 @@
         "type": "choice",
         "skill": "applications-g6",
         "ask": {
-          "fr": "Quelle égalité écrit la situation ?",
-          "en": "Which equality writes the situation?"
+          "fr": "Quelle égalité représente la situation ?",
+          "en": "Which equality shows the situation?"
         },
         "options": [
           {
@@ -854,20 +854,20 @@
           "en": "Is the discount added to the price, or taken off the price?"
         },
         "hint2": {
-          "fr": "Enlève {rab:$} à {price:$}. Commence par enlever les dollars entiers.",
-          "en": "Take {rab:$} off {price:$}. Start by taking off the whole dollars."
+          "fr": "Enlève tout le rabais, {rab:$}, à {price:$} : d’abord les {rw:$}, puis les {rr:$}.",
+          "en": "Take the whole discount, {rab:$}, off {price:$}: first the {rw:$}, then the {rr:$}."
         },
         "guide": [
           {
             "ask": {
-              "fr": "Combien font {price:$} − {rw:$} ?",
-              "en": "What is {price:$} − {rw:$}?"
+              "fr": "Le rabais de {rab:$}, c’est {rw:$} + {rr:$}. Combien reste-t-il après avoir enlevé d’abord les {rw:$} ?",
+              "en": "The {rab:$} discount is {rw:$} + {rr:$}. How much is left after first taking off the {rw:$}?"
             },
             "value": "mid",
             "answer_type": "money",
             "explain": {
-              "fr": "{price:$} − {rw:$} = {mid:$}. Il reste à enlever les {rr:$} qui restent du rabais.",
-              "en": "{price:$} − {rw:$} = {mid:$}. Now take off the {rr:$} left of the discount."
+              "fr": "{price:$} − {rw:$} = {mid:$}. Ce n’est pas encore le prix à payer : il faut aussi enlever les {rr:$} qui restent du rabais.",
+              "en": "{price:$} − {rw:$} = {mid:$}. That is not yet the price to pay: also take off the {rr:$} left of the discount."
             }
           }
         ],
@@ -1068,8 +1068,8 @@
           "en": "We are looking for cups of milk, and they depend on the number of {food.p}. What we look for goes on top."
         },
         "explain": {
-          "fr": "On cherche du lait (en tasses) qui dépend du nombre de {food.p}.\nL’unité est donc des **tasses par {food.s}** : les tasses en haut, les {food.p} en bas.",
-          "en": "We are looking for milk (in cups) that depends on the number of {food.p}.\nSo the unit is **cups per {food.s}**: cups on top, {food.p} at the bottom."
+          "fr": "On cherche du lait (en tasses) qui dépend du nombre de {food.p}.\nL’unité est donc des **tasses par {food.s}** : les tasses en haut, les {food.p} en bas.\nPar exemple, la recette s’écrit [[{c1:mixed} {c1|tasse|tasses} // {n1#food}]] : des tasses en haut, des {food.p} en bas.",
+          "en": "We are looking for milk (in cups) that depends on the number of {food.p}.\nSo the unit is **cups per {food.s}**: cups on top, {food.p} at the bottom.\nFor example, the recipe is written [[{c1:mixed} {c1|cup|cups} // {n1#food}]]: cups on top, {food.p} at the bottom."
         }
       },
       {
@@ -1077,8 +1077,8 @@
         "type": "choice",
         "skill": "applications-g6",
         "ask": {
-          "fr": "Quelle égalité écrit la situation ?",
-          "en": "Which equality writes the situation?"
+          "fr": "Quelle égalité représente la situation ?",
+          "en": "Which equality shows the situation?"
         },
         "options": [
           {
@@ -1490,8 +1490,8 @@
       },
       "tt": {
         "int": [
-          13,
-          36
+          12,
+          25
         ]
       }
     },
@@ -1509,7 +1509,9 @@
     },
     "require": [
       "tt % 10 != 0",
-      "tt % 10 != 5"
+      "tt % 10 != 5",
+      "D >= 100",
+      "D <= 200"
     ],
     "method": {
       "fr": "La règle de trois, en 4 étapes :\n1. Trouve l’unité : elle relie les deux sortes de nombres de l’histoire (des $ par kg, des km par h…).\n2. Écris ce que tu sais sous forme de fraction avec cette unité.\n3. Écris ce que tu cherches de la même façon, avec un « ? » à la place du nombre manquant.\n4. Le nombre manquant = les deux nombres en diagonale multipliés, divisés par le troisième.\nUne vitesse en km/h, c’est des km par heure. Une partie décimale d’heure se change en minutes : 0,1 h = 6 min.",
@@ -1544,8 +1546,8 @@
         "type": "choice",
         "skill": "applications-g6",
         "ask": {
-          "fr": "Quelle fraction écrit ce que l’on sait ?",
-          "en": "Which fraction writes what we know?"
+          "fr": "Quelle fraction représente ce que l’on sait ?",
+          "en": "Which fraction shows what we know?"
         },
         "options": [
           {
@@ -1585,8 +1587,8 @@
         "type": "choice",
         "skill": "applications-g6",
         "ask": {
-          "fr": "Quelle fraction écrit ce que l’on cherche ?",
-          "en": "Which fraction writes what we are looking for?"
+          "fr": "Quelle fraction représente ce que l’on cherche ?",
+          "en": "Which fraction shows what we are looking for?"
         },
         "options": [
           {
@@ -1918,8 +1920,8 @@
         "type": "choice",
         "skill": "applications-g6",
         "ask": {
-          "fr": "Quelle égalité écrit la situation ?",
-          "en": "Which equality writes the situation?"
+          "fr": "Avec la même unité de temps des deux côtés, quelle égalité représente la situation ?",
+          "en": "With the same unit of time on both sides, which equality shows the situation?"
         },
         "options": [
           {
@@ -3199,34 +3201,34 @@
         "guide": [
           {
             "ask": {
-              "fr": "Combien font {w1} × {hw} ?",
-              "en": "What is {w1} × {hw}?"
+              "fr": "Pendant les {hw} premières heures, combien d’heures de travail les {w1} bénévoles font-ils en tout ?",
+              "en": "During the first {hw} hours, how many hours of work do the {w1} volunteers do in all?"
             },
             "value": "pw",
             "answer_type": "integer",
             "unit": {
-              "fr": "h",
-              "en": "h"
+              "fr": "heures de travail",
+              "en": "hours of work"
             },
             "explain": {
-              "fr": "{w1} × {hw} = {pw} h",
-              "en": "{w1} × {hw} = {pw} h"
+              "fr": "Chacun travaille {hw} h : {w1} × {hw} = {pw} heures de travail.",
+              "en": "Each one works {hw} h: {w1} × {hw} = {pw} hours of work."
             }
           },
           {
             "ask": {
-              "fr": "Combien font {w1} × 0,5 ?",
-              "en": "What is {w1} × 0.5?"
+              "fr": "Pendant la dernière demi-heure, combien d’heures de travail les {w1} bénévoles font-ils en tout ?",
+              "en": "During the last half hour, how many hours of work do the {w1} volunteers do in all?"
             },
             "value": "half",
             "answer_type": "decimal",
             "unit": {
-              "fr": "h",
-              "en": "h"
+              "fr": "heures de travail",
+              "en": "hours of work"
             },
             "explain": {
-              "fr": "{w1} × 0,5 = {half} h. Il reste à additionner les deux parties.",
-              "en": "{w1} × 0.5 = {half} h. Now add the two parts."
+              "fr": "Chacun travaille 0,5 h : {w1} × 0,5 = {half} {half|heure|heures} de travail. Il reste à additionner les deux parties.",
+              "en": "Each one works 0.5 h: {w1} × 0.5 = {half} hours of work. Now add the two parts."
             }
           }
         ],
@@ -3311,24 +3313,40 @@
           "en": "What share of the {total} h of work will each volunteer do?"
         },
         "hint2": {
-          "fr": "Calcule {total} ÷ {w2}. Tu peux d’abord changer les {total} h en minutes.",
-          "en": "Compute {total} ÷ {w2}. You can first change the {total} h into minutes."
+          "fr": "Calcule {total} ÷ {w2} en heures, puis change la partie décimale en minutes.",
+          "en": "Compute {total} ÷ {w2} in hours, then change the decimal part into minutes."
         },
         "guide": [
           {
             "ask": {
-              "fr": "Combien de minutes font {total} h ?",
-              "en": "How many minutes are {total} h?"
+              "fr": "En nombre décimal, combien d’heures chaque bénévole travaillera-t-il ?",
+              "en": "As a decimal, how many hours will each volunteer work?"
             },
-            "value": "tmin",
+            "value": "t2",
+            "answer_type": "decimal",
+            "unit": {
+              "fr": "h",
+              "en": "h"
+            },
+            "explain": {
+              "fr": "{total} ÷ {w2} = {t2} h, soit {tw2} h et {td} h.",
+              "en": "{total} ÷ {w2} = {t2} h, that is {tw2} h and {td} h."
+            }
+          },
+          {
+            "ask": {
+              "fr": "Combien de minutes font {td} h ?",
+              "en": "How many minutes are {td} h?"
+            },
+            "value": "tdm",
             "answer_type": "integer",
             "unit": {
               "fr": "min",
               "en": "min"
             },
             "explain": {
-              "fr": "{total} × 60 = {tmin} min. Il reste à partager ces minutes entre les {w2} bénévoles.",
-              "en": "{total} × 60 = {tmin} min. Now share these minutes among the {w2} volunteers."
+              "fr": "[[60 min // 1 h]] = [[ ? min // {td} h]], donc 60 × {td} = {tdm} min. Il reste à les ajouter à la partie entière ({tw2} h).",
+              "en": "[[60 min // 1 h]] = [[? min // {td} h]], so 60 × {td} = {tdm} min. Now add them to the whole part ({tw2} h)."
             }
           }
         ],
@@ -3363,7 +3381,7 @@
     "id": "m6-r3-bestbuy",
     "kind": "mission",
     "track": "rule3",
-    "title": "Best buy: compare the price of 100 g in three formats (one in kg)",
+    "title": "Best buy: compare the price of 100 g in three sizes (one in kg)",
     "schema": "rate",
     "grades": [
       6
@@ -3473,29 +3491,29 @@
     ],
     "method": {
       "fr": "La règle de trois, en 4 étapes :\n1. Trouve l’unité : elle relie les deux sortes de nombres de l’histoire (des $ par kg, des km par h…).\n2. Écris ce que tu sais sous forme de fraction avec cette unité.\n3. Écris ce que tu cherches de la même façon, avec un « ? » à la place du nombre manquant.\n4. Le nombre manquant = les deux nombres en diagonale multipliés, divisés par le troisième.\nPour un meilleur achat : calcule le prix d’une même quantité (ici 100 g) dans chaque format, puis compare.",
-      "en": "The rule of three, in 4 steps:\n1. Find the unit: it links the two kinds of numbers in the story ($ per kg, km per h…).\n2. Write what you know as a fraction with that unit.\n3. Write what you are looking for the same way, with a “?” for the missing number.\n4. The missing number = the two diagonal numbers multiplied, divided by the third one.\nFor a best buy: find the price of the same amount (here 100 g) in each format, then compare."
+      "en": "The rule of three, in 4 steps:\n1. Find the unit: it links the two kinds of numbers in the story ($ per kg, km per h…).\n2. Write what you know as a fraction with that unit.\n3. Write what you are looking for the same way, with a “?” for the missing number.\n4. The missing number = the two diagonal numbers multiplied, divided by the third one.\nFor a best buy: find the price of the same amount (here 100 g) in each size, then compare."
     },
     "goal": {
       "fr": "Trouve quel format {food.de} est le meilleur achat",
-      "en": "Find which format of {food.s} is the best buy"
+      "en": "Find which size of {food.s} is the best buy"
     },
     "story": {
       "fr": "À l’épicerie, {p1} compare trois formats {food.de} de même qualité. Le format A, de {ga} g, coûte {pa:$} ; le format B, de {gb} g, coûte {pb:$} ; le format C, de {kc} kg, coûte {pc:$}.",
-      "en": "At the grocery store, {p1} compares three formats of {food.s} of the same quality. Format A, {ga} g, costs {pa:$}; format B, {gb} g, costs {pb:$}; format C, {kc} kg, costs {pc:$}."
+      "en": "At the grocery store, {p1} compares three sizes of {food.s} of the same quality. Size A, {ga} g, costs {pa:$}; size B, {gb} g, costs {pb:$}; size C, {kc} kg, costs {pc:$}."
     },
     "looking_for": [
       {
         "fr": "Le format qui coûte le moins cher pour 100 g",
-        "en": "The format that costs the least for 100 g",
+        "en": "The size that costs the least for 100 g",
         "correct": true
       },
       {
         "fr": "Le format le moins cher",
-        "en": "The cheapest format"
+        "en": "The cheapest size"
       },
       {
         "fr": "Le plus gros format",
-        "en": "The biggest format"
+        "en": "The biggest size"
       }
     ],
     "checkpoints": [
@@ -3505,31 +3523,31 @@
         "skill": "applications-g6",
         "ask": {
           "fr": "Pour savoir quel format est le meilleur achat, que faut-il comparer ?",
-          "en": "To know which format is the best buy, what must you compare?"
+          "en": "To know which size is the best buy, what must you compare?"
         },
         "options": [
           {
             "fr": "Le prix de 100 g dans chaque format",
-            "en": "The price of 100 g in each format",
+            "en": "The price of 100 g in each size",
             "correct": true
           },
           {
             "fr": "Le prix de chaque format, tel quel",
-            "en": "The price of each format, as it is",
+            "en": "The price of each size, as it is",
             "why_fr": "Les formats n’ont pas la même masse : le plus petit coûte moins cher, mais il contient moins. Il faut comparer le prix pour une même quantité.",
-            "why_en": "The formats do not have the same mass: the smallest costs less, but holds less. Compare the price for the same amount."
+            "why_en": "The sizes do not have the same mass: the smallest costs less, but holds less. Compare the price for the same amount."
           },
           {
             "fr": "La masse de chaque format",
-            "en": "The mass of each format",
+            "en": "The mass of each size",
             "why_fr": "Le plus gros format n’est pas toujours la meilleure affaire. Il faut comparer le prix pour une même quantité, comme 100 g.",
-            "why_en": "The biggest format is not always the best deal. Compare the price for the same amount, like 100 g."
+            "why_en": "The biggest size is not always the best deal. Compare the price for the same amount, like 100 g."
           }
         ],
         "shuffle": true,
         "hint": {
           "fr": "Les trois formats contiennent-ils la même quantité ?",
-          "en": "Do the three formats hold the same amount?"
+          "en": "Do the three sizes hold the same amount?"
         },
         "hint2": {
           "fr": "Pour comparer des prix, il faut la même quantité partout : par exemple, le prix de 100 g.",
@@ -3537,7 +3555,7 @@
         },
         "explain": {
           "fr": "Les formats n’ont pas la même masse.\nOn calcule donc le **prix de 100 g** dans chaque format, puis on compare.",
-          "en": "The formats do not have the same mass.\nSo we find the **price of 100 g** in each format, then compare."
+          "en": "The sizes do not have the same mass.\nSo we find the **price of 100 g** in each size, then compare."
         }
       },
       {
@@ -3546,7 +3564,7 @@
         "skill": "g6-rate-problem",
         "ask": {
           "fr": "Combien coûtent 100 g dans le format A ?",
-          "en": "How much do 100 g cost in format A?"
+          "en": "How much do 100 g cost in size A?"
         },
         "value": "ua",
         "answer_type": "money",
@@ -3585,7 +3603,7 @@
             "value": "pa",
             "error_type": "r3_unit_only",
             "fr": "C’est le prix de tout le format A ({ga} g). Divise-le par {na} pour avoir 100 g.",
-            "en": "That is the price of all of format A ({ga} g). Divide it by {na} to get 100 g."
+            "en": "That is the price of all of size A ({ga} g). Divide it by {na} to get 100 g."
           },
           {
             "value": "pa * na",
@@ -3601,7 +3619,7 @@
         "skill": "g6-rate-problem",
         "ask": {
           "fr": "Combien coûtent 100 g dans le format B ?",
-          "en": "How much do 100 g cost in format B?"
+          "en": "How much do 100 g cost in size B?"
         },
         "value": "ub",
         "answer_type": "money",
@@ -3640,7 +3658,7 @@
             "value": "pb",
             "error_type": "r3_unit_only",
             "fr": "C’est le prix de tout le format B ({gb} g). Divise-le par {nb} pour avoir 100 g.",
-            "en": "That is the price of all of format B ({gb} g). Divide it by {nb} to get 100 g."
+            "en": "That is the price of all of size B ({gb} g). Divide it by {nb} to get 100 g."
           },
           {
             "value": "pb * nb",
@@ -3656,17 +3674,17 @@
         "skill": "g6-rate-problem",
         "ask": {
           "fr": "Combien coûtent 100 g dans le format C ?",
-          "en": "How much do 100 g cost in format C?"
+          "en": "How much do 100 g cost in size C?"
         },
         "value": "uc",
         "answer_type": "money",
         "hint": {
           "fr": "Les formats A et B sont en grammes. Dans quelle unité est le format C ?",
-          "en": "Formats A and B are in grams. Which unit is format C in?"
+          "en": "Sizes A and B are in grams. Which unit is size C in?"
         },
         "hint2": {
           "fr": "1 kg = 1000 g. Change {kc} kg en grammes, puis fais comme pour les formats A et B.",
-          "en": "1 kg = 1000 g. Change {kc} kg into grams, then do as for formats A and B."
+          "en": "1 kg = 1000 g. Change {kc} kg into grams, then do as for sizes A and B."
         },
         "guide": [
           {
@@ -3717,7 +3735,7 @@
             "value": "pc",
             "error_type": "r3_unit_only",
             "fr": "C’est le prix de tout le format C. Divise-le par {nc} pour avoir 100 g.",
-            "en": "That is the price of all of format C. Divide it by {nc} to get 100 g."
+            "en": "That is the price of all of size C. Divide it by {nc} to get 100 g."
           },
           {
             "value": "pc * 100 / kc",
@@ -3733,29 +3751,29 @@
         "skill": "applications-g6",
         "ask": {
           "fr": "Quel format est le meilleur achat ?",
-          "en": "Which format is the best buy?"
+          "en": "Which size is the best buy?"
         },
         "options": [
           {
             "fr": "Le format A",
-            "en": "Format A",
+            "en": "Size A",
             "correct": "ua < ub and ua < uc",
             "why_fr": "Le format A coûte {ua:$} pour 100 g. Compare avec B ({ub:$}) et C ({uc:$}).",
-            "why_en": "Format A costs {ua:$} for 100 g. Compare with B ({ub:$}) and C ({uc:$})."
+            "why_en": "Size A costs {ua:$} for 100 g. Compare with B ({ub:$}) and C ({uc:$})."
           },
           {
             "fr": "Le format B",
-            "en": "Format B",
+            "en": "Size B",
             "correct": "ub < ua and ub < uc",
             "why_fr": "Le format B coûte {ub:$} pour 100 g. Compare avec A ({ua:$}) et C ({uc:$}).",
-            "why_en": "Format B costs {ub:$} for 100 g. Compare with A ({ua:$}) and C ({uc:$})."
+            "why_en": "Size B costs {ub:$} for 100 g. Compare with A ({ua:$}) and C ({uc:$})."
           },
           {
             "fr": "Le format C",
-            "en": "Format C",
+            "en": "Size C",
             "correct": "uc < ua and uc < ub",
             "why_fr": "Le format C coûte {uc:$} pour 100 g. Compare avec A ({ua:$}) et B ({ub:$}).",
-            "why_en": "Format C costs {uc:$} for 100 g. Compare with A ({ua:$}) and B ({ub:$})."
+            "why_en": "Size C costs {uc:$} for 100 g. Compare with A ({ua:$}) and B ({ub:$})."
           }
         ],
         "shuffle": true,
@@ -3769,7 +3787,7 @@
         },
         "explain": {
           "fr": "Pour 100 g : format A {ua:$}, format B {ub:$}, format C {uc:$}.\nLe meilleur achat est celui qui coûte le moins cher pour 100 g.\nAttention : le format le moins cher n’est pas forcément le meilleur achat, car il contient moins.",
-          "en": "For 100 g: format A {ua:$}, format B {ub:$}, format C {uc:$}.\nThe best buy is the one that costs the least for 100 g.\nCareful: the cheapest format is not always the best buy, because it holds less."
+          "en": "For 100 g: size A {ua:$}, size B {ub:$}, size C {uc:$}.\nThe best buy is the one that costs the least for 100 g.\nCareful: the cheapest size is not always the best buy, because it holds less."
         }
       }
     ]
