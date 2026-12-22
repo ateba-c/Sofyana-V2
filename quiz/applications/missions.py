@@ -97,9 +97,14 @@ def build(t, d=None):
     rs = {lang: engine.Renderer(d, lang) for lang in ('fr', 'en')}
     out = {'q_type': 'mission', 'template': t.id, 'schema': t.schema, 'skills': t.skills, 'level': t.level,
            'theme': t.data.get('theme', ''), 'show_illustration': False, 'shape_data': [], 'choices': [],
-           'pairs': [], 'points': 3, 'time_limit': 900, 'track': t.data.get('track', '')}
+           'pairs': [], 'points': 3, 'time_limit': 900}
+    # the help-ladder fields exist only when a mission uses them: older missions' payloads (and so the
+    # fingerprints their blind solves were recorded at) stay exactly as they were
+    if t.data.get('track'):
+        out['track'] = t.data['track']
     for lang, r in rs.items():
-        out[f'method_{lang}'] = r.render((t.data.get('method') or {}).get(lang, ''))
+        if t.data.get('method'):
+            out[f'method_{lang}'] = r.render((t.data.get('method') or {}).get(lang, ''))
         out[f'goal_{lang}'] = r.render((t.data.get('goal') or {}).get(lang))
         out[f'prompt_{lang}'] = r.render(t.text('story').get(lang), bold=True)
         out[f'story_parts_{lang}'] = story_parts(engine.Renderer(d, lang, mark=True).render(t.text('story').get(lang), bold=True))
@@ -112,7 +117,8 @@ def build(t, d=None):
         for lang, r in rs.items():
             cp[f'ask_{lang}'] = r.render((c.get('ask') or {}).get(lang), bold=True)
             cp[f'hint_{lang}'] = r.render((c.get('hint') or {}).get(lang))
-            cp[f'hint2_{lang}'] = r.render((c.get('hint2') or {}).get(lang, ''))
+            if c.get('hint2'):
+                cp[f'hint2_{lang}'] = r.render((c.get('hint2') or {}).get(lang, ''))
             cp[f'explain_{lang}'] = r.render((c.get('explain') or {}).get(lang))
         if kind == 'number':
             v, key = _number_key(t, c, d, rs)
@@ -126,7 +132,8 @@ def build(t, d=None):
                     sub[f'ask_{lang}'] = r.render((g.get('ask') or {}).get(lang), bold=True)
                     sub[f'explain_{lang}'] = r.render((g.get('explain') or {}).get(lang))
                 subs.append(sub)
-            cp['guide'] = subs
+            if subs:
+                cp['guide'] = subs
             seen, mistakes = {v}, []
             for m in c.get('mistakes') or []:
                 try:
