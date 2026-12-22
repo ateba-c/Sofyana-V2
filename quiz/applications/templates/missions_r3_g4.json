@@ -1381,7 +1381,7 @@
         "skill": "applications-g4",
         "ask": {
           "fr": "L’histoire relie du jus et des fruits. Quelle est l’unité de la règle de trois ?",
-          "en": "The story links juice and fruits. What is the unit of the rule of three?"
+          "en": "The story links an amount of juice and a number of {fruit.p}. Which unit do we use for the rule of three?"
         },
         "options": [
           {
@@ -1610,7 +1610,7 @@
         "skill": "applications-g4",
         "ask": {
           "fr": "Les balles se vendent par tubes. Quelle est l’unité de la règle de trois ?",
-          "en": "The balls are sold in tubes. What is the unit of the rule of three?"
+          "en": "The balls are sold in tubes. Which unit do we use for the rule of three?"
         },
         "options": [
           {
@@ -1651,7 +1651,7 @@
         "skill": "applications-g4",
         "ask": {
           "fr": "Quelle fraction écrit ce que l’on sait ?",
-          "en": "Which fraction writes what we know?"
+          "en": "Which fraction shows what we know?"
         },
         "options": [
           {
@@ -1692,7 +1692,7 @@
         "skill": "applications-g4",
         "ask": {
           "fr": "Quelle fraction écrit ce que l’on cherche ?",
-          "en": "Which fraction writes what we are looking for?"
+          "en": "Which fraction shows what we are looking for?"
         },
         "options": [
           {
@@ -1749,20 +1749,6 @@
           "fr": "Le « ? » est en bas. Multiplie 1 par {price2:$}, puis divise par {price1:$} : combien de fois {price1:$} entre-t-il dans {price2:$} ?",
           "en": "The “?” is at the bottom. Multiply 1 by {price2:$}, then divide by {price1:$}: how many times does {price1:$} go into {price2:$}?"
         },
-        "guide": [
-          {
-            "ask": {
-              "fr": "Combien coûtent 10 tubes ?",
-              "en": "How much do 10 tubes cost?"
-            },
-            "value": "ten",
-            "answer_type": "money",
-            "explain": {
-              "fr": "10 × {price1:$} = {ten:$}. Compare avec {price2:$} pour savoir s’il faut plus ou moins de 10 tubes.",
-              "en": "10 × {price1:$} = {ten:$}. Compare it with {price2:$} to see if you need more or fewer than 10 tubes."
-            }
-          }
-        ],
         "explain": {
           "fr": "[[{price1:$} // 1]] = [[{price2:$} // ?]]\nLe « ? » est en bas. Les nombres en diagonale sont 1 et {price2:$} ; le troisième est {price1:$}.\n? = 1 × {price2:$} ÷ {price1:$} = **{tubes} tubes**\nVérification : {tubes} × {price1:$} = {price2:$}. Ça fonctionne.",
           "en": "[[{price1:$} // 1]] = [[{price2:$} // ?]]\nThe “?” is at the bottom. The diagonal numbers are 1 and {price2:$}; the third one is {price1:$}.\n? = 1 × {price2:$} ÷ {price1:$} = **{tubes} tubes**\nCheck: {tubes} × {price1:$} = {price2:$}. It works."

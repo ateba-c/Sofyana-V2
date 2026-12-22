@@ -1606,7 +1606,7 @@
       "en": "Find how many km the car can still drive"
     },
     "story": {
-      "fr": "La famille de {p1} part en voyage {trip.s}. Leur voiture consomme {c} L d’essence pour {base} km. Il y a {F} L d’essence dans le réservoir.",
+      "fr": "La famille de {p1} part en voyage {trip.s}. Sa voiture consomme {c} L d’essence pour {base} km. Il y a {F} L d’essence dans le réservoir.",
       "en": "{p1}’s family is going on a trip {trip.s}. Their car uses {c} L of gas for {base} km. There are {F} L of gas in the tank."
     },
     "looking_for": [
@@ -1631,7 +1631,7 @@
         "skill": "applications-g5",
         "ask": {
           "fr": "Quelle fraction écrit ce que l’on sait ?",
-          "en": "Which fraction writes what we know?"
+          "en": "Which fraction shows what we know?"
         },
         "options": [
           {
@@ -1672,7 +1672,7 @@
         "skill": "applications-g5",
         "ask": {
           "fr": "Quelle fraction écrit ce que l’on cherche ?",
-          "en": "Which fraction writes what we are looking for?"
+          "en": "Which fraction shows what we are looking for?"
         },
         "options": [
           {
@@ -1744,22 +1744,6 @@
             "explain": {
               "fr": "[[{c} L // {base} km]] = [[1 L // ? km]], donc {base} ÷ {c} = {kml} km.",
               "en": "[[{c} L // {base} km]] = [[1 L // ? km]], so {base} ÷ {c} = {kml} km."
-            }
-          },
-          {
-            "ask": {
-              "fr": "Combien de km la voiture fait-elle avec 20 L ?",
-              "en": "How many km does the car drive with 20 L?"
-            },
-            "value": "k20",
-            "answer_type": "integer",
-            "unit": {
-              "fr": "km",
-              "en": "km"
-            },
-            "explain": {
-              "fr": "{kml} × 20 = {k20} km. Il reste à trouver la distance pour {F} L : {kml} × {F}.",
-              "en": "{kml} × 20 = {k20} km. Now find the distance for {F} L: {kml} × {F}."
             }
           }
         ],
@@ -2031,7 +2015,7 @@
         "skill": "applications-g5",
         "ask": {
           "fr": "Quelle égalité écrit la situation ?",
-          "en": "Which equality writes the situation?"
+          "en": "Which equality shows the situation?"
         },
         "options": [
           {
@@ -2103,22 +2087,6 @@
             "explain": {
               "fr": "[[{v} km // 1 h]] = [[ ? km // 0,25 h]], donc {v} × 0,25 = {v} ÷ 4 = {q} km.",
               "en": "[[{v} km // 1 h]] = [[? km // 0.25 h]], so {v} × 0.25 = {v} ÷ 4 = {q} km."
-            }
-          },
-          {
-            "ask": {
-              "fr": "Combien de km la voiture fait-elle en 0,5 h, soit 2 quarts d’heure ?",
-              "en": "How many km does the car cover in 0.5 h, that is 2 quarter hours?"
-            },
-            "value": "half",
-            "answer_type": "integer",
-            "unit": {
-              "fr": "km",
-              "en": "km"
-            },
-            "explain": {
-              "fr": "{v} × 0,5 = {half} km. Il reste à compter les quarts d’heure dans {hrs} h et à multiplier.",
-              "en": "{v} × 0.5 = {half} km. Now count the quarter hours in {hrs} h and multiply."
             }
           }
         ],
