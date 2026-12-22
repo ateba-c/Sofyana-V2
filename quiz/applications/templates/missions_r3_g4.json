@@ -1386,7 +1386,7 @@
         "type": "choice",
         "skill": "applications-g4",
         "ask": {
-          "fr": "L’histoire relie une quantité de jus et un nombre de {fruit.p}. Quelle est l’unité de la règle de trois ?",
+          "fr": "L’histoire relie une quantité de jus et un nombre {fruit.cd}. Quelle est l’unité de la règle de trois ?",
           "en": "The story links an amount of juice and a number of {fruit.p}. Which unit do we use for the rule of three?"
         },
         "options": [

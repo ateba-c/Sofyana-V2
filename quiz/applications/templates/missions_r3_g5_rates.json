@@ -1630,7 +1630,7 @@
         "type": "choice",
         "skill": "applications-g5",
         "ask": {
-          "fr": "Quelle fraction écrit ce que l’on sait ?",
+          "fr": "Quelle fraction représente ce que l’on sait ?",
           "en": "Which fraction shows what we know?"
         },
         "options": [
@@ -1671,7 +1671,7 @@
         "type": "choice",
         "skill": "applications-g5",
         "ask": {
-          "fr": "Quelle fraction écrit ce que l’on cherche ?",
+          "fr": "Quelle fraction représente ce que l’on cherche ?",
           "en": "Which fraction shows what we are looking for?"
         },
         "options": [
