@@ -364,6 +364,7 @@ def mission_static_check(t):
     srcs = list(t.require)
     for c in t.checkpoints:
         srcs += checkpoint_exprs(c) + [m.get('value', '') for m in c.get('mistakes') or []]
+        srcs += [g.get('value', '') for g in c.get('guide') or []]
         if c.get('when'):
             srcs.append(c['when'])
     for src in srcs:
@@ -385,9 +386,10 @@ def mission_static_check(t):
 
     # every slot resolves
     names_ok = defined | set(t.people) | set(t.pick) | {'answer'}
-    blocks = [t.text('story'), d.get('goal') or {}] + list(d.get('looking_for') or [])
+    blocks = [t.text('story'), d.get('goal') or {}, d.get('method') or {}] + list(d.get('looking_for') or [])
     for c in t.checkpoints:
-        blocks += [c.get(k) or {} for k in ('ask', 'hint', 'explain', 'unit', 'a', 'b')]
+        blocks += [c.get(k) or {} for k in ('ask', 'hint', 'hint2', 'explain', 'unit', 'a', 'b')]
+        blocks += [g.get(k) or {} for g in c.get('guide') or [] for k in ('ask', 'explain', 'unit')]
         blocks += list(c.get('mistakes') or []) + list(c.get('options') or [])
         blocks += [{'fr': o.get('why_fr', ''), 'en': o.get('why_en', '')} for o in c.get('options') or []]
     for block in blocks:
@@ -401,6 +403,11 @@ def mission_static_check(t):
                     if h in t.people and field not in PERSON_FORMS:
                         found.append(_f('error', 'slot', f'{lang}: {{{body}}}: unknown person form'))
 
+    from .missions import TRACKS
+    if d.get('track') and d['track'] not in TRACKS:
+        found.append(_f('error', 'track', f'unknown track « {d["track"]} » (known: {", ".join(TRACKS)})'))
+    if d.get('method') and (not d['method'].get('fr') or not d['method'].get('en')):
+        found.append(_f('error', 'language', 'method: needs both fr and en'))
     lf = d.get('looking_for') or []
     if lf and (len(lf) < 2 or sum(1 for o in lf if o.get('correct')) != 1):
         found.append(_f('error', 'looking-for', 'looking_for: at least 2 options, exactly one "correct": true'))
@@ -475,6 +482,33 @@ def mission_static_check(t):
             v = c.get('value', '')
             if v in shown:
                 found.append(_f('error', 'leak', f'{where}: its answer « {v} » is already shown to the child'))
+        guide = c.get('guide') or []
+        if guide and kind != 'number':
+            found.append(_f('error', 'guide', f'{where}: step-by-step "guide" is for number checkpoints'))
+        sub_values = set()
+        for k, g in enumerate(guide):
+            gw = f'{where}.guide[{k}]'
+            for key in ('ask', 'explain'):
+                if not (g.get(key) or {}).get('fr') or not (g.get(key) or {}).get('en'):
+                    found.append(_f('error', 'language', f'{gw}: {key} needs both fr and en'))
+            for lang in ('fr', 'en'):
+                q = ((g.get('ask') or {}).get(lang) or '').strip()
+                if q.count('?') != 1 or not q.endswith('?'):
+                    found.append(_f('error', 'one-question', f'{gw}.{lang}: the ask must be one question ending in « ? »'))
+            if g.get('answer_type', 'integer') not in engine.ANSWER_TYPES:
+                found.append(_f('error', 'answer', f'{gw}: answer_type must be one of {engine.ANSWER_TYPES}'))
+            if g.get('answer_type') not in ('money',) + engine.TIME_TYPES:
+                for lang in ('fr', 'en'):
+                    if not (g.get('unit') or {}).get(lang):
+                        found.append(_f('error', 'unit', f'{gw}.{lang}: say what the answer counts ("unit")'))
+            g_fr = set(_numeric_slots(t, (g.get('ask') or {}).get('fr')))
+            if g_fr != set(_numeric_slots(t, (g.get('ask') or {}).get('en'))):
+                found.append(_f('error', 'parity', f'{gw}: ask fr and en show different numbers'))
+            _, hidden = leaves(t, g.get('value', ''), shown | values | sub_values | g_fr)
+            for n in sorted(hidden):
+                found.append(_f('error', 'hidden-data', f'{gw}: needs « {n} » but the child has not seen it'))
+            if g.get('value') in (set(t.let) | set(t.params)):
+                sub_values.add(g['value'])
         for src in checkpoint_exprs(c):
             u, hidden = leaves(t, src, shown | values)
             used_all |= u
@@ -520,6 +554,12 @@ def mission_sample_check(t, n=300, seed=1):
                 found.append(_f('error', 'checkpoints', f'{len(visible)} checkpoints shown in a draw: a mission has 3 to 5'))
                 break
             for c, cp in zip(visible, p['checkpoints']):
+                for g in c.get('guide') or []:
+                    gv = expr.evaluate(g.get('value', ''), d.env)
+                    gk = g.get('answer_type', 'integer')
+                    if (gk == 'integer' and gv.denominator != 1) or (gk == 'money' and _decimals(gv) > 2) \
+                            or (gk == 'decimal' and _decimals(gv) > 3) or (gv < 0 and not t.signed):
+                        found.append(_f('error', 'answer-type', f"{cp['id']} guide: {float(gv)} does not fit {gk}")); stop = True
                 if cp['type'] == 'number':
                     v = expr.evaluate(c.get('value', ''), d.env)
                     kind = cp['answer_type']

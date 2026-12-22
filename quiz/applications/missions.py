@@ -10,8 +10,18 @@ with ``"kind": "mission"``, a ``goal``, a ``story`` without a question, and ``ch
 
 Every checkpoint carries the skill (concept) it exercises, its hint (a question) and its worked step.
 ``build(t)`` returns the payload served to the child, stored on QA samples and replayed in reports.
+
+Help for a child who is stuck, from light to strong (2026-12, « Unit bridges »):
+    hint     a question that points the way (button « Un indice »)
+    hint2    a second, more precise hint (button « Un autre indice »)
+    guide    sub-steps for a number checkpoint, each a small number question with its own key, answered
+             one by one (button « Guide-moi pas à pas »); the checkpoint is then answered as usual
+    method   the whole mission's method, a few lines (« La méthode »), shown on demand and in the summary
+Texts may hold line breaks and stacked fractions ``[[12 $ // 4 gâteaux]]`` (``plain()`` flattens them).
+A mission may belong to a ``track`` (a key skill such as ``rule3``), offered as its own card on the hub.
 """
 import random
+import re
 
 from . import engine, expr
 
@@ -37,8 +47,37 @@ def story_parts(marked):
     return out
 
 
+TRACKS = {
+    'rule3': {'fr': 'Compétence clé : la règle de trois', 'en': 'Key skill: the rule of three',
+              'sub_fr': 'Trouve l’unité, écris ce que tu sais, puis ce que tu cherches.',
+              'sub_en': 'Find the unit, write what you know, then what you are looking for.'},
+}
+FRAC = re.compile(r'\[\[(.+?)\s*//\s*(.+?)\]\]')
+
+
+def plain(text):
+    """Text for surfaces that do not draw fractions (reports, blind solvers): [[a // b]] -> a / b."""
+    return FRAC.sub(r'\1 / \2', text or '')
+
+
 def _fmt_value(kind, v):
     return engine.value_key(kind, v)
+
+
+def _number_key(t, c, d, rs):
+    """Answer key of a number question (a checkpoint or one of its guide sub-steps)."""
+    v = expr.evaluate(c.get('value', ''), d.env)
+    atype = c.get('answer_type', 'integer')
+    out = {}
+    out['answer_type'], out['correct_answers'] = engine.answer_strings(t, v, atype)
+    for lang, r in rs.items():
+        out[f'unit_{lang}'] = r.render((c.get('unit') or {}).get(lang, ''))
+        out[f'value_{lang}'] = (engine.fmt_money(v, lang, whole_short=False) if atype == 'money'
+                                else engine.fmt_fraction(v) if atype == 'fraction'
+                                else engine.fmt_clock(v, lang) if atype == 'clock_time'
+                                else engine.fmt_duration(v) if atype == 'duration'
+                                else engine.fmt_number(v, lang))
+    return v, out
 
 
 def needed_numbers(t):
@@ -58,8 +97,9 @@ def build(t, d=None):
     rs = {lang: engine.Renderer(d, lang) for lang in ('fr', 'en')}
     out = {'q_type': 'mission', 'template': t.id, 'schema': t.schema, 'skills': t.skills, 'level': t.level,
            'theme': t.data.get('theme', ''), 'show_illustration': False, 'shape_data': [], 'choices': [],
-           'pairs': [], 'points': 3, 'time_limit': 900}
+           'pairs': [], 'points': 3, 'time_limit': 900, 'track': t.data.get('track', '')}
     for lang, r in rs.items():
+        out[f'method_{lang}'] = r.render((t.data.get('method') or {}).get(lang, ''))
         out[f'goal_{lang}'] = r.render((t.data.get('goal') or {}).get(lang))
         out[f'prompt_{lang}'] = r.render(t.text('story').get(lang), bold=True)
         out[f'story_parts_{lang}'] = story_parts(engine.Renderer(d, lang, mark=True).render(t.text('story').get(lang), bold=True))
@@ -72,18 +112,21 @@ def build(t, d=None):
         for lang, r in rs.items():
             cp[f'ask_{lang}'] = r.render((c.get('ask') or {}).get(lang), bold=True)
             cp[f'hint_{lang}'] = r.render((c.get('hint') or {}).get(lang))
+            cp[f'hint2_{lang}'] = r.render((c.get('hint2') or {}).get(lang, ''))
             cp[f'explain_{lang}'] = r.render((c.get('explain') or {}).get(lang))
         if kind == 'number':
-            v = expr.evaluate(c.get('value', ''), d.env)
-            atype = c.get('answer_type', 'integer')
-            cp['answer_type'], cp['correct_answers'] = engine.answer_strings(t, v, atype)
-            for lang, r in rs.items():
-                cp[f'unit_{lang}'] = r.render((c.get('unit') or {}).get(lang, ''))
-                cp[f'value_{lang}'] = (engine.fmt_money(v, lang, whole_short=False) if atype == 'money'
-                                       else engine.fmt_fraction(v) if atype == 'fraction'
-                                       else engine.fmt_clock(v, lang) if atype == 'clock_time'
-                                       else engine.fmt_duration(v) if atype == 'duration'
-                                       else engine.fmt_number(v, lang))
+            v, key = _number_key(t, c, d, rs)
+            atype = key['answer_type']
+            cp.update(key)
+            subs = []
+            for k, g in enumerate(c.get('guide') or []):
+                _, sk = _number_key(t, g, d, rs)
+                sub = dict(sk, k=k, type='number')
+                for lang, r in rs.items():
+                    sub[f'ask_{lang}'] = r.render((g.get('ask') or {}).get(lang), bold=True)
+                    sub[f'explain_{lang}'] = r.render((g.get('explain') or {}).get(lang))
+                subs.append(sub)
+            cp['guide'] = subs
             seen, mistakes = {v}, []
             for m in c.get('mistakes') or []:
                 try:
@@ -130,7 +173,18 @@ def build(t, d=None):
         out[f'unit_{lang}'] = last[f'unit_{lang}'] if last else ''
         out[f'hint_{lang}'] = cps[0][f'hint_{lang}'] if cps else ''
         word, sep = ('Étape', ' : ') if lang == 'fr' else ('Step', ': ')
-        out[f'explanation_{lang}'] = '\n'.join(f'{word} {i + 1}{sep}{c[f"explain_{lang}"]}' for i, c in enumerate(cps))
+        out[f'explanation_{lang}'] = '\n'.join(f'{word} {i + 1}{sep}{plain(c[f"explain_{lang}"])}' for i, c in enumerate(cps))
+    return out
+
+
+def flat_steps(q):
+    """Every question a mission asks, in order: each checkpoint preceded by its guide sub-steps
+    (what a blind solver answers, so a sub-step's key is vetted like a checkpoint's)."""
+    out = []
+    for c in q.get('checkpoints') or []:
+        for g in c.get('guide') or []:
+            out.append(dict(g, type='number', id=f"{c.get('id', '')}.{g['k'] + 1}", sub=True))
+        out.append(c)
     return out
 
 
@@ -175,7 +229,11 @@ def public(q, lang):
     """What the browser receives: never the answers, never which option is right."""
     cps = []
     for i, c in enumerate(q['checkpoints']):
-        p = {'n': i, 'type': c['type'], 'ask': c[f'ask_{lang}'], 'hint': c[f'hint_{lang}']}
+        p = {'n': i, 'type': c['type'], 'ask': c[f'ask_{lang}'], 'hint': c[f'hint_{lang}'],
+             'hint2': c.get(f'hint2_{lang}', '')}
+        if c.get('guide'):
+            p['guide'] = [{'k': g['k'], 'ask': g[f'ask_{lang}'], 'unit': g.get(f'unit_{lang}', ''),
+                           'answer_type': g.get('answer_type')} for g in c['guide']]
         if c['type'] == 'number':
             p['unit'] = c.get(f'unit_{lang}', '')
             p['answer_type'] = c.get('answer_type')
@@ -188,6 +246,7 @@ def public(q, lang):
             p['a'], p['b'] = c[f'a_{lang}'], c[f'b_{lang}']
         cps.append(p)
     return {'goal': q[f'goal_{lang}'], 'story': q[f'story_parts_{lang}'], 'checkpoints': cps,
+            'method': q.get(f'method_{lang}', ''), 'track': q.get('track', ''),
             'looking_for': [o[f'label_{lang}'] for o in q.get('looking_for') or []],
             'has_extraction': bool(q.get('needed'))}
 

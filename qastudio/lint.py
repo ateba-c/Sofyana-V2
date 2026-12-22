@@ -425,6 +425,24 @@ def lint_mission(payload, signed=False):
             for rule in (rule_leaks, rule_fr_typography, rule_language, rule_grammar, rule_duplicate_word, rule_options):
                 for f in rule(q, lang):
                     found.append(dict(f, message=f"{c.get('id', '')}: {f['message']}"))
+            if c.get(f'hint2_{lang}'):
+                h2 = {'q_type': 'text_input', f'prompt_{lang}': prompt, f'hint_{lang}': c[f'hint2_{lang}'],
+                      'correct_answers': c.get('correct_answers')}
+                for rule in (rule_leaks, rule_fr_typography, rule_language, rule_duplicate_word):
+                    for f in rule(h2, lang):
+                        found.append(dict(f, message=f"{c.get('id', '')} hint2: {f['message']}"))
+            for g in c.get('guide') or []:          # step-by-step sub-questions: small questions of their own
+                sq = {'q_type': 'text_input', f'prompt_{lang}': g.get(f'ask_{lang}') or '',
+                      f'hint_{lang}': 'Quelle donnée utiliser ?', f'explanation_{lang}': g.get(f'explain_{lang}'),
+                      'correct_answers': g.get('correct_answers')}
+                for rule in (rule_leaks, rule_fr_typography, rule_language, rule_grammar, rule_duplicate_word):
+                    for f in rule(sq, lang):
+                        found.append(dict(f, message=f"{c.get('id', '')} guide {g.get('k', 0) + 1}: {f['message']}"))
+        if payload.get(f'method_{lang}'):
+            mq = {'q_type': 'text_input', f'prompt_{lang}': payload[f'method_{lang}'], 'correct_answers': []}
+            for rule in (rule_leaks, rule_fr_typography, rule_language, rule_duplicate_word):
+                for f in rule(mq, lang):
+                    found.append(dict(f, message=f"method: {f['message']}"))
     return found
 
 

@@ -8,7 +8,9 @@ session, two tries per checkpoint, then the right value is shown and the mission
     hub      /missions/            the concepts of a grade that have a live mission + a mixed mission
     page     /mission/<topic>/     a mission for a concept (or ``missions-g4`` = any concept of grade 4)
     answer   POST /mission/answer/ one checkpoint
-    guide    POST /mission/guide/  guided mode: "what are we looking for?", "which numbers do you need?"
+    guide    POST /mission/guide/  guided mode: "what are we looking for?", "which numbers do you need?",
+                                   and the step-by-step sub-questions of a checkpoint ("sub")
+A key-skill track (``?track=rule3``, missions.TRACKS) serves only the missions of that track.
 """
 import json
 import random
@@ -58,6 +60,11 @@ def hub(request):
     student = _student_of(request.user)
     grade = _grade_for(request, student)
     concepts = applications.mission_concepts(grade)
+    tracks = []
+    for key, tr in missions.TRACKS.items():
+        n = len(applications.live_missions(grade=grade, track=key))
+        if n:
+            tracks.append({'key': key, 'count': n, 'label': tr[lang], 'sub': tr[f'sub_{lang}']})
     cards = sorted(({'slug': s, 'label': _label(s, lang), 'count': n, 'grade': topic_meta().get(s, {}).get('grade')}
                     for s, n in concepts.items()), key=lambda c: c['label'].lower())
     grades = [g for g in applications.MISSION_GRADES if applications.live_missions(grade=g)]
@@ -66,13 +73,14 @@ def hub(request):
     return render(request, 'quiz/missions.html', {
         'lang': lang, 'grade': grade, 'grades': grades, 'cards': cards,
         'any_live': bool(applications.live_missions(grade=grade)),
-        'mixed_slug': f'missions-g{grade}', 'done': len(done), 'solved': sum(done)})
+        'mixed_slug': f'missions-g{grade}', 'done': len(done), 'solved': sum(done), 'tracks': tracks})
 
 
-def _new_state(topic, q, lang, level):
+def _new_state(topic, q, lang, level, track=''):
     return {'topic': topic, 'q': q, 'lang': lang, 'level': level, 'i': 0, 'started': time.time(),
             'tries': [0] * len(q['checkpoints']), 'results': [None] * len(q['checkpoints']),
-            'answers': [[] for _ in q['checkpoints']], 'guided': False, 'done': False}
+            'answers': [[] for _ in q['checkpoints']], 'guided': False, 'done': False, 'track': track,
+            'sub': {}}
 
 
 def _progress(state, lang):
@@ -90,8 +98,12 @@ def page(request, topic):
     meta = topic_meta()
     if not (applications.is_mission_skill(topic) or topic in meta):
         raise Http404
+    track = request.GET.get('track') or ''
+    if track not in missions.TRACKS:
+        track = ''
     state = request.session.get(SESSION_KEY)
-    resume = (state and state.get('topic') == topic and not state.get('done') and not request.GET.get('new')
+    resume = (state and state.get('topic') == topic and state.get('track', '') == track
+              and not state.get('done') and not request.GET.get('new')
               and state.get('q', {}).get('template') in applications.live_ids())
     if not resume:
         if plans.questions_left(request.user) == 0:
@@ -105,7 +117,7 @@ def page(request, topic):
             if level not in ('easy', 'medium', 'hard'):
                 level = 'hard' if level == 'resolution' else 'medium'
         try:
-            tid = applications.pick_mission(level, skill=skill, grade=grade)
+            tid = applications.pick_mission(level, skill=skill, grade=grade, track=track or None)
         except applications.NoTemplate:
             return render(request, 'quiz/skill_locked.html', {'lang': lang, 'topic_name': _label(topic, lang)}, status=403)
         seed = random.SystemRandom().randrange(1, 2 ** 31)
@@ -116,21 +128,36 @@ def page(request, topic):
         finally:
             random.setstate(rnd_state)
         q['seed'] = seed
-        state = _new_state(topic, q, lang, level)
+        state = _new_state(topic, q, lang, level, track)
         request.session[SESSION_KEY] = state
     q = state['q']
     back = (f"{reverse('quiz:missions')}?lang={lang}&grade={applications.MISSION_SKILLS[topic]}"
             if applications.is_mission_skill(topic) else f"{reverse('quiz:practice_page', args=[topic])}?lang={lang}")
     config = dict(missions.public(q, lang), lang=lang, csrf=get_token(request), current=state['i'],
-                  progress=_progress(state, lang), guided=state['guided'],
+                  progress=_progress(state, lang), guided=state['guided'], subs=_sub_progress(state, lang),
                   answer_url=reverse('quiz:mission_answer'), guide_url=reverse('quiz:mission_guide'),
-                  again_url=f"{reverse('quiz:mission', args=[topic])}?lang={lang}&new=1", back_url=back,
+                  again_url=f"{reverse('quiz:mission', args=[topic])}?lang={lang}&new=1"
+                            + (f'&track={track}' if track else ''), back_url=back,
                   hub_url=f"{reverse('quiz:missions')}?lang={lang}")
     return render(request, 'quiz/mission.html', {
         'lang': lang, 'config': config, 'topic': topic, 'student': student,
         'topic_label': (_label(topic, lang) if not applications.is_mission_skill(topic)
+                        else missions.TRACKS[track][lang] if track
                         else ('Mission mélangée' if lang == 'fr' else 'Mixed mission')),
         'level': q.get('level'), 'back_url': back})
+
+
+def _sub_progress(state, lang):
+    """Guide sub-steps of the current checkpoint already settled (a page reload keeps them)."""
+    i = state['i']
+    q = state['q']
+    if i >= len(q['checkpoints']):
+        return []
+    subs = q['checkpoints'][i].get('guide') or []
+    done = (state.get('sub') or {}).get(str(i)) or {}
+    return [{'k': int(k), 'result': r['result'], 'value': missions.revealed(subs[int(k)], lang),
+             'explain': subs[int(k)][f'explain_{lang}']}
+            for k, r in sorted(done.items(), key=lambda kv: int(kv[0])) if r.get('result')]
 
 
 def _payload(request):
@@ -206,12 +233,47 @@ def guide(request):
             ok = False
         right = next((o[f'label_{lang}'] for o in opts if o['correct']), '')
         return JsonResponse({'correct': ok, 'right': right})
+    if data.get('step') == 'sub':
+        return _guide_sub(request, state, data)
     if data.get('step') == 'needed':
         picked = {str(x) for x in data.get('picked') or []}
         needed, extra = set(q.get('needed') or []), set(q.get('extra') or [])
         return JsonResponse({'correct': picked == needed, 'missing': sorted(needed - picked),
                              'extra': sorted(picked & extra), 'needed': sorted(needed)})
     return JsonResponse({'error': 'step'}, status=400)
+
+
+def _guide_sub(request, state, data):
+    """One guide sub-step of the current checkpoint: 2 tries, then its value is shown (it is help, not a test)."""
+    q, lang, i = state['q'], state['lang'], state['i']
+    try:
+        n, k = int(data.get('n', -1)), int(data.get('k', -1))
+    except (TypeError, ValueError):
+        return JsonResponse({'error': 'step'}, status=400)
+    if n != i or i >= len(q['checkpoints']):
+        return JsonResponse({'error': 'stale', 'current': i}, status=409)
+    subs = q['checkpoints'][i].get('guide') or []
+    if not 0 <= k < len(subs):
+        return JsonResponse({'error': 'step'}, status=400)
+    given = str(data.get('answer', ''))[:60].strip()
+    if given == '':
+        return JsonResponse({'error': 'empty'}, status=400)
+    sub = dict(subs[k], type='number')
+    book = state.setdefault('sub', {}).setdefault(str(i), {})
+    rec = book.setdefault(str(k), {'tries': 0, 'result': None})
+    if rec['result']:
+        return JsonResponse({'error': 'done'}, status=409)
+    correct, diag = missions.grade(sub, given)
+    rec['tries'] += 1
+    out = {'correct': correct, 'n': i, 'k': k}
+    if correct or rec['tries'] >= missions.MAX_TRIES:
+        rec['result'] = ('first' if rec['tries'] == 1 else 'second') if correct else 'shown'
+        out.update(settled=True, result=rec['result'], value=missions.revealed(sub, lang),
+                   explain=sub[f'explain_{lang}'])
+    else:
+        out.update(settled=False, tries_left=missions.MAX_TRIES - rec['tries'])
+    request.session[SESSION_KEY] = state
+    return JsonResponse(out)
 
 
 def _finish(request, state):
@@ -228,8 +290,8 @@ def _finish(request, state):
         error_type = f"mission_{q['checkpoints'][missed].get('id', missed)}"[:60]
     steps = []
     for i, c in enumerate(q['checkpoints']):
-        steps.append({'ask': c[f'ask_{lang}'], 'given': ' → '.join(state['answers'][i]), 'result': results[i],
-                      'right': missions.revealed(c, lang), 'skill': _label(c.get('skill', ''), lang),
+        steps.append({'ask': missions.plain(c[f'ask_{lang}']), 'given': missions.plain(' → '.join(state['answers'][i])),
+                      'result': results[i], 'right': missions.plain(missions.revealed(c, lang)), 'skill': _label(c.get('skill', ''), lang),
                       'is_correct': results[i] in ('first', 'second')})
     n_ok = sum(1 for s in steps if s['is_correct'])
     summary_text = (f'{n_ok}/{len(steps)} étapes' if lang == 'fr' else f'{n_ok}/{len(steps)} steps') + \

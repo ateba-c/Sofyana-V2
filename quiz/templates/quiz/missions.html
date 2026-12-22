@@ -20,6 +20,8 @@
   .mh-mixed small { font-weight: 700; color: #475569; }
   .mh-go { margin-left: auto; min-height: 48px; display: inline-flex; align-items: center; padding: 0 1.2rem; border-radius: 1rem; font-weight: 900; color: #fff;
            background: linear-gradient(135deg, #0D9488, #14B8A6); white-space: nowrap; }
+  .mh-track { border-color: #C7D2FE; box-shadow: 0 8px 22px rgba(79,70,229,.12); }
+  .mh-track .mh-go { background: linear-gradient(135deg, #4F46E5, #6366F1); }
   .mh-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: .7rem; margin-top: 1rem; }
   .mh-card { display: block; border-radius: 1.25rem; background: #fff; border: 1.5px solid var(--stroke); padding: .9rem 1rem; transition: transform .15s ease, border-color .15s ease; }
   .mh-card:hover { transform: translateY(-2px); border-color: #14B8A6; }
@@ -53,6 +55,14 @@
       <small>{% if lang == 'fr' %}Une mission au hasard de ta {{ grade }}e année{% else %}A random mission from grade {{ grade }}{% endif %}</small></span>
     <span class="mh-go">{% if lang == 'fr' %}C’est parti{% else %}Let’s go{% endif %} →</span>
   </a>
+  {% for tr in tracks %}
+  <a class="mh-mixed mh-track" href="{% url 'quiz:mission' mixed_slug %}?lang={{ lang }}&new=1&track={{ tr.key }}">
+    <span style="font-size:2rem">⭐</span>
+    <span><b>{{ tr.label }}</b>
+      <small>{{ tr.sub }} · {{ tr.count }} mission{{ tr.count|pluralize }}</small></span>
+    <span class="mh-go">{% if lang == 'fr' %}S’entraîner{% else %}Practise{% endif %} →</span>
+  </a>
+  {% endfor %}
   <p class="mh-h2">{% if lang == 'fr' %}Par notion{% else %}By concept{% endif %}</p>
   <div class="mh-grid">
     {% for c in cards %}

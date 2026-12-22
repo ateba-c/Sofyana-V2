@@ -29,7 +29,8 @@ ORDER = {'match': 0, 'unsure': 1, 'multiple': 2, 'mismatch': 3, 'none': 1}
 def compare_mission(payload, res):
     """Every checkpoint against the key; the worst one decides (one wrong step = the mission misleads)."""
     from quiz.answers import check_answer
-    cps = payload.get('checkpoints') or []
+    from quiz.applications.missions import flat_steps
+    cps = flat_steps(payload)          # guide sub-steps are answered (and vetted) like checkpoints
     answers = list(res.get('answers') or []) if isinstance(res, dict) else []
     statuses, shown, bad = [], [], []
     for i, c in enumerate(cps):

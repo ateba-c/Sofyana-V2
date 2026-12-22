@@ -76,6 +76,20 @@
               background: #F0FDFA; color: #0F766E; font-weight: 900; }
   .ms-hidden { display: none !important; }
   @media (max-width: 640px) { .ms-story-body { font-size: 1rem; max-height: 32vh; } }
+  /* rule of three: stacked fractions, the method card, the step-by-step guide (2026-12) */
+  .ms-frac { display: inline-flex; flex-direction: column; align-items: center; vertical-align: middle; margin: .1rem .25rem; line-height: 1.15; }
+  .ms-frac > span { padding: 0 .3rem; white-space: nowrap; }
+  .ms-frac > span:first-child { border-bottom: 2px solid currentColor; }
+  .ms-method { margin-top: .7rem; border-radius: 1.25rem; border: 2px solid #C7D2FE; background: #EEF2FF; color: #312E81; padding: .8rem 1rem; font-weight: 700; line-height: 1.6; }
+  .ms-method h3 { font-weight: 900; margin-bottom: .2rem; }
+  .ms-methodbtn { margin-top: .6rem; min-height: 44px; border-radius: 1rem; border: 2px solid #C7D2FE; background: #EEF2FF; color: #3730A3; font-weight: 900; padding: 0 1rem; cursor: pointer; }
+  .ms-helps { display: flex; flex-wrap: wrap; gap: .3rem 1rem; margin-top: .3rem; }
+  .ms-ladder { margin-top: .6rem; border-radius: 1rem; border: 2px dashed #F59E0B; background: #FFFBEB; padding: .7rem .8rem; }
+  .ms-ladder h4 { font-weight: 900; color: #92400E; margin-bottom: .3rem; }
+  .ms-sub { margin-top: .45rem; padding-top: .45rem; border-top: 1px solid #FDE68A; }
+  .ms-sub:first-of-type { border-top: 0; padding-top: 0; }
+  .ms-sub .ms-ask { font-size: 1rem; }
+  .ms-sub.locked { color: #B45309; opacity: .6; font-weight: 800; }
 </style>
 
 <div class="ms-wrap" id="ms">

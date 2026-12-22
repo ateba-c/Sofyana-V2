@@ -19,12 +19,14 @@ from django.core.management.base import BaseCommand
 
 from qastudio.models import AIReview, QuestionSample
 from quiz import applications
+from quiz.applications import missions
 
 BLIND_MODEL_PREFIX = 'blind:'
 
 
 def plain(text):
-    return re.sub(r'\*\*', '', text or '').strip()
+    from quiz.applications.missions import plain as flat
+    return flat(re.sub(r'\*\*', '', text or '')).strip()
 
 
 class Command(BaseCommand):
@@ -54,7 +56,7 @@ class Command(BaseCommand):
                              **({'unit': c.get(f'unit_{lang}', ''), 'answer_type': c.get('answer_type')} if c['type'] == 'number' else
                                 {'options': [plain(o[f'label_{lang}']) for o in c['choices']]}),
                              **({'a': plain(c[f'a_{lang}']), 'b': plain(c[f'b_{lang}'])} if c['type'] == 'enough' else {}))
-                        for i, c in enumerate(s.payload.get('checkpoints') or [])])
+                        for i, c in enumerate(missions.flat_steps(s.payload))])
                 items.append(item)
         with open(out, 'w', encoding='utf-8') as f:
             json.dump(items, f, ensure_ascii=False, indent=1)

@@ -24,7 +24,7 @@ GRADES = (3, 4, 5, 6)
 SKILLS = {f'applications-g{g}': g for g in GRADES}
 # Missions (2026-12, docs/problem-solver/UPGRADE.md): multi-step problems with 3–5 checkpoints. Their QA samples
 # live on these skills; children open them from each concept page or the Missions hub (quiz/mission_views.py).
-MISSION_GRADES = (4, 6)       # a grade joins when its first missions are written (and a migration adds its skill)
+MISSION_GRADES = (3, 4, 5, 6)  # a grade joins when its first missions are written (and a migration adds its skill)
 MISSION_SKILLS = {f'missions-g{g}': g for g in MISSION_GRADES}
 ALL_SKILLS = {**SKILLS, **MISSION_SKILLS}
 
@@ -172,12 +172,13 @@ def has_live(slug):
 
 # ── missions ──────────────────────────────────────────────────────────────────
 
-def live_missions(skill=None, grade=None):
-    """Live mission templates offered on a concept page (``skill``) and/or for a grade."""
+def live_missions(skill=None, grade=None, track=None):
+    """Live mission templates offered on a concept page (``skill``), for a grade and/or a key-skill track."""
     live = live_ids()
     return sorted((t for tid, t in templates().items()
                    if tid in live and t.is_mission and (skill is None or skill in t.skills)
-                   and (grade is None or grade in t.grades)), key=lambda t: t.id)
+                   and (grade is None or grade in t.grades)
+                   and (track is None or t.data.get('track') == track)), key=lambda t: t.id)
 
 
 def mission_concepts(grade):
@@ -190,9 +191,9 @@ def mission_concepts(grade):
     return out
 
 
-def pick_mission(level, skill=None, grade=None, rng=random):
-    """A live mission for this concept (or grade), at the closest level that has one."""
-    pool_all = live_missions(skill=skill, grade=grade)
+def pick_mission(level, skill=None, grade=None, rng=random, track=None):
+    """A live mission for this concept (or grade, or key-skill track), at the closest level that has one."""
+    pool_all = live_missions(skill=skill, grade=grade, track=track)
     for lv in LEVEL_FALLBACK.get(level, LEVEL_FALLBACK['medium']):
         pool = [t for t in pool_all if t.level == lv]
         if pool:

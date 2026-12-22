@@ -1,0 +1,328 @@
+[
+  {
+    "id": "m4-r3-bakery",
+    "kind": "mission",
+    "track": "rule3",
+    "title": "Rule of three: price of more items at the bakery (missing numerator)",
+    "schema": "rate",
+    "grades": [
+      4
+    ],
+    "level": "easy",
+    "theme": "shopping",
+    "skills": [
+      "g4-times-tables",
+      "g4-missing-factor",
+      "applications-g4"
+    ],
+    "people": [
+      "p1"
+    ],
+    "pick": {
+      "item": [
+        {
+          "fr": {
+            "s": "muffin",
+            "p": "muffins"
+          },
+          "en": {
+            "s": "muffin",
+            "p": "muffins"
+          }
+        },
+        {
+          "fr": {
+            "s": "croissant",
+            "p": "croissants"
+          },
+          "en": {
+            "s": "croissant",
+            "p": "croissants"
+          }
+        },
+        {
+          "fr": {
+            "s": "biscuit",
+            "p": "biscuits"
+          },
+          "en": {
+            "s": "cookie",
+            "p": "cookies"
+          }
+        },
+        {
+          "fr": {
+            "s": "bagel",
+            "p": "bagels"
+          },
+          "en": {
+            "s": "bagel",
+            "p": "bagels"
+          }
+        }
+      ]
+    },
+    "params": {
+      "price": {
+        "money": [
+          2,
+          18
+        ],
+        "step": 0.5
+      },
+      "n1": {
+        "from": [
+          2,
+          3,
+          4,
+          5,
+          6
+        ]
+      },
+      "n2": {
+        "int": [
+          7,
+          12
+        ]
+      }
+    },
+    "let": {
+      "u": "price / n1",
+      "cross": "price * n2",
+      "total": "price * n2 / n1"
+    },
+    "require": [
+      "n2 != n1",
+      "floor(u * 100) == u * 100",
+      "u >= 0.5",
+      "u <= 4"
+    ],
+    "method": {
+      "fr": "La règle de trois, en 4 étapes :\n1. Trouve l’unité : la quantité que tu cherches va en haut (ici, des $ par article).\n2. Écris ce que tu sais sous forme de fraction : [[prix connu // nombre connu]].\n3. Écris ce que tu cherches de la même façon : [[ ? // nouveau nombre]].\n4. Le nombre manquant = les deux nombres en diagonale multipliés, divisés par le troisième.",
+      "en": "The rule of three, in 4 steps:\n1. Find the unit: what you are looking for goes on top (here, $ per item).\n2. Write what you know as a fraction: [[known price // known number]].\n3. Write what you are looking for the same way: [[ ? // new number]].\n4. The missing number = the two diagonal numbers multiplied, divided by the third one."
+    },
+    "goal": {
+      "fr": "Trouve combien {p1} va payer à la boulangerie",
+      "en": "Find how much {p1} will pay at the bakery"
+    },
+    "story": {
+      "fr": "À la boulangerie, {n1#item} coûtent {price:$}. {p1} veut acheter {n2#item} pour sa classe. Tous les {item.p} ont le même prix.",
+      "en": "At the bakery, {n1#item} cost {price:$}. {p1} wants to buy {n2#item} for {p1.his} class. All the {item.p} cost the same."
+    },
+    "looking_for": [
+      {
+        "fr": "Le prix de {n2#item}",
+        "en": "The price of {n2#item}",
+        "correct": true
+      },
+      {
+        "fr": "Le prix d’un seul {item.s}",
+        "en": "The price of a single {item.s}"
+      },
+      {
+        "fr": "Combien de {item.p} {p1} peut acheter",
+        "en": "How many {item.p} {p1} can buy"
+      }
+    ],
+    "checkpoints": [
+      {
+        "id": "unit",
+        "type": "choice",
+        "skill": "applications-g4",
+        "ask": {
+          "fr": "On cherche un prix. Quelle est l’unité de la règle de trois ?",
+          "en": "We are looking for a price. What is the unit of the rule of three?"
+        },
+        "options": [
+          {
+            "fr": "des $ par {item.s}",
+            "en": "$ per {item.s}",
+            "correct": true
+          },
+          {
+            "fr": "des {item.p} par $",
+            "en": "{item.p} per $",
+            "why_fr": "On cherche des dollars : les dollars vont en haut. L’unité est des $ par {item.s}.",
+            "why_en": "We are looking for dollars: dollars go on top. The unit is $ per {item.s}."
+          },
+          {
+            "fr": "des {item.p} par élève",
+            "en": "{item.p} per student",
+            "why_fr": "L’histoire ne parle pas du nombre d’élèves. Elle relie un prix et un nombre de {item.p}.",
+            "why_en": "The story does not give a number of students. It links a price and a number of {item.p}."
+          }
+        ],
+        "shuffle": true,
+        "hint": {
+          "fr": "Quelle quantité cherches-tu, et à quoi est-elle liée dans l’histoire ?",
+          "en": "What quantity are you looking for, and what is it linked to in the story?"
+        },
+        "hint2": {
+          "fr": "On cherche des dollars, et les dollars dépendent du nombre de {item.p}. Ce qu’on cherche va en haut.",
+          "en": "We are looking for dollars, and the dollars depend on the number of {item.p}. What we look for goes on top."
+        },
+        "explain": {
+          "fr": "On cherche un prix (des $) qui dépend du nombre de {item.p}.\nL’unité est donc des **$ par {item.s}** : les $ en haut, les {item.p} en bas.",
+          "en": "We are looking for a price ($) that depends on the number of {item.p}.\nSo the unit is **$ per {item.s}**: dollars on top, {item.p} at the bottom."
+        }
+      },
+      {
+        "id": "known",
+        "type": "choice",
+        "skill": "applications-g4",
+        "ask": {
+          "fr": "Quelle fraction écrit ce que l’on sait ?",
+          "en": "Which fraction writes what we know?"
+        },
+        "options": [
+          {
+            "fr": "[[{price:$} // {n1#item}]]",
+            "en": "[[{price:$} // {n1#item}]]",
+            "correct": true
+          },
+          {
+            "fr": "[[{n1#item} // {price:$}]]",
+            "en": "[[{n1#item} // {price:$}]]",
+            "why_fr": "C’est à l’envers : l’unité est des $ par {item.s}, donc les dollars vont en haut.",
+            "why_en": "It is upside down: the unit is $ per {item.s}, so dollars go on top."
+          },
+          {
+            "fr": "[[{price:$} // {n2#item}]]",
+            "en": "[[{price:$} // {n2#item}]]",
+            "why_fr": "{price:$}, c’est le prix de {n1#item}, pas de {n2#item}. On garde ensemble les nombres qui vont ensemble.",
+            "why_en": "{price:$} is the price of {n1#item}, not {n2#item}. Keep together the numbers that go together."
+          }
+        ],
+        "shuffle": true,
+        "hint": {
+          "fr": "Combien de {item.p} peut-on acheter avec {price:$} ?",
+          "en": "How many {item.p} can you buy for {price:$}?"
+        },
+        "hint2": {
+          "fr": "Ce que l’on sait : {price:$} pour {n1#item}. Les $ vont en haut.",
+          "en": "What we know: {price:$} for {n1#item}. Dollars go on top."
+        },
+        "explain": {
+          "fr": "Ce que l’on sait : {price:$} pour {n1#item}.\nOn l’écrit [[{price:$} // {n1#item}]].",
+          "en": "What we know: {price:$} for {n1#item}.\nWe write it [[{price:$} // {n1#item}]]."
+        }
+      },
+      {
+        "id": "unknown",
+        "type": "choice",
+        "skill": "applications-g4",
+        "ask": {
+          "fr": "Quelle fraction écrit ce que l’on cherche ?",
+          "en": "Which fraction writes what we are looking for?"
+        },
+        "options": [
+          {
+            "fr": "[[ ? $ // {n2#item}]]",
+            "en": "[[$? // {n2#item}]]",
+            "correct": true
+          },
+          {
+            "fr": "[[{n2#item} // ? $]]",
+            "en": "[[{n2#item} // $?]]",
+            "why_fr": "Garde la même unité des deux côtés : les dollars en haut, les {item.p} en bas.",
+            "why_en": "Keep the same unit on both sides: dollars on top, {item.p} at the bottom."
+          },
+          {
+            "fr": "[[ ? $ // {n1#item}]]",
+            "en": "[[$? // {n1#item}]]",
+            "why_fr": "Le prix de {n1#item}, on le connaît déjà. {p1} veut {n2#item}.",
+            "why_en": "We already know the price of {n1#item}. {p1} wants {n2#item}."
+          }
+        ],
+        "shuffle": true,
+        "hint": {
+          "fr": "Combien de {item.p} {p1} veut-{p1.il} acheter, et qu’est-ce qu’on ne connaît pas ?",
+          "en": "How many {item.p} does {p1} want to buy, and what do we not know?"
+        },
+        "hint2": {
+          "fr": "On ne connaît pas le prix : c’est le « ? ». Il va en haut, comme dans ce que l’on sait.",
+          "en": "We do not know the price: it is the “?”. It goes on top, like in what we know."
+        },
+        "explain": {
+          "fr": "Ce que l’on cherche : le prix de {n2#item}.\nOn l’écrit [[ ? $ // {n2#item}]], avec les dollars en haut comme avant.\nLa situation : [[{price:$} // {n1#item}]] = [[ ? $ // {n2#item}]]",
+          "en": "What we are looking for: the price of {n2#item}.\nWe write it [[$? // {n2#item}]], with dollars on top as before.\nThe situation: [[{price:$} // {n1#item}]] = [[$? // {n2#item}]]"
+        }
+      },
+      {
+        "id": "total",
+        "type": "number",
+        "skill": "g4-times-tables",
+        "ask": {
+          "fr": "Combien {p1} va-t-{p1.il} payer pour {n2#item} ?",
+          "en": "How much will {p1} pay for {n2#item}?"
+        },
+        "value": "total",
+        "answer_type": "money",
+        "hint": {
+          "fr": "Quels deux nombres sont en diagonale dans [[{price:$} // {n1}]] = [[ ? // {n2}]] ?",
+          "en": "Which two numbers are on a diagonal in [[{price:$} // {n1}]] = [[ ? // {n2}]]?"
+        },
+        "hint2": {
+          "fr": "Multiplie {price:$} par {n2}, puis divise par {n1}. Ou bien : trouve d’abord le prix d’un seul {item.s}.",
+          "en": "Multiply {price:$} by {n2}, then divide by {n1}. Or: first find the price of a single {item.s}."
+        },
+        "guide": [
+          {
+            "ask": {
+              "fr": "Combien coûte un seul {item.s} ?",
+              "en": "How much does a single {item.s} cost?"
+            },
+            "value": "u",
+            "answer_type": "money",
+            "explain": {
+              "fr": "{n1#item} coûtent {price:$}, donc 1 {item.s} coûte {price:$} ÷ {n1} = {u:$}.",
+              "en": "{n1#item} cost {price:$}, so 1 {item.s} costs {price:$} ÷ {n1} = {u:$}."
+            }
+          },
+          {
+            "ask": {
+              "fr": "Si un {item.s} coûte {u:$}, combien coûtent {n2#item} ?",
+              "en": "If one {item.s} costs {u:$}, how much do {n2#item} cost?"
+            },
+            "value": "total",
+            "answer_type": "money",
+            "explain": {
+              "fr": "{u:$} × {n2} = {total:$}",
+              "en": "{u:$} × {n2} = {total:$}"
+            }
+          }
+        ],
+        "explain": {
+          "fr": "[[{price:$} // {n1}]] = [[ ? // {n2}]]\nOn multiplie les nombres en diagonale, puis on divise par le troisième :\n? = {price:$} × {n2} ÷ {n1} = {cross:$} ÷ {n1} = **{total:$}**\nVérification : 1 {item.s} coûte {price:$} ÷ {n1} = {u:$}, et {u:$} × {n2} = {total:$}. Plus de {item.p}, donc plus cher : ça a du sens.",
+          "en": "[[{price:$} // {n1}]] = [[ ? // {n2}]]\nMultiply the diagonal numbers, then divide by the third one:\n? = {price:$} × {n2} ÷ {n1} = {cross:$} ÷ {n1} = **{total:$}**\nCheck: 1 {item.s} costs {price:$} ÷ {n1} = {u:$}, and {u:$} × {n2} = {total:$}. More {item.p}, so it costs more: it makes sense."
+        },
+        "mistakes": [
+          {
+            "value": "price * n1 / n2",
+            "error_type": "r3_wrong_diagonal",
+            "fr": "Tu as multiplié les mauvais nombres. Dans [[{price:$} // {n1}]] = [[ ? // {n2}]], la diagonale est {price:$} et {n2} : multiplie-les, puis divise par {n1}.",
+            "en": "You multiplied the wrong numbers. In [[{price:$} // {n1}]] = [[ ? // {n2}]], the diagonal is {price:$} and {n2}: multiply them, then divide by {n1}."
+          },
+          {
+            "value": "price * n2",
+            "error_type": "r3_forgot_divide",
+            "fr": "Tu as fait le produit en diagonale, mais il faut encore le diviser par {n1}.",
+            "en": "You found the diagonal product, but you still need to divide it by {n1}."
+          },
+          {
+            "value": "price + n2 - n1",
+            "error_type": "r3_added",
+            "fr": "Les prix ne s’ajoutent pas un par un comme ça : chaque {item.s} coûte {u:$}. Utilise la règle de trois.",
+            "en": "Prices do not go up by adding like that: each {item.s} costs {u:$}. Use the rule of three."
+          },
+          {
+            "value": "u",
+            "error_type": "r3_unit_only",
+            "fr": "C’est le prix d’un seul {item.s}. Multiplie-le par {n2}.",
+            "en": "That is the price of a single {item.s}. Multiply it by {n2}."
+          }
+        ]
+      }
+    ]
+  }
+]

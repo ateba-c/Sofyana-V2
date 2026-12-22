@@ -339,3 +339,118 @@ class ClockSentenceEndTests(SimpleTestCase):
         self.assertEqual(engine.Renderer(d, 'en').render('It ends at {t}.'), 'It ends at 4:00 p.m.')
         marked = engine.Renderer(d, 'en', mark=True).render('It ends at {t}.', bold=True)
         self.assertTrue(marked.endswith('p.m.\x03'))
+
+
+R3 = 'm4-r3-bakery'
+
+
+class RuleOfThreeEngineTests(SimpleTestCase):
+    """« Unit bridges » (2026-12): hint2, step-by-step guide sub-steps, method, track, fractions."""
+
+    def test_build_carries_help_ladder(self):
+        random.seed(5)
+        q = missions.build(_t(R3))
+        self.assertEqual(q['track'], 'rule3')
+        self.assertIn('[[', q['method_fr'])
+        last = q['checkpoints'][-1]
+        self.assertEqual(len(last['guide']), 2)
+        g = last['guide'][0]
+        self.assertEqual((g['type'], g['k']), ('number', 0))
+        self.assertTrue(g['correct_answers'] and g['value_fr'] and g['explain_en'])
+        self.assertTrue(last['hint2_fr'])
+        # the whole-mission explanation is plain text (no fraction markup) for reports
+        self.assertNotIn('[[', q['explanation_fr'])
+        self.assertIn(' / ', missions.plain('[[3 $ // 4 cakes]]'))
+
+    def test_public_sends_sub_asks_not_keys(self):
+        random.seed(5)
+        q = missions.build(_t(R3))
+        pub = missions.public(q, 'en')
+        cp = pub['checkpoints'][-1]
+        self.assertEqual(len(cp['guide']), 2)
+        self.assertNotIn('correct', json.dumps(pub))
+        self.assertNotIn(q['checkpoints'][-1]['guide'][0]['correct_answers'][0], json.dumps(cp['guide']))
+        self.assertTrue(pub['method'] and pub['track'] == 'rule3')
+
+    def test_flat_steps_put_sub_steps_before_their_checkpoint(self):
+        random.seed(5)
+        q = missions.build(_t(R3))
+        flat = missions.flat_steps(q)
+        self.assertEqual(len(flat), len(q['checkpoints']) + 2)
+        self.assertTrue(flat[-2].get('sub') and flat[-3].get('sub'))
+        self.assertEqual(flat[-1]['id'], 'total')
+
+    def test_blind_compare_covers_sub_steps(self):
+        from qastudio.management.commands.apps_blind_apply import compare_mission
+        random.seed(5)
+        q = missions.build(_t(R3))
+        key = [c['correct_answers'][0] if c['type'] == 'number' else
+               str(next(i for i, o in enumerate(c['choices']) if o['correct']) + 1) for c in missions.flat_steps(q)]
+        self.assertEqual(compare_mission(q, {'answers': key})['status'], 'match')
+        bad = list(key)
+        bad[-3] = '999'
+        self.assertEqual(compare_mission(q, {'answers': bad})['status'], 'mismatch')
+
+    def test_checks_refuse_bad_guide(self):
+        data = json.loads(json.dumps(_t(R3).data))
+        data['checkpoints'][-1]['guide'][0]['ask'] = {'fr': 'Le prix', 'en': 'The price'}
+        data['checkpoints'][-1]['guide'][1]['value'] = 'secret'
+        data['track'] = 'nope'
+        t = engine.Template(data)
+        rules = {f['rule'] for f in checks.mission_static_check(t) if f['level'] == 'error'}
+        self.assertTrue({'one-question', 'expr', 'track'} <= rules)
+
+    def test_reference_passes_all_checks(self):
+        self.assertEqual([f for f in checks.check(_t(R3), n=120) if f['level'] == 'error'], [])
+
+
+def _live_r3():
+    return frozenset({R3})
+
+
+@mock.patch('quiz.applications.live_ids', _live_r3)
+class RuleOfThreePageTests(TestCase):
+    def setUp(self):
+        applications.reload()
+        self.user = User.objects.create_user('kid3', password='pw-123456')
+        Student.objects.create(user=self.user, grade=4)
+        self.client.login(username='kid3', password='pw-123456')
+
+    def _post(self, data):
+        return self.client.post('/mission/guide/', json.dumps(data), content_type='application/json')
+
+    def test_track_card_and_track_mission(self):
+        r = self.client.get('/missions/?lang=fr&grade=4')
+        self.assertContains(r, 'la règle de trois')
+        self.assertContains(r, 'track=rule3')
+        r = self.client.get('/mission/missions-g4/?lang=fr&new=1&track=rule3')
+        self.assertEqual(r.status_code, 200)
+        state = self.client.session['mission']
+        self.assertEqual((state['q']['template'], state['track']), (R3, 'rule3'))
+        self.assertTrue(r.context['config']['method'])
+
+    def test_sub_steps_are_graded_then_the_checkpoint(self):
+        self.client.get('/mission/missions-g4/?lang=fr&new=1&track=rule3')
+        q = self.client.session['mission']['q']
+        last = len(q['checkpoints']) - 1
+        # a sub-step of a checkpoint that is not the current one is refused
+        self.assertEqual(self._post({'step': 'sub', 'n': last, 'k': 0, 'answer': '1'}).status_code, 409)
+        for i, c in enumerate(q['checkpoints'][:-1]):
+            k = next(j for j, o in enumerate(c['choices']) if o['correct'])
+            self.client.post('/mission/answer/', json.dumps({'n': i, 'answer': k}), content_type='application/json')
+        g = q['checkpoints'][last]['guide']
+        r = self._post({'step': 'sub', 'n': last, 'k': 0, 'answer': '0'}).json()
+        self.assertFalse(r['settled'])
+        self.assertEqual(r['tries_left'], 1)
+        r = self._post({'step': 'sub', 'n': last, 'k': 0, 'answer': g[0]['correct_answers'][0]}).json()
+        self.assertTrue(r['settled'] and r['correct'])
+        self.assertEqual(r['result'], 'second')
+        self.assertEqual(self._post({'step': 'sub', 'n': last, 'k': 0, 'answer': '1'}).status_code, 409)
+        # a reload keeps the settled sub-step
+        cfg = self.client.get('/mission/missions-g4/?lang=fr&track=rule3').context['config']
+        self.assertEqual([s['k'] for s in cfg['subs']], [0])
+        out = self.client.post('/mission/answer/', json.dumps({'n': last, 'answer': q['checkpoints'][last]['correct_answers'][0]}),
+                               content_type='application/json').json()
+        s = out['summary']
+        self.assertTrue(s['solved'] and s['guided'])
+        self.assertFalse(s['perfect'])

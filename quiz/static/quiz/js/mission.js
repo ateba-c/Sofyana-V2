@@ -14,7 +14,10 @@
     pickExtra: 'Barrés : des nombres qui ne servent pas. Attention aux pièges !', story: 'La situation',
     winTitle: 'Mission accomplie ! 🎉', doneTitle: 'Mission terminée', stars: n => `+${n} ⭐`, perfect: 'Parfait : tout du premier coup !',
     guided: 'Avec l’aide du guide', again: 'Nouvelle mission', back: 'Retour', solution: 'La solution', concept: 'Notion',
-    empty: 'Écris une réponse.', error: 'Oups, la connexion a échoué. Réessaie.'
+    empty: 'Écris une réponse.', error: 'Oups, la connexion a échoué. Réessaie.',
+    hint2: '💡 Un autre indice', ladder: '🪜 Guide-moi pas à pas', ladderTitle: '🪜 Pas à pas',
+    ladderDone: 'Bravo ! Tu as tout ce qu’il faut : réponds maintenant à l’étape.', method: '📘 La méthode',
+    methodHide: '📘 Cacher la méthode', methodTitle: 'La méthode'
   } : {
     step: 'Step', locked: 'Next step', send: 'Check', hint: '💡 A hint', tries: n => n > 1 ? `${n} tries left` : 'One more try',
     first: '✓ Right the first time', second: '✓ Right on the 2nd try', shown: 'Here is the right answer', yours: 'The answer',
@@ -25,19 +28,32 @@
     pickExtra: 'Crossed out: numbers you do not need. Watch out for traps!', story: 'The situation',
     winTitle: 'Mission accomplished! 🎉', doneTitle: 'Mission over', stars: n => `+${n} ⭐`, perfect: 'Perfect: all right the first time!',
     guided: 'With the guide’s help', again: 'New mission', back: 'Back', solution: 'The solution', concept: 'Concept',
-    empty: 'Type an answer.', error: 'Oops, the connection failed. Try again.'
+    empty: 'Type an answer.', error: 'Oops, the connection failed. Try again.',
+    hint2: '💡 Another hint', ladder: '🪜 Guide me step by step', ladderTitle: '🪜 Step by step',
+    ladderDone: 'Well done! You have all you need: now answer the step.', method: '📘 The method',
+    methodHide: '📘 Hide the method', methodTitle: 'The method'
   };
   const SEP = fr ? ' : ' : ': ';
   const $ = id => document.getElementById(id);
   const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-  const md = s => esc(s).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>');
+  // **bold**, line breaks, and stacked fractions [[12 $ // 4 cakes]] (the rule of three)
+  const md = s => esc(s).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>')
+    .replace(/\[\[(.+?)\s*\/\/\s*(.+?)\]\]/g, '<span class="ms-frac"><span>$1</span><span>$2</span></span>')
+    .replace(/\n/g, '<br>');
   const el = (tag, cls, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; };
 
   let current = C.current || 0;
   const settled = {};
   (C.progress || []).forEach(p => { settled[p.n] = p; });
   const pending = {};          // n -> {feedback, hint, triesLeft, wrongChoices:Set}
-  let guideOpen = false, guideUsed = !!C.guided, busy = false;
+  let guideOpen = false, guideUsed = !!C.guided, busy = false, methodOpen = false;
+  const subs = {};             // n -> {k -> {result, value, explain}}: settled guide sub-steps
+  const subPending = {};       // n -> {k, triesLeft}
+  const ladderOpen = {};       // n -> true once the child asked to be guided step by step
+  if ((C.subs || []).length) {
+    subs[current] = {}; ladderOpen[current] = true;
+    C.subs.forEach(x => { subs[current][x.k] = x; });
+  }
   const N = C.checkpoints.length;
 
   async function post(url, body) {
@@ -78,6 +94,18 @@
       b.addEventListener('click', () => { guideOpen = true; guideUsed = true; render(); startGuide(); });
       slot.appendChild(b);
     }
+    if (C.method && current < N) {
+      const mb = el('button', 'ms-methodbtn', esc(methodOpen ? T.methodHide : T.method)); mb.type = 'button';
+      mb.addEventListener('click', () => { methodOpen = !methodOpen; guideSlot(); });
+      slot.appendChild(mb);
+      if (methodOpen) slot.appendChild(methodBox());
+    }
+  }
+  function methodBox() {
+    const m = el('div', 'ms-method');
+    m.appendChild(el('h3', '', esc(T.methodTitle)));
+    m.appendChild(el('div', '', md(C.method)));
+    return m;
   }
   function startGuide() { if (C.looking_for.length) guideLooking(); else guideNeeded(); }
   function guidePanel(title) {
@@ -159,7 +187,7 @@
     c.appendChild(head(cp, i, s.result === 'shown' ? '!' : '✓'));
     const ok = s.result !== 'shown';
     const d = el('div', `ms-done ${ok ? 'ok' : 'bad'}`,
-      `${esc(ok ? (s.result === 'first' ? T.first : T.second) : T.shown)}${SEP}<b>${esc(s.value)}</b><small>${md(s.explain)}</small>`);
+      `${esc(ok ? (s.result === 'first' ? T.first : T.second) : T.shown)}${SEP}<b>${md(s.value)}</b><small>${md(s.explain)}</small>`);
     if (s.feedback) c.appendChild(el('div', 'ms-fb', '💡 ' + md(s.feedback)));
     c.appendChild(d);
     return c;
@@ -183,7 +211,7 @@
       row.appendChild(go);
       row.addEventListener('submit', e => { e.preventDefault(); const v = inp.value.trim(); if (!v) { inp.focus(); return; } send(i, v, go); });
       c.appendChild(row);
-      setTimeout(() => { if (!guideOpen) inp.focus({ preventScroll: true }); }, 50);
+      setTimeout(() => { if (!guideOpen && !document.querySelector('.ms-card.active .ms-subinput')) inp.focus({ preventScroll: true }); }, 50);
     } else {
       const list = el('div', 'ms-choices');
       cp.choices.forEach((label, k) => {
@@ -195,14 +223,83 @@
       c.appendChild(list);
     }
     if (p.feedback) c.appendChild(el('div', 'ms-fb', '💡 ' + md(p.feedback)));
-    if (p.triesLeft) c.appendChild(el('div', 'ms-hint', esc(T.tries(p.triesLeft)) + (p.hint ? ' — ' + md(p.hint) : '')));
-    else if (cp.hint) {
-      const hb = el('button', 'ms-hintbtn', esc(T.hint)); hb.type = 'button';
-      hb.addEventListener('click', () => { hb.replaceWith(el('div', 'ms-hint', md(cp.hint))); });
-      c.appendChild(hb);
+    // help, from light to strong: a hint, another hint, then the step-by-step guide
+    const lvl = Math.max(p.help || 0, p.triesLeft ? 1 : 0);
+    if (p.triesLeft) c.appendChild(el('div', 'ms-hint', esc(T.tries(p.triesLeft))));
+    if (lvl >= 1 && cp.hint) c.appendChild(el('div', 'ms-hint', md(cp.hint)));
+    if (lvl >= 2 && cp.hint2) c.appendChild(el('div', 'ms-hint', md(cp.hint2)));
+    const helps = el('div', 'ms-helps');
+    const more = lvl === 0 ? (cp.hint ? T.hint : '') : (lvl === 1 && cp.hint2 ? T.hint2 : '');
+    if (more) {
+      const hb = el('button', 'ms-hintbtn', esc(more)); hb.type = 'button';
+      hb.addEventListener('click', () => { pending[i] = Object.assign(pending[i] || { wrong: new Set() }, { help: lvl + 1 }); render(); });
+      helps.appendChild(hb);
     }
+    if (cp.guide && cp.guide.length && !ladderOpen[i]) {
+      const gb = el('button', 'ms-hintbtn', esc(T.ladder)); gb.type = 'button';
+      gb.addEventListener('click', () => { ladderOpen[i] = true; subs[i] = subs[i] || {}; guideUsed = true; render(); });
+      helps.appendChild(gb);
+    }
+    if (helps.childNodes.length) c.appendChild(helps);
+    if (ladderOpen[i]) c.appendChild(ladder(cp, i));
     const live = el('div', ''); live.setAttribute('aria-live', 'polite'); c.appendChild(live);
     return c;
+  }
+  function ladder(cp, i) {
+    const box = el('div', 'ms-ladder');
+    box.appendChild(el('h4', '', esc(T.ladderTitle)));
+    const done = subs[i] || {};
+    const sp = subPending[i] || {};
+    let open = true;
+    cp.guide.forEach(g => {
+      const d = el('div', 'ms-sub');
+      const s = done[g.k];
+      if (s) {
+        d.appendChild(el('div', 'ms-ask', md(g.ask)));
+        const ok = s.result !== 'shown';
+        d.appendChild(el('div', `ms-done ${ok ? 'ok' : 'bad'}`, `${ok ? '✓' : esc(T.shown) + SEP}<b> ${md(s.value)}</b><small>${md(s.explain)}</small>`));
+      } else if (open) {
+        open = false;
+        d.appendChild(el('div', 'ms-ask', md(g.ask)));
+        const row = el('form', 'ms-row');
+        const money = g.answer_type === 'money';
+        const inp = el('input', 'ms-input ms-subinput'); inp.type = 'text'; inp.autocomplete = 'off';
+        inp.inputMode = ['fraction', 'clock_time', 'duration'].includes(g.answer_type) ? 'text' : 'decimal';
+        inp.setAttribute('aria-label', g.ask.replace(/\*\*/g, ''));
+        if (money && !fr) row.appendChild(el('span', 'ms-unit', '$'));
+        row.appendChild(inp);
+        if (money && fr) row.appendChild(el('span', 'ms-unit', '$'));
+        else if (g.unit) row.appendChild(el('span', 'ms-unit', esc(g.unit)));
+        const go = el('button', 'ms-go', esc(T.send)); go.type = 'submit';
+        row.appendChild(go);
+        row.addEventListener('submit', e => { e.preventDefault(); const v = inp.value.trim(); if (!v) { inp.focus(); return; } sendSub(i, g.k, v, go); });
+        d.appendChild(row);
+        if (sp.k === g.k && sp.triesLeft) d.appendChild(el('div', 'ms-hint', esc(T.tries(sp.triesLeft))));
+      } else {
+        d.className = 'ms-sub locked'; d.textContent = '🔒 …';
+      }
+      box.appendChild(d);
+    });
+    if (open) box.appendChild(el('div', 'ms-done ok', esc(T.ladderDone)));
+    return box;
+  }
+  async function sendSub(i, k, value, btn) {
+    if (busy) return; busy = true; if (btn) btn.disabled = true;
+    try {
+      const r = await post(C.guide_url, { step: 'sub', n: i, k: k, answer: value });
+      if (r.error === 'stale') { location.reload(); return; }
+      if (r.error) throw new Error(r.error);
+      guideUsed = true;
+      if (r.settled) { (subs[i] = subs[i] || {})[k] = { k: k, result: r.result, value: r.value, explain: r.explain }; delete subPending[i]; }
+      else subPending[i] = { k: k, triesLeft: r.tries_left };
+      render();
+      const a = document.querySelector('.ms-card.active .ms-subinput') || document.querySelector('.ms-card.active .ms-input');
+      if (a) a.focus({ preventScroll: true });
+    } catch (e) {
+      const a = document.querySelector('.ms-card.active .ms-ladder');
+      if (a) a.appendChild(el('div', 'ms-fb', esc(T.error)));
+      if (btn) btn.disabled = false;
+    } finally { busy = false; }
   }
   async function send(i, value, btn) {
     if (busy) return; busy = true; if (btn) btn.disabled = true;
@@ -215,7 +312,7 @@
         current = i + 1; delete pending[i];
       } else {
         const p = pending[i] || { wrong: new Set() };
-        p.feedback = r.feedback; p.hint = r.hint; p.triesLeft = r.tries_left;
+        p.feedback = r.feedback; p.hint = r.hint; p.triesLeft = r.tries_left; p.help = Math.max(p.help || 0, 1);
         if (C.checkpoints[i].type !== 'number') p.wrong.add(Number(value));
         pending[i] = p;
       }
@@ -253,9 +350,10 @@
     const ol = el('ol', '');
     s.steps.forEach((st, i) => {
       const mark = st.result === 'first' ? '✅' : st.result === 'second' ? '☑️' : '❗';
-      ol.appendChild(el('li', '', `${mark} <b>${esc(T.step)} ${i + 1}</b> · ${esc(T.concept)}${SEP}${esc(st.skill)}<br>${esc(T.yours)}${SEP}<b>${esc(st.right)}</b>`));
+      ol.appendChild(el('li', '', `${mark} <b>${esc(T.step)} ${i + 1}</b> · ${esc(T.concept)}${SEP}${esc(st.skill)}<br>${esc(T.yours)}${SEP}<b>${md(st.right)}</b>`));
     });
     box.appendChild(ol);
+    if (C.method) box.appendChild(methodBox());
     const acts = el('div', 'ms-actions');
     acts.appendChild(el('a', 'ms-go', esc(T.again))); acts.lastChild.href = C.again_url;
     acts.lastChild.style.display = 'inline-flex'; acts.lastChild.style.alignItems = 'center';
