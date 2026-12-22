@@ -1726,14 +1726,14 @@
           "en": "Which two numbers are on a diagonal in [[{c} // {base}]] = [[{F} // ?]]?"
         },
         "hint2": {
-          "fr": "Dans [[{c} // {base}]] = [[{F} // ?]], le « ? » est en bas : la diagonale est {base} et {F}. Multiplie-les, puis divise par {c}. Ou bien : trouve d’abord combien de km la voiture fait avec 1 L.",
-          "en": "In [[{c} // {base}]] = [[{F} // ?]], the “?” is at the bottom: the diagonal is {base} and {F}. Multiply them, then divide by {c}. Or: first find how many km the car drives with 1 L."
+          "fr": "Dans [[{c} // {base}]] = [[{F} // ?]], le « ? » est en bas : la diagonale est {base} et {F}. Multiplie-les, puis divise par {c}. Ou bien : trouve d’abord combien de km la voiture parcourt avec 1 L.",
+          "en": "In [[{c} // {base}]] = [[{F} // ?]], the “?” is at the bottom: the diagonal is {base} and {F}. Multiply them, then divide by {c}. Or: first find how many km the car travels with 1 L."
         },
         "guide": [
           {
             "ask": {
-              "fr": "Combien de km la voiture fait-elle avec 1 L d’essence ?",
-              "en": "How many km does the car drive with 1 L of gas?"
+              "fr": "Combien de km la voiture parcourt-elle avec 1 L d’essence ?",
+              "en": "How many km does the car travel with 1 L of gas?"
             },
             "value": "kml",
             "answer_type": "decimal",
@@ -1748,8 +1748,8 @@
           }
         ],
         "explain": {
-          "fr": "[[{c} L // {base} km]] = [[{F} L // ? km]]\nOn multiplie les nombres en diagonale, puis on divise par le troisième :\n? = {base} × {F} ÷ {c} = {cross} ÷ {c} = **{d} km**\nAutre chemin : avec 1 L, la voiture fait {base} ÷ {c} = {kml} km, donc avec {F} L : {kml} × {F} = {d} km.\nVérification : {F} L, c’est plus que {c} L, donc la voiture va plus loin que {base} km. {d} km, ça a du sens.",
-          "en": "[[{c} L // {base} km]] = [[{F} L // ? km]]\nMultiply the diagonal numbers, then divide by the third one:\n? = {base} × {F} ÷ {c} = {cross} ÷ {c} = **{d} km**\nAnother way: with 1 L, the car drives {base} ÷ {c} = {kml} km, so with {F} L: {kml} × {F} = {d} km.\nCheck: {F} L is more than {c} L, so the car goes farther than {base} km. {d} km makes sense."
+          "fr": "[[{c} L // {base} km]] = [[{F} L // ? km]]\nOn multiplie les nombres en diagonale, puis on divise par le troisième :\n? = {base} × {F} ÷ {c} = {cross} ÷ {c} = **{d} km**\nAutre chemin : avec 1 L, la voiture parcourt {base} ÷ {c} = {kml} km, donc avec {F} L : {kml} × {F} = {d} km.\nVérification : {F} L, c’est plus que {c} L, donc la voiture va plus loin que {base} km. {d} km, ça a du sens.",
+          "en": "[[{c} L // {base} km]] = [[{F} L // ? km]]\nMultiply the diagonal numbers, then divide by the third one:\n? = {base} × {F} ÷ {c} = {cross} ÷ {c} = **{d} km**\nAnother way: with 1 L, the car travels {base} ÷ {c} = {kml} km, so with {F} L: {kml} × {F} = {d} km.\nCheck: {F} L is more than {c} L, so the car goes farther than {base} km. {d} km makes sense."
         },
         "mistakes": [
           {
@@ -1767,8 +1767,8 @@
           {
             "value": "F / c",
             "error_type": "r3_unit_only",
-            "fr": "Tu as trouvé combien de fois {c} L entre dans {F} L. Chaque fois, la voiture fait {base} km : multiplie par {base}.",
-            "en": "You found how many times {c} L goes into {F} L. Each time, the car drives {base} km: multiply by {base}."
+            "fr": "Tu as trouvé combien de fois {c} L entre dans {F} L. Chaque fois, la voiture parcourt {base} km : multiplie par {base}.",
+            "en": "You found how many times {c} L goes into {F} L. Each time, the car travels {base} km: multiply by {base}."
           },
           {
             "value": "kml",
