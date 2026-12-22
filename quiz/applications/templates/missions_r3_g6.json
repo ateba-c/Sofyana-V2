@@ -860,7 +860,7 @@
         "guide": [
           {
             "ask": {
-              "fr": "Le rabais de {rab:$}, c’est {rw:$} + {rr:$}. Combien reste-t-il après avoir enlevé d’abord les {rw:$} ?",
+              "fr": "Le rabais de {rab:$}, c’est {rw:$} + {rr:$}. Si on enlève d’abord {rw:$} du prix de départ, combien reste-t-il ?",
               "en": "The {rab:$} discount is {rw:$} + {rr:$}. How much is left after first taking off the {rw:$}?"
             },
             "value": "mid",
@@ -1036,24 +1036,24 @@
         "type": "choice",
         "skill": "applications-g6",
         "ask": {
-          "fr": "On cherche une quantité de lait. Quelle est l’unité de la règle de trois ?",
-          "en": "We are looking for an amount of milk. What is the unit of the rule of three?"
+          "fr": "On cherche une quantité de lait. Quelles quantités la règle de trois relie-t-elle ?",
+          "en": "We are looking for an amount of milk. Which quantities does the rule of three link?"
         },
         "options": [
           {
-            "fr": "des tasses par {food.s}",
-            "en": "cups per {food.s}",
+            "fr": "des tasses de lait et un nombre de {food.p}",
+            "en": "cups of milk and a number of {food.p}",
             "correct": true
           },
           {
-            "fr": "des tasses par minute",
-            "en": "cups per minute",
+            "fr": "des tasses de lait et des minutes",
+            "en": "cups of milk and minutes",
             "why_fr": "L’histoire ne parle pas de temps. Elle relie des tasses de lait et un nombre de {food.p}.",
             "why_en": "The story does not talk about time. It links cups of milk and a number of {food.p}."
           },
           {
-            "fr": "des $ par {food.s}",
-            "en": "$ per {food.s}",
+            "fr": "des dollars et un nombre de {food.p}",
+            "en": "dollars and a number of {food.p}",
             "why_fr": "L’histoire ne donne aucun prix. Elle relie des tasses de lait et un nombre de {food.p}.",
             "why_en": "The story gives no price. It links cups of milk and a number of {food.p}."
           }
@@ -1068,8 +1068,8 @@
           "en": "We are looking for cups of milk, and they depend on the number of {food.p}. What we look for goes on top."
         },
         "explain": {
-          "fr": "On cherche du lait (en tasses) qui dépend du nombre de {food.p}.\nL’unité est donc des **tasses par {food.s}** : les tasses en haut, les {food.p} en bas.\nPar exemple, la recette s’écrit [[{c1:mixed} {c1|tasse|tasses} // {n1#food}]] : des tasses en haut, des {food.p} en bas.",
-          "en": "We are looking for milk (in cups) that depends on the number of {food.p}.\nSo the unit is **cups per {food.s}**: cups on top, {food.p} at the bottom.\nFor example, the recipe is written [[{c1:mixed} {c1|cup|cups} // {n1#food}]]: cups on top, {food.p} at the bottom."
+          "fr": "On cherche du lait (en tasses), et la quantité de lait dépend du nombre de {food.p}.\nLa règle de trois relie donc **des tasses de lait** (en haut) et **un nombre de {food.p}** (en bas).\nPar exemple, la recette s’écrit [[{c1:mixed} {c1|tasse|tasses} // {n1#food}]].",
+          "en": "We are looking for milk (in cups), and the amount of milk depends on the number of {food.p}.\nSo the rule of three links **cups of milk** (on top) and **a number of {food.p}** (at the bottom).\nFor example, the recipe is written [[{c1:mixed} {c1|cup|cups} // {n1#food}]]."
         }
       },
       {
@@ -3263,7 +3263,7 @@
         "skill": "applications-g6",
         "ask": {
           "fr": "Les {total} h de travail se partagent entre les {w2} bénévoles. Quel calcul donne le temps qu’ils mettront ?",
-          "en": "The {total} h of work are shared among the {w2} volunteers. Which computation gives the time they will take?"
+          "en": "The {total} h of work is shared among the {w2} volunteers. Which computation gives the time they will take?"
         },
         "options": [
           {
@@ -3564,7 +3564,7 @@
         "skill": "g6-rate-problem",
         "ask": {
           "fr": "Combien coûtent 100 g dans le format A ?",
-          "en": "How much do 100 g cost in size A?"
+          "en": "How much does 100 g cost in size A?"
         },
         "value": "ua",
         "answer_type": "money",
@@ -3619,7 +3619,7 @@
         "skill": "g6-rate-problem",
         "ask": {
           "fr": "Combien coûtent 100 g dans le format B ?",
-          "en": "How much do 100 g cost in size B?"
+          "en": "How much does 100 g cost in size B?"
         },
         "value": "ub",
         "answer_type": "money",
@@ -3674,7 +3674,7 @@
         "skill": "g6-rate-problem",
         "ask": {
           "fr": "Combien coûtent 100 g dans le format C ?",
-          "en": "How much do 100 g cost in size C?"
+          "en": "How much does 100 g cost in size C?"
         },
         "value": "uc",
         "answer_type": "money",
