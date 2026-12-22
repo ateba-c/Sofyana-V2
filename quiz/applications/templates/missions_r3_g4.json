@@ -1243,45 +1243,57 @@
           "fr": {
             "s": "orange",
             "p": "oranges",
-            "cd": "d’oranges"
+            "cd": "d’oranges",
+            "what": "du jus d’orange"
           },
           "en": {
             "s": "orange",
-            "p": "oranges"
+            "p": "oranges",
+            "what": "orange juice"
           },
           "values": {
             "lo": 60,
-            "hi": 90
+            "hi": 90,
+            "kmax": 15,
+            "vmax": 1200
           }
         },
         {
           "fr": {
             "s": "citron",
             "p": "citrons",
-            "cd": "de citrons"
+            "cd": "de citrons",
+            "what": "de la limonade"
           },
           "en": {
             "s": "lemon",
-            "p": "lemons"
+            "p": "lemons",
+            "what": "lemonade"
           },
           "values": {
             "lo": 30,
-            "hi": 50
+            "hi": 50,
+            "kmax": 8,
+            "vmax": 300
           }
         },
         {
           "fr": {
             "s": "pamplemousse",
             "p": "pamplemousses",
-            "cd": "de pamplemousses"
+            "cd": "de pamplemousses",
+            "what": "du jus de pamplemousse"
           },
           "en": {
             "s": "grapefruit",
-            "p": "grapefruits"
+            "p": "grapefruits",
+            "what": "grapefruit juice"
           },
           "values": {
             "lo": 120,
-            "hi": 160
+            "hi": 160,
+            "kmax": 12,
+            "vmax": 1600
           }
         }
       ]
@@ -1331,7 +1343,9 @@
       "pf >= fruit_lo",
       "pf <= fruit_hi",
       "kk > n1",
-      "kk % n1 != 0"
+      "kk % n1 != 0",
+      "kk <= fruit_kmax",
+      "v2 <= fruit_vmax"
     ],
     "method": {
       "fr": "La règle de trois, en 4 étapes :\n1. Trouve l’unité : garde celle de ce que tu sais (ici, des mL de jus par fruit).\n2. Écris ce que tu sais sous forme de fraction, avec cette unité.\n3. Écris ce que tu cherches de la même façon. Cette fois, le « ? » est en bas.\n4. Le nombre manquant = les deux nombres en diagonale multipliés, divisés par le troisième.",
@@ -1342,8 +1356,8 @@
       "en": "Find how many {fruit.p} {p1} has to squeeze"
     },
     "story": {
-      "fr": "{p1} presse des {fruit.p} pour faire du jus frais. Avec {n1#fruit}, {p1.il} obtient {v1} mL de jus. Pour le déjeuner de la famille, {p1.il} veut préparer {v2} mL de jus. Chaque {fruit.s} donne la même quantité de jus.",
-      "en": "{p1} squeezes {fruit.p} to make fresh juice. With {n1#fruit}, {p1.he} gets {v1} mL of juice. For the family breakfast, {p1.he} wants to make {v2} mL of juice. Each {fruit.s} gives the same amount of juice."
+      "fr": "{p1} presse des {fruit.p} pour faire {fruit.what}. Avec {n1#fruit}, {p1.il} obtient {v1} mL de jus. Pour toute la famille, {p1.il} a besoin de {v2} mL de jus. Chaque {fruit.s} donne la même quantité de jus.",
+      "en": "{p1} squeezes {fruit.p} to make {fruit.what}. With {n1#fruit}, {p1.he} gets {v1} mL of juice. For the whole family, {p1.he} needs {v2} mL of juice. Each {fruit.s} gives the same amount of juice."
     },
     "looking_for": [
       {
@@ -1514,12 +1528,12 @@
     "id": "m4-r3-tennis",
     "kind": "mission",
     "track": "rule3",
-    "title": "Rule of three: how many tennis balls for a budget (missing denominator)",
+    "title": "Rule of three: how many tubes of tennis balls for a budget, then how many balls (missing denominator)",
     "schema": "rate",
     "grades": [
       4
     ],
-    "level": "hard",
+    "level": "medium",
     "theme": "sports",
     "skills": [
       "g4-missing-factor",
@@ -1553,18 +1567,18 @@
     },
     "let": {
       "tubes": "price2 / price1",
-      "cross": "n1 * price2",
-      "balls": "n1 * price2 / price1"
+      "balls": "n1 * price2 / price1",
+      "ten": "10 * price1"
     },
     "require": [
-      "floor(price1 * 100 / n1) != price1 * 100 / n1",
       "floor(tubes) == tubes",
       "tubes >= 3",
-      "tubes <= 12"
+      "tubes <= 15",
+      "tubes != 10"
     ],
     "method": {
-      "fr": "La règle de trois, en 4 étapes :\n1. Trouve l’unité : garde celle de ce que tu sais (ici, des $ par balle).\n2. Écris ce que tu sais sous forme de fraction, avec cette unité.\n3. Écris ce que tu cherches de la même façon. Cette fois, le « ? » est en bas.\n4. Le nombre manquant = les deux nombres en diagonale multipliés, divisés par le troisième.",
-      "en": "The rule of three, in 4 steps:\n1. Find the unit: keep the one of what you know (here, $ per ball).\n2. Write what you know as a fraction, with that unit.\n3. Write what you are looking for the same way. This time, the “?” is at the bottom.\n4. The missing number = the two diagonal numbers multiplied, divided by the third one."
+      "fr": "La règle de trois, en 4 étapes :\n1. Trouve l’unité : garde celle de ce que tu sais (ici, des $ par tube).\n2. Écris ce que tu sais sous forme de fraction, avec cette unité.\n3. Écris ce que tu cherches de la même façon. Cette fois, le « ? » est en bas.\n4. Le nombre manquant = les deux nombres en diagonale multipliés, divisés par le troisième.",
+      "en": "The rule of three, in 4 steps:\n1. Find the unit: keep the one of what you know (here, $ per tube).\n2. Write what you know as a fraction, with that unit.\n3. Write what you are looking for the same way. This time, the “?” is at the bottom.\n4. The missing number = the two diagonal numbers multiplied, divided by the third one."
     },
     "goal": {
       "fr": "Trouve combien de balles le club peut acheter",
@@ -1581,8 +1595,8 @@
         "correct": true
       },
       {
-        "fr": "Le prix d’une seule balle",
-        "en": "The price of a single ball"
+        "fr": "Le prix d’un tube",
+        "en": "The price of one tube"
       },
       {
         "fr": "Combien de joueurs a le club",
@@ -1595,40 +1609,40 @@
         "type": "choice",
         "skill": "applications-g4",
         "ask": {
-          "fr": "L’histoire relie un prix et des balles. Quelle est l’unité de la règle de trois ?",
-          "en": "The story links a price and balls. What is the unit of the rule of three?"
+          "fr": "Les balles se vendent par tubes. Quelle est l’unité de la règle de trois ?",
+          "en": "The balls are sold in tubes. What is the unit of the rule of three?"
         },
         "options": [
           {
-            "fr": "des $ par balle",
-            "en": "$ per ball",
+            "fr": "des $ par tube",
+            "en": "$ per tube",
             "correct": true
           },
           {
             "fr": "des balles par joueur",
             "en": "balls per player",
-            "why_fr": "L’histoire ne donne pas de nombre de joueurs. Elle relie des dollars et des balles.",
-            "why_en": "The story does not give a number of players. It links dollars and balls."
+            "why_fr": "L’histoire ne donne pas de nombre de joueurs. Elle relie des dollars et des tubes.",
+            "why_en": "The story does not give a number of players. It links dollars and tubes."
           },
           {
             "fr": "des $ par match",
             "en": "$ per match",
-            "why_fr": "L’histoire ne parle pas de matchs. Elle relie des dollars et des balles.",
-            "why_en": "The story does not talk about matches. It links dollars and balls."
+            "why_fr": "L’histoire ne parle pas de matchs. Elle relie des dollars et des tubes.",
+            "why_en": "The story does not talk about matches. It links dollars and tubes."
           }
         ],
         "shuffle": true,
         "hint": {
-          "fr": "Qu’est-ce que l’on sait : un prix pour combien de quoi ?",
-          "en": "What do we know: a price for how many of what?"
+          "fr": "Qu’est-ce que le magasin vend, et à quel prix ?",
+          "en": "What does the store sell, and at what price?"
         },
         "hint2": {
-          "fr": "On sait que {n1} balles coûtent {price1:$}. On garde cette unité : les $ en haut, les balles en bas.",
-          "en": "We know that {n1} balls cost {price1:$}. Keep that unit: dollars on top, balls at the bottom."
+          "fr": "On achète des tubes entiers, à {price1:$} le tube. On garde cette unité : les $ en haut, les tubes en bas.",
+          "en": "You buy whole tubes, at {price1:$} per tube. Keep that unit: dollars on top, tubes at the bottom."
         },
         "explain": {
-          "fr": "On sait un prix pour un nombre de balles : {price1:$} pour {n1} balles.\nL’unité est donc des **$ par balle** : les dollars en haut, les balles en bas.\nCette fois, ce que l’on cherche (des balles) ira en bas.",
-          "en": "We know a price for a number of balls: {price1:$} for {n1} balls.\nSo the unit is **$ per ball**: dollars on top, balls at the bottom.\nThis time, what we are looking for (balls) will go at the bottom."
+          "fr": "Le prix est donné pour un tube : {price1:$} pour 1 tube.\nL’unité est donc des **$ par tube** : les dollars en haut, les tubes en bas.\nOn cherche d’abord le nombre de tubes : il ira en bas.",
+          "en": "The price is given for one tube: {price1:$} for 1 tube.\nSo the unit is **$ per tube**: dollars on top, tubes at the bottom.\nFirst we look for the number of tubes: it will go at the bottom."
         }
       },
       {
@@ -1641,35 +1655,35 @@
         },
         "options": [
           {
-            "fr": "[[{price1:$} // {n1} balles]]",
-            "en": "[[{price1:$} // {n1} balls]]",
+            "fr": "[[{price1:$} // 1 tube]]",
+            "en": "[[{price1:$} // 1 tube]]",
             "correct": true
           },
           {
-            "fr": "[[{price1:$} // 1 balle]]",
-            "en": "[[{price1:$} // 1 ball]]",
-            "why_fr": "{price1:$}, c’est le prix d’un tube de {n1} balles, pas d’une seule balle.",
-            "why_en": "{price1:$} is the price of a tube of {n1} balls, not of a single ball."
+            "fr": "[[{price2:$} // 1 tube]]",
+            "en": "[[{price2:$} // 1 tube]]",
+            "why_fr": "{price2:$}, c’est le budget du club, pas le prix d’un tube.",
+            "why_en": "{price2:$} is the club’s budget, not the price of one tube."
           },
           {
-            "fr": "[[{price2:$} // {n1} balles]]",
-            "en": "[[{price2:$} // {n1} balls]]",
-            "why_fr": "{price2:$}, c’est le budget du club, pas le prix d’un tube de {n1} balles.",
-            "why_en": "{price2:$} is the club’s budget, not the price of a tube of {n1} balls."
+            "fr": "[[{price1:$} // {n1} tubes]]",
+            "en": "[[{price1:$} // {n1} tubes]]",
+            "why_fr": "{n1}, c’est le nombre de balles dans un tube. {price1:$} paie un seul tube.",
+            "why_en": "{n1} is the number of balls in a tube. {price1:$} pays for a single tube."
           }
         ],
         "shuffle": true,
         "hint": {
-          "fr": "Combien coûte un tube, et combien de balles contient-il ?",
-          "en": "How much does a tube cost, and how many balls does it hold?"
+          "fr": "Combien coûte un tube ?",
+          "en": "How much does one tube cost?"
         },
         "hint2": {
-          "fr": "Ce que l’on sait : {price1:$} pour {n1} balles. Les $ vont en haut.",
-          "en": "What we know: {price1:$} for {n1} balls. Dollars go on top."
+          "fr": "Ce que l’on sait : {price1:$} pour 1 tube. Les $ vont en haut.",
+          "en": "What we know: {price1:$} for 1 tube. Dollars go on top."
         },
         "explain": {
-          "fr": "Ce que l’on sait : un tube de {n1} balles coûte {price1:$}.\nOn l’écrit [[{price1:$} // {n1} balles]].",
-          "en": "What we know: a tube of {n1} balls costs {price1:$}.\nWe write it [[{price1:$} // {n1} balls]]."
+          "fr": "Ce que l’on sait : un tube coûte {price1:$}.\nOn l’écrit [[{price1:$} // 1 tube]].",
+          "en": "What we know: one tube costs {price1:$}.\nWe write it [[{price1:$} // 1 tube]]."
         }
       },
       {
@@ -1682,21 +1696,21 @@
         },
         "options": [
           {
-            "fr": "[[{price2:$} // ? balles]]",
-            "en": "[[{price2:$} // ? balls]]",
+            "fr": "[[{price2:$} // ? tubes]]",
+            "en": "[[{price2:$} // ? tubes]]",
             "correct": true
           },
           {
-            "fr": "[[ ? $ // {n1} balles]]",
-            "en": "[[$? // {n1} balls]]",
-            "why_fr": "Le prix de {n1} balles, on le connaît déjà : {price1:$}. On cherche combien de balles donne {price2:$}.",
-            "why_en": "We already know the price of {n1} balls: {price1:$}. We want how many balls {price2:$} buys."
+            "fr": "[[ ? $ // 1 tube]]",
+            "en": "[[$? // 1 tube]]",
+            "why_fr": "Le prix d’un tube, on le connaît déjà : {price1:$}. On cherche combien de tubes donne {price2:$}.",
+            "why_en": "We already know the price of one tube: {price1:$}. We want how many tubes {price2:$} buys."
           },
           {
-            "fr": "[[{price1:$} // ? balles]]",
-            "en": "[[{price1:$} // ? balls]]",
-            "why_fr": "Avec {price1:$}, on sait déjà qu’on a {n1} balles. Le club dépense {price2:$}.",
-            "why_en": "We already know that {price1:$} buys {n1} balls. The club spends {price2:$}."
+            "fr": "[[{price1:$} // ? tubes]]",
+            "en": "[[{price1:$} // ? tubes]]",
+            "why_fr": "Avec {price1:$}, on sait déjà qu’on a 1 tube. Le club dépense {price2:$}.",
+            "why_en": "We already know that {price1:$} buys 1 tube. The club spends {price2:$}."
           }
         ],
         "shuffle": true,
@@ -1705,21 +1719,82 @@
           "en": "How much does the club spend, and what do we not know?"
         },
         "hint2": {
-          "fr": "On connaît l’argent dépensé, {price2:$}, mais pas le nombre de balles : le « ? » va en bas.",
-          "en": "We know the money spent, {price2:$}, but not the number of balls: the “?” goes at the bottom."
+          "fr": "On connaît l’argent dépensé, {price2:$}, mais pas le nombre de tubes : le « ? » va en bas.",
+          "en": "We know the money spent, {price2:$}, but not the number of tubes: the “?” goes at the bottom."
         },
         "explain": {
-          "fr": "Ce que l’on cherche : le nombre de balles pour {price2:$}.\nOn l’écrit [[{price2:$} // ? balles]].\nLa situation : [[{price1:$} // {n1} balles]] = [[{price2:$} // ? balles]]",
-          "en": "What we are looking for: the number of balls for {price2:$}.\nWe write it [[{price2:$} // ? balls]].\nThe situation: [[{price1:$} // {n1} balls]] = [[{price2:$} // ? balls]]"
+          "fr": "Ce que l’on cherche : le nombre de tubes pour {price2:$}.\nOn l’écrit [[{price2:$} // ? tubes]].\nLa situation : [[{price1:$} // 1 tube]] = [[{price2:$} // ? tubes]]",
+          "en": "What we are looking for: the number of tubes for {price2:$}.\nWe write it [[{price2:$} // ? tubes]].\nThe situation: [[{price1:$} // 1 tube]] = [[{price2:$} // ? tubes]]"
         }
+      },
+      {
+        "id": "tubes",
+        "type": "number",
+        "skill": "g4-missing-factor",
+        "ask": {
+          "fr": "Combien de tubes le club peut-il acheter avec {price2:$} ?",
+          "en": "How many tubes can the club buy with {price2:$}?"
+        },
+        "value": "tubes",
+        "answer_type": "integer",
+        "unit": {
+          "fr": "tubes",
+          "en": "tubes"
+        },
+        "hint": {
+          "fr": "Dans [[{price1:$} // 1]] = [[{price2:$} // ?]], quels deux nombres sont en diagonale ?",
+          "en": "In [[{price1:$} // 1]] = [[{price2:$} // ?]], which two numbers are on a diagonal?"
+        },
+        "hint2": {
+          "fr": "Le « ? » est en bas. Multiplie 1 par {price2:$}, puis divise par {price1:$} : combien de fois {price1:$} entre-t-il dans {price2:$} ?",
+          "en": "The “?” is at the bottom. Multiply 1 by {price2:$}, then divide by {price1:$}: how many times does {price1:$} go into {price2:$}?"
+        },
+        "guide": [
+          {
+            "ask": {
+              "fr": "Combien coûtent 10 tubes ?",
+              "en": "How much do 10 tubes cost?"
+            },
+            "value": "ten",
+            "answer_type": "money",
+            "explain": {
+              "fr": "10 × {price1:$} = {ten:$}. Compare avec {price2:$} pour savoir s’il faut plus ou moins de 10 tubes.",
+              "en": "10 × {price1:$} = {ten:$}. Compare it with {price2:$} to see if you need more or fewer than 10 tubes."
+            }
+          }
+        ],
+        "explain": {
+          "fr": "[[{price1:$} // 1]] = [[{price2:$} // ?]]\nLe « ? » est en bas. Les nombres en diagonale sont 1 et {price2:$} ; le troisième est {price1:$}.\n? = 1 × {price2:$} ÷ {price1:$} = **{tubes} tubes**\nVérification : {tubes} × {price1:$} = {price2:$}. Ça fonctionne.",
+          "en": "[[{price1:$} // 1]] = [[{price2:$} // ?]]\nThe “?” is at the bottom. The diagonal numbers are 1 and {price2:$}; the third one is {price1:$}.\n? = 1 × {price2:$} ÷ {price1:$} = **{tubes} tubes**\nCheck: {tubes} × {price1:$} = {price2:$}. It works."
+        },
+        "mistakes": [
+          {
+            "value": "price2",
+            "error_type": "r3_forgot_divide",
+            "fr": "C’est le budget, en dollars. Divise-le par {price1:$} pour savoir combien de tubes il paie.",
+            "en": "That is the budget, in dollars. Divide it by {price1:$} to find how many tubes it pays for."
+          },
+          {
+            "value": "balls",
+            "error_type": "r3_answered_next_step",
+            "fr": "C’est le nombre de balles. On demande d’abord le nombre de tubes.",
+            "en": "That is the number of balls. First we want the number of tubes."
+          },
+          {
+            "value": "price2 / n1",
+            "error_type": "r3_wrong_divisor",
+            "fr": "Tu as divisé par {n1}, le nombre de balles dans un tube. Un tube coûte {price1:$} : divise par {price1:$}.",
+            "en": "You divided by {n1}, the number of balls in a tube. One tube costs {price1:$}: divide by {price1:$}."
+          }
+        ]
       },
       {
         "id": "balls",
         "type": "number",
-        "skill": "g4-missing-factor",
+        "skill": "g4-times-tables",
         "ask": {
-          "fr": "Combien de balles le club peut-il acheter avec {price2:$} ?",
-          "en": "How many balls can the club buy with {price2:$}?"
+          "fr": "Combien de balles le club aura-t-il en tout ?",
+          "en": "How many balls will the club have in all?"
         },
         "value": "balls",
         "answer_type": "integer",
@@ -1728,53 +1803,30 @@
           "en": "balls"
         },
         "hint": {
-          "fr": "Dans [[{price1:$} // {n1}]] = [[{price2:$} // ?]], quels deux nombres sont en diagonale ?",
-          "en": "In [[{price1:$} // {n1}]] = [[{price2:$} // ?]], which two numbers are on a diagonal?"
+          "fr": "Combien de tubes le club achète-t-il, et combien de balles contient chaque tube ?",
+          "en": "How many tubes does the club buy, and how many balls does each tube hold?"
         },
         "hint2": {
-          "fr": "Le prix d’une seule balle ne tombe pas juste. Cherche combien de fois {price1:$} entre dans {price2:$}, puis multiplie par {n1} balles.",
-          "en": "The price of one ball does not come out exact. Find how many times {price1:$} goes into {price2:$}, then multiply by {n1} balls."
+          "fr": "Chaque tube contient {n1} balles : multiplie le nombre de tubes par {n1}.",
+          "en": "Each tube holds {n1} balls: multiply the number of tubes by {n1}."
         },
-        "guide": [
-          {
-            "ask": {
-              "fr": "Combien de fois {price1:$} entre-t-il dans {price2:$} ?",
-              "en": "How many times does {price1:$} go into {price2:$}?"
-            },
-            "value": "tubes",
-            "answer_type": "integer",
-            "unit": {
-              "fr": "fois",
-              "en": "times"
-            },
-            "explain": {
-              "fr": "{price2:$} ÷ {price1:$} = {tubes}, car {tubes} × {price1:$} = {price2:$}. Avec {price2:$}, on a donc {tubes} fois {n1} balles.",
-              "en": "{price2:$} ÷ {price1:$} = {tubes}, because {tubes} × {price1:$} = {price2:$}. So {price2:$} buys {tubes} times {n1} balls."
-            }
-          }
-        ],
+        "guide": [],
         "explain": {
-          "fr": "[[{price1:$} // {n1}]] = [[{price2:$} // ?]]\nLe « ? » est en bas : ? = {n1} × {price2:$} ÷ {price1:$}. On peut faire la division en premier.\n{price2:$} ÷ {price1:$} = {tubes} : {price2:$}, c’est {tubes} fois {price1:$}, donc on a {tubes} fois {n1} balles.\n? = {tubes} × {n1} = **{balls} balles**\nVérification : {tubes} tubes coûtent {tubes} × {price1:$} = {price2:$}. Ça fonctionne.",
-          "en": "[[{price1:$} // {n1}]] = [[{price2:$} // ?]]\nThe “?” is at the bottom: ? = {n1} × {price2:$} ÷ {price1:$}. You can do the division first.\n{price2:$} ÷ {price1:$} = {tubes}: {price2:$} is {tubes} times {price1:$}, so you get {tubes} times {n1} balls.\n? = {tubes} × {n1} = **{balls} balls**\nCheck: {tubes} tubes cost {tubes} × {price1:$} = {price2:$}. It works."
+          "fr": "{tubes} tubes de {n1} balles : {tubes} × {n1} = **{balls} balles**.",
+          "en": "{tubes} tubes of {n1} balls: {tubes} × {n1} = **{balls} balls**."
         },
         "mistakes": [
           {
+            "value": "tubes + n1",
+            "error_type": "added_not_multiplied",
+            "fr": "Tu as additionné. Il y a {tubes} tubes de {n1} balles : c’est {tubes} fois {n1}.",
+            "en": "You added. There are {tubes} tubes of {n1} balls: that is {tubes} times {n1}."
+          },
+          {
             "value": "tubes",
-            "error_type": "r3_stopped_early",
-            "fr": "C’est le nombre de tubes. Chaque tube contient {n1} balles : combien de balles en tout ?",
-            "en": "That is the number of tubes. Each tube holds {n1} balls: how many balls in all?"
-          },
-          {
-            "value": "cross",
-            "error_type": "r3_forgot_divide",
-            "fr": "Tu as multiplié {n1} par {price2}, mais il faut encore diviser par {price1}. Plus simple : {price2:$} ÷ {price1:$} dit combien de fois {price1:$} entre dans {price2:$}.",
-            "en": "You multiplied {n1} by {price2}, but you still need to divide by {price1}. Simpler: {price2:$} ÷ {price1:$} tells how many times {price1:$} goes into {price2:$}."
-          },
-          {
-            "value": "n1 * price1 / price2",
-            "error_type": "r3_wrong_diagonal",
-            "fr": "Tu as multiplié les mauvais nombres. La diagonale du « ? » est {n1} et {price2:$} : multiplie-les, puis divise par {price1:$}.",
-            "en": "You multiplied the wrong numbers. The diagonal is {n1} and {price2:$}: multiply them, then divide by {price1:$}."
+            "error_type": "one_group_only",
+            "fr": "C’est le nombre de tubes. Chaque tube contient {n1} balles.",
+            "en": "That is the number of tubes. Each tube holds {n1} balls."
           }
         ]
       }

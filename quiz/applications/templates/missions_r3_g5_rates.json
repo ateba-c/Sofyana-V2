@@ -1383,8 +1383,8 @@
         "guide": [
           {
             "ask": {
-              "fr": "L’autocar fait {v} km chaque heure. Combien d’heures complètes roule-t-il avant le dernier bout du trajet ?",
-              "en": "The bus covers {v} km every hour. How many full hours does it drive before the last part of the trip?"
+              "fr": "Combien d’heures complètes l’autocar roule-t-il ?",
+              "en": "How many full hours does the bus drive?"
             },
             "value": "hw",
             "answer_type": "integer",
@@ -1444,8 +1444,8 @@
         "type": "number",
         "skill": "g5-elapsed-time",
         "ask": {
-          "fr": "Combien de temps dure le trajet, en heures et minutes (par exemple 2 h 10 min) ?",
-          "en": "How long is the trip, in hours and minutes (for example 2 h 10 min)?"
+          "fr": "En heures et minutes (écris par exemple 2 h 10 min), combien de temps dure le trajet ?",
+          "en": "In hours and minutes (write it like 2 h 10 min), how long is the trip?"
         },
         "value": "mins",
         "answer_type": "duration",
@@ -1460,7 +1460,7 @@
         "guide": [
           {
             "ask": {
-              "fr": "Combien de minutes font {hw} {hw|heure|heures} ?",
+              "fr": "Combien de minutes y a-t-il dans {hw} {hw|heure|heures} ?",
               "en": "How many minutes are in {hw} {hw|hour|hours}?"
             },
             "value": "hm",
@@ -1589,12 +1589,13 @@
     "let": {
       "cross": "base * F",
       "kml": "base / c",
-      "k10": "base / c * 10",
+      "k20": "base / c * 20",
       "d": "base * F / c"
     },
     "require": [
       "floor(d) == d",
-      "F > 2 * c"
+      "F > 2 * c",
+      "F != 20"
     ],
     "method": {
       "fr": "La règle de trois, en 4 étapes :\n1. Trouve l’unité : elle relie les deux sortes de nombres de l’histoire (des $ par kg, des km par h…).\n2. Écris ce que tu sais sous forme de fraction avec cette unité.\n3. Écris ce que tu cherches de la même façon, avec un « ? » à la place du nombre manquant.\n4. Le nombre manquant = les deux nombres en diagonale multipliés, divisés par le troisième.",
@@ -1747,18 +1748,18 @@
           },
           {
             "ask": {
-              "fr": "Combien de km la voiture fait-elle avec 10 L ?",
-              "en": "How many km does the car drive with 10 L?"
+              "fr": "Combien de km la voiture fait-elle avec 20 L ?",
+              "en": "How many km does the car drive with 20 L?"
             },
-            "value": "k10",
+            "value": "k20",
             "answer_type": "integer",
             "unit": {
               "fr": "km",
               "en": "km"
             },
             "explain": {
-              "fr": "{kml} × 10 = {k10} km. Il reste à trouver la distance pour {F} L.",
-              "en": "{kml} × 10 = {k10} km. Now find the distance for {F} L."
+              "fr": "{kml} × 20 = {k20} km. Il reste à trouver la distance pour {F} L : {kml} × {F}.",
+              "en": "{kml} × 20 = {k20} km. Now find the distance for {F} L: {kml} × {F}."
             }
           }
         ],
@@ -1975,7 +1976,7 @@
           {
             "ask": {
               "fr": "Combien de minutes y a-t-il dans un quart d’heure, c’est-à-dire 0,25 h ?",
-              "en": "How many minutes are in a quarter of an hour, that is 0.25 h?"
+              "en": "How many minutes are in a quarter hour, that is 0.25 h?"
             },
             "value": "qm",
             "answer_type": "integer",
@@ -1991,17 +1992,17 @@
           {
             "ask": {
               "fr": "Combien de quarts d’heure y a-t-il dans {m} min ?",
-              "en": "How many quarters of an hour are in {m} minutes?"
+              "en": "How many quarter hours are in {m} minutes?"
             },
             "value": "nq",
             "answer_type": "integer",
             "unit": {
               "fr": "quarts d’heure",
-              "en": "quarters of an hour"
+              "en": "quarter hours"
             },
             "explain": {
               "fr": "{m} ÷ 15 = {nq}. Chaque quart d’heure vaut 0,25 h.",
-              "en": "{m} ÷ 15 = {nq}. Each quarter of an hour is 0.25 h."
+              "en": "{m} ÷ 15 = {nq}. Each quarter hour is 0.25 h."
             }
           }
         ],
@@ -2091,7 +2092,7 @@
           {
             "ask": {
               "fr": "Combien de km la voiture fait-elle en 0,25 h, un quart d’heure ?",
-              "en": "How many km does the car cover in 0.25 h, a quarter of an hour?"
+              "en": "How many km does the car cover in 0.25 h, one quarter hour?"
             },
             "value": "q",
             "answer_type": "decimal",
@@ -2106,18 +2107,18 @@
           },
           {
             "ask": {
-              "fr": "Combien de quarts d’heure (0,25 h) y a-t-il dans {hrs} h ?",
-              "en": "How many quarter hours (0.25 h) are there in {hrs} h?"
+              "fr": "Combien de km la voiture fait-elle en 0,5 h, soit 2 quarts d’heure ?",
+              "en": "How many km does the car cover in 0.5 h, that is 2 quarter hours?"
             },
-            "value": "nq",
+            "value": "half",
             "answer_type": "integer",
             "unit": {
-              "fr": "quarts d’heure",
-              "en": "quarter hours"
+              "fr": "km",
+              "en": "km"
             },
             "explain": {
-              "fr": "{hrs} ÷ 0,25 = {nq}. Il reste à multiplier la distance d’un quart d’heure par {nq}.",
-              "en": "{hrs} ÷ 0.25 = {nq}. Now multiply the distance for one quarter hour by {nq}."
+              "fr": "{v} × 0,5 = {half} km. Il reste à compter les quarts d’heure dans {hrs} h et à multiplier.",
+              "en": "{v} × 0.5 = {half} km. Now count the quarter hours in {hrs} h and multiply."
             }
           }
         ],

@@ -502,7 +502,7 @@
         "skill": "g5-elapsed-time",
         "ask": {
           "fr": "Combien d’heures font {M} minutes ?",
-          "en": "How many hours are {M} minutes?"
+          "en": "How many hours is {M} minutes?"
         },
         "value": "hrs",
         "answer_type": "decimal",
@@ -537,8 +537,8 @@
           },
           {
             "ask": {
-              "fr": "Après ces heures complètes, combien de minutes reste-t-il ?",
-              "en": "After those whole hours, how many minutes are left?"
+              "fr": "Après {wh|cette heure complète|ces heures complètes}, combien de minutes reste-t-il ?",
+              "en": "After {wh|that whole hour|those whole hours}, how many minutes are left?"
             },
             "value": "rest",
             "answer_type": "integer",
@@ -639,26 +639,14 @@
         "guide": [
           {
             "ask": {
-              "fr": "Combien gagne-t-il pour {wh} {wh|heure complète|heures complètes} ?",
-              "en": "How much does he earn for {wh} whole {wh|hour|hours}?"
-            },
-            "value": "wpay",
-            "answer_type": "money",
-            "explain": {
-              "fr": "{r:$} × {wh} = {wpay:$}",
-              "en": "{r:$} × {wh} = {wpay:$}"
-            }
-          },
-          {
-            "ask": {
-              "fr": "Combien gagne-t-il pour les {resth} h qui restent ?",
-              "en": "How much does he earn for the remaining {resth} h?"
+              "fr": "Combien gagne-t-il pour {resth} h de travail ?",
+              "en": "How much does he earn for {resth} h of work?"
             },
             "value": "rpay",
             "answer_type": "money",
             "explain": {
-              "fr": "{r:$} × {resth} = {rpay:$}. Il reste à additionner les deux parties.",
-              "en": "{r:$} × {resth} = {rpay:$}. Now add the two parts."
+              "fr": "{r:$} × {resth} = {rpay:$}. Ajoute le salaire des heures complètes : {r:$} × {wh} = {wpay:$}.",
+              "en": "{r:$} × {resth} = {rpay:$}. Add the pay for the whole hours: {r:$} × {wh} = {wpay:$}."
             }
           }
         ],
@@ -1032,12 +1020,13 @@
       },
       "T": {
         "from": [
-          20,
+          18,
           24,
           30,
-          40,
+          36,
+          42,
           48,
-          50
+          54
         ]
       }
     },
@@ -1047,14 +1036,16 @@
       "cross": "mi * 1.6 * 60",
       "kmh": "mi * 1.6 * 60 / T",
       "mph": "mi * 60 / T",
-      "f": "60 / T",
+      "T6": "T / 6",
+      "k6": "mi * 1.6 * 6 / T",
       "mi6": "mi * 6"
     },
     "require": [
       "floor(kmh * 10) == kmh * 10",
       "kmh >= 12",
       "kmh <= 20",
-      "floor(mph * 10) == mph * 10"
+      "floor(mph * 10) == mph * 10",
+      "floor(mi * 1.6 * 6 / T * 100) == mi * 1.6 * 6 / T * 100"
     ],
     "method": {
       "fr": "Une chaîne de règles de trois :\n1. Trouve l’unité de chaque lien : ce que tu cherches va en haut.\n2. Mets les mêmes unités des deux côtés ; convertis d’abord s’il le faut.\n3. Écris ce que tu sais = ce que tu cherches : [[nombre connu // son unité]] = [[ ? // nouveau nombre]].\n4. Le nombre manquant = les deux nombres en diagonale multipliés, divisés par le troisième.\n5. Ce résultat devient le point de départ du lien suivant.\nIci : les milles en km, puis les km en T minutes → les km en 60 minutes (1 h).",
@@ -1150,8 +1141,8 @@
         "guide": [
           {
             "ask": {
-              "fr": "Un mille, c’est 1 km plus 0,6 km. Combien font {mi} × 0,6 km ?",
-              "en": "One mile is 1 km plus 0.6 km. What is {mi} × 0.6 km?"
+              "fr": "On utilise 1 mille ≈ 1,6 km, c’est-à-dire 1 km + 0,6 km. Combien font {mi} × 0,6 km ?",
+              "en": "We use 1 mile ≈ 1.6 km, that is 1 km + 0.6 km. What is {mi} × 0.6 km?"
             },
             "value": "km6",
             "answer_type": "decimal",
@@ -1250,30 +1241,30 @@
           "en": "Which two numbers are on a diagonal in [[{km} // {T}]] = [[? // 60]]?"
         },
         "hint2": {
-          "fr": "Multiplie {km} par 60, puis divise par {T}. Ou bien : combien de fois {T} min y a-t-il dans 60 min ?",
-          "en": "Multiply {km} by 60, then divide by {T}. Or: how many times {T} min are there in 60 min?"
+          "fr": "Multiplie {km} par 60, puis divise par {T}. Ou bien : trouve d’abord les km faits en 6 minutes, puis multiplie par 10 (60 min = 10 × 6 min).",
+          "en": "Multiply {km} by 60, then divide by {T}. Or: first find the km ridden in 6 minutes, then multiply by 10 (60 min = 10 × 6 min)."
         },
         "guide": [
           {
             "ask": {
-              "fr": "Combien de fois {T} min y a-t-il dans 60 min ?",
-              "en": "How many times {T} min are there in 60 min?"
+              "fr": "Combien de km {p1} parcourt-{p1.il} en 6 minutes ?",
+              "en": "How many km does {p1} ride in 6 minutes?"
             },
-            "value": "f",
+            "value": "k6",
             "answer_type": "decimal",
             "unit": {
-              "fr": "fois",
-              "en": "times"
+              "fr": "km",
+              "en": "km"
             },
             "explain": {
-              "fr": "60 ÷ {T} = {f}. En 60 min, {p1} roule donc {f} fois la distance faite en {T} min.",
-              "en": "60 ÷ {T} = {f}. So in 60 min, {p1} rides {f} times the distance ridden in {T} min."
+              "fr": "{T} min = {T6} × 6 min, donc en 6 min : {km} ÷ {T6} = {k6} km. Il reste à multiplier par 10, car 60 min = 10 × 6 min.",
+              "en": "{T} min = {T6} × 6 min, so in 6 min: {km} ÷ {T6} = {k6} km. Now multiply by 10, because 60 min = 10 × 6 min."
             }
           }
         ],
         "explain": {
-          "fr": "[[{km} km // {T} min]] = [[ ? km // 60 min]]\nOn multiplie les nombres en diagonale, puis on divise par le troisième :\n? = {km} × 60 ÷ {T} = {cross} ÷ {T} = **{kmh} km/h**\nAutrement : 60 min = {f} × {T} min, et {km} × {f} = {kmh} km.\nVérification : une vitesse de vélo entre 12 et 20 km/h, ça a du sens.",
-          "en": "[[{km} km // {T} min]] = [[? km // 60 min]]\nMultiply the diagonal numbers, then divide by the third one:\n? = {km} × 60 ÷ {T} = {cross} ÷ {T} = **{kmh} km/h**\nAnother way: 60 min = {f} × {T} min, and {km} × {f} = {kmh} km.\nCheck: a bike speed between 12 and 20 km/h makes sense."
+          "fr": "[[{km} km // {T} min]] = [[ ? km // 60 min]]\nOn multiplie les nombres en diagonale, puis on divise par le troisième :\n? = {km} × 60 ÷ {T} = {cross} ÷ {T} = **{kmh} km/h**\nAutrement : en 6 min, {km} ÷ {T6} = {k6} km ; en 60 min = 10 × 6 min, {k6} × 10 = {kmh} km.\nVérification : une vitesse de vélo entre 12 et 20 km/h, ça a du sens.",
+          "en": "[[{km} km // {T} min]] = [[? km // 60 min]]\nMultiply the diagonal numbers, then divide by the third one:\n? = {km} × 60 ÷ {T} = {cross} ÷ {T} = **{kmh} km/h**\nAnother way: in 6 min, {km} ÷ {T6} = {k6} km; in 60 min = 10 × 6 min, {k6} × 10 = {kmh} km.\nCheck: a bike speed between 12 and 20 km/h makes sense."
         },
         "mistakes": [
           {
@@ -1697,8 +1688,6 @@
       },
       "c": {
         "from": [
-          0.05,
-          0.06,
           0.07,
           0.08,
           0.09
@@ -1832,14 +1821,14 @@
           },
           {
             "ask": {
-              "fr": "Combien de fois 6 minutes y a-t-il dans {t} minutes ?",
-              "en": "How many times 6 minutes are there in {t} minutes?"
+              "fr": "Combien de périodes de 6 min y a-t-il dans {t} min ?",
+              "en": "How many 6-minute periods are in {t} minutes?"
             },
             "value": "t6",
             "answer_type": "integer",
             "unit": {
-              "fr": "fois",
-              "en": "times"
+              "fr": "périodes",
+              "en": "periods"
             },
             "explain": {
               "fr": "{t} ÷ 6 = {t6}. Il reste à multiplier {v10} km par {t6}.",
@@ -2006,7 +1995,7 @@
     "id": "m5-r3-c-sugar",
     "kind": "mission",
     "track": "rule3",
-    "title": "Chained rule of three: repacking maple sugar into small bags, then sales (kg → g → bags → $)",
+    "title": "Chained rule of three: repacking maple sugar into small packets, then sales (kg → g → packets → $)",
     "schema": "multi-step",
     "grades": [
       5
@@ -2075,20 +2064,20 @@
     ],
     "method": {
       "fr": "Une chaîne de règles de trois :\n1. Trouve l’unité de chaque lien : ce que tu cherches va en haut.\n2. Mets les mêmes unités des deux côtés ; convertis d’abord s’il le faut.\n3. Écris ce que tu sais = ce que tu cherches : [[nombre connu // son unité]] = [[ ? // nouveau nombre]].\n4. Le nombre manquant = les deux nombres en diagonale multipliés, divisés par le troisième.\n5. Ce résultat devient le point de départ du lien suivant.\nIci : la masse totale en kg → en g → le nombre de sachets → l’argent (sachets × $ par sachet = $).",
-      "en": "A chain of rules of three:\n1. Find the unit of each link: what you are looking for goes on top.\n2. Use the same units on both sides; convert first if needed.\n3. Write what you know = what you are looking for: [[known number // its unit]] = [[? // new number]].\n4. The missing number = the two diagonal numbers multiplied, divided by the third one.\n5. That result is the starting point of the next link.\nHere: the total mass in kg → in g → the number of small bags → the money (bags × $ per bag = $)."
+      "en": "A chain of rules of three:\n1. Find the unit of each link: what you are looking for goes on top.\n2. Use the same units on both sides; convert first if needed.\n3. Write what you know = what you are looking for: [[known number // its unit]] = [[? // new number]].\n4. The missing number = the two diagonal numbers multiplied, divided by the third one.\n5. That result is the starting point of the next link.\nHere: the total mass in kg → in g → the number of small packets → the money (packets × $ per packet = $)."
     },
     "goal": {
       "fr": "Trouve combien d’argent rapportent les sachets de sucre",
-      "en": "Find how much money the small bags of sugar bring in"
+      "en": "Find how much money the small packets of sugar bring in"
     },
     "story": {
-      "fr": "La famille de {p1} tient un kiosque au marché public. Elle achète {b} sacs de {w} kg de sucre d’érable. Avec tout ce sucre, elle remplit des sachets de {s} g, qu’elle vend {p:$} chacun. Elle vend tous les sachets.",
-      "en": "{p1}’s family runs a stand at the farmers’ market. They buy {b} bags of {w} kg of maple sugar. With all this sugar, they fill small bags of {s} g, which they sell for {p:$} each. They sell all the small bags."
+      "fr": "La famille de {p1} tient un kiosque au marché public. Elle achète {b} sacs de sucre d’érable de {w} kg chacun. Avec tout ce sucre, elle remplit des sachets de {s} g, qu’elle vend {p:$} chacun. Elle vend tous les sachets.",
+      "en": "{p1}’s family runs a stand at the farmers’ market. They buy {b} bags of maple sugar, each holding {w} kg. With all this sugar, they fill small packets of {s} g, which they sell for {p:$} each. They sell all the small packets."
     },
     "looking_for": [
       {
         "fr": "L’argent rapporté par tous les sachets",
-        "en": "The money brought in by all the small bags",
+        "en": "The money brought in by all the small packets",
         "correct": true
       },
       {
@@ -2097,7 +2086,7 @@
       },
       {
         "fr": "La masse d’un sachet",
-        "en": "The mass of one small bag"
+        "en": "The mass of one small packet"
       }
     ],
     "checkpoints": [
@@ -2148,7 +2137,7 @@
         "skill": "g5-mass-convert",
         "ask": {
           "fr": "Les sachets sont en grammes. Que faut-il faire avant de diviser ?",
-          "en": "The small bags are in grams. What must be done before dividing?"
+          "en": "The small packets are in grams. What must be done before dividing?"
         },
         "options": [
           {
@@ -2189,17 +2178,17 @@
         "skill": "g5-mass-convert",
         "ask": {
           "fr": "Combien de sachets de {s} g la famille peut-elle remplir ?",
-          "en": "How many {s} g bags can the family fill?"
+          "en": "How many {s} g packets can the family fill?"
         },
         "value": "n",
         "answer_type": "integer",
         "unit": {
           "fr": "sachets",
-          "en": "small bags"
+          "en": "small packets"
         },
         "hint": {
           "fr": "Combien de grammes de sucre y a-t-il en tout, et combien en met-on dans un sachet ?",
-          "en": "How many grams of sugar are there in all, and how much goes into one small bag?"
+          "en": "How many grams of sugar are there in all, and how much goes into one small packet?"
         },
         "hint2": {
           "fr": "Change {kg} kg en grammes (× 1000), puis divise par {s} g.",
@@ -2225,7 +2214,7 @@
         ],
         "explain": {
           "fr": "[[1 sachet // {s} g]] = [[ ? sachets // {g} g]]\n? = 1 × {g} ÷ {s} = **{n} sachets**\nVérification : {n} × {s} g = {g} g.",
-          "en": "[[1 bag // {s} g]] = [[? bags // {g} g]]\n? = 1 × {g} ÷ {s} = **{n} small bags**\nCheck: {n} × {s} g = {g} g."
+          "en": "[[1 packet // {s} g]] = [[? packets // {g} g]]\n? = 1 × {g} ÷ {s} = **{n} small packets**\nCheck: {n} × {s} g = {g} g."
         },
         "mistakes": [
           {
@@ -2244,7 +2233,7 @@
             "value": "g",
             "error_type": "r3_stopped_early",
             "fr": "C’est la masse en grammes. Il reste à la partager en sachets de {s} g.",
-            "en": "That is the mass in grams. You still need to share it into {s} g bags."
+            "en": "That is the mass in grams. You still need to share it into {s} g packets."
           }
         ]
       },
@@ -2254,23 +2243,23 @@
         "skill": "g5-decimal-story",
         "ask": {
           "fr": "Combien d’argent la vente des sachets rapporte-t-elle ?",
-          "en": "How much money does selling the small bags bring in?"
+          "en": "How much money does selling the small packets bring in?"
         },
         "value": "rev",
         "answer_type": "money",
         "hint": {
           "fr": "Combien de sachets la famille vend-elle, et à quel prix chacun ?",
-          "en": "How many small bags does the family sell, and at what price each?"
+          "en": "How many small packets does the family sell, and at what price each?"
         },
         "hint2": {
           "fr": "Écris [[{p:$} // 1 sachet]] = [[ ? $ // {n} sachets]] : multiplie {n} par {p:$}. Tu peux séparer les sachets en deux groupes.",
-          "en": "Write [[{p:$} // 1 bag]] = [[$? // {n} bags]]: multiply {n} by {p:$}. You can split the bags into two groups."
+          "en": "Write [[{p:$} // 1 packet]] = [[$? // {n} packets]]: multiply {n} by {p:$}. You can split the packets into two groups."
         },
         "guide": [
           {
             "ask": {
               "fr": "Combien rapportent {na} sachets ?",
-              "en": "How much do {na} small bags bring in?"
+              "en": "How much do {na} small packets bring in?"
             },
             "value": "ra",
             "answer_type": "money",
@@ -2282,7 +2271,7 @@
           {
             "ask": {
               "fr": "Combien rapportent les {nb} {nb|sachet qui reste|sachets qui restent} ?",
-              "en": "How much do the {nb} remaining small {nb|bag|bags} bring in?"
+              "en": "How much do the {nb} remaining small {nb|packet|packets} bring in?"
             },
             "value": "rb",
             "answer_type": "money",
@@ -2294,26 +2283,26 @@
         ],
         "explain": {
           "fr": "[[{p:$} // 1 sachet]] = [[ ? $ // {n} sachets]]\n? = {p:$} × {n} ÷ 1 = **{rev:$}**\nEn deux groupes : {ra:$} + {rb:$} = {rev:$}.\nLa chaîne : {kg} kg → {g} g → {n} sachets → {rev:$}.",
-          "en": "[[{p:$} // 1 bag]] = [[$? // {n} bags]]\n? = {p:$} × {n} ÷ 1 = **{rev:$}**\nIn two groups: {ra:$} + {rb:$} = {rev:$}.\nThe chain: {kg} kg → {g} g → {n} small bags → {rev:$}."
+          "en": "[[{p:$} // 1 packet]] = [[$? // {n} packets]]\n? = {p:$} × {n} ÷ 1 = **{rev:$}**\nIn two groups: {ra:$} + {rb:$} = {rev:$}.\nThe chain: {kg} kg → {g} g → {n} small packets → {rev:$}."
         },
         "mistakes": [
           {
             "value": "b * p",
             "error_type": "r3_wrong_link",
             "fr": "Tu as compté les gros sacs. La famille vend {n} sachets de {s} g.",
-            "en": "You counted the big bags. The family sells {n} small bags of {s} g."
+            "en": "You counted the big bags. The family sells {n} small packets of {s} g."
           },
           {
             "value": "n",
             "error_type": "r3_stopped_early",
             "fr": "C’est le nombre de sachets. Il reste un lien : multiplie par {p:$}.",
-            "en": "That is the number of small bags. One link is left: multiply by {p:$}."
+            "en": "That is the number of small packets. One link is left: multiply by {p:$}."
           },
           {
             "value": "kg * p",
             "error_type": "r3_wrong_link",
             "fr": "Tu as multiplié les kilogrammes par le prix d’un sachet. Un sachet ne pèse pas 1 kg : utilise {n} sachets.",
-            "en": "You multiplied the kilograms by the price of a small bag. A small bag does not weigh 1 kg: use {n} bags."
+            "en": "You multiplied the kilograms by the price of a small packet. A small packet does not weigh 1 kg: use {n} packets."
           }
         ]
       }
@@ -3339,8 +3328,8 @@
       },
       "E": {
         "int": [
-          6,
-          25
+          4,
+          30
         ]
       },
       "fish": {
@@ -3359,7 +3348,9 @@
     "require": [
       "L <= 150",
       "floor(L * 10) == L * 10",
-      "a > w"
+      "a > w",
+      "E * 4 <= L",
+      "E * 8 >= L"
     ],
     "unused": [
       "fish"
