@@ -1603,7 +1603,7 @@
     },
     "goal": {
       "fr": "Trouve combien de km la voiture peut encore parcourir",
-      "en": "Find how many km the car can still drive"
+      "en": "Find how many km the car can still travel"
     },
     "story": {
       "fr": "La famille de {p1} part en voyage {trip.s}. La voiture de la famille consomme {c} L d’essence pour {base} km. Il y a {F} L d’essence dans le réservoir.",
@@ -1713,7 +1713,7 @@
         "skill": "g5-div-decimal",
         "ask": {
           "fr": "Combien de kilomètres la voiture peut-elle encore parcourir avec {F} L ?",
-          "en": "How many kilometres can the car still drive with {F} L?"
+          "en": "How many kilometres can the car still travel with {F} L?"
         },
         "value": "d",
         "answer_type": "integer",

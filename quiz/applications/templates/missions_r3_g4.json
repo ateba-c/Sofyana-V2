@@ -1244,12 +1244,14 @@
             "s": "orange",
             "p": "oranges",
             "cd": "d’oranges",
-            "what": "du jus d’orange"
+            "what": "du jus d’orange",
+            "pour": "Pour toute la famille"
           },
           "en": {
             "s": "orange",
             "p": "oranges",
-            "what": "orange juice"
+            "what": "orange juice",
+            "pour": "For the whole family"
           },
           "values": {
             "lo": 60,
@@ -1263,12 +1265,14 @@
             "s": "citron",
             "p": "citrons",
             "cd": "de citrons",
-            "what": "de la limonade"
+            "what": "de la limonade",
+            "pour": "Pour la recette de limonade"
           },
           "en": {
             "s": "lemon",
             "p": "lemons",
-            "what": "lemonade"
+            "what": "lemonade",
+            "pour": "For the lemonade recipe"
           },
           "values": {
             "lo": 30,
@@ -1282,12 +1286,14 @@
             "s": "pamplemousse",
             "p": "pamplemousses",
             "cd": "de pamplemousses",
-            "what": "du jus de pamplemousse"
+            "what": "du jus de pamplemousse",
+            "pour": "Pour toute la famille"
           },
           "en": {
             "s": "grapefruit",
             "p": "grapefruits",
-            "what": "grapefruit juice"
+            "what": "grapefruit juice",
+            "pour": "For the whole family"
           },
           "values": {
             "lo": 120,
@@ -1356,8 +1362,8 @@
       "en": "Find how many {fruit.p} {p1} has to squeeze"
     },
     "story": {
-      "fr": "{p1} presse des {fruit.p} pour faire {fruit.what}. Avec {n1#fruit}, {p1.il} obtient {v1} mL de jus. Pour toute la famille, {p1.il} a besoin de {v2} mL de jus. Chaque {fruit.s} donne la même quantité de jus.",
-      "en": "{p1} squeezes {fruit.p} to make {fruit.what}. With {n1#fruit}, {p1.he} gets {v1} mL of juice. For the whole family, {p1.he} needs {v2} mL of juice. Each {fruit.s} gives the same amount of juice."
+      "fr": "{p1} presse des {fruit.p} pour faire {fruit.what}. Avec {n1#fruit}, {p1.il} obtient {v1} mL de jus. {fruit.pour}, {p1.il} a besoin de {v2} mL de jus. Chaque {fruit.s} donne la même quantité de jus.",
+      "en": "{p1} squeezes {fruit.p} to make {fruit.what}. With {n1#fruit}, {p1.he} gets {v1} mL of juice. {fruit.pour}, {p1.he} needs {v2} mL of juice. Each {fruit.s} gives the same amount of juice."
     },
     "looking_for": [
       {
@@ -1380,7 +1386,7 @@
         "type": "choice",
         "skill": "applications-g4",
         "ask": {
-          "fr": "L’histoire relie du jus et des fruits. Quelle est l’unité de la règle de trois ?",
+          "fr": "L’histoire relie une quantité de jus et un nombre de {fruit.p}. Quelle est l’unité de la règle de trois ?",
           "en": "The story links an amount of juice and a number of {fruit.p}. Which unit do we use for the rule of three?"
         },
         "options": [
