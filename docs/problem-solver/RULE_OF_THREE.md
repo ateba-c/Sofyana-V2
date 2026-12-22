@@ -1,4 +1,4 @@
-# Unit bridges — the rule of three as a key skill (grades 3–5)
+# Unit bridges — the rule of three as a key skill (grades 3–6)
 
 Source: the owner's « Unit Bridges » workbook (72 problems, easy 1 step / medium 2 steps / hard 3 steps:
 conversions, unit rates, speed, area and volume, money, chains of rates). Children struggle with this category,
@@ -80,5 +80,14 @@ Concept slugs: grade 3 `multiply-context`, `division-sharing`, `choose-operation
 ## Files
 
 `templates/missions_r3_ref.json` (reference), `missions_r3_g3.json`, `missions_r3_g4.json`,
-`missions_r3_g5_rates.json`, `missions_r3_g5_chains.json`. QA samples on `missions-g3` … `missions-g5`
+`missions_r3_g5_rates.json`, `missions_r3_g5_chains.json`, `missions_r3_g6.json` (percent, scale, recipe
+fractions, inverse-proportion trap). QA samples on `missions-g3` … `missions-g5`
 (migration 0040 adds grades 3 and 5). Live after 3 clean blind-solved samples, like every mission.
+
+## Status (2026-12-22)
+
+59 missions live (grade 3: 10, grade 4: 13, grade 5: 24, grade 6: 12) after independent blind solves in French
+and English: every one of the ~3 500 answers matched its key; the rounds fixed wording, ambiguous distractors
+(flipped fractions, inverse rates), helpers that repeated a step, wrong helper units and realism.
+Lessons for authors are kept in the rules above. Payload rule: new fields appear only when a mission uses them
+(a QA sample's fingerprint is the hash of its whole payload).
