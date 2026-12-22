@@ -534,8 +534,25 @@ class TrackSkillAndSoloTests(TestCase):
         self._post('/mission/answer/', {'n': 0, 'answer': self._key(q['checkpoints'][0])})
         self.assertEqual(self._post('/mission/mode/', {'mode': 'expert'}).status_code, 409)
         from .mission_views import _solo_ok
-        self.assertFalse(_solo_ok({'template': 'm4-allowance', 'checkpoints': [1, 2, 3]}))
-        self.assertTrue(_solo_ok({'template': R3, 'checkpoints': [1, 2, 3]}))
+        num, choice = {'type': 'number'}, {'type': 'choice'}
+        self.assertFalse(_solo_ok({'template': 'm4-allowance', 'checkpoints': [num, num, num]}))
+        self.assertTrue(_solo_ok({'template': R3, 'checkpoints': [num, num, num]}))
+        # a final choice could be guessed (2 tries on 3 options): step by step only
+        self.assertFalse(_solo_ok({'template': R3, 'checkpoints': [num, num, choice]}))
+
+    def test_solo_review_marks_unasked_steps(self):
+        self.client.get('/mission/rule3-g4/?lang=fr&new=1')
+        q = self.client.session['mission']['q']
+        last = len(q['checkpoints']) - 1
+        self._post('/mission/mode/', {'mode': 'expert'})
+        self._post('/mission/answer/', {'n': last, 'answer': self._key(q['checkpoints'][last])})
+        steps = ProblemInteraction.objects.get(user=self.user).review['answer_data']
+        self.assertEqual([s['solo'] for s in steps], [True] * last + [False])
+        from django.template.loader import render_to_string
+        pi = ProblemInteraction.objects.get(user=self.user)
+        html = render_to_string('partials/answered_card.html', {
+            'question': pi.review['q'], 'answer_data': steps, 'correct': True, 'lang': 'fr'})
+        self.assertEqual(html.count('Étape non demandée'), last)
 
 
 class AssignmentGoalTests(TestCase):

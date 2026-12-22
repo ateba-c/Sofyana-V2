@@ -161,9 +161,11 @@ def page(request, topic):
 
 
 def _solo_ok(q):
-    """Solo mode needs a final question that stands on its own (a template marks "solo": false otherwise)."""
+    """Solo mode needs a final question that stands on its own (a template marks "solo": false otherwise) and that
+    cannot be guessed: a number, never a choice (with 2 tries a 3-way choice is right 2 times out of 3 by luck)."""
     t = applications.templates().get(q.get('template'))
-    return len(q['checkpoints']) > 1 and (t is None or t.data.get('solo', True) is not False)
+    return len(q['checkpoints']) > 1 and q['checkpoints'][-1].get('type') == 'number' \
+        and (t is None or t.data.get('solo', True) is not False)
 
 
 def _solved_on(user, topic):
@@ -387,7 +389,9 @@ def _finish(request, state):
     for i, c in enumerate(q['checkpoints']):
         steps.append({'ask': missions.plain(c[f'ask_{lang}']), 'given': missions.plain(' → '.join(state['answers'][i])),
                       'result': results[i], 'right': missions.plain(missions.revealed(c, lang)), 'skill': _label(c.get('skill', ''), lang),
-                      'is_correct': results[i] in ('first', 'second')})
+                      'is_correct': results[i] in ('first', 'second'),
+                      # solo: only the final answer was asked, the steps before it were never answered
+                      'solo': expert and i < len(q['checkpoints']) - 1})
     n_ok = sum(1 for s in steps if s['is_correct'])
     summary_text = (f'{n_ok}/{len(steps)} étapes' if lang == 'fr' else f'{n_ok}/{len(steps)} steps') + \
         (' · guidé' if state['guided'] and lang == 'fr' else ' · guided' if state['guided'] else '') + \

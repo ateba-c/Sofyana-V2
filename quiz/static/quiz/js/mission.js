@@ -412,7 +412,7 @@
     else if (s.guided) box.appendChild(el('p', '', esc(T.guided)));
     const ol = el('ol', '');
     s.steps.forEach((st, i) => {
-      const mark = st.result === 'first' ? '✅' : st.result === 'second' ? '☑️' : '❗';
+      const mark = st.solo ? '⏭' : st.result === 'first' ? '✅' : st.result === 'second' ? '☑️' : '❗';
       ol.appendChild(el('li', '', `${mark} <b>${esc(T.step)} ${i + 1}</b> · ${esc(T.concept)}${SEP}${esc(st.skill)}<br>${esc(T.yours)}${SEP}<b>${md(st.right)}</b>`));
     });
     box.appendChild(ol);

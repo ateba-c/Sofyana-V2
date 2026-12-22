@@ -122,6 +122,18 @@
     <p class="mb-2 text-sm font-extrabold text-teal-dark">🎯 {% if lang == 'fr' %}{{ question.goal_fr }}{% else %}{{ question.goal_en }}{% endif %}</p>
     <div class="space-y-1.5">
       {% for st in answer_data %}
+      {% if st.solo or st.is_correct and not st.given %}
+      {# solo mission: this step was never asked, only the final answer was #}
+      <div class="rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-sm font-bold text-[var(--text-soft)]">
+        <div class="flex items-start gap-2">
+          <span class="shrink-0">⏭</span>
+          <span class="flex-1">{{ st.ask|md_bold }}</span>
+        </div>
+        <div class="mt-1 pl-5 text-xs">
+          {% if lang == 'fr' %}Étape non demandée (mission faite en solo) · réponse : {{ st.right }}{% else %}Step not asked (mission done solo) · answer: {{ st.right }}{% endif %}
+        </div>
+      </div>
+      {% else %}
       <div class="rounded-xl border px-3 py-2 text-sm font-bold
                   {% if st.is_correct %}border-lime/50 bg-lime-light text-lime-dark{% else %}border-pink/40 bg-pink-light text-pink-dark{% endif %}">
         <div class="flex items-start gap-2">
@@ -134,6 +146,7 @@
           <span class="text-[var(--text-soft)]"> · {{ st.skill }}</span>
         </div>
       </div>
+      {% endif %}
       {% endfor %}
     </div>
 
