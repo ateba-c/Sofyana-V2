@@ -1,0 +1,2726 @@
+[
+  {
+    "id": "m3-r3-depanneur",
+    "kind": "mission",
+    "track": "rule3",
+    "title": "Rule of three G3: price of more snacks at the corner store (for 1, then for N)",
+    "schema": "rate",
+    "grades": [
+      3
+    ],
+    "level": "easy",
+    "theme": "shopping",
+    "skills": [
+      "choose-operation",
+      "division-sharing",
+      "multiply-context",
+      "unit-by-quantity",
+      "applications-g3"
+    ],
+    "people": [
+      "p1"
+    ],
+    "pick": {
+      "item": [
+        {
+          "fr": {
+            "s": "sac de croustilles",
+            "p": "sacs de croustilles"
+          },
+          "en": {
+            "s": "bag of chips",
+            "p": "bags of chips"
+          }
+        },
+        {
+          "fr": {
+            "s": "paquet de gomme",
+            "p": "paquets de gomme"
+          },
+          "en": {
+            "s": "pack of gum",
+            "p": "packs of gum"
+          }
+        },
+        {
+          "fr": {
+            "s": "carton de lait au chocolat",
+            "p": "cartons de lait au chocolat"
+          },
+          "en": {
+            "s": "carton of chocolate milk",
+            "p": "cartons of chocolate milk"
+          }
+        },
+        {
+          "fr": {
+            "s": "sac de maïs soufflé",
+            "p": "sacs de maïs soufflé"
+          },
+          "en": {
+            "s": "bag of popcorn",
+            "p": "bags of popcorn"
+          }
+        }
+      ]
+    },
+    "params": {
+      "price": {
+        "int": [
+          4,
+          25
+        ]
+      },
+      "n1": {
+        "from": [
+          2,
+          3,
+          4,
+          5
+        ]
+      },
+      "n2": {
+        "int": [
+          6,
+          10
+        ]
+      }
+    },
+    "let": {
+      "u": "price / n1",
+      "total": "u * n2",
+      "wrong": "price * n2"
+    },
+    "require": [
+      "floor(u) == u",
+      "u >= 2",
+      "u <= 5"
+    ],
+    "method": {
+      "fr": "La règle de trois, en 3 étapes :\n1. Trouve l’unité : ce qui est relié à quoi (ici, des $ par article).\n2. Trouve la valeur pour 1 : on partage, donc on divise.\n3. Trouve la valeur pour le nombre demandé : on multiplie.\nÉcris-le dans un tableau avec des flèches : 4 gâteaux → 12 $, 1 gâteau → 3 $, 7 gâteaux → 21 $.",
+      "en": "The rule of three, in 3 steps:\n1. Find the unit: what is linked to what (here, $ per item).\n2. Find the value for 1: you share, so you divide.\n3. Find the value for the number asked: you multiply.\nWrite it in a table with arrows: 4 cakes → $12, 1 cake → $3, 7 cakes → $21."
+    },
+    "goal": {
+      "fr": "Trouve combien {p1} va payer au dépanneur",
+      "en": "Find how much {p1} will pay at the corner store"
+    },
+    "story": {
+      "fr": "Au dépanneur du coin, {n1#item} coûtent {price:$}. {p1} veut acheter {n2#item} pour un pique-nique avec ses amis. Tous les {item.p} ont le même prix.",
+      "en": "At the corner store, {n1#item} cost {price:$}. {p1} wants to buy {n2#item} for a picnic with {p1.his} friends. All the {item.p} cost the same."
+    },
+    "looking_for": [
+      {
+        "fr": "Le prix de {n2#item}",
+        "en": "The price of {n2#item}",
+        "correct": true
+      },
+      {
+        "fr": "Le prix d’un seul {item.s}",
+        "en": "The price of a single {item.s}"
+      },
+      {
+        "fr": "Combien d’amis viennent au pique-nique",
+        "en": "How many friends come to the picnic"
+      }
+    ],
+    "checkpoints": [
+      {
+        "id": "unit",
+        "type": "choice",
+        "skill": "choose-operation",
+        "ask": {
+          "fr": "On cherche un prix. Qu’est-ce qui est relié à quoi dans cette histoire ?",
+          "en": "We are looking for a price. What is linked to what in this story?"
+        },
+        "options": [
+          {
+            "fr": "des $ par {item.s}",
+            "en": "$ per {item.s}",
+            "correct": true
+          },
+          {
+            "fr": "des {item.p} par ami",
+            "en": "{item.p} per friend",
+            "why_fr": "L’histoire ne dit pas combien d’amis il y a. Elle relie un prix et un nombre de {item.p}.",
+            "why_en": "The story does not say how many friends there are. It links a price and a number of {item.p}."
+          },
+          {
+            "fr": "des $ par jour",
+            "en": "$ per day",
+            "why_fr": "Le prix ne dépend pas du jour : il dépend du nombre de {item.p} achetés.",
+            "why_en": "The price does not depend on the day: it depends on the number of {item.p} bought."
+          }
+        ],
+        "shuffle": true,
+        "hint": {
+          "fr": "Quelle quantité cherches-tu, et de quoi dépend-elle ?",
+          "en": "What quantity are you looking for, and what does it depend on?"
+        },
+        "hint2": {
+          "fr": "On cherche des dollars. Plus on achète de {item.p}, plus on paie.",
+          "en": "We are looking for dollars. The more {item.p} you buy, the more you pay."
+        },
+        "explain": {
+          "fr": "On cherche un prix (des $) qui dépend du nombre de {item.p}.\nL’unité est donc des **$ par {item.s}** : chaque {item.s} coûte le même prix.",
+          "en": "We are looking for a price ($) that depends on the number of {item.p}.\nSo the unit is **$ per {item.s}**: each {item.s} costs the same."
+        }
+      },
+      {
+        "id": "one",
+        "type": "number",
+        "skill": "division-sharing",
+        "ask": {
+          "fr": "Combien coûte un seul {item.s} ?",
+          "en": "How much does a single {item.s} cost?"
+        },
+        "value": "u",
+        "answer_type": "money",
+        "hint": {
+          "fr": "En combien de parts égales faut-il partager {price:$} pour avoir le prix de 1 {item.s} ?",
+          "en": "Into how many equal parts must you share {price:$} to get the price of 1 {item.s}?"
+        },
+        "hint2": {
+          "fr": "Les {price:$} paient {n1#item}. Divise {price} par {n1}.",
+          "en": "The {price:$} pays for {n1#item}. Divide {price} by {n1}."
+        },
+        "explain": {
+          "fr": "{n1#item} → {price:$}\n1 {item.s} → {price} ÷ {n1} = **{u:$}**\nOn partage le prix en {n1} parts égales : une part pour chaque {item.s}.\nVérification : {u} × {n1} = {price}.",
+          "en": "{n1#item} → {price:$}\n1 {item.s} → {price} ÷ {n1} = **{u:$}**\nWe share the price into {n1} equal parts: one part for each {item.s}.\nCheck: {u} × {n1} = {price}."
+        },
+        "mistakes": [
+          {
+            "value": "price * n1",
+            "error_type": "r3_multiplied_not_divided",
+            "fr": "Tu as multiplié. Un seul {item.s} coûte moins cher que {n1} : il faut diviser {price} par {n1}.",
+            "en": "You multiplied. A single {item.s} costs less than {n1} of them: divide {price} by {n1}."
+          },
+          {
+            "value": "price - n1",
+            "error_type": "r3_subtracted",
+            "fr": "Tu as soustrait. Pour partager {price:$} en {n1} parts égales, on divise.",
+            "en": "You subtracted. To share {price:$} into {n1} equal parts, divide."
+          },
+          {
+            "value": "price",
+            "error_type": "r3_no_unit",
+            "fr": "{price:$}, c’est le prix de {n1#item}, pas d’un seul.",
+            "en": "{price:$} is the price of {n1#item}, not of one."
+          }
+        ]
+      },
+      {
+        "id": "total",
+        "type": "number",
+        "skill": "multiply-context",
+        "ask": {
+          "fr": "Combien {p1} va-t-{p1.il} payer pour {n2#item} ?",
+          "en": "How much will {p1} pay for {n2#item}?"
+        },
+        "value": "total",
+        "answer_type": "money",
+        "hint": {
+          "fr": "Si un {item.s} coûte {u:$}, combien de fois faut-il payer ce prix ?",
+          "en": "If one {item.s} costs {u:$}, how many times must you pay that price?"
+        },
+        "hint2": {
+          "fr": "Multiplie le prix d’un seul {item.s} par {n2}.",
+          "en": "Multiply the price of a single {item.s} by {n2}."
+        },
+        "explain": {
+          "fr": "Le tableau de la règle de trois :\n{n1#item} → {price:$}\n1 {item.s} → {price} ÷ {n1} = {u:$}\n{n2#item} → {u} × {n2} = **{total:$}**\nVérification : {n2} {item.p}, c’est plus que {n1}, donc ça coûte plus que {price:$} : ça a du sens.",
+          "en": "The rule-of-three table:\n{n1#item} → {price:$}\n1 {item.s} → {price} ÷ {n1} = {u:$}\n{n2#item} → {u} × {n2} = **{total:$}**\nCheck: {n2} {item.p} is more than {n1}, so it costs more than {price:$}: it makes sense."
+        },
+        "mistakes": [
+          {
+            "value": "wrong",
+            "error_type": "r3_forgot_divide",
+            "fr": "Tu as multiplié {price:$} par {n2}, mais {price:$} paie {n1#item}, pas un seul. Trouve d’abord le prix de 1 {item.s}.",
+            "en": "You multiplied {price:$} by {n2}, but {price:$} pays for {n1#item}, not one. First find the price of 1 {item.s}."
+          },
+          {
+            "value": "u",
+            "error_type": "r3_unit_only",
+            "fr": "C’est le prix d’un seul {item.s}. Multiplie-le par {n2}.",
+            "en": "That is the price of a single {item.s}. Multiply it by {n2}."
+          },
+          {
+            "value": "price + n2 - n1",
+            "error_type": "r3_added",
+            "fr": "Les prix ne s’additionnent pas comme ça : chaque {item.s} de plus coûte {u:$}. Multiplie {u:$} par {n2}.",
+            "en": "Prices do not add up like that: each extra {item.s} costs {u:$}. Multiply {u:$} by {n2}."
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "m3-r3-crepes",
+    "kind": "mission",
+    "track": "rule3",
+    "title": "Rule of three G3: maple syrup on pancakes at the sugar shack (predict, for 1, for N)",
+    "schema": "rate",
+    "grades": [
+      3
+    ],
+    "level": "easy",
+    "theme": "cooking",
+    "skills": [
+      "choose-operation",
+      "division-sharing",
+      "multiply-context",
+      "applications-g3"
+    ],
+    "people": [
+      "p1"
+    ],
+    "params": {
+      "n1": {
+        "from": [
+          3,
+          4,
+          5,
+          6
+        ]
+      },
+      "c": {
+        "int": [
+          6,
+          24
+        ]
+      },
+      "n2": {
+        "int": [
+          2,
+          9
+        ]
+      }
+    },
+    "let": {
+      "u": "c / n1",
+      "total": "u * n2",
+      "wrong": "c * n2"
+    },
+    "require": [
+      "floor(u) == u",
+      "u >= 2",
+      "u <= 4",
+      "n2 != n1"
+    ],
+    "method": {
+      "fr": "La règle de trois, en 3 étapes :\n1. Trouve l’unité : ce qui est relié à quoi (ici, des cuillerées par crêpe).\n2. Trouve la valeur pour 1 : on partage, donc on divise.\n3. Trouve la valeur pour le nombre demandé : on multiplie.\nÉcris-le dans un tableau avec des flèches : 4 gâteaux → 12 $, 1 gâteau → 3 $, 7 gâteaux → 21 $.",
+      "en": "The rule of three, in 3 steps:\n1. Find the unit: what is linked to what (here, spoonfuls per pancake).\n2. Find the value for 1: you share, so you divide.\n3. Find the value for the number asked: you multiply.\nWrite it in a table with arrows: 4 cakes → $12, 1 cake → $3, 7 cakes → $21."
+    },
+    "goal": {
+      "fr": "Trouve combien de sirop il faut pour les crêpes de {p1}",
+      "en": "Find how much syrup {p1}’s pancakes need"
+    },
+    "story": {
+      "fr": "À la cabane à sucre, {p1} aide son grand-père à servir des crêpes. Le grand-père met toujours la même quantité de sirop d’érable sur chaque crêpe. Pour {n1} crêpes, il utilise {c} cuillerées de sirop. Maintenant, {p1} doit servir {n2} crêpes.",
+      "en": "At the sugar shack, {p1} helps {p1.his} grandfather serve pancakes. Grandpa always puts the same amount of maple syrup on each pancake. For {n1} pancakes, he uses {c} spoonfuls of syrup. Now {p1} has to serve {n2} pancakes."
+    },
+    "looking_for": [
+      {
+        "fr": "Le nombre de cuillerées de sirop pour {n2} crêpes",
+        "en": "The number of spoonfuls of syrup for {n2} pancakes",
+        "correct": true
+      },
+      {
+        "fr": "Le nombre de crêpes que mange le grand-père",
+        "en": "The number of pancakes Grandpa eats"
+      },
+      {
+        "fr": "Le prix du sirop d’érable",
+        "en": "The price of the maple syrup"
+      }
+    ],
+    "checkpoints": [
+      {
+        "id": "predict",
+        "type": "choice",
+        "skill": "choose-operation",
+        "ask": {
+          "fr": "Avant de calculer : pour {n2} crêpes, faut-il plus ou moins de sirop que pour {n1} crêpes ?",
+          "en": "Before computing: for {n2} pancakes, do you need more or less syrup than for {n1} pancakes?"
+        },
+        "options": [
+          {
+            "fr": "Plus de sirop",
+            "en": "More syrup",
+            "correct": "n2 > n1",
+            "why_fr": "{n2} crêpes, c’est moins que {n1} crêpes : il faut donc moins de sirop.",
+            "why_en": "{n2} pancakes is fewer than {n1} pancakes, so you need less syrup."
+          },
+          {
+            "fr": "Moins de sirop",
+            "en": "Less syrup",
+            "correct": "n2 < n1",
+            "why_fr": "{n2} crêpes, c’est plus que {n1} crêpes : il faut donc plus de sirop.",
+            "why_en": "{n2} pancakes is more than {n1} pancakes, so you need more syrup."
+          },
+          {
+            "fr": "Exactement {c} cuillerées, comme avant",
+            "en": "Exactly {c} spoonfuls, like before",
+            "correct": "n2 == n1",
+            "why_fr": "Le nombre de crêpes a changé, donc la quantité de sirop change aussi.",
+            "why_en": "The number of pancakes changed, so the amount of syrup changes too."
+          }
+        ],
+        "hint": {
+          "fr": "Est-ce que {n2} crêpes, c’est plus ou moins que {n1} crêpes ?",
+          "en": "Is {n2} pancakes more or fewer than {n1} pancakes?"
+        },
+        "hint2": {
+          "fr": "Chaque crêpe reçoit du sirop. Plus il y a de crêpes, plus il faut de sirop.",
+          "en": "Each pancake gets syrup. The more pancakes, the more syrup you need."
+        },
+        "explain": {
+          "fr": "Chaque crêpe reçoit la même quantité de sirop.\nPlus de crêpes → plus de sirop. Moins de crêpes → moins de sirop.\nOn compare {n2} et {n1}.",
+          "en": "Each pancake gets the same amount of syrup.\nMore pancakes → more syrup. Fewer pancakes → less syrup.\nCompare {n2} and {n1}."
+        }
+      },
+      {
+        "id": "unit",
+        "type": "choice",
+        "skill": "choose-operation",
+        "ask": {
+          "fr": "On cherche une quantité de sirop. Qu’est-ce qui est relié à quoi ?",
+          "en": "We are looking for an amount of syrup. What is linked to what?"
+        },
+        "options": [
+          {
+            "fr": "des cuillerées par crêpe",
+            "en": "spoonfuls per pancake",
+            "correct": true
+          },
+          {
+            "fr": "des crêpes par cuillerée",
+            "en": "pancakes per spoonful",
+            "why_fr": "C’est à l’envers : on cherche des cuillerées, et on les compte pour chaque crêpe.",
+            "why_en": "It is upside down: we are looking for spoonfuls, and we count them for each pancake."
+          },
+          {
+            "fr": "des cuillerées par personne",
+            "en": "spoonfuls per person",
+            "why_fr": "L’histoire ne dit pas combien de personnes mangent. Elle relie le sirop et les crêpes.",
+            "why_en": "The story does not say how many people eat. It links the syrup and the pancakes."
+          }
+        ],
+        "shuffle": true,
+        "hint": {
+          "fr": "Qu’est-ce que le grand-père met sur chaque crêpe ?",
+          "en": "What does Grandpa put on each pancake?"
+        },
+        "hint2": {
+          "fr": "On cherche des cuillerées, et chaque crêpe reçoit le même nombre de cuillerées.",
+          "en": "We are looking for spoonfuls, and each pancake gets the same number of spoonfuls."
+        },
+        "explain": {
+          "fr": "Le sirop dépend du nombre de crêpes.\nL’unité est donc des **cuillerées par crêpe**.",
+          "en": "The syrup depends on the number of pancakes.\nSo the unit is **spoonfuls per pancake**."
+        }
+      },
+      {
+        "id": "one",
+        "type": "number",
+        "skill": "division-sharing",
+        "ask": {
+          "fr": "Combien de cuillerées de sirop le grand-père met-il sur une seule crêpe ?",
+          "en": "How many spoonfuls of syrup does Grandpa put on a single pancake?"
+        },
+        "value": "u",
+        "answer_type": "integer",
+        "unit": {
+          "fr": "cuillerées",
+          "en": "spoonfuls"
+        },
+        "hint": {
+          "fr": "Comment partager {c} cuillerées également entre {n1} crêpes ?",
+          "en": "How do you share {c} spoonfuls equally among {n1} pancakes?"
+        },
+        "hint2": {
+          "fr": "Divise {c} par {n1}.",
+          "en": "Divide {c} by {n1}."
+        },
+        "explain": {
+          "fr": "{n1} crêpes → {c} cuillerées\n1 crêpe → {c} ÷ {n1} = **{u}** cuillerées\nVérification : {u} × {n1} = {c}.",
+          "en": "{n1} pancakes → {c} spoonfuls\n1 pancake → {c} ÷ {n1} = **{u}** spoonfuls\nCheck: {u} × {n1} = {c}."
+        },
+        "mistakes": [
+          {
+            "value": "c * n1",
+            "error_type": "r3_multiplied_not_divided",
+            "fr": "Tu as multiplié. Une seule crêpe reçoit moins de sirop que {n1} crêpes : divise {c} par {n1}.",
+            "en": "You multiplied. One pancake gets less syrup than {n1} pancakes: divide {c} by {n1}."
+          },
+          {
+            "value": "c - n1",
+            "error_type": "r3_subtracted",
+            "fr": "Tu as soustrait. Pour partager en parts égales, on divise {c} par {n1}.",
+            "en": "You subtracted. To share into equal parts, divide {c} by {n1}."
+          }
+        ]
+      },
+      {
+        "id": "total",
+        "type": "number",
+        "skill": "multiply-context",
+        "ask": {
+          "fr": "Combien de cuillerées de sirop faut-il pour {n2} crêpes ?",
+          "en": "How many spoonfuls of syrup are needed for {n2} pancakes?"
+        },
+        "value": "total",
+        "answer_type": "integer",
+        "unit": {
+          "fr": "cuillerées",
+          "en": "spoonfuls"
+        },
+        "hint": {
+          "fr": "Si une crêpe reçoit {u} cuillerées, combien en reçoivent {n2} crêpes ?",
+          "en": "If one pancake gets {u} spoonfuls, how many do {n2} pancakes get?"
+        },
+        "hint2": {
+          "fr": "Multiplie le sirop d’une seule crêpe par {n2}.",
+          "en": "Multiply the syrup for a single pancake by {n2}."
+        },
+        "explain": {
+          "fr": "Le tableau de la règle de trois :\n{n1} crêpes → {c} cuillerées\n1 crêpe → {c} ÷ {n1} = {u} cuillerées\n{n2} crêpes → {u} × {n2} = **{total}** cuillerées\nVérification : ça va avec ta prédiction (plus de crêpes, plus de sirop ; moins de crêpes, moins de sirop).",
+          "en": "The rule-of-three table:\n{n1} pancakes → {c} spoonfuls\n1 pancake → {c} ÷ {n1} = {u} spoonfuls\n{n2} pancakes → {u} × {n2} = **{total}** spoonfuls\nCheck: it matches your prediction (more pancakes, more syrup; fewer pancakes, less syrup)."
+        },
+        "mistakes": [
+          {
+            "value": "wrong",
+            "error_type": "r3_forgot_divide",
+            "fr": "{c} cuillerées, c’est pour {n1} crêpes, pas pour une seule. Trouve d’abord le sirop d’une crêpe.",
+            "en": "{c} spoonfuls is for {n1} pancakes, not for one. First find the syrup for one pancake."
+          },
+          {
+            "value": "u",
+            "error_type": "r3_unit_only",
+            "fr": "C’est le sirop d’une seule crêpe. Multiplie-le par {n2}.",
+            "en": "That is the syrup for a single pancake. Multiply it by {n2}."
+          },
+          {
+            "value": "c + n2 - n1",
+            "error_type": "r3_added",
+            "fr": "Chaque crêpe de plus ou de moins compte pour {u} cuillerées, pas pour 1. Multiplie {u} par {n2}.",
+            "en": "Each pancake more or less counts for {u} spoonfuls, not 1. Multiply {u} by {n2}."
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "m3-r3-lecture",
+    "kind": "mission",
+    "track": "rule3",
+    "title": "Rule of three G3: pages read per day with a library book (for 1, then for N)",
+    "schema": "rate",
+    "grades": [
+      3
+    ],
+    "level": "easy",
+    "theme": "library",
+    "skills": [
+      "choose-operation",
+      "division-sharing",
+      "multiply-context",
+      "applications-g3"
+    ],
+    "people": [
+      "p1"
+    ],
+    "params": {
+      "P": {
+        "int": [
+          6,
+          50
+        ]
+      },
+      "n1": {
+        "from": [
+          2,
+          3,
+          4,
+          5
+        ]
+      },
+      "n2": {
+        "int": [
+          6,
+          10
+        ]
+      }
+    },
+    "let": {
+      "u": "P / n1",
+      "total": "u * n2",
+      "wrong": "P * n2"
+    },
+    "require": [
+      "floor(u) == u",
+      "u >= 3",
+      "u <= 10",
+      "total <= 100"
+    ],
+    "method": {
+      "fr": "La règle de trois, en 3 étapes :\n1. Trouve l’unité : ce qui est relié à quoi (ici, des pages par jour).\n2. Trouve la valeur pour 1 : on partage, donc on divise.\n3. Trouve la valeur pour le nombre demandé : on multiplie.\nÉcris-le dans un tableau avec des flèches : 4 gâteaux → 12 $, 1 gâteau → 3 $, 7 gâteaux → 21 $.",
+      "en": "The rule of three, in 3 steps:\n1. Find the unit: what is linked to what (here, pages per day).\n2. Find the value for 1: you share, so you divide.\n3. Find the value for the number asked: you multiply.\nWrite it in a table with arrows: 4 cakes → $12, 1 cake → $3, 7 cakes → $21."
+    },
+    "goal": {
+      "fr": "Trouve combien de pages {p1} lira",
+      "en": "Find how many pages {p1} will read"
+    },
+    "story": {
+      "fr": "{p1} a emprunté un roman à la bibliothèque de l’école. {p1.Il} lit le même nombre de pages chaque jour. En {n1} jours, {p1.il} a lu {P} pages. {p1.Il} veut savoir combien de pages {p1.il} lira en {n2} jours à ce rythme.",
+      "en": "{p1} borrowed a novel from the school library. {p1.He} reads the same number of pages every day. In {n1} days, {p1.he} read {P} pages. {p1.He} wants to know how many pages {p1.he} will read in {n2} days at the same pace."
+    },
+    "looking_for": [
+      {
+        "fr": "Le nombre de pages lues en {n2} jours",
+        "en": "The number of pages read in {n2} days",
+        "correct": true
+      },
+      {
+        "fr": "Le nombre de pages du roman",
+        "en": "The number of pages in the novel"
+      },
+      {
+        "fr": "Le nombre de livres empruntés",
+        "en": "The number of books borrowed"
+      }
+    ],
+    "checkpoints": [
+      {
+        "id": "unit",
+        "type": "choice",
+        "skill": "choose-operation",
+        "ask": {
+          "fr": "On cherche un nombre de pages. Qu’est-ce qui est relié à quoi ?",
+          "en": "We are looking for a number of pages. What is linked to what?"
+        },
+        "options": [
+          {
+            "fr": "des pages par jour",
+            "en": "pages per day",
+            "correct": true
+          },
+          {
+            "fr": "des jours par page",
+            "en": "days per page",
+            "why_fr": "C’est à l’envers : on cherche des pages, et {p1} en lit le même nombre chaque jour.",
+            "why_en": "It is upside down: we are looking for pages, and {p1} reads the same number every day."
+          },
+          {
+            "fr": "des pages par livre",
+            "en": "pages per book",
+            "why_fr": "Il n’y a qu’un seul livre. Ce qui change, c’est le nombre de jours.",
+            "why_en": "There is only one book. What changes is the number of days."
+          }
+        ],
+        "shuffle": true,
+        "hint": {
+          "fr": "Qu’est-ce que {p1} fait chaque jour ?",
+          "en": "What does {p1} do every day?"
+        },
+        "hint2": {
+          "fr": "{p1} lit le même nombre de pages chaque jour : les pages dépendent du nombre de jours.",
+          "en": "{p1} reads the same number of pages every day: the pages depend on the number of days."
+        },
+        "explain": {
+          "fr": "Le nombre de pages dépend du nombre de jours.\nL’unité est donc des **pages par jour**.",
+          "en": "The number of pages depends on the number of days.\nSo the unit is **pages per day**."
+        }
+      },
+      {
+        "id": "one",
+        "type": "number",
+        "skill": "division-sharing",
+        "ask": {
+          "fr": "Combien de pages {p1} lit-{p1.il} en un seul jour ?",
+          "en": "How many pages does {p1} read in a single day?"
+        },
+        "value": "u",
+        "answer_type": "integer",
+        "unit": {
+          "fr": "pages",
+          "en": "pages"
+        },
+        "hint": {
+          "fr": "Comment partager {P} pages également entre {n1} jours ?",
+          "en": "How do you share {P} pages equally among {n1} days?"
+        },
+        "hint2": {
+          "fr": "Divise {P} par {n1}.",
+          "en": "Divide {P} by {n1}."
+        },
+        "explain": {
+          "fr": "{n1} jours → {P} pages\n1 jour → {P} ÷ {n1} = **{u}** pages\nVérification : {u} × {n1} = {P}.",
+          "en": "{n1} days → {P} pages\n1 day → {P} ÷ {n1} = **{u}** pages\nCheck: {u} × {n1} = {P}."
+        },
+        "mistakes": [
+          {
+            "value": "P * n1",
+            "error_type": "r3_multiplied_not_divided",
+            "fr": "Tu as multiplié. En un seul jour, {p1} lit moins qu’en {n1} jours : divise {P} par {n1}.",
+            "en": "You multiplied. In one day, {p1} reads less than in {n1} days: divide {P} by {n1}."
+          },
+          {
+            "value": "P - n1",
+            "error_type": "r3_subtracted",
+            "fr": "Tu as soustrait. Pour partager en parts égales, on divise {P} par {n1}.",
+            "en": "You subtracted. To share into equal parts, divide {P} by {n1}."
+          }
+        ]
+      },
+      {
+        "id": "total",
+        "type": "number",
+        "skill": "multiply-context",
+        "ask": {
+          "fr": "Combien de pages {p1} lira-t-{p1.il} en {n2} jours ?",
+          "en": "How many pages will {p1} read in {n2} days?"
+        },
+        "value": "total",
+        "answer_type": "integer",
+        "unit": {
+          "fr": "pages",
+          "en": "pages"
+        },
+        "hint": {
+          "fr": "Si {p1} lit {u} pages par jour, combien en lit-{p1.il} en {n2} jours ?",
+          "en": "If {p1} reads {u} pages a day, how many does {p1.he} read in {n2} days?"
+        },
+        "hint2": {
+          "fr": "Multiplie les pages d’un jour par {n2}.",
+          "en": "Multiply the pages for one day by {n2}."
+        },
+        "explain": {
+          "fr": "Le tableau de la règle de trois :\n{n1} jours → {P} pages\n1 jour → {P} ÷ {n1} = {u} pages\n{n2} jours → {u} × {n2} = **{total}** pages\nVérification : {n2} jours, c’est plus que {n1} jours, donc plus de pages que {P} : ça a du sens.",
+          "en": "The rule-of-three table:\n{n1} days → {P} pages\n1 day → {P} ÷ {n1} = {u} pages\n{n2} days → {u} × {n2} = **{total}** pages\nCheck: {n2} days is more than {n1} days, so more pages than {P}: it makes sense."
+        },
+        "mistakes": [
+          {
+            "value": "wrong",
+            "error_type": "r3_forgot_divide",
+            "fr": "{P} pages, c’est pour {n1} jours, pas pour un seul. Trouve d’abord les pages d’une journée.",
+            "en": "{P} pages is for {n1} days, not one. First find the pages for one day."
+          },
+          {
+            "value": "u",
+            "error_type": "r3_unit_only",
+            "fr": "C’est ce que {p1} lit en un seul jour. Multiplie par {n2}.",
+            "en": "That is what {p1} reads in a single day. Multiply by {n2}."
+          },
+          {
+            "value": "P + n2 - n1",
+            "error_type": "r3_added",
+            "fr": "Chaque jour de plus compte pour {u} pages, pas pour 1. Multiplie {u} par {n2}.",
+            "en": "Each extra day counts for {u} pages, not 1. Multiply {u} by {n2}."
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "m3-r3-crayons",
+    "kind": "mission",
+    "track": "rule3",
+    "title": "Rule of three G3: how many boxes of school supplies for a class (missing number of boxes)",
+    "schema": "rate",
+    "grades": [
+      3
+    ],
+    "level": "easy",
+    "theme": "school-supplies",
+    "skills": [
+      "choose-operation",
+      "division-sharing",
+      "count-groups",
+      "applications-g3"
+    ],
+    "people": [
+      "p1"
+    ],
+    "pick": {
+      "item": [
+        {
+          "fr": {
+            "s": "crayon de couleur",
+            "p": "crayons de couleur"
+          },
+          "en": {
+            "s": "coloured pencil",
+            "p": "coloured pencils"
+          }
+        },
+        {
+          "fr": {
+            "s": "feutre",
+            "p": "feutres"
+          },
+          "en": {
+            "s": "marker",
+            "p": "markers"
+          }
+        },
+        {
+          "fr": {
+            "s": "bâton de colle",
+            "p": "bâtons de colle"
+          },
+          "en": {
+            "s": "glue stick",
+            "p": "glue sticks"
+          }
+        }
+      ]
+    },
+    "params": {
+      "C": {
+        "int": [
+          12,
+          48
+        ]
+      },
+      "n1": {
+        "from": [
+          2,
+          3,
+          4
+        ]
+      },
+      "T": {
+        "int": [
+          18,
+          96
+        ]
+      }
+    },
+    "let": {
+      "u": "C / n1",
+      "m": "T / u"
+    },
+    "require": [
+      "floor(u) == u",
+      "u >= 6",
+      "u <= 12",
+      "floor(m) == m",
+      "m >= 3",
+      "m <= 8",
+      "m != n1"
+    ],
+    "method": {
+      "fr": "La règle de trois, en 3 étapes :\n1. Trouve l’unité : ce qui est relié à quoi (ici, des {item.p} par boîte).\n2. Trouve la valeur pour 1 : on partage, donc on divise.\n3. Trouve la valeur pour le nombre demandé : on multiplie.\nÉcris-le dans un tableau avec des flèches : 4 gâteaux → 12 $, 1 gâteau → 3 $, 7 gâteaux → 21 $.",
+      "en": "The rule of three, in 3 steps:\n1. Find the unit: what is linked to what (here, {item.p} per box).\n2. Find the value for 1: you share, so you divide.\n3. Find the value for the number asked: you multiply.\nWrite it in a table with arrows: 4 cakes → $12, 1 cake → $3, 7 cakes → $21."
+    },
+    "goal": {
+      "fr": "Trouve combien de boîtes l’enseignante doit ouvrir",
+      "en": "Find how many boxes the teacher must open"
+    },
+    "story": {
+      "fr": "Dans la classe de {p1}, il y a des boîtes de {item.p}, toutes pareilles. {n1} boîtes contiennent {C} {item.p} en tout. Pour un projet d’art, l’enseignante a besoin d’exactement {T} {item.p}. Elle ouvre seulement les boîtes nécessaires.",
+      "en": "In {p1}’s class there are boxes of {item.p}, all the same. {n1} boxes hold {C} {item.p} altogether. For an art project, the teacher needs exactly {T} {item.p}. She opens only the boxes she needs."
+    },
+    "looking_for": [
+      {
+        "fr": "Le nombre de boîtes à ouvrir",
+        "en": "The number of boxes to open",
+        "correct": true
+      },
+      {
+        "fr": "Le nombre d’élèves de la classe",
+        "en": "The number of students in the class"
+      },
+      {
+        "fr": "Le prix d’une boîte",
+        "en": "The price of a box"
+      }
+    ],
+    "checkpoints": [
+      {
+        "id": "unit",
+        "type": "choice",
+        "skill": "choose-operation",
+        "ask": {
+          "fr": "Qu’est-ce qui est relié à quoi dans cette histoire ?",
+          "en": "What is linked to what in this story?"
+        },
+        "options": [
+          {
+            "fr": "des {item.p} par boîte",
+            "en": "{item.p} per box",
+            "correct": true
+          },
+          {
+            "fr": "des boîtes par élève",
+            "en": "boxes per student",
+            "why_fr": "L’histoire ne dit pas combien il y a d’élèves. Elle relie des boîtes et des {item.p}.",
+            "why_en": "The story does not say how many students there are. It links boxes and {item.p}."
+          },
+          {
+            "fr": "des $ par boîte",
+            "en": "$ per box",
+            "why_fr": "L’histoire ne parle pas d’argent. Elle compte des {item.p} dans des boîtes.",
+            "why_en": "The story does not talk about money. It counts {item.p} in boxes."
+          }
+        ],
+        "shuffle": true,
+        "hint": {
+          "fr": "Qu’est-ce qu’il y a dans chaque boîte ?",
+          "en": "What is inside each box?"
+        },
+        "hint2": {
+          "fr": "Toutes les boîtes sont pareilles : chacune contient le même nombre de {item.p}.",
+          "en": "All the boxes are the same: each one holds the same number of {item.p}."
+        },
+        "explain": {
+          "fr": "Chaque boîte contient le même nombre de {item.p}.\nL’unité est donc des **{item.p} par boîte**.",
+          "en": "Each box holds the same number of {item.p}.\nSo the unit is **{item.p} per box**."
+        }
+      },
+      {
+        "id": "one",
+        "type": "number",
+        "skill": "division-sharing",
+        "ask": {
+          "fr": "Combien de {item.p} y a-t-il dans une seule boîte ?",
+          "en": "How many {item.p} are in a single box?"
+        },
+        "value": "u",
+        "answer_type": "integer",
+        "unit": {
+          "fr": "{item.p}",
+          "en": "{item.p}"
+        },
+        "hint": {
+          "fr": "Comment partager {C} {item.p} également entre {n1} boîtes ?",
+          "en": "How do you share {C} {item.p} equally among {n1} boxes?"
+        },
+        "hint2": {
+          "fr": "Divise {C} par {n1}.",
+          "en": "Divide {C} by {n1}."
+        },
+        "explain": {
+          "fr": "{n1} boîtes → {C} {item.p}\n1 boîte → {C} ÷ {n1} = **{u}** {item.p}\nVérification : {u} × {n1} = {C}.",
+          "en": "{n1} boxes → {C} {item.p}\n1 box → {C} ÷ {n1} = **{u}** {item.p}\nCheck: {u} × {n1} = {C}."
+        },
+        "mistakes": [
+          {
+            "value": "C * n1",
+            "error_type": "r3_multiplied_not_divided",
+            "fr": "Tu as multiplié. Une seule boîte contient moins de {item.p} que {n1} boîtes : divise {C} par {n1}.",
+            "en": "You multiplied. One box holds fewer {item.p} than {n1} boxes: divide {C} by {n1}."
+          },
+          {
+            "value": "C - n1",
+            "error_type": "r3_subtracted",
+            "fr": "Tu as soustrait. Pour partager en parts égales, on divise {C} par {n1}.",
+            "en": "You subtracted. To share into equal parts, divide {C} by {n1}."
+          }
+        ]
+      },
+      {
+        "id": "boxes",
+        "type": "number",
+        "skill": "count-groups",
+        "ask": {
+          "fr": "Combien de boîtes l’enseignante doit-elle ouvrir pour avoir {T} {item.p} ?",
+          "en": "How many boxes must the teacher open to get {T} {item.p}?"
+        },
+        "value": "m",
+        "answer_type": "integer",
+        "unit": {
+          "fr": "boîtes",
+          "en": "boxes"
+        },
+        "hint": {
+          "fr": "Combien de fois faut-il prendre {u} {item.p} pour arriver à {T} ?",
+          "en": "How many times must you take {u} {item.p} to reach {T}?"
+        },
+        "hint2": {
+          "fr": "Compte par bonds de {u} jusqu’à {T}, ou divise {T} par {u}.",
+          "en": "Count by {u}s up to {T}, or divide {T} by {u}."
+        },
+        "explain": {
+          "fr": "Le tableau de la règle de trois :\n{n1} boîtes → {C} {item.p}\n1 boîte → {C} ÷ {n1} = {u} {item.p}\n? boîtes → {T} {item.p}\nOn cherche combien de groupes de {u} il y a dans {T} : {T} ÷ {u} = **{m}** boîtes.\nVérification : {m} × {u} = {T}.",
+          "en": "The rule-of-three table:\n{n1} boxes → {C} {item.p}\n1 box → {C} ÷ {n1} = {u} {item.p}\n? boxes → {T} {item.p}\nWe look for how many groups of {u} are in {T}: {T} ÷ {u} = **{m}** boxes.\nCheck: {m} × {u} = {T}."
+        },
+        "mistakes": [
+          {
+            "value": "T / n1",
+            "error_type": "r3_wrong_divisor",
+            "fr": "Tu as divisé par {n1}, le nombre de boîtes du début. Il faut diviser par le nombre de {item.p} dans une boîte : {u}.",
+            "en": "You divided by {n1}, the number of boxes at the start. Divide by the number of {item.p} in one box: {u}."
+          },
+          {
+            "value": "T - C",
+            "error_type": "r3_subtracted",
+            "fr": "Tu as soustrait les {item.p}. On cherche un nombre de boîtes : combien de groupes de {u} dans {T} ?",
+            "en": "You subtracted the {item.p}. We want a number of boxes: how many groups of {u} are in {T}?"
+          },
+          {
+            "value": "T * u",
+            "error_type": "r3_multiplied_not_divided",
+            "fr": "Tu as multiplié. Il faut trouver combien de boîtes de {u} font {T} : on divise.",
+            "en": "You multiplied. Find how many boxes of {u} make {T}: divide."
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "m3-r3-billets",
+    "kind": "mission",
+    "track": "rule3",
+    "title": "Rule of three G3: how many tickets with your money at the school fair (with money left)",
+    "schema": "rate",
+    "grades": [
+      3
+    ],
+    "level": "medium",
+    "theme": "school-fair",
+    "skills": [
+      "choose-operation",
+      "division-sharing",
+      "unit-by-quantity",
+      "money-change",
+      "applications-g3"
+    ],
+    "people": [
+      "p1"
+    ],
+    "params": {
+      "P": {
+        "int": [
+          4,
+          25
+        ]
+      },
+      "n1": {
+        "from": [
+          2,
+          3,
+          4,
+          5
+        ]
+      },
+      "M": {
+        "int": [
+          10,
+          40
+        ]
+      }
+    },
+    "let": {
+      "u": "P / n1",
+      "k": "floor(M / u)",
+      "left": "M - k * u",
+      "k1": "k + 1",
+      "cost": "k * u",
+      "two": "2 * u"
+    },
+    "require": [
+      "floor(u) == u",
+      "u >= 2",
+      "u <= 5",
+      "left > 0",
+      "M > P",
+      "k >= 4",
+      "k <= 15"
+    ],
+    "method": {
+      "fr": "La règle de trois, en 3 étapes :\n1. Trouve l’unité : ce qui est relié à quoi (ici, des $ par billet).\n2. Trouve la valeur pour 1 : on partage, donc on divise.\n3. Trouve la valeur pour le nombre demandé : on multiplie.\nÉcris-le dans un tableau avec des flèches : 4 gâteaux → 12 $, 1 gâteau → 3 $, 7 gâteaux → 21 $.",
+      "en": "The rule of three, in 3 steps:\n1. Find the unit: what is linked to what (here, $ per ticket).\n2. Find the value for 1: you share, so you divide.\n3. Find the value for the number asked: you multiply.\nWrite it in a table with arrows: 4 cakes → $12, 1 cake → $3, 7 cakes → $21."
+    },
+    "goal": {
+      "fr": "Trouve combien de billets {p1} peut acheter à la fête de l’école",
+      "en": "Find how many tickets {p1} can buy at the school fair"
+    },
+    "story": {
+      "fr": "À la fête de l’école, {n1} billets de jeux coûtent {P:$}. Tous les billets ont le même prix. {p1} a {M:$} dans sa tirelire et veut acheter le plus de billets possible.",
+      "en": "At the school fair, {n1} game tickets cost {P:$}. All the tickets cost the same. {p1} has {M:$} in {p1.his} piggy bank and wants to buy as many tickets as possible."
+    },
+    "looking_for": [
+      {
+        "fr": "Le plus grand nombre de billets que {p1} peut acheter, et l’argent qui reste",
+        "en": "The most tickets {p1} can buy, and the money left",
+        "correct": true
+      },
+      {
+        "fr": "Le prix de {n1} billets",
+        "en": "The price of {n1} tickets"
+      },
+      {
+        "fr": "Le nombre de jeux à la fête",
+        "en": "The number of games at the fair"
+      }
+    ],
+    "checkpoints": [
+      {
+        "id": "unit",
+        "type": "choice",
+        "skill": "choose-operation",
+        "ask": {
+          "fr": "Qu’est-ce qui est relié à quoi dans cette histoire ?",
+          "en": "What is linked to what in this story?"
+        },
+        "options": [
+          {
+            "fr": "des $ par billet",
+            "en": "$ per ticket",
+            "correct": true
+          },
+          {
+            "fr": "des billets par jeu",
+            "en": "tickets per game",
+            "why_fr": "L’histoire ne dit pas combien de billets demande chaque jeu. Elle relie un prix et des billets.",
+            "why_en": "The story does not say how many tickets each game takes. It links a price and tickets."
+          },
+          {
+            "fr": "des $ par tirelire",
+            "en": "$ per piggy bank",
+            "why_fr": "Il n’y a qu’une tirelire. Le prix dépend du nombre de billets.",
+            "why_en": "There is only one piggy bank. The price depends on the number of tickets."
+          }
+        ],
+        "shuffle": true,
+        "hint": {
+          "fr": "Qu’est-ce qui a toujours le même prix ?",
+          "en": "What always has the same price?"
+        },
+        "hint2": {
+          "fr": "Chaque billet coûte le même prix : le prix dépend du nombre de billets.",
+          "en": "Each ticket costs the same: the price depends on the number of tickets."
+        },
+        "explain": {
+          "fr": "Le prix dépend du nombre de billets.\nL’unité est donc des **$ par billet**.",
+          "en": "The price depends on the number of tickets.\nSo the unit is **$ per ticket**."
+        }
+      },
+      {
+        "id": "one",
+        "type": "number",
+        "skill": "division-sharing",
+        "ask": {
+          "fr": "Combien coûte un seul billet ?",
+          "en": "How much does a single ticket cost?"
+        },
+        "value": "u",
+        "answer_type": "money",
+        "hint": {
+          "fr": "En combien de parts égales faut-il partager {P:$} pour avoir le prix de 1 billet ?",
+          "en": "Into how many equal parts must you share {P:$} to get the price of 1 ticket?"
+        },
+        "hint2": {
+          "fr": "Divise {P} par {n1}.",
+          "en": "Divide {P} by {n1}."
+        },
+        "explain": {
+          "fr": "{n1} billets → {P:$}\n1 billet → {P} ÷ {n1} = **{u:$}**\nVérification : {u} × {n1} = {P}.",
+          "en": "{n1} tickets → {P:$}\n1 ticket → {P} ÷ {n1} = **{u:$}**\nCheck: {u} × {n1} = {P}."
+        },
+        "mistakes": [
+          {
+            "value": "P * n1",
+            "error_type": "r3_multiplied_not_divided",
+            "fr": "Tu as multiplié. Un seul billet coûte moins que {n1} billets : divise {P} par {n1}.",
+            "en": "You multiplied. One ticket costs less than {n1} tickets: divide {P} by {n1}."
+          },
+          {
+            "value": "P",
+            "error_type": "r3_no_unit",
+            "fr": "{P:$}, c’est le prix de {n1} billets, pas d’un seul.",
+            "en": "{P:$} is the price of {n1} tickets, not one."
+          }
+        ]
+      },
+      {
+        "id": "count",
+        "type": "number",
+        "skill": "division-sharing",
+        "ask": {
+          "fr": "Combien de billets {p1} peut-{p1.il} acheter, au plus, avec {M:$} ?",
+          "en": "At most, how many tickets can {p1} buy with {M:$}?"
+        },
+        "value": "k",
+        "answer_type": "integer",
+        "unit": {
+          "fr": "billets",
+          "en": "tickets"
+        },
+        "hint": {
+          "fr": "Combien de fois {u:$} entre-t-il dans {M:$} sans dépasser ?",
+          "en": "How many times does {u:$} fit into {M:$} without going over?"
+        },
+        "hint2": {
+          "fr": "Compte par bonds de {u} : arrête-toi avant de dépasser {M}.",
+          "en": "Count by {u}s: stop before you go over {M}."
+        },
+        "guide": [
+          {
+            "ask": {
+              "fr": "Combien coûtent 2 billets ?",
+              "en": "How much do 2 tickets cost?"
+            },
+            "value": "two",
+            "answer_type": "money",
+            "explain": {
+              "fr": "2 × {u:$} = {two:$}",
+              "en": "2 × {u:$} = {two:$}"
+            }
+          },
+          {
+            "ask": {
+              "fr": "Combien de groupes de {u} peut-on faire avec {M}, sans dépasser ?",
+              "en": "How many groups of {u} can you make with {M}, without going over?"
+            },
+            "value": "k",
+            "answer_type": "integer",
+            "unit": {
+              "fr": "billets",
+              "en": "tickets"
+            },
+            "explain": {
+              "fr": "{k} × {u} = {cost}, et {k1} × {u} dépasse {M}.",
+              "en": "{k} × {u} = {cost}, and {k1} × {u} is more than {M}."
+            }
+          }
+        ],
+        "explain": {
+          "fr": "1 billet → {u:$}\n? billets → {M:$} au plus\nOn compte les groupes de {u} dans {M} : {k} × {u} = {cost}, et un billet de plus coûterait trop cher.\n{p1} peut acheter **{k}** billets.",
+          "en": "1 ticket → {u:$}\n? tickets → {M:$} at most\nCount the groups of {u} in {M}: {k} × {u} = {cost}, and one more ticket would cost too much.\n{p1} can buy **{k}** tickets."
+        },
+        "mistakes": [
+          {
+            "value": "k1",
+            "error_type": "r3_round_up",
+            "fr": "C’est un billet de trop : {k1} billets coûteraient plus que {M:$}.",
+            "en": "That is one ticket too many: {k1} tickets would cost more than {M:$}."
+          },
+          {
+            "value": "floor(M / P)",
+            "error_type": "r3_no_unit",
+            "fr": "Tu as divisé par {P}, le prix de {n1} billets. Divise par le prix d’un seul billet : {u:$}.",
+            "en": "You divided by {P}, the price of {n1} tickets. Divide by the price of one ticket: {u:$}."
+          },
+          {
+            "value": "M * u",
+            "error_type": "r3_multiplied_not_divided",
+            "fr": "Tu as multiplié. On cherche combien de billets à {u:$} entrent dans {M:$} : on divise.",
+            "en": "You multiplied. We want how many tickets at {u:$} fit into {M:$}: divide."
+          }
+        ]
+      },
+      {
+        "id": "left",
+        "type": "number",
+        "skill": "money-change",
+        "ask": {
+          "fr": "Combien d’argent restera-t-il à {p1} ?",
+          "en": "How much money will {p1} have left?"
+        },
+        "value": "left",
+        "answer_type": "money",
+        "hint": {
+          "fr": "Combien coûtent les {k} billets, et combien reste-t-il de {M:$} ?",
+          "en": "How much do the {k} tickets cost, and how much is left of {M:$}?"
+        },
+        "hint2": {
+          "fr": "Calcule {k} × {u:$}, puis enlève ce montant de {M:$}.",
+          "en": "Compute {k} × {u:$}, then take it away from {M:$}."
+        },
+        "explain": {
+          "fr": "{k} billets → {k} × {u:$} = {cost:$}\nIl reste {M:$} − {cost:$} = **{left:$}**.\nVérification : {left:$}, c’est moins que le prix d’un billet ({u:$}) : {p1} ne peut pas en acheter un autre.",
+          "en": "{k} tickets → {k} × {u:$} = {cost:$}\nLeft: {M:$} − {cost:$} = **{left:$}**.\nCheck: {left:$} is less than the price of one ticket ({u:$}): {p1} cannot buy another one."
+        },
+        "mistakes": [
+          {
+            "value": "cost",
+            "error_type": "r3_gave_spent",
+            "fr": "C’est l’argent dépensé. On demande ce qui reste dans la tirelire.",
+            "en": "That is the money spent. The question asks what is left in the piggy bank."
+          },
+          {
+            "value": "M - P",
+            "error_type": "r3_wrong_part",
+            "fr": "Tu as enlevé {P:$}, le prix de {n1} billets seulement. {p1} achète {k} billets.",
+            "en": "You took away {P:$}, the price of only {n1} tickets. {p1} buys {k} tickets."
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "m3-r3-piscine",
+    "kind": "mission",
+    "track": "rule3",
+    "title": "Rule of three G3: lengths swum in a whole number of hours (convert hours to minutes first)",
+    "schema": "rate",
+    "grades": [
+      3
+    ],
+    "level": "medium",
+    "theme": "sport",
+    "skills": [
+      "time-convert",
+      "choose-operation",
+      "division-sharing",
+      "applications-g3"
+    ],
+    "people": [
+      "p1"
+    ],
+    "facts": [
+      "min_per_hour"
+    ],
+    "params": {
+      "m1": {
+        "int": [
+          4,
+          30
+        ]
+      },
+      "n1": {
+        "from": [
+          2,
+          3,
+          4,
+          5
+        ]
+      },
+      "H": {
+        "from": [
+          1,
+          2
+        ]
+      }
+    },
+    "let": {
+      "u": "m1 / n1",
+      "Hm": "H * min_per_hour",
+      "L": "Hm / u"
+    },
+    "require": [
+      "floor(u) == u",
+      "u >= 2",
+      "u <= 6",
+      "floor(L) == L",
+      "L <= 60"
+    ],
+    "method": {
+      "fr": "La règle de trois, en 3 étapes :\n1. Trouve l’unité : ce qui est relié à quoi (ici, des minutes par longueur).\n2. Trouve la valeur pour 1 : on partage, donc on divise.\n3. Trouve la valeur pour le nombre demandé : on multiplie.\nÉcris-le dans un tableau avec des flèches : 4 gâteaux → 12 $, 1 gâteau → 3 $, 7 gâteaux → 21 $.\nAttention : avant de calculer, mets tout dans la même unité (les heures en minutes).",
+      "en": "The rule of three, in 3 steps:\n1. Find the unit: what is linked to what (here, minutes per length).\n2. Find the value for 1: you share, so you divide.\n3. Find the value for the number asked: you multiply.\nWrite it in a table with arrows: 4 cakes → $12, 1 cake → $3, 7 cakes → $21.\nCareful: before computing, put everything in the same unit (hours into minutes)."
+    },
+    "goal": {
+      "fr": "Trouve combien de longueurs {p1} va nager",
+      "en": "Find how many lengths {p1} will swim"
+    },
+    "story": {
+      "fr": "À la piscine du quartier, {p1} nage des longueurs, toujours à la même vitesse. {p1.Il} nage {n1} longueurs en {m1} minutes. Samedi, {p1.il} va nager pendant {H} {H|heure|heures} sans s’arrêter.",
+      "en": "At the neighbourhood pool, {p1} swims lengths, always at the same speed. {p1.He} swims {n1} lengths in {m1} minutes. On Saturday, {p1.he} will swim for {H} {H|hour|hours} without stopping."
+    },
+    "looking_for": [
+      {
+        "fr": "Le nombre de longueurs nagées samedi",
+        "en": "The number of lengths swum on Saturday",
+        "correct": true
+      },
+      {
+        "fr": "La longueur de la piscine",
+        "en": "How long the pool is"
+      },
+      {
+        "fr": "L’heure où {p1} arrive à la piscine",
+        "en": "The time {p1} gets to the pool"
+      }
+    ],
+    "checkpoints": [
+      {
+        "id": "convert",
+        "type": "number",
+        "skill": "time-convert",
+        "ask": {
+          "fr": "Combien de minutes y a-t-il dans {H} {H|heure|heures} ?",
+          "en": "How many minutes are there in {H} {H|hour|hours}?"
+        },
+        "value": "Hm",
+        "answer_type": "integer",
+        "unit": {
+          "fr": "min",
+          "en": "min"
+        },
+        "hint": {
+          "fr": "Combien de minutes l’aiguille des minutes met-elle pour faire le tour complet de l’horloge ?",
+          "en": "How many minutes does the minute hand take to go all the way around the clock?"
+        },
+        "hint2": {
+          "fr": "Une heure, c’est 60 minutes. Compte 60 minutes pour chaque heure.",
+          "en": "One hour is 60 minutes. Count 60 minutes for each hour."
+        },
+        "explain": {
+          "fr": "1 h → 60 min\n{H} h → {H} × 60 = **{Hm}** min\nL’histoire donne le temps de nage en minutes : on met donc les heures en minutes aussi.",
+          "en": "1 h → 60 min\n{H} h → {H} × 60 = **{Hm}** min\nThe story gives the swimming time in minutes, so we put the hours into minutes too."
+        },
+        "mistakes": [
+          {
+            "value": "H * 100",
+            "error_type": "hour_as_100",
+            "fr": "Une heure, c’est 60 minutes, pas 100.",
+            "en": "One hour is 60 minutes, not 100."
+          },
+          {
+            "value": "H",
+            "error_type": "r3_forgot_convert",
+            "fr": "{H}, c’est le nombre d’heures. On demande des minutes : 1 h = 60 min.",
+            "en": "{H} is the number of hours. The question asks for minutes: 1 h = 60 min."
+          }
+        ]
+      },
+      {
+        "id": "unit",
+        "type": "choice",
+        "skill": "choose-operation",
+        "ask": {
+          "fr": "Que peut-on trouver pour une seule longueur ?",
+          "en": "What can we find for a single length?"
+        },
+        "options": [
+          {
+            "fr": "le nombre de minutes pour nager 1 longueur",
+            "en": "the number of minutes to swim 1 length",
+            "correct": true
+          },
+          {
+            "fr": "le nombre de secondes pour nager 1 longueur",
+            "en": "the number of seconds to swim 1 length",
+            "why_fr": "Les secondes ne sont pas dans l’histoire : on travaille en minutes.",
+            "why_en": "Seconds are not in the story: we work in minutes."
+          },
+          {
+            "fr": "le nombre de piscines pour 1 longueur",
+            "en": "the number of pools for 1 length",
+            "why_fr": "Il n’y a qu’une piscine. L’histoire relie des longueurs et des minutes.",
+            "why_en": "There is only one pool. The story links lengths and minutes."
+          }
+        ],
+        "shuffle": true,
+        "hint": {
+          "fr": "Quels deux nombres de l’histoire vont ensemble ?",
+          "en": "Which two numbers in the story go together?"
+        },
+        "hint2": {
+          "fr": "{p1} nage {n1} longueurs en {m1} minutes : on relie des minutes et des longueurs.",
+          "en": "{p1} swims {n1} lengths in {m1} minutes: we link minutes and lengths."
+        },
+        "explain": {
+          "fr": "L’histoire relie des minutes et des longueurs.\nL’unité est donc des **minutes par longueur** : le temps pour nager 1 longueur.",
+          "en": "The story links minutes and lengths.\nSo the unit is **minutes per length**: the time to swim 1 length."
+        }
+      },
+      {
+        "id": "one",
+        "type": "number",
+        "skill": "division-sharing",
+        "ask": {
+          "fr": "Combien de minutes faut-il à {p1} pour nager une seule longueur ?",
+          "en": "How many minutes does {p1} need to swim a single length?"
+        },
+        "value": "u",
+        "answer_type": "integer",
+        "unit": {
+          "fr": "min",
+          "en": "min"
+        },
+        "hint": {
+          "fr": "Comment partager {m1} minutes également entre {n1} longueurs ?",
+          "en": "How do you share {m1} minutes equally among {n1} lengths?"
+        },
+        "hint2": {
+          "fr": "Divise {m1} par {n1}.",
+          "en": "Divide {m1} by {n1}."
+        },
+        "explain": {
+          "fr": "{n1} longueurs → {m1} min\n1 longueur → {m1} ÷ {n1} = **{u}** min\nVérification : {u} × {n1} = {m1}.",
+          "en": "{n1} lengths → {m1} min\n1 length → {m1} ÷ {n1} = **{u}** min\nCheck: {u} × {n1} = {m1}."
+        },
+        "mistakes": [
+          {
+            "value": "m1 * n1",
+            "error_type": "r3_multiplied_not_divided",
+            "fr": "Tu as multiplié. Une seule longueur prend moins de temps que {n1} longueurs : divise {m1} par {n1}.",
+            "en": "You multiplied. One length takes less time than {n1} lengths: divide {m1} by {n1}."
+          },
+          {
+            "value": "m1 - n1",
+            "error_type": "r3_subtracted",
+            "fr": "Tu as soustrait. Pour partager en parts égales, on divise {m1} par {n1}.",
+            "en": "You subtracted. To share into equal parts, divide {m1} by {n1}."
+          }
+        ]
+      },
+      {
+        "id": "total",
+        "type": "number",
+        "skill": "division-sharing",
+        "ask": {
+          "fr": "Combien de longueurs {p1} va-t-{p1.il} nager samedi ?",
+          "en": "How many lengths will {p1} swim on Saturday?"
+        },
+        "value": "L",
+        "answer_type": "integer",
+        "unit": {
+          "fr": "longueurs",
+          "en": "lengths"
+        },
+        "hint": {
+          "fr": "Combien de fois {u} minutes entrent-elles dans {Hm} minutes ?",
+          "en": "How many times do {u} minutes fit into {Hm} minutes?"
+        },
+        "hint2": {
+          "fr": "Chaque longueur prend {u} min. Divise les {Hm} minutes de nage par {u}.",
+          "en": "Each length takes {u} min. Divide the {Hm} minutes of swimming by {u}."
+        },
+        "guide": [
+          {
+            "ask": {
+              "fr": "Combien de minutes {p1} va-t-{p1.il} nager samedi ?",
+              "en": "How many minutes will {p1} swim on Saturday?"
+            },
+            "value": "Hm",
+            "answer_type": "integer",
+            "unit": {
+              "fr": "min",
+              "en": "min"
+            },
+            "explain": {
+              "fr": "{H} h = {H} × 60 = {Hm} min",
+              "en": "{H} h = {H} × 60 = {Hm} min"
+            }
+          },
+          {
+            "ask": {
+              "fr": "Combien de groupes de {u} min y a-t-il dans {Hm} min ?",
+              "en": "How many groups of {u} min are there in {Hm} min?"
+            },
+            "value": "L",
+            "answer_type": "integer",
+            "unit": {
+              "fr": "longueurs",
+              "en": "lengths"
+            },
+            "explain": {
+              "fr": "{Hm} ÷ {u} = {L}",
+              "en": "{Hm} ÷ {u} = {L}"
+            }
+          }
+        ],
+        "explain": {
+          "fr": "Le tableau de la règle de trois, tout en minutes :\n{n1} longueurs → {m1} min\n1 longueur → {m1} ÷ {n1} = {u} min\n? longueurs → {H} h = {Hm} min\n{Hm} ÷ {u} = **{L}** longueurs\nVérification : {L} × {u} = {Hm} min.",
+          "en": "The rule-of-three table, all in minutes:\n{n1} lengths → {m1} min\n1 length → {m1} ÷ {n1} = {u} min\n? lengths → {H} h = {Hm} min\n{Hm} ÷ {u} = **{L}** lengths\nCheck: {L} × {u} = {Hm} min."
+        },
+        "mistakes": [
+          {
+            "value": "Hm / n1",
+            "error_type": "r3_wrong_divisor",
+            "fr": "Tu as divisé par {n1}, le nombre de longueurs du début. Divise par le temps d’une longueur : {u} min.",
+            "en": "You divided by {n1}, the number of lengths at the start. Divide by the time for one length: {u} min."
+          },
+          {
+            "value": "H * n1",
+            "error_type": "r3_forgot_convert",
+            "fr": "{p1} nage {n1} longueurs en {m1} minutes, pas en une heure. Mets les heures en minutes : {H} h = {Hm} min.",
+            "en": "{p1} swims {n1} lengths in {m1} minutes, not in one hour. Put the hours into minutes: {H} h = {Hm} min."
+          },
+          {
+            "value": "Hm * u",
+            "error_type": "r3_multiplied_not_divided",
+            "fr": "Tu as multiplié. On cherche combien de fois {u} min entrent dans {Hm} min : on divise.",
+            "en": "You multiplied. We want how many times {u} min fit into {Hm} min: divide."
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "m3-r3-refuge",
+    "kind": "mission",
+    "track": "rule3",
+    "title": "Rule of three G3: pet food for some weeks at the animal shelter (convert weeks to days first)",
+    "schema": "rate",
+    "grades": [
+      3
+    ],
+    "level": "medium",
+    "theme": "pets",
+    "skills": [
+      "choose-operation",
+      "division-sharing",
+      "time-convert",
+      "multiply-context",
+      "applications-g3"
+    ],
+    "people": [
+      "p1"
+    ],
+    "pick": {
+      "pet": [
+        {
+          "fr": {
+            "s": "chien",
+            "p": "chiens"
+          },
+          "en": {
+            "s": "dog",
+            "p": "dogs"
+          }
+        },
+        {
+          "fr": {
+            "s": "chat",
+            "p": "chats"
+          },
+          "en": {
+            "s": "cat",
+            "p": "cats"
+          }
+        },
+        {
+          "fr": {
+            "s": "lapin",
+            "p": "lapins"
+          },
+          "en": {
+            "s": "rabbit",
+            "p": "rabbits"
+          }
+        }
+      ]
+    },
+    "facts": [
+      "days_per_week"
+    ],
+    "params": {
+      "c": {
+        "int": [
+          4,
+          24
+        ]
+      },
+      "n1": {
+        "from": [
+          2,
+          3,
+          4,
+          5,
+          6
+        ]
+      },
+      "W": {
+        "from": [
+          1,
+          2,
+          3
+        ]
+      }
+    },
+    "let": {
+      "u": "c / n1",
+      "D": "W * days_per_week",
+      "total": "u * D",
+      "wrong": "u * W"
+    },
+    "require": [
+      "floor(u) == u",
+      "u >= 2",
+      "u <= 4"
+    ],
+    "method": {
+      "fr": "La règle de trois, en 3 étapes :\n1. Trouve l’unité : ce qui est relié à quoi (ici, des tasses par jour).\n2. Trouve la valeur pour 1 : on partage, donc on divise.\n3. Trouve la valeur pour le nombre demandé : on multiplie.\nÉcris-le dans un tableau avec des flèches : 4 gâteaux → 12 $, 1 gâteau → 3 $, 7 gâteaux → 21 $.\nAttention : la quantité est donnée pour des jours, alors mets les semaines en jours.",
+      "en": "The rule of three, in 3 steps:\n1. Find the unit: what is linked to what (here, cups per day).\n2. Find the value for 1: you share, so you divide.\n3. Find the value for the number asked: you multiply.\nWrite it in a table with arrows: 4 cakes → $12, 1 cake → $3, 7 cakes → $21.\nCareful: the amount is given for days, so put the weeks into days."
+    },
+    "goal": {
+      "fr": "Trouve combien de nourriture préparer pour le {pet.s} du refuge",
+      "en": "Find how much food to prepare for the shelter’s {pet.s}"
+    },
+    "story": {
+      "fr": "Au refuge pour animaux, {p1} aide à nourrir un {pet.s}. Le {pet.s} mange la même quantité chaque jour : en {n1} jours, il mange {c} tasses de nourriture. {p1} doit préparer la nourriture du {pet.s} pour {W} {W|semaine|semaines}.",
+      "en": "At the animal shelter, {p1} helps feed a {pet.s}. The {pet.s} eats the same amount every day: in {n1} days, it eats {c} cups of food. {p1} must get the {pet.s}’s food ready for {W} {W|week|weeks}."
+    },
+    "looking_for": [
+      {
+        "fr": "Le nombre de tasses pour {W} {W|semaine|semaines}",
+        "en": "The number of cups for {W} {W|week|weeks}",
+        "correct": true
+      },
+      {
+        "fr": "Le nombre d’animaux au refuge",
+        "en": "The number of animals at the shelter"
+      },
+      {
+        "fr": "Le prix de la nourriture",
+        "en": "The price of the food"
+      }
+    ],
+    "checkpoints": [
+      {
+        "id": "unit",
+        "type": "choice",
+        "skill": "choose-operation",
+        "ask": {
+          "fr": "On cherche une quantité de nourriture. Qu’est-ce qui est relié à quoi ?",
+          "en": "We are looking for an amount of food. What is linked to what?"
+        },
+        "options": [
+          {
+            "fr": "des tasses par jour",
+            "en": "cups per day",
+            "correct": true
+          },
+          {
+            "fr": "des jours par tasse",
+            "en": "days per cup",
+            "why_fr": "C’est à l’envers : on cherche des tasses, et le {pet.s} en mange le même nombre chaque jour.",
+            "why_en": "It is upside down: we are looking for cups, and the {pet.s} eats the same number every day."
+          },
+          {
+            "fr": "des tasses par animal",
+            "en": "cups per animal",
+            "why_fr": "Il n’y a qu’un seul {pet.s}. Ce qui change, c’est le nombre de jours.",
+            "why_en": "There is only one {pet.s}. What changes is the number of days."
+          }
+        ],
+        "shuffle": true,
+        "hint": {
+          "fr": "Qu’est-ce qui reste pareil chaque jour ?",
+          "en": "What stays the same every day?"
+        },
+        "hint2": {
+          "fr": "Le {pet.s} mange la même quantité chaque jour : la nourriture dépend du nombre de jours.",
+          "en": "The {pet.s} eats the same amount every day: the food depends on the number of days."
+        },
+        "explain": {
+          "fr": "La nourriture dépend du nombre de jours.\nL’unité est donc des **tasses par jour**.",
+          "en": "The food depends on the number of days.\nSo the unit is **cups per day**."
+        }
+      },
+      {
+        "id": "one",
+        "type": "number",
+        "skill": "division-sharing",
+        "ask": {
+          "fr": "Combien de tasses le {pet.s} mange-t-il en un seul jour ?",
+          "en": "How many cups does the {pet.s} eat in a single day?"
+        },
+        "value": "u",
+        "answer_type": "integer",
+        "unit": {
+          "fr": "tasses",
+          "en": "cups"
+        },
+        "hint": {
+          "fr": "Comment partager {c} tasses également entre {n1} jours ?",
+          "en": "How do you share {c} cups equally among {n1} days?"
+        },
+        "hint2": {
+          "fr": "Divise {c} par {n1}.",
+          "en": "Divide {c} by {n1}."
+        },
+        "explain": {
+          "fr": "{n1} jours → {c} tasses\n1 jour → {c} ÷ {n1} = **{u}** tasses\nVérification : {u} × {n1} = {c}.",
+          "en": "{n1} days → {c} cups\n1 day → {c} ÷ {n1} = **{u}** cups\nCheck: {u} × {n1} = {c}."
+        },
+        "mistakes": [
+          {
+            "value": "c * n1",
+            "error_type": "r3_multiplied_not_divided",
+            "fr": "Tu as multiplié. En un seul jour, le {pet.s} mange moins qu’en {n1} jours : divise {c} par {n1}.",
+            "en": "You multiplied. In one day the {pet.s} eats less than in {n1} days: divide {c} by {n1}."
+          },
+          {
+            "value": "c - n1",
+            "error_type": "r3_subtracted",
+            "fr": "Tu as soustrait. Pour partager en parts égales, on divise {c} par {n1}.",
+            "en": "You subtracted. To share into equal parts, divide {c} by {n1}."
+          }
+        ]
+      },
+      {
+        "id": "days",
+        "type": "number",
+        "skill": "time-convert",
+        "ask": {
+          "fr": "Combien de jours y a-t-il dans {W} {W|semaine|semaines} ?",
+          "en": "How many days are there in {W} {W|week|weeks}?"
+        },
+        "value": "D",
+        "answer_type": "integer",
+        "unit": {
+          "fr": "jours",
+          "en": "days"
+        },
+        "hint": {
+          "fr": "Combien de jours y a-t-il du lundi au dimanche ?",
+          "en": "How many days are there from Monday to Sunday?"
+        },
+        "hint2": {
+          "fr": "Une semaine, c’est 7 jours. Compte 7 jours pour chaque semaine.",
+          "en": "One week is 7 days. Count 7 days for each week."
+        },
+        "explain": {
+          "fr": "1 semaine → 7 jours\n{W} {W|semaine|semaines} → {W} × 7 = **{D}** jours\nLa nourriture est donnée par jour : on met donc les semaines en jours.",
+          "en": "1 week → 7 days\n{W} {W|week|weeks} → {W} × 7 = **{D}** days\nThe food is given per day, so we put the weeks into days."
+        },
+        "mistakes": [
+          {
+            "value": "W * 5",
+            "error_type": "school_week",
+            "fr": "Une semaine compte 7 jours, pas seulement 5 jours d’école. Le {pet.s} mange tous les jours !",
+            "en": "A week has 7 days, not just 5 school days. The {pet.s} eats every day!"
+          },
+          {
+            "value": "W",
+            "error_type": "r3_forgot_convert",
+            "fr": "{W}, c’est le nombre de semaines. On demande des jours : 1 semaine = 7 jours.",
+            "en": "{W} is the number of weeks. The question asks for days: 1 week = 7 days."
+          }
+        ]
+      },
+      {
+        "id": "total",
+        "type": "number",
+        "skill": "multiply-context",
+        "ask": {
+          "fr": "Combien de tasses de nourriture {p1} doit-{p1.il} préparer pour {W} {W|semaine|semaines} ?",
+          "en": "How many cups of food must {p1} get ready for {W} {W|week|weeks}?"
+        },
+        "value": "total",
+        "answer_type": "integer",
+        "unit": {
+          "fr": "tasses",
+          "en": "cups"
+        },
+        "hint": {
+          "fr": "Si le {pet.s} mange {u} tasses par jour, combien en mange-t-il en {D} jours ?",
+          "en": "If the {pet.s} eats {u} cups a day, how many does it eat in {D} days?"
+        },
+        "hint2": {
+          "fr": "Multiplie la nourriture d’un jour par le nombre de jours, {D}.",
+          "en": "Multiply the food for one day by the number of days, {D}."
+        },
+        "explain": {
+          "fr": "Le tableau de la règle de trois, tout en jours :\n{n1} jours → {c} tasses\n1 jour → {c} ÷ {n1} = {u} tasses\n{D} jours → {u} × {D} = **{total}** tasses\nVérification : {W} {W|semaine|semaines}, c’est {D} jours, plus que {n1} jours : il faut plus que {c} tasses.",
+          "en": "The rule-of-three table, all in days:\n{n1} days → {c} cups\n1 day → {c} ÷ {n1} = {u} cups\n{D} days → {u} × {D} = **{total}** cups\nCheck: {W} {W|week|weeks} is {D} days, more than {n1} days, so more than {c} cups."
+        },
+        "mistakes": [
+          {
+            "value": "wrong",
+            "error_type": "r3_forgot_convert",
+            "fr": "Tu as multiplié par {W}, le nombre de semaines. Le {pet.s} mange {u} tasses par jour : il faut le nombre de jours, {D}.",
+            "en": "You multiplied by {W}, the number of weeks. The {pet.s} eats {u} cups a day: use the number of days, {D}."
+          },
+          {
+            "value": "c * D",
+            "error_type": "r3_forgot_divide",
+            "fr": "{c} tasses, c’est pour {n1} jours, pas pour un seul. Utilise {u} tasses par jour.",
+            "en": "{c} cups is for {n1} days, not one. Use {u} cups per day."
+          },
+          {
+            "value": "u",
+            "error_type": "r3_unit_only",
+            "fr": "C’est la nourriture d’un seul jour. Multiplie par {D} jours.",
+            "en": "That is the food for a single day. Multiply by {D} days."
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "m3-r3-collation",
+    "kind": "mission",
+    "track": "rule3",
+    "title": "Rule of three G3: crates of packs of snacks for a class (chain: packs per crate, then items)",
+    "schema": "multi-step",
+    "grades": [
+      3
+    ],
+    "level": "medium",
+    "theme": "school",
+    "skills": [
+      "choose-operation",
+      "division-sharing",
+      "multiply-context",
+      "count-groups",
+      "applications-g3"
+    ],
+    "people": [
+      "p1"
+    ],
+    "pick": {
+      "item": [
+        {
+          "fr": {
+            "s": "boîte de jus",
+            "p": "boîtes de jus"
+          },
+          "en": {
+            "s": "juice box",
+            "p": "juice boxes"
+          }
+        },
+        {
+          "fr": {
+            "s": "pot de compote",
+            "p": "pots de compote"
+          },
+          "en": {
+            "s": "applesauce cup",
+            "p": "applesauce cups"
+          }
+        },
+        {
+          "fr": {
+            "s": "berlingot de lait",
+            "p": "berlingots de lait"
+          },
+          "en": {
+            "s": "milk carton",
+            "p": "milk cartons"
+          }
+        }
+      ]
+    },
+    "params": {
+      "P": {
+        "int": [
+          4,
+          20
+        ]
+      },
+      "n1": {
+        "from": [
+          2,
+          3,
+          4,
+          5
+        ]
+      },
+      "N": {
+        "from": [
+          2,
+          3,
+          4,
+          5
+        ]
+      },
+      "j": {
+        "from": [
+          3,
+          4,
+          5,
+          6
+        ]
+      }
+    },
+    "let": {
+      "u": "P / n1",
+      "packs": "u * N",
+      "total": "packs * j",
+      "wrong": "P * j"
+    },
+    "require": [
+      "floor(u) == u",
+      "u >= 2",
+      "u <= 4",
+      "N != n1",
+      "total <= 100"
+    ],
+    "method": {
+      "fr": "La règle de trois, en 3 étapes :\n1. Trouve l’unité : ce qui est relié à quoi (ici, des paquets par caisse).\n2. Trouve la valeur pour 1 : on partage, donc on divise.\n3. Trouve la valeur pour le nombre demandé : on multiplie.\nÉcris-le dans un tableau avec des flèches : 4 gâteaux → 12 $, 1 gâteau → 3 $, 7 gâteaux → 21 $.\nEnsuite, utilise ta réponse pour la dernière étape : chaque paquet contient le même nombre d’objets.",
+      "en": "The rule of three, in 3 steps:\n1. Find the unit: what is linked to what (here, packs per crate).\n2. Find the value for 1: you share, so you divide.\n3. Find the value for the number asked: you multiply.\nWrite it in a table with arrows: 4 cakes → $12, 1 cake → $3, 7 cakes → $21.\nThen use your answer for the last step: each pack holds the same number of items."
+    },
+    "goal": {
+      "fr": "Trouve combien de {item.p} reçoit la classe de {p1}",
+      "en": "Find how many {item.p} {p1}’s class gets"
+    },
+    "story": {
+      "fr": "Pour la collation, l’école commande des caisses de {item.p}, toutes pareilles. {n1} caisses contiennent {P} paquets en tout, et chaque paquet contient {j} {item.p}. La classe de {p1} reçoit {N} caisses.",
+      "en": "For snack time, the school orders crates of {item.p}, all the same. {n1} crates hold {P} packs altogether, and each pack holds {j} {item.p}. {p1}’s class gets {N} crates."
+    },
+    "looking_for": [
+      {
+        "fr": "Le nombre de {item.p} que reçoit la classe",
+        "en": "The number of {item.p} the class gets",
+        "correct": true
+      },
+      {
+        "fr": "Le nombre d’élèves de la classe",
+        "en": "The number of students in the class"
+      },
+      {
+        "fr": "Le nombre de caisses commandées par l’école",
+        "en": "The number of crates the school orders"
+      }
+    ],
+    "checkpoints": [
+      {
+        "id": "unit",
+        "type": "choice",
+        "skill": "choose-operation",
+        "ask": {
+          "fr": "Pour commencer, qu’est-ce qui est relié à quoi ?",
+          "en": "To start, what is linked to what?"
+        },
+        "options": [
+          {
+            "fr": "des paquets par caisse",
+            "en": "packs per crate",
+            "correct": true
+          },
+          {
+            "fr": "des caisses par paquet",
+            "en": "crates per pack",
+            "why_fr": "C’est à l’envers : une caisse contient plusieurs paquets, pas le contraire.",
+            "why_en": "It is upside down: a crate holds several packs, not the other way around."
+          },
+          {
+            "fr": "des {item.p} par élève",
+            "en": "{item.p} per student",
+            "why_fr": "L’histoire ne dit pas combien il y a d’élèves. Elle relie des caisses, des paquets et des {item.p}.",
+            "why_en": "The story does not say how many students there are. It links crates, packs and {item.p}."
+          }
+        ],
+        "shuffle": true,
+        "hint": {
+          "fr": "Qu’est-ce qu’il y a dans chaque caisse ?",
+          "en": "What is inside each crate?"
+        },
+        "hint2": {
+          "fr": "Toutes les caisses sont pareilles : chacune contient le même nombre de paquets.",
+          "en": "All the crates are the same: each one holds the same number of packs."
+        },
+        "explain": {
+          "fr": "On connaît les paquets de {n1} caisses.\nL’unité est donc des **paquets par caisse**. Ensuite, on comptera les {item.p} dans les paquets.",
+          "en": "We know the packs in {n1} crates.\nSo the unit is **packs per crate**. Then we will count the {item.p} in the packs."
+        }
+      },
+      {
+        "id": "one",
+        "type": "number",
+        "skill": "division-sharing",
+        "ask": {
+          "fr": "Combien de paquets y a-t-il dans une seule caisse ?",
+          "en": "How many packs are in a single crate?"
+        },
+        "value": "u",
+        "answer_type": "integer",
+        "unit": {
+          "fr": "paquets",
+          "en": "packs"
+        },
+        "hint": {
+          "fr": "Comment partager {P} paquets également entre {n1} caisses ?",
+          "en": "How do you share {P} packs equally among {n1} crates?"
+        },
+        "hint2": {
+          "fr": "Divise {P} par {n1}.",
+          "en": "Divide {P} by {n1}."
+        },
+        "explain": {
+          "fr": "{n1} caisses → {P} paquets\n1 caisse → {P} ÷ {n1} = **{u}** paquets\nVérification : {u} × {n1} = {P}.",
+          "en": "{n1} crates → {P} packs\n1 crate → {P} ÷ {n1} = **{u}** packs\nCheck: {u} × {n1} = {P}."
+        },
+        "mistakes": [
+          {
+            "value": "P * n1",
+            "error_type": "r3_multiplied_not_divided",
+            "fr": "Tu as multiplié. Une seule caisse contient moins de paquets que {n1} caisses : divise {P} par {n1}.",
+            "en": "You multiplied. One crate holds fewer packs than {n1} crates: divide {P} by {n1}."
+          },
+          {
+            "value": "P - n1",
+            "error_type": "r3_subtracted",
+            "fr": "Tu as soustrait. Pour partager en parts égales, on divise {P} par {n1}.",
+            "en": "You subtracted. To share into equal parts, divide {P} by {n1}."
+          }
+        ]
+      },
+      {
+        "id": "packs",
+        "type": "number",
+        "skill": "multiply-context",
+        "ask": {
+          "fr": "Combien de paquets y a-t-il dans les {N} caisses de la classe ?",
+          "en": "How many packs are in the class’s {N} crates?"
+        },
+        "value": "packs",
+        "answer_type": "integer",
+        "unit": {
+          "fr": "paquets",
+          "en": "packs"
+        },
+        "hint": {
+          "fr": "Si une caisse contient {u} paquets, combien en contiennent {N} caisses ?",
+          "en": "If one crate holds {u} packs, how many do {N} crates hold?"
+        },
+        "hint2": {
+          "fr": "Multiplie {u} par {N}.",
+          "en": "Multiply {u} by {N}."
+        },
+        "explain": {
+          "fr": "{n1} caisses → {P} paquets\n1 caisse → {u} paquets\n{N} caisses → {u} × {N} = **{packs}** paquets",
+          "en": "{n1} crates → {P} packs\n1 crate → {u} packs\n{N} crates → {u} × {N} = **{packs}** packs"
+        },
+        "mistakes": [
+          {
+            "value": "P * N",
+            "error_type": "r3_forgot_divide",
+            "fr": "{P} paquets, c’est pour {n1} caisses, pas pour une seule. Utilise {u} paquets par caisse.",
+            "en": "{P} packs is for {n1} crates, not one. Use {u} packs per crate."
+          },
+          {
+            "value": "u",
+            "error_type": "r3_unit_only",
+            "fr": "C’est le nombre de paquets d’une seule caisse. Multiplie par {N}.",
+            "en": "That is the number of packs in a single crate. Multiply by {N}."
+          }
+        ]
+      },
+      {
+        "id": "total",
+        "type": "number",
+        "skill": "multiply-context",
+        "ask": {
+          "fr": "Combien de {item.p} la classe de {p1} reçoit-elle ?",
+          "en": "How many {item.p} does {p1}’s class get?"
+        },
+        "value": "total",
+        "answer_type": "integer",
+        "unit": {
+          "fr": "{item.p}",
+          "en": "{item.p}"
+        },
+        "hint": {
+          "fr": "Combien de {item.p} y a-t-il dans {packs} paquets de {j} ?",
+          "en": "How many {item.p} are in {packs} packs of {j}?"
+        },
+        "hint2": {
+          "fr": "Chaque paquet contient {j} {item.p}. Multiplie le nombre de paquets par {j}.",
+          "en": "Each pack holds {j} {item.p}. Multiply the number of packs by {j}."
+        },
+        "explain": {
+          "fr": "La chaîne :\n{N} caisses → {packs} paquets\n1 paquet → {j} {item.p}\n{packs} paquets → {packs} × {j} = **{total}** {item.p}\nVérification : chaque étape donne plus de choses que la précédente, car on va des caisses aux paquets, puis aux {item.p}.",
+          "en": "The chain:\n{N} crates → {packs} packs\n1 pack → {j} {item.p}\n{packs} packs → {packs} × {j} = **{total}** {item.p}\nCheck: each step gives more things than the one before, since we go from crates to packs, then to {item.p}."
+        },
+        "mistakes": [
+          {
+            "value": "packs",
+            "error_type": "r3_stopped_early",
+            "fr": "C’est le nombre de paquets. Chaque paquet contient {j} {item.p} : il reste une étape.",
+            "en": "That is the number of packs. Each pack holds {j} {item.p}: one step is left."
+          },
+          {
+            "value": "wrong",
+            "error_type": "r3_wrong_crates",
+            "fr": "Tu as utilisé les {P} paquets de {n1} caisses. La classe reçoit {N} caisses, donc {packs} paquets.",
+            "en": "You used the {P} packs from {n1} crates. The class gets {N} crates, so {packs} packs."
+          },
+          {
+            "value": "packs + j",
+            "error_type": "r3_added",
+            "fr": "Tu as additionné. Il y a {packs} paquets de {j} : il faut multiplier.",
+            "en": "You added. There are {packs} packs of {j}: multiply."
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "m3-r3-manege",
+    "kind": "mission",
+    "track": "rule3",
+    "title": "Rule of three G3: entry fee plus rides is not proportional (twice the rides is not twice the price)",
+    "schema": "multi-step",
+    "grades": [
+      3
+    ],
+    "level": "hard",
+    "theme": "festival",
+    "skills": [
+      "choose-operation",
+      "multiply-context",
+      "repeated-addition",
+      "money-change",
+      "applications-g3"
+    ],
+    "people": [
+      "p1",
+      "p2"
+    ],
+    "params": {
+      "F": {
+        "int": [
+          3,
+          8
+        ]
+      },
+      "r": {
+        "int": [
+          2,
+          4
+        ]
+      },
+      "k1": {
+        "from": [
+          2,
+          3,
+          4
+        ]
+      },
+      "k2": {
+        "from": [
+          4,
+          6,
+          8
+        ]
+      }
+    },
+    "let": {
+      "rides1": "r * k1",
+      "T1": "F + rides1",
+      "rides2": "r * k2",
+      "T2": "F + rides2",
+      "dbl": "2 * T1",
+      "diff": "T2 - T1"
+    },
+    "require": [
+      "k2 == 2 * k1",
+      "F != r"
+    ],
+    "method": {
+      "fr": "La règle de trois, en 3 étapes :\n1. Trouve l’unité : ce qui est relié à quoi (ici, des $ par tour).\n2. Trouve la valeur pour 1 : on partage, donc on divise.\n3. Trouve la valeur pour le nombre demandé : on multiplie.\nÉcris-le dans un tableau avec des flèches : 4 gâteaux → 12 $, 1 gâteau → 3 $, 7 gâteaux → 21 $.\nAttention : la règle de trois marche seulement si tout grandit ensemble. Un prix d’entrée payé une seule fois ne grandit pas avec le nombre de tours.",
+      "en": "The rule of three, in 3 steps:\n1. Find the unit: what is linked to what (here, $ per ride).\n2. Find the value for 1: you share, so you divide.\n3. Find the value for the number asked: you multiply.\nWrite it in a table with arrows: 4 cakes → $12, 1 cake → $3, 7 cakes → $21.\nCareful: the rule of three only works if everything grows together. An entry fee paid only once does not grow with the number of rides."
+    },
+    "goal": {
+      "fr": "Trouve combien {p1} et {p2} paient à la fête foraine",
+      "en": "Find how much {p1} and {p2} pay at the fair"
+    },
+    "story": {
+      "fr": "À la fête foraine, l’entrée coûte {F:$} par personne, une seule fois. Ensuite, chaque tour de manège coûte {r:$}. {p1} entre et fait {k1} tours de manège. {p2} entre aussi et fait {k2} tours.",
+      "en": "At the fair, entry costs {F:$} per person, paid only once. Then each ride costs {r:$}. {p1} goes in and takes {k1} rides. {p2} goes in too and takes {k2} rides."
+    },
+    "looking_for": [
+      {
+        "fr": "Ce que paie chaque enfant, et la différence",
+        "en": "What each child pays, and the difference",
+        "correct": true
+      },
+      {
+        "fr": "Le nombre de manèges à la fête",
+        "en": "The number of rides at the fair"
+      },
+      {
+        "fr": "Le prix d’un seul tour",
+        "en": "The price of a single ride"
+      }
+    ],
+    "checkpoints": [
+      {
+        "id": "t1",
+        "type": "number",
+        "skill": "multiply-context",
+        "ask": {
+          "fr": "Combien {p1} paie-t-{p1.il} en tout, entrée comprise ?",
+          "en": "How much does {p1} pay altogether, entry included?"
+        },
+        "value": "T1",
+        "answer_type": "money",
+        "hint": {
+          "fr": "Combien coûtent les {k1} tours, et que faut-il ajouter ?",
+          "en": "How much do the {k1} rides cost, and what must you add?"
+        },
+        "hint2": {
+          "fr": "Calcule le prix des tours ({k1} × {r:$}), puis ajoute l’entrée.",
+          "en": "Find the price of the rides ({k1} × {r:$}), then add the entry."
+        },
+        "guide": [
+          {
+            "ask": {
+              "fr": "Combien coûtent les {k1} tours de {p1}, sans l’entrée ?",
+              "en": "How much do {p1}’s {k1} rides cost, without the entry?"
+            },
+            "value": "rides1",
+            "answer_type": "money",
+            "explain": {
+              "fr": "{k1} × {r:$} = {rides1:$}",
+              "en": "{k1} × {r:$} = {rides1:$}"
+            }
+          },
+          {
+            "ask": {
+              "fr": "Combien font ces tours plus l’entrée ?",
+              "en": "How much are these rides plus the entry?"
+            },
+            "value": "T1",
+            "answer_type": "money",
+            "explain": {
+              "fr": "{rides1:$} + {F:$} = {T1:$}",
+              "en": "{rides1:$} + {F:$} = {T1:$}"
+            }
+          }
+        ],
+        "explain": {
+          "fr": "Les tours : {k1} × {r:$} = {rides1:$}\nL’entrée : {F:$}, une seule fois\nEn tout : {rides1:$} + {F:$} = **{T1:$}**",
+          "en": "The rides: {k1} × {r:$} = {rides1:$}\nThe entry: {F:$}, only once\nAltogether: {rides1:$} + {F:$} = **{T1:$}**"
+        },
+        "mistakes": [
+          {
+            "value": "rides1",
+            "error_type": "forgot_fixed_fee",
+            "fr": "Tu as oublié l’entrée de {F:$}.",
+            "en": "You forgot the {F:$} entry fee."
+          },
+          {
+            "value": "(F + r) * k1",
+            "error_type": "fee_each_time",
+            "fr": "L’entrée se paie une seule fois, pas à chaque tour.",
+            "en": "The entry fee is paid only once, not on every ride."
+          },
+          {
+            "value": "F + r + k1",
+            "error_type": "r3_added",
+            "fr": "Chaque tour coûte {r:$} : il faut {k1} fois {r:$}, puis ajouter l’entrée.",
+            "en": "Each ride costs {r:$}: it is {k1} times {r:$}, then add the entry."
+          }
+        ]
+      },
+      {
+        "id": "double",
+        "type": "choice",
+        "skill": "choose-operation",
+        "ask": {
+          "fr": "{p2} fait {k2} tours, le double de {k1}. Va-t-{p2.il} payer le double de ce que paie {p1} ?",
+          "en": "{p2} takes {k2} rides, twice {k1}. Will {p2.he} pay twice as much as {p1}?"
+        },
+        "options": [
+          {
+            "fr": "Non : l’entrée se paie une seule fois, donc ce n’est pas le double",
+            "en": "No: the entry is paid only once, so it is not twice as much",
+            "correct": true
+          },
+          {
+            "fr": "Oui : deux fois plus de tours, donc deux fois plus cher",
+            "en": "Yes: twice the rides, so twice the price",
+            "why_fr": "Seuls les tours doublent. L’entrée de {F:$} se paie une seule fois : on ne peut pas utiliser la règle de trois sur le prix total.",
+            "why_en": "Only the rides double. The {F:$} entry is paid only once: you cannot use the rule of three on the total price."
+          },
+          {
+            "fr": "Non : {p2} paiera la même chose que {p1}",
+            "en": "No: {p2} will pay the same as {p1}",
+            "why_fr": "Chaque tour coûte {r:$} : plus de tours, plus cher.",
+            "why_en": "Each ride costs {r:$}: more rides cost more."
+          }
+        ],
+        "shuffle": true,
+        "hint": {
+          "fr": "Est-ce que {p2} paie l’entrée deux fois ?",
+          "en": "Does {p2} pay the entry twice?"
+        },
+        "hint2": {
+          "fr": "Le prix des tours double, mais l’entrée de {F:$} reste la même.",
+          "en": "The price of the rides doubles, but the {F:$} entry stays the same."
+        },
+        "explain": {
+          "fr": "Le prix total = l’entrée + les tours.\nLes tours doublent, mais l’entrée de {F:$} ne double pas.\nLe prix total n’est donc pas proportionnel au nombre de tours : la règle de trois ne marche pas directement sur le total. Elle marche seulement pour les tours ({r:$} par tour).",
+          "en": "Total price = entry + rides.\nThe rides double, but the {F:$} entry does not.\nSo the total price is not proportional to the number of rides: the rule of three does not work directly on the total. It only works for the rides ({r:$} per ride)."
+        }
+      },
+      {
+        "id": "t2",
+        "type": "number",
+        "skill": "multiply-context",
+        "ask": {
+          "fr": "Combien {p2} paie-t-{p2.il} en tout, entrée comprise ?",
+          "en": "How much does {p2} pay altogether, entry included?"
+        },
+        "value": "T2",
+        "answer_type": "money",
+        "hint": {
+          "fr": "Combien coûtent les {k2} tours, et combien de fois paie-t-on l’entrée ?",
+          "en": "How much do the {k2} rides cost, and how many times is the entry paid?"
+        },
+        "hint2": {
+          "fr": "Calcule {k2} × {r:$}, puis ajoute l’entrée une seule fois.",
+          "en": "Compute {k2} × {r:$}, then add the entry only once."
+        },
+        "explain": {
+          "fr": "Les tours : {k2} × {r:$} = {rides2:$}\nL’entrée : {F:$}, une seule fois\nEn tout : {rides2:$} + {F:$} = **{T2:$}**\nC’est moins que le double de {T1:$} ({dbl:$}), car l’entrée n’est pas payée deux fois.",
+          "en": "The rides: {k2} × {r:$} = {rides2:$}\nThe entry: {F:$}, only once\nAltogether: {rides2:$} + {F:$} = **{T2:$}**\nThat is less than twice {T1:$} ({dbl:$}), because the entry is not paid twice."
+        },
+        "mistakes": [
+          {
+            "value": "dbl",
+            "error_type": "r3_not_proportional",
+            "fr": "Tu as doublé le prix de {p1}, mais alors l’entrée serait payée deux fois. Calcule les tours, puis ajoute {F:$} une seule fois.",
+            "en": "You doubled {p1}’s price, but then the entry would be paid twice. Work out the rides, then add {F:$} only once."
+          },
+          {
+            "value": "rides2",
+            "error_type": "forgot_fixed_fee",
+            "fr": "Tu as oublié l’entrée de {F:$}.",
+            "en": "You forgot the {F:$} entry fee."
+          },
+          {
+            "value": "(F + r) * k2",
+            "error_type": "fee_each_time",
+            "fr": "L’entrée se paie une seule fois, pas à chaque tour.",
+            "en": "The entry fee is paid only once, not on every ride."
+          }
+        ]
+      },
+      {
+        "id": "diff",
+        "type": "number",
+        "skill": "money-change",
+        "ask": {
+          "fr": "Combien {p2} paie-t-{p2.il} de plus que {p1} ?",
+          "en": "How much more does {p2} pay than {p1}?"
+        },
+        "value": "diff",
+        "answer_type": "money",
+        "hint": {
+          "fr": "Quelle est la différence entre {T2:$} et {T1:$} ?",
+          "en": "What is the difference between {T2:$} and {T1:$}?"
+        },
+        "hint2": {
+          "fr": "Enlève le prix de {p1} du prix de {p2}.",
+          "en": "Take {p1}’s price away from {p2}’s price."
+        },
+        "explain": {
+          "fr": "{T2:$} − {T1:$} = **{diff:$}**\nVérification : {p2} fait {k1} tours de plus que {p1}, et {k1} × {r:$} = {diff:$}. L’entrée, payée par les deux, ne change pas la différence.",
+          "en": "{T2:$} − {T1:$} = **{diff:$}**\nCheck: {p2} takes {k1} more rides than {p1}, and {k1} × {r:$} = {diff:$}. The entry, paid by both, does not change the difference."
+        },
+        "mistakes": [
+          {
+            "value": "T2 + T1",
+            "error_type": "added_not_subtracted",
+            "fr": "Tu as additionné. Pour trouver « combien de plus », on soustrait.",
+            "en": "You added. To find “how much more”, subtract."
+          },
+          {
+            "value": "dbl - T1",
+            "error_type": "r3_not_proportional",
+            "fr": "Tu as utilisé le double de {T1:$}. {p2} paie {T2:$}, pas {dbl:$}.",
+            "en": "You used twice {T1:$}. {p2} pays {T2:$}, not {dbl:$}."
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "m3-r3-autobus",
+    "kind": "mission",
+    "track": "rule3",
+    "title": "Rule of three G3: school buses for a sugar shack trip (students per bus, buses, adults)",
+    "schema": "multi-step",
+    "grades": [
+      3
+    ],
+    "level": "hard",
+    "theme": "school",
+    "skills": [
+      "choose-operation",
+      "division-sharing",
+      "count-groups",
+      "multiply-context",
+      "applications-g3"
+    ],
+    "people": [
+      "p1"
+    ],
+    "params": {
+      "S": {
+        "int": [
+          20,
+          100
+        ],
+        "step": 5
+      },
+      "n1": {
+        "from": [
+          2,
+          3,
+          4
+        ]
+      },
+      "T": {
+        "int": [
+          20,
+          100
+        ],
+        "step": 5
+      },
+      "a": {
+        "from": [
+          2,
+          3
+        ]
+      }
+    },
+    "let": {
+      "u": "S / n1",
+      "m": "T / u",
+      "adults": "m * a",
+      "wrongadults": "n1 * a",
+      "two": "2 * u"
+    },
+    "require": [
+      "floor(u) == u",
+      "u % 5 == 0",
+      "u >= 10",
+      "u <= 25",
+      "floor(m) == m",
+      "m >= 2",
+      "m <= 6",
+      "m != n1"
+    ],
+    "method": {
+      "fr": "La règle de trois, en 3 étapes :\n1. Trouve l’unité : ce qui est relié à quoi (ici, des élèves par autobus).\n2. Trouve la valeur pour 1 : on partage, donc on divise.\n3. Trouve la valeur pour le nombre demandé : on multiplie.\nÉcris-le dans un tableau avec des flèches : 4 gâteaux → 12 $, 1 gâteau → 3 $, 7 gâteaux → 21 $.\nPour trouver un nombre d’autobus, on cherche combien de groupes d’élèves entrent dans le total : on divise.",
+      "en": "The rule of three, in 3 steps:\n1. Find the unit: what is linked to what (here, students per bus).\n2. Find the value for 1: you share, so you divide.\n3. Find the value for the number asked: you multiply.\nWrite it in a table with arrows: 4 cakes → $12, 1 cake → $3, 7 cakes → $21.\nTo find a number of buses, look for how many groups of students fit into the total: divide."
+    },
+    "goal": {
+      "fr": "Prépare les autobus pour la sortie à la cabane à sucre",
+      "en": "Plan the buses for the sugar shack trip"
+    },
+    "story": {
+      "fr": "L’école de {p1} va à la cabane à sucre en autobus scolaires, tous pareils. L’an dernier, {n1} autobus pleins ont transporté {S} élèves. Cette année, {T} élèves y vont, et tous les autobus seront pleins. Dans chaque autobus, il faut aussi {a} adultes pour surveiller.",
+      "en": "{p1}’s school is going to the sugar shack in school buses that are all the same. Last year, {n1} full buses carried {S} students. This year, {T} students are going, and every bus will be full. Each bus also needs {a} adults to watch the students."
+    },
+    "looking_for": [
+      {
+        "fr": "Le nombre d’autobus et le nombre d’adultes cette année",
+        "en": "The number of buses and of adults this year",
+        "correct": true
+      },
+      {
+        "fr": "Le prix de la sortie",
+        "en": "The price of the trip"
+      },
+      {
+        "fr": "Le nombre d’élèves de l’an dernier",
+        "en": "The number of students last year"
+      }
+    ],
+    "checkpoints": [
+      {
+        "id": "unit",
+        "type": "choice",
+        "skill": "choose-operation",
+        "ask": {
+          "fr": "Qu’est-ce qui est relié à quoi dans cette histoire ?",
+          "en": "What is linked to what in this story?"
+        },
+        "options": [
+          {
+            "fr": "des élèves par autobus",
+            "en": "students per bus",
+            "correct": true
+          },
+          {
+            "fr": "des autobus par élève",
+            "en": "buses per student",
+            "why_fr": "C’est à l’envers : un autobus transporte plusieurs élèves, pas le contraire.",
+            "why_en": "It is upside down: one bus carries several students, not the other way around."
+          },
+          {
+            "fr": "des élèves par année",
+            "en": "students per year",
+            "why_fr": "Le nombre d’élèves change d’une année à l’autre. Ce qui reste pareil, c’est le nombre d’élèves dans un autobus plein.",
+            "why_en": "The number of students changes from year to year. What stays the same is the number of students in a full bus."
+          }
+        ],
+        "shuffle": true,
+        "hint": {
+          "fr": "Qu’est-ce qui reste pareil d’une année à l’autre ?",
+          "en": "What stays the same from one year to the next?"
+        },
+        "hint2": {
+          "fr": "Les autobus sont pareils et pleins : chacun transporte le même nombre d’élèves.",
+          "en": "The buses are the same and full: each one carries the same number of students."
+        },
+        "explain": {
+          "fr": "Chaque autobus plein transporte le même nombre d’élèves.\nL’unité est donc des **élèves par autobus**.",
+          "en": "Each full bus carries the same number of students.\nSo the unit is **students per bus**."
+        }
+      },
+      {
+        "id": "one",
+        "type": "number",
+        "skill": "division-sharing",
+        "ask": {
+          "fr": "Combien d’élèves y a-t-il dans un autobus plein ?",
+          "en": "How many students are in one full bus?"
+        },
+        "value": "u",
+        "answer_type": "integer",
+        "unit": {
+          "fr": "élèves",
+          "en": "students"
+        },
+        "hint": {
+          "fr": "Comment partager {S} élèves également entre {n1} autobus ?",
+          "en": "How do you share {S} students equally among {n1} buses?"
+        },
+        "hint2": {
+          "fr": "Divise {S} par {n1}.",
+          "en": "Divide {S} by {n1}."
+        },
+        "explain": {
+          "fr": "{n1} autobus → {S} élèves\n1 autobus → {S} ÷ {n1} = **{u}** élèves\nVérification : {u} × {n1} = {S}.",
+          "en": "{n1} buses → {S} students\n1 bus → {S} ÷ {n1} = **{u}** students\nCheck: {u} × {n1} = {S}."
+        },
+        "mistakes": [
+          {
+            "value": "S * n1",
+            "error_type": "r3_multiplied_not_divided",
+            "fr": "Tu as multiplié. Un seul autobus transporte moins d’élèves que {n1} autobus : divise {S} par {n1}.",
+            "en": "You multiplied. One bus carries fewer students than {n1} buses: divide {S} by {n1}."
+          },
+          {
+            "value": "S - n1",
+            "error_type": "r3_subtracted",
+            "fr": "Tu as soustrait. Pour partager en parts égales, on divise {S} par {n1}.",
+            "en": "You subtracted. To share into equal parts, divide {S} by {n1}."
+          }
+        ]
+      },
+      {
+        "id": "buses",
+        "type": "number",
+        "skill": "count-groups",
+        "ask": {
+          "fr": "Combien d’autobus faut-il cette année pour {T} élèves ?",
+          "en": "How many buses are needed this year for {T} students?"
+        },
+        "value": "m",
+        "answer_type": "integer",
+        "unit": {
+          "fr": "autobus",
+          "en": "buses"
+        },
+        "hint": {
+          "fr": "Combien de groupes de {u} élèves y a-t-il dans {T} élèves ?",
+          "en": "How many groups of {u} students are there in {T} students?"
+        },
+        "hint2": {
+          "fr": "Compte par bonds de {u} jusqu’à {T}, ou divise {T} par {u}.",
+          "en": "Count by {u}s up to {T}, or divide {T} by {u}."
+        },
+        "guide": [
+          {
+            "ask": {
+              "fr": "Combien d’élèves y a-t-il dans 2 autobus pleins ?",
+              "en": "How many students are in 2 full buses?"
+            },
+            "value": "two",
+            "answer_type": "integer",
+            "unit": {
+              "fr": "élèves",
+              "en": "students"
+            },
+            "explain": {
+              "fr": "2 × {u} = {two}",
+              "en": "2 × {u} = {two}"
+            }
+          },
+          {
+            "ask": {
+              "fr": "Combien de fois {u} entre-t-il dans {T} ?",
+              "en": "How many times does {u} fit into {T}?"
+            },
+            "value": "m",
+            "answer_type": "integer",
+            "unit": {
+              "fr": "autobus",
+              "en": "buses"
+            },
+            "explain": {
+              "fr": "{T} ÷ {u} = {m}",
+              "en": "{T} ÷ {u} = {m}"
+            }
+          }
+        ],
+        "explain": {
+          "fr": "Le tableau de la règle de trois :\n{n1} autobus → {S} élèves\n1 autobus → {S} ÷ {n1} = {u} élèves\n? autobus → {T} élèves\n{T} ÷ {u} = **{m}** autobus\nVérification : {m} × {u} = {T}.",
+          "en": "The rule-of-three table:\n{n1} buses → {S} students\n1 bus → {S} ÷ {n1} = {u} students\n? buses → {T} students\n{T} ÷ {u} = **{m}** buses\nCheck: {m} × {u} = {T}."
+        },
+        "mistakes": [
+          {
+            "value": "T / n1",
+            "error_type": "r3_wrong_divisor",
+            "fr": "Tu as divisé par {n1}, le nombre d’autobus de l’an dernier. Divise par le nombre d’élèves dans un autobus : {u}.",
+            "en": "You divided by {n1}, last year’s number of buses. Divide by the number of students in one bus: {u}."
+          },
+          {
+            "value": "n1",
+            "error_type": "r3_same_as_before",
+            "fr": "C’est le nombre d’autobus de l’an dernier. Cette année, il y a {T} élèves, pas {S}.",
+            "en": "That is last year’s number of buses. This year there are {T} students, not {S}."
+          },
+          {
+            "value": "T - S",
+            "error_type": "r3_subtracted",
+            "fr": "Tu as soustrait des élèves. On cherche combien de groupes de {u} élèves il y a dans {T}.",
+            "en": "You subtracted students. We want how many groups of {u} students are in {T}."
+          }
+        ]
+      },
+      {
+        "id": "adults",
+        "type": "number",
+        "skill": "multiply-context",
+        "ask": {
+          "fr": "Combien d’adultes faut-il pour surveiller dans les autobus cette année ?",
+          "en": "How many adults are needed to watch the students on the buses this year?"
+        },
+        "value": "adults",
+        "answer_type": "integer",
+        "unit": {
+          "fr": "adultes",
+          "en": "adults"
+        },
+        "hint": {
+          "fr": "Combien d’autobus y a-t-il, et combien d’adultes dans chacun ?",
+          "en": "How many buses are there, and how many adults on each?"
+        },
+        "hint2": {
+          "fr": "Il faut {a} adultes dans chacun des {m} autobus.",
+          "en": "Each of the {m} buses needs {a} adults."
+        },
+        "explain": {
+          "fr": "1 autobus → {a} adultes\n{m} autobus → {m} × {a} = **{adults}** adultes",
+          "en": "1 bus → {a} adults\n{m} buses → {m} × {a} = **{adults}** adults"
+        },
+        "mistakes": [
+          {
+            "value": "wrongadults",
+            "error_type": "r3_same_as_before",
+            "fr": "Tu as utilisé les {n1} autobus de l’an dernier. Cette année, il y en a {m}.",
+            "en": "You used last year’s {n1} buses. This year there are {m}."
+          },
+          {
+            "value": "m + a",
+            "error_type": "r3_added",
+            "fr": "Tu as additionné. Il y a {a} adultes dans chacun des {m} autobus : on multiplie.",
+            "en": "You added. There are {a} adults on each of the {m} buses: multiply."
+          },
+          {
+            "value": "T * a",
+            "error_type": "wrong_count",
+            "fr": "Les adultes vont par autobus, pas par élève.",
+            "en": "The adults go per bus, not per student."
+          }
+        ]
+      }
+    ]
+  }
+]

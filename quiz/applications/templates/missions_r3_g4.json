@@ -1,0 +1,3939 @@
+[
+  {
+    "id": "m4-r3-garden",
+    "kind": "mission",
+    "track": "rule3",
+    "title": "Rule of three: water for more plants in the community garden (missing numerator)",
+    "schema": "rate",
+    "grades": [
+      4
+    ],
+    "level": "easy",
+    "theme": "garden",
+    "skills": [
+      "g4-times-tables",
+      "g4-missing-factor",
+      "applications-g4"
+    ],
+    "people": [
+      "p1"
+    ],
+    "pick": {
+      "item": [
+        {
+          "fr": {
+            "s": "plant de tomates",
+            "p": "plants de tomates"
+          },
+          "en": {
+            "s": "tomato plant",
+            "p": "tomato plants"
+          }
+        },
+        {
+          "fr": {
+            "s": "plant de poivrons",
+            "p": "plants de poivrons"
+          },
+          "en": {
+            "s": "pepper plant",
+            "p": "pepper plants"
+          }
+        },
+        {
+          "fr": {
+            "s": "plant de concombres",
+            "p": "plants de concombres"
+          },
+          "en": {
+            "s": "cucumber plant",
+            "p": "cucumber plants"
+          }
+        },
+        {
+          "fr": {
+            "s": "plant de fraises",
+            "p": "plants de fraises"
+          },
+          "en": {
+            "s": "strawberry plant",
+            "p": "strawberry plants"
+          }
+        }
+      ]
+    },
+    "params": {
+      "n1": {
+        "from": [
+          2,
+          3,
+          4
+        ]
+      },
+      "n2": {
+        "int": [
+          5,
+          10
+        ]
+      },
+      "w1": {
+        "int": [
+          200,
+          1000
+        ],
+        "step": 50
+      }
+    },
+    "let": {
+      "u": "w1 / n1",
+      "cross": "w1 * n2",
+      "total": "w1 * n2 / n1"
+    },
+    "require": [
+      "floor(u) == u",
+      "u % 50 == 0",
+      "u >= 100",
+      "u <= 250"
+    ],
+    "method": {
+      "fr": "La règle de trois, en 4 étapes :\n1. Trouve l’unité : la quantité que tu cherches va en haut (ici, des mL par plant).\n2. Écris ce que tu sais sous forme de fraction, avec cette unité.\n3. Écris ce que tu cherches de la même façon, avec un « ? ».\n4. Le nombre manquant = les deux nombres en diagonale multipliés, divisés par le troisième.",
+      "en": "The rule of three, in 4 steps:\n1. Find the unit: what you are looking for goes on top (here, mL per plant).\n2. Write what you know as a fraction, with that unit.\n3. Write what you are looking for the same way, with a “?”.\n4. The missing number = the two diagonal numbers multiplied, divided by the third one."
+    },
+    "goal": {
+      "fr": "Trouve combien d’eau {p1} va utiliser au jardin",
+      "en": "Find how much water {p1} will use in the garden"
+    },
+    "story": {
+      "fr": "Au jardin communautaire, {p1} arrose les plants. Pour {n1#item}, {p1.il} utilise {w1} mL d’eau. Aujourd’hui, {p1.il} doit arroser {n2#item}. Chaque plant reçoit la même quantité d’eau.",
+      "en": "At the community garden, {p1} waters the plants. For {n1#item}, {p1.he} uses {w1} mL of water. Today, {p1.he} has to water {n2#item}. Each plant gets the same amount of water."
+    },
+    "looking_for": [
+      {
+        "fr": "La quantité d’eau pour {n2#item}",
+        "en": "The amount of water for {n2#item}",
+        "correct": true
+      },
+      {
+        "fr": "La quantité d’eau pour un seul {item.s}",
+        "en": "The amount of water for a single {item.s}"
+      },
+      {
+        "fr": "Combien de plants il y a dans le jardin",
+        "en": "How many plants there are in the garden"
+      }
+    ],
+    "checkpoints": [
+      {
+        "id": "unit",
+        "type": "choice",
+        "skill": "applications-g4",
+        "ask": {
+          "fr": "On cherche une quantité d’eau. Quelle est l’unité de la règle de trois ?",
+          "en": "We are looking for an amount of water. What is the unit of the rule of three?"
+        },
+        "options": [
+          {
+            "fr": "des mL par {item.s}",
+            "en": "mL per {item.s}",
+            "correct": true
+          },
+          {
+            "fr": "des {item.p} par mL",
+            "en": "{item.p} per mL",
+            "why_fr": "On cherche des millilitres : les mL vont en haut. L’unité est des mL par {item.s}.",
+            "why_en": "We are looking for millilitres: mL go on top. The unit is mL per {item.s}."
+          },
+          {
+            "fr": "des mL par jour",
+            "en": "mL per day",
+            "why_fr": "L’histoire ne compte pas les jours. Elle relie de l’eau et un nombre de {item.p}.",
+            "why_en": "The story does not count days. It links water and a number of {item.p}."
+          }
+        ],
+        "shuffle": true,
+        "hint": {
+          "fr": "Quelle quantité cherches-tu, et de quoi dépend-elle dans l’histoire ?",
+          "en": "What quantity are you looking for, and what does it depend on in the story?"
+        },
+        "hint2": {
+          "fr": "On cherche des mL d’eau, et l’eau dépend du nombre de {item.p}. Ce qu’on cherche va en haut.",
+          "en": "We are looking for mL of water, and the water depends on the number of {item.p}. What we look for goes on top."
+        },
+        "explain": {
+          "fr": "On cherche une quantité d’eau (des mL) qui dépend du nombre de {item.p}.\nL’unité est donc des **mL par {item.s}** : les mL en haut, les {item.p} en bas.",
+          "en": "We are looking for an amount of water (mL) that depends on the number of {item.p}.\nSo the unit is **mL per {item.s}**: mL on top, {item.p} at the bottom."
+        }
+      },
+      {
+        "id": "known",
+        "type": "choice",
+        "skill": "applications-g4",
+        "ask": {
+          "fr": "Quelle fraction écrit ce que l’on sait ?",
+          "en": "Which fraction writes what we know?"
+        },
+        "options": [
+          {
+            "fr": "[[{w1} mL // {n1#item}]]",
+            "en": "[[{w1} mL // {n1#item}]]",
+            "correct": true
+          },
+          {
+            "fr": "[[{n1#item} // {w1} mL]]",
+            "en": "[[{n1#item} // {w1} mL]]",
+            "why_fr": "C’est à l’envers : l’unité est des mL par {item.s}, donc les mL vont en haut.",
+            "why_en": "It is upside down: the unit is mL per {item.s}, so mL go on top."
+          },
+          {
+            "fr": "[[{w1} mL // {n2#item}]]",
+            "en": "[[{w1} mL // {n2#item}]]",
+            "why_fr": "{w1} mL, c’est l’eau pour {n1#item}, pas pour {n2#item}. On garde ensemble les nombres qui vont ensemble.",
+            "why_en": "{w1} mL is the water for {n1#item}, not for {n2#item}. Keep together the numbers that go together."
+          }
+        ],
+        "shuffle": true,
+        "hint": {
+          "fr": "Pour combien de {item.p} {p1} utilise-t-{p1.il} {w1} mL d’eau ?",
+          "en": "For how many {item.p} does {p1} use {w1} mL of water?"
+        },
+        "hint2": {
+          "fr": "Ce que l’on sait : {w1} mL pour {n1#item}. Les mL vont en haut.",
+          "en": "What we know: {w1} mL for {n1#item}. mL go on top."
+        },
+        "explain": {
+          "fr": "Ce que l’on sait : {w1} mL d’eau pour {n1#item}.\nOn l’écrit [[{w1} mL // {n1#item}]].",
+          "en": "What we know: {w1} mL of water for {n1#item}.\nWe write it [[{w1} mL // {n1#item}]]."
+        }
+      },
+      {
+        "id": "unknown",
+        "type": "choice",
+        "skill": "applications-g4",
+        "ask": {
+          "fr": "Quelle fraction écrit ce que l’on cherche ?",
+          "en": "Which fraction writes what we are looking for?"
+        },
+        "options": [
+          {
+            "fr": "[[ ? mL // {n2#item}]]",
+            "en": "[[? mL // {n2#item}]]",
+            "correct": true
+          },
+          {
+            "fr": "[[{n2#item} // ? mL]]",
+            "en": "[[{n2#item} // ? mL]]",
+            "why_fr": "Garde la même unité des deux côtés : les mL en haut, les {item.p} en bas.",
+            "why_en": "Keep the same unit on both sides: mL on top, {item.p} at the bottom."
+          },
+          {
+            "fr": "[[ ? mL // {n1#item}]]",
+            "en": "[[? mL // {n1#item}]]",
+            "why_fr": "L’eau pour {n1#item}, on la connaît déjà. Aujourd’hui, il y a {n2#item}.",
+            "why_en": "We already know the water for {n1#item}. Today there are {n2#item}."
+          }
+        ],
+        "shuffle": true,
+        "hint": {
+          "fr": "Combien de {item.p} {p1} doit-{p1.il} arroser aujourd’hui, et qu’est-ce qu’on ne connaît pas ?",
+          "en": "How many {item.p} does {p1} have to water today, and what do we not know?"
+        },
+        "hint2": {
+          "fr": "On ne connaît pas la quantité d’eau : c’est le « ? ». Il va en haut, comme les mL dans ce que l’on sait.",
+          "en": "We do not know the amount of water: it is the “?”. It goes on top, like the mL in what we know."
+        },
+        "explain": {
+          "fr": "Ce que l’on cherche : l’eau pour {n2#item}.\nOn l’écrit [[ ? mL // {n2#item}]], avec les mL en haut comme avant.\nLa situation : [[{w1} mL // {n1#item}]] = [[ ? mL // {n2#item}]]",
+          "en": "What we are looking for: the water for {n2#item}.\nWe write it [[? mL // {n2#item}]], with mL on top as before.\nThe situation: [[{w1} mL // {n1#item}]] = [[? mL // {n2#item}]]"
+        }
+      },
+      {
+        "id": "total",
+        "type": "number",
+        "skill": "g4-times-tables",
+        "ask": {
+          "fr": "Combien de mL d’eau {p1} va-t-{p1.il} utiliser pour {n2#item} ?",
+          "en": "How many mL of water will {p1} use for {n2#item}?"
+        },
+        "value": "total",
+        "answer_type": "integer",
+        "unit": {
+          "fr": "mL",
+          "en": "mL"
+        },
+        "hint": {
+          "fr": "Quels deux nombres sont en diagonale dans [[{w1} // {n1}]] = [[ ? // {n2}]] ?",
+          "en": "Which two numbers are on a diagonal in [[{w1} // {n1}]] = [[ ? // {n2}]]?"
+        },
+        "hint2": {
+          "fr": "Multiplie {w1} par {n2}, puis divise par {n1}. Ou bien : trouve d’abord l’eau pour un seul {item.s}.",
+          "en": "Multiply {w1} by {n2}, then divide by {n1}. Or: first find the water for a single {item.s}."
+        },
+        "guide": [
+          {
+            "ask": {
+              "fr": "Combien de mL d’eau reçoit un seul {item.s} ?",
+              "en": "How many mL of water does a single {item.s} get?"
+            },
+            "value": "u",
+            "answer_type": "integer",
+            "unit": {
+              "fr": "mL",
+              "en": "mL"
+            },
+            "explain": {
+              "fr": "{n1#item} reçoivent {w1} mL, donc 1 {item.s} reçoit {w1} ÷ {n1} = {u} mL.",
+              "en": "{n1#item} get {w1} mL, so 1 {item.s} gets {w1} ÷ {n1} = {u} mL."
+            }
+          },
+          {
+            "ask": {
+              "fr": "Si un {item.s} reçoit {u} mL, combien de mL reçoivent {n2#item} ?",
+              "en": "If one {item.s} gets {u} mL, how many mL do {n2#item} get?"
+            },
+            "value": "total",
+            "answer_type": "integer",
+            "unit": {
+              "fr": "mL",
+              "en": "mL"
+            },
+            "explain": {
+              "fr": "{u} × {n2} = {total} mL",
+              "en": "{u} × {n2} = {total} mL"
+            }
+          }
+        ],
+        "explain": {
+          "fr": "[[{w1} // {n1}]] = [[ ? // {n2}]]\nOn multiplie les nombres en diagonale, puis on divise par le troisième :\n? = {w1} × {n2} ÷ {n1} = {cross} ÷ {n1} = **{total} mL**\nVérification : 1 {item.s} reçoit {w1} ÷ {n1} = {u} mL, et {u} × {n2} = {total} mL. Plus de plants, donc plus d’eau : ça a du sens.",
+          "en": "[[{w1} // {n1}]] = [[ ? // {n2}]]\nMultiply the diagonal numbers, then divide by the third one:\n? = {w1} × {n2} ÷ {n1} = {cross} ÷ {n1} = **{total} mL**\nCheck: 1 {item.s} gets {w1} ÷ {n1} = {u} mL, and {u} × {n2} = {total} mL. More plants, so more water: it makes sense."
+        },
+        "mistakes": [
+          {
+            "value": "w1 * n1 / n2",
+            "error_type": "r3_wrong_diagonal",
+            "fr": "Tu as multiplié les mauvais nombres. Dans [[{w1} // {n1}]] = [[ ? // {n2}]], la diagonale est {w1} et {n2} : multiplie-les, puis divise par {n1}.",
+            "en": "You multiplied the wrong numbers. In [[{w1} // {n1}]] = [[ ? // {n2}]], the diagonal is {w1} and {n2}: multiply them, then divide by {n1}."
+          },
+          {
+            "value": "w1 * n2",
+            "error_type": "r3_forgot_divide",
+            "fr": "Tu as fait le produit en diagonale, mais il faut encore le diviser par {n1}.",
+            "en": "You found the diagonal product, but you still need to divide it by {n1}."
+          },
+          {
+            "value": "u",
+            "error_type": "r3_unit_only",
+            "fr": "C’est l’eau pour un seul {item.s}. Multiplie-la par {n2}.",
+            "en": "That is the water for a single {item.s}. Multiply it by {n2}."
+          },
+          {
+            "value": "w1 + n2 - n1",
+            "error_type": "r3_added",
+            "fr": "L’eau n’augmente pas de 1 mL par plant : chaque {item.s} reçoit {u} mL. Utilise la règle de trois.",
+            "en": "The water does not go up by 1 mL per plant: each {item.s} gets {u} mL. Use the rule of three."
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "m4-r3-crepes",
+    "kind": "mission",
+    "track": "rule3",
+    "title": "Rule of three: flour for more crêpes or waffles (missing numerator)",
+    "schema": "rate",
+    "grades": [
+      4
+    ],
+    "level": "medium",
+    "theme": "cooking",
+    "skills": [
+      "g4-times-tables",
+      "g4-missing-factor",
+      "applications-g4"
+    ],
+    "people": [
+      "p1"
+    ],
+    "pick": {
+      "item": [
+        {
+          "fr": {
+            "s": "crêpe",
+            "p": "crêpes"
+          },
+          "en": {
+            "s": "pancake",
+            "p": "pancakes"
+          }
+        },
+        {
+          "fr": {
+            "s": "gaufre",
+            "p": "gaufres"
+          },
+          "en": {
+            "s": "waffle",
+            "p": "waffles"
+          }
+        }
+      ]
+    },
+    "params": {
+      "n1": {
+        "from": [
+          4,
+          6,
+          8,
+          10,
+          12
+        ]
+      },
+      "n2": {
+        "int": [
+          6,
+          30
+        ]
+      },
+      "f1": {
+        "int": [
+          60,
+          480
+        ],
+        "step": 20
+      }
+    },
+    "let": {
+      "u": "f1 / n1",
+      "cross": "f1 * n2",
+      "total": "f1 * n2 / n1"
+    },
+    "require": [
+      "floor(u) == u",
+      "u >= 15",
+      "u <= 40",
+      "n2 > n1",
+      "n2 % n1 != 0",
+      "total <= 900"
+    ],
+    "method": {
+      "fr": "La règle de trois, en 4 étapes :\n1. Trouve l’unité : la quantité que tu cherches va en haut (ici, des grammes de farine par portion).\n2. Écris ce que tu sais sous forme de fraction, avec cette unité.\n3. Écris ce que tu cherches de la même façon, avec un « ? ».\n4. Le nombre manquant = les deux nombres en diagonale multipliés, divisés par le troisième.",
+      "en": "The rule of three, in 4 steps:\n1. Find the unit: what you are looking for goes on top (here, grams of flour per serving).\n2. Write what you know as a fraction, with that unit.\n3. Write what you are looking for the same way, with a “?”.\n4. The missing number = the two diagonal numbers multiplied, divided by the third one."
+    },
+    "goal": {
+      "fr": "Trouve combien de farine {p1} doit mesurer",
+      "en": "Find how much flour {p1} has to measure"
+    },
+    "story": {
+      "fr": "À la cabane à sucre, {p1} aide à préparer le brunch. La recette donne {n1#item} avec {f1} g de farine. Ce matin, il faut {n2#item}, et on garde la même recette.",
+      "en": "At the sugar shack, {p1} helps make brunch. The recipe makes {n1#item} with {f1} g of flour. This morning, {n2#item} are needed, with the same recipe."
+    },
+    "looking_for": [
+      {
+        "fr": "La masse de farine pour {n2#item}",
+        "en": "The mass of flour for {n2#item}",
+        "correct": true
+      },
+      {
+        "fr": "Combien de {item.p} donne la recette",
+        "en": "How many {item.p} the recipe makes"
+      },
+      {
+        "fr": "Combien de personnes viennent au brunch",
+        "en": "How many people come to brunch"
+      }
+    ],
+    "checkpoints": [
+      {
+        "id": "unit",
+        "type": "choice",
+        "skill": "applications-g4",
+        "ask": {
+          "fr": "On cherche une masse de farine. Quelle est l’unité de la règle de trois ?",
+          "en": "We are looking for a mass of flour. What is the unit of the rule of three?"
+        },
+        "options": [
+          {
+            "fr": "des g de farine par {item.s}",
+            "en": "g of flour per {item.s}",
+            "correct": true
+          },
+          {
+            "fr": "des {item.p} par g de farine",
+            "en": "{item.p} per g of flour",
+            "why_fr": "On cherche des grammes : les grammes vont en haut. L’unité est des g par {item.s}.",
+            "why_en": "We are looking for grams: grams go on top. The unit is g per {item.s}."
+          },
+          {
+            "fr": "des g de farine par personne",
+            "en": "g of flour per person",
+            "why_fr": "L’histoire ne donne pas le nombre de personnes. Elle relie la farine et le nombre de {item.p}.",
+            "why_en": "The story does not give a number of people. It links flour and the number of {item.p}."
+          }
+        ],
+        "shuffle": true,
+        "hint": {
+          "fr": "Que cherches-tu, et de quoi cette quantité dépend-elle ?",
+          "en": "What are you looking for, and what does that amount depend on?"
+        },
+        "hint2": {
+          "fr": "On cherche des grammes de farine, et ils dépendent du nombre de {item.p}. Ce qu’on cherche va en haut.",
+          "en": "We are looking for grams of flour, and they depend on the number of {item.p}. What we look for goes on top."
+        },
+        "explain": {
+          "fr": "On cherche une masse de farine (des g) qui dépend du nombre de {item.p}.\nL’unité est donc des **g par {item.s}** : les grammes en haut, les {item.p} en bas.",
+          "en": "We are looking for a mass of flour (g) that depends on the number of {item.p}.\nSo the unit is **g per {item.s}**: grams on top, {item.p} at the bottom."
+        }
+      },
+      {
+        "id": "setup",
+        "type": "choice",
+        "skill": "applications-g4",
+        "ask": {
+          "fr": "Quelle égalité décrit la situation ?",
+          "en": "Which equality describes the situation?"
+        },
+        "options": [
+          {
+            "fr": "[[{f1} g // {n1#item}]] = [[ ? g // {n2#item}]]",
+            "en": "[[{f1} g // {n1#item}]] = [[? g // {n2#item}]]",
+            "correct": true
+          },
+          {
+            "fr": "[[{f1} g // {n1#item}]] = [[{n2#item} // ? g]]",
+            "en": "[[{f1} g // {n1#item}]] = [[{n2#item} // ? g]]",
+            "why_fr": "Les deux fractions doivent être écrites pareil : des grammes en haut et des {item.p} en bas, des deux côtés.",
+            "why_en": "Both fractions must be written the same way: grams on top and {item.p} at the bottom, on both sides."
+          },
+          {
+            "fr": "[[{f1} g // {n2#item}]] = [[ ? g // {n1#item}]]",
+            "en": "[[{f1} g // {n2#item}]] = [[? g // {n1#item}]]",
+            "why_fr": "Les {f1} g vont avec {n1#item}, pas avec {n2#item}. On garde ensemble les nombres qui vont ensemble.",
+            "why_en": "The {f1} g go with {n1#item}, not with {n2#item}. Keep together the numbers that go together."
+          }
+        ],
+        "shuffle": true,
+        "hint": {
+          "fr": "Avec {f1} g de farine, combien de {item.p} fait-on, et combien en faut-il ce matin ?",
+          "en": "With {f1} g of flour, how many {item.p} do you make, and how many are needed this morning?"
+        },
+        "hint2": {
+          "fr": "Ce que l’on sait : {f1} g pour {n1#item}. Ce que l’on cherche : ? g pour {n2#item}. Les grammes en haut des deux côtés.",
+          "en": "What we know: {f1} g for {n1#item}. What we look for: ? g for {n2#item}. Grams on top on both sides."
+        },
+        "explain": {
+          "fr": "Ce que l’on sait : [[{f1} g // {n1#item}]].\nCe que l’on cherche : [[ ? g // {n2#item}]].\nLa situation : [[{f1} g // {n1#item}]] = [[ ? g // {n2#item}]]",
+          "en": "What we know: [[{f1} g // {n1#item}]].\nWhat we look for: [[? g // {n2#item}]].\nThe situation: [[{f1} g // {n1#item}]] = [[? g // {n2#item}]]"
+        }
+      },
+      {
+        "id": "total",
+        "type": "number",
+        "skill": "g4-times-tables",
+        "ask": {
+          "fr": "Combien de grammes de farine faut-il pour {n2#item} ?",
+          "en": "How many grams of flour are needed for {n2#item}?"
+        },
+        "value": "total",
+        "answer_type": "integer",
+        "unit": {
+          "fr": "g",
+          "en": "g"
+        },
+        "hint": {
+          "fr": "Quels deux nombres sont en diagonale dans [[{f1} // {n1}]] = [[ ? // {n2}]] ?",
+          "en": "Which two numbers are on a diagonal in [[{f1} // {n1}]] = [[ ? // {n2}]]?"
+        },
+        "hint2": {
+          "fr": "Multiplie {f1} par {n2}, puis divise par {n1}. Ou bien : trouve d’abord la farine pour une seule {item.s}.",
+          "en": "Multiply {f1} by {n2}, then divide by {n1}. Or: first find the flour for a single {item.s}."
+        },
+        "guide": [
+          {
+            "ask": {
+              "fr": "Combien de grammes de farine faut-il pour une seule {item.s} ?",
+              "en": "How many grams of flour does a single {item.s} need?"
+            },
+            "value": "u",
+            "answer_type": "integer",
+            "unit": {
+              "fr": "g",
+              "en": "g"
+            },
+            "explain": {
+              "fr": "{f1} g pour {n1#item}, donc {f1} ÷ {n1} = {u} g pour 1 {item.s}.",
+              "en": "{f1} g for {n1#item}, so {f1} ÷ {n1} = {u} g for 1 {item.s}."
+            }
+          },
+          {
+            "ask": {
+              "fr": "Si une {item.s} demande {u} g de farine, combien de grammes faut-il pour {n2#item} ?",
+              "en": "If one {item.s} needs {u} g of flour, how many grams do {n2#item} need?"
+            },
+            "value": "total",
+            "answer_type": "integer",
+            "unit": {
+              "fr": "g",
+              "en": "g"
+            },
+            "explain": {
+              "fr": "{u} × {n2} = {total} g",
+              "en": "{u} × {n2} = {total} g"
+            }
+          }
+        ],
+        "explain": {
+          "fr": "[[{f1} // {n1}]] = [[ ? // {n2}]]\nOn multiplie les nombres en diagonale, puis on divise par le troisième :\n? = {f1} × {n2} ÷ {n1} = {cross} ÷ {n1} = **{total} g**\nVérification : 1 {item.s} demande {f1} ÷ {n1} = {u} g, et {u} × {n2} = {total} g. Plus de {item.p}, donc plus de farine : ça a du sens.",
+          "en": "[[{f1} // {n1}]] = [[ ? // {n2}]]\nMultiply the diagonal numbers, then divide by the third one:\n? = {f1} × {n2} ÷ {n1} = {cross} ÷ {n1} = **{total} g**\nCheck: 1 {item.s} needs {f1} ÷ {n1} = {u} g, and {u} × {n2} = {total} g. More {item.p}, so more flour: it makes sense."
+        },
+        "mistakes": [
+          {
+            "value": "f1 * n1 / n2",
+            "error_type": "r3_wrong_diagonal",
+            "fr": "Tu as multiplié les mauvais nombres. La diagonale est {f1} et {n2} : multiplie-les, puis divise par {n1}.",
+            "en": "You multiplied the wrong numbers. The diagonal is {f1} and {n2}: multiply them, then divide by {n1}."
+          },
+          {
+            "value": "f1 * n2",
+            "error_type": "r3_forgot_divide",
+            "fr": "Tu as fait le produit en diagonale ({f1} × {n2}), mais il faut encore le diviser par {n1}.",
+            "en": "You found the diagonal product ({f1} × {n2}), but you still need to divide it by {n1}."
+          },
+          {
+            "value": "u",
+            "error_type": "r3_unit_only",
+            "fr": "C’est la farine pour une seule {item.s}. Multiplie-la par {n2}.",
+            "en": "That is the flour for a single {item.s}. Multiply it by {n2}."
+          },
+          {
+            "value": "f1 + n2 - n1",
+            "error_type": "r3_added",
+            "fr": "Chaque {item.s} de plus demande {u} g de farine, pas 1 g. Utilise la règle de trois.",
+            "en": "Each extra {item.s} needs {u} g of flour, not 1 g. Use the rule of three."
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "m4-r3-apples",
+    "kind": "mission",
+    "track": "rule3",
+    "title": "Rule of three: apples by weight when 1 kg has no exact price (missing numerator)",
+    "schema": "rate",
+    "grades": [
+      4
+    ],
+    "level": "hard",
+    "theme": "shopping",
+    "skills": [
+      "g4-times-tables",
+      "g4-missing-factor",
+      "g4-decimal-equivalences",
+      "applications-g4"
+    ],
+    "people": [
+      "p1"
+    ],
+    "pick": {
+      "item": [
+        {
+          "fr": {
+            "s": "McIntosh"
+          },
+          "en": {
+            "s": "McIntosh"
+          }
+        },
+        {
+          "fr": {
+            "s": "Cortland"
+          },
+          "en": {
+            "s": "Cortland"
+          }
+        },
+        {
+          "fr": {
+            "s": "Spartan"
+          },
+          "en": {
+            "s": "Spartan"
+          }
+        },
+        {
+          "fr": {
+            "s": "Honeycrisp"
+          },
+          "en": {
+            "s": "Honeycrisp"
+          }
+        }
+      ]
+    },
+    "params": {
+      "k1": {
+        "from": [
+          3,
+          6,
+          9
+        ]
+      },
+      "k2": {
+        "int": [
+          4,
+          15
+        ]
+      },
+      "price": {
+        "int": [
+          5,
+          30
+        ]
+      }
+    },
+    "let": {
+      "cross": "price * k2",
+      "total": "price * k2 / k1"
+    },
+    "require": [
+      "k2 > k1",
+      "floor(price * 100 / k1) != price * 100 / k1",
+      "floor(total * 100) == total * 100",
+      "price / k1 >= 1.5",
+      "price / k1 <= 4",
+      "k2 % k1 != 0"
+    ],
+    "method": {
+      "fr": "La règle de trois, en 4 étapes :\n1. Trouve l’unité : la quantité que tu cherches va en haut (ici, des $ par kg).\n2. Écris ce que tu sais sous forme de fraction, avec cette unité.\n3. Écris ce que tu cherches de la même façon, avec un « ? ».\n4. Le nombre manquant = les deux nombres en diagonale multipliés, divisés par le troisième.\nAstuce : si le prix de 1 kg ne tombe pas juste, la diagonale marche quand même.",
+      "en": "The rule of three, in 4 steps:\n1. Find the unit: what you are looking for goes on top (here, $ per kg).\n2. Write what you know as a fraction, with that unit.\n3. Write what you are looking for the same way, with a “?”.\n4. The missing number = the two diagonal numbers multiplied, divided by the third one.\nTip: if the price of 1 kg does not come out exact, the diagonal still works."
+    },
+    "goal": {
+      "fr": "Trouve combien la tante de {p1} va payer au verger",
+      "en": "Find how much {p1}’s aunt will pay at the orchard"
+    },
+    "story": {
+      "fr": "Au verger, on vend les pommes {item.s} au poids. {p1} paie {price:$} pour {k1} kg. Sa tante veut {k2} kg des mêmes pommes, au même prix.",
+      "en": "At the orchard, {item.s} apples are sold by weight. {p1} pays {price:$} for {k1} kg. {p1.His} aunt wants {k2} kg of the same apples, at the same price."
+    },
+    "looking_for": [
+      {
+        "fr": "Le prix de {k2} kg de pommes",
+        "en": "The price of {k2} kg of apples",
+        "correct": true
+      },
+      {
+        "fr": "Le prix de {k1} kg de pommes",
+        "en": "The price of {k1} kg of apples"
+      },
+      {
+        "fr": "Combien de pommes il y a dans 1 kg",
+        "en": "How many apples there are in 1 kg"
+      }
+    ],
+    "checkpoints": [
+      {
+        "id": "unit",
+        "type": "choice",
+        "skill": "applications-g4",
+        "ask": {
+          "fr": "On cherche un prix. Quelle est l’unité de la règle de trois ?",
+          "en": "We are looking for a price. What is the unit of the rule of three?"
+        },
+        "options": [
+          {
+            "fr": "des $ par kg",
+            "en": "$ per kg",
+            "correct": true
+          },
+          {
+            "fr": "des kg par $",
+            "en": "kg per $",
+            "why_fr": "On cherche des dollars : les dollars vont en haut. L’unité est des $ par kg.",
+            "why_en": "We are looking for dollars: dollars go on top. The unit is $ per kg."
+          },
+          {
+            "fr": "des $ par pomme",
+            "en": "$ per apple",
+            "why_fr": "On ne connaît pas le nombre de pommes : elles sont vendues au poids. On compte en kilogrammes.",
+            "why_en": "We do not know how many apples there are: they are sold by weight. We count in kilograms."
+          }
+        ],
+        "shuffle": true,
+        "hint": {
+          "fr": "Comment le verger calcule-t-il le prix des pommes ?",
+          "en": "How does the orchard work out the price of the apples?"
+        },
+        "hint2": {
+          "fr": "Les pommes sont vendues au poids : le prix dépend du nombre de kilogrammes. Ce qu’on cherche, des $, va en haut.",
+          "en": "The apples are sold by weight: the price depends on the number of kilograms. What we look for, dollars, goes on top."
+        },
+        "explain": {
+          "fr": "On cherche un prix (des $), et le prix dépend de la masse en kilogrammes.\nL’unité est donc des **$ par kg** : les dollars en haut, les kilogrammes en bas.",
+          "en": "We are looking for a price ($), and the price depends on the mass in kilograms.\nSo the unit is **$ per kg**: dollars on top, kilograms at the bottom."
+        }
+      },
+      {
+        "id": "known",
+        "type": "choice",
+        "skill": "applications-g4",
+        "ask": {
+          "fr": "Quelle fraction écrit ce que l’on sait ?",
+          "en": "Which fraction writes what we know?"
+        },
+        "options": [
+          {
+            "fr": "[[{price:$} // {k1} kg]]",
+            "en": "[[{price:$} // {k1} kg]]",
+            "correct": true
+          },
+          {
+            "fr": "[[{k1} kg // {price:$}]]",
+            "en": "[[{k1} kg // {price:$}]]",
+            "why_fr": "C’est à l’envers : l’unité est des $ par kg, donc les dollars vont en haut.",
+            "why_en": "It is upside down: the unit is $ per kg, so dollars go on top."
+          },
+          {
+            "fr": "[[{price:$} // {k2} kg]]",
+            "en": "[[{price:$} // {k2} kg]]",
+            "why_fr": "{price:$}, c’est le prix de {k1} kg, pas de {k2} kg. On garde ensemble les nombres qui vont ensemble.",
+            "why_en": "{price:$} is the price of {k1} kg, not {k2} kg. Keep together the numbers that go together."
+          }
+        ],
+        "shuffle": true,
+        "hint": {
+          "fr": "Combien de kilogrammes {p1} a-t-{p1.il} reçus pour {price:$} ?",
+          "en": "How many kilograms did {p1} get for {price:$}?"
+        },
+        "hint2": {
+          "fr": "Ce que l’on sait : {price:$} pour {k1} kg. Les $ vont en haut.",
+          "en": "What we know: {price:$} for {k1} kg. Dollars go on top."
+        },
+        "explain": {
+          "fr": "Ce que l’on sait : {price:$} pour {k1} kg.\nOn l’écrit [[{price:$} // {k1} kg]].",
+          "en": "What we know: {price:$} for {k1} kg.\nWe write it [[{price:$} // {k1} kg]]."
+        }
+      },
+      {
+        "id": "unknown",
+        "type": "choice",
+        "skill": "applications-g4",
+        "ask": {
+          "fr": "Quelle fraction écrit ce que l’on cherche ?",
+          "en": "Which fraction writes what we are looking for?"
+        },
+        "options": [
+          {
+            "fr": "[[ ? $ // {k2} kg]]",
+            "en": "[[$? // {k2} kg]]",
+            "correct": true
+          },
+          {
+            "fr": "[[{k2} kg // ? $]]",
+            "en": "[[{k2} kg // $?]]",
+            "why_fr": "Garde la même unité des deux côtés : les dollars en haut, les kilogrammes en bas.",
+            "why_en": "Keep the same unit on both sides: dollars on top, kilograms at the bottom."
+          },
+          {
+            "fr": "[[ ? $ // {k1} kg]]",
+            "en": "[[$? // {k1} kg]]",
+            "why_fr": "Le prix de {k1} kg, on le connaît déjà. La tante veut {k2} kg.",
+            "why_en": "We already know the price of {k1} kg. The aunt wants {k2} kg."
+          }
+        ],
+        "shuffle": true,
+        "hint": {
+          "fr": "Combien de kilogrammes la tante veut-elle, et qu’est-ce qu’on ne connaît pas ?",
+          "en": "How many kilograms does the aunt want, and what do we not know?"
+        },
+        "hint2": {
+          "fr": "On ne connaît pas le prix : c’est le « ? ». Il va en haut, comme les dollars dans ce que l’on sait.",
+          "en": "We do not know the price: it is the “?”. It goes on top, like the dollars in what we know."
+        },
+        "explain": {
+          "fr": "Ce que l’on cherche : le prix de {k2} kg.\nOn l’écrit [[ ? $ // {k2} kg]].\nLa situation : [[{price:$} // {k1} kg]] = [[ ? $ // {k2} kg]]",
+          "en": "What we are looking for: the price of {k2} kg.\nWe write it [[$? // {k2} kg]].\nThe situation: [[{price:$} // {k1} kg]] = [[$? // {k2} kg]]"
+        }
+      },
+      {
+        "id": "total",
+        "type": "number",
+        "skill": "g4-missing-factor",
+        "ask": {
+          "fr": "Combien la tante de {p1} va-t-elle payer pour {k2} kg de pommes ?",
+          "en": "How much will {p1}’s aunt pay for {k2} kg of apples?"
+        },
+        "value": "total",
+        "answer_type": "money",
+        "hint": {
+          "fr": "Quels deux nombres sont en diagonale dans [[{price:$} // {k1}]] = [[ ? // {k2}]] ?",
+          "en": "Which two numbers are on a diagonal in [[{price:$} // {k1}]] = [[ ? // {k2}]]?"
+        },
+        "hint2": {
+          "fr": "Ici, {price:$} ÷ {k1} ne tombe pas juste. Multiplie d’abord {price:$} par {k2}, puis divise le résultat par {k1}.",
+          "en": "Here, {price:$} ÷ {k1} does not come out exact. First multiply {price:$} by {k2}, then divide the result by {k1}."
+        },
+        "guide": [
+          {
+            "ask": {
+              "fr": "Quel est le produit des deux nombres en diagonale, {price:$} × {k2} ?",
+              "en": "What is the product of the two diagonal numbers, {price:$} × {k2}?"
+            },
+            "value": "cross",
+            "answer_type": "money",
+            "explain": {
+              "fr": "{price:$} × {k2} = {cross:$}",
+              "en": "{price:$} × {k2} = {cross:$}"
+            }
+          },
+          {
+            "ask": {
+              "fr": "Combien font {cross:$} ÷ {k1} ?",
+              "en": "What is {cross:$} ÷ {k1}?"
+            },
+            "value": "total",
+            "answer_type": "money",
+            "explain": {
+              "fr": "{cross:$} ÷ {k1} = {total:$}",
+              "en": "{cross:$} ÷ {k1} = {total:$}"
+            }
+          }
+        ],
+        "explain": {
+          "fr": "[[{price:$} // {k1}]] = [[ ? // {k2}]]\nOn multiplie les nombres en diagonale, puis on divise par le troisième :\n? = {price:$} × {k2} ÷ {k1} = {cross:$} ÷ {k1} = **{total:$}**\nLe prix de 1 kg ({price:$} ÷ {k1}) ne tombe pas juste en cents, mais la diagonale donne un prix exact.\nVérification : {k2} kg, c’est plus que {k1} kg, donc on paie plus que {price:$} : ça a du sens.",
+          "en": "[[{price:$} // {k1}]] = [[ ? // {k2}]]\nMultiply the diagonal numbers, then divide by the third one:\n? = {price:$} × {k2} ÷ {k1} = {cross:$} ÷ {k1} = **{total:$}**\nThe price of 1 kg ({price:$} ÷ {k1}) is not an exact number of cents, but the diagonal gives an exact price.\nCheck: {k2} kg is more than {k1} kg, so we pay more than {price:$}: it makes sense."
+        },
+        "mistakes": [
+          {
+            "value": "price * k1 / k2",
+            "error_type": "r3_wrong_diagonal",
+            "fr": "Tu as multiplié les mauvais nombres. La diagonale est {price:$} et {k2} : multiplie-les, puis divise par {k1}.",
+            "en": "You multiplied the wrong numbers. The diagonal is {price:$} and {k2}: multiply them, then divide by {k1}."
+          },
+          {
+            "value": "cross",
+            "error_type": "r3_forgot_divide",
+            "fr": "Tu as fait le produit en diagonale, mais il faut encore le diviser par {k1}.",
+            "en": "You found the diagonal product, but you still need to divide it by {k1}."
+          },
+          {
+            "value": "price + k2 - k1",
+            "error_type": "r3_added",
+            "fr": "Le prix n’augmente pas de 1 $ par kilogramme. Utilise la règle de trois : {price:$} × {k2} ÷ {k1}.",
+            "en": "The price does not go up by $1 per kilogram. Use the rule of three: {price:$} × {k2} ÷ {k1}."
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "m4-r3-bulk",
+    "kind": "mission",
+    "track": "rule3",
+    "title": "Rule of three: how many kg for a budget at the bulk store (missing denominator)",
+    "schema": "rate",
+    "grades": [
+      4
+    ],
+    "level": "easy",
+    "theme": "shopping",
+    "skills": [
+      "g4-missing-factor",
+      "g4-times-tables",
+      "applications-g4"
+    ],
+    "people": [
+      "p1"
+    ],
+    "pick": {
+      "item": [
+        {
+          "fr": {
+            "de": "de farine"
+          },
+          "en": {
+            "en": "flour"
+          }
+        },
+        {
+          "fr": {
+            "de": "de riz"
+          },
+          "en": {
+            "en": "rice"
+          }
+        },
+        {
+          "fr": {
+            "de": "d’avoine"
+          },
+          "en": {
+            "en": "oats"
+          }
+        },
+        {
+          "fr": {
+            "de": "de lentilles"
+          },
+          "en": {
+            "en": "lentils"
+          }
+        }
+      ]
+    },
+    "params": {
+      "k1": {
+        "from": [
+          2,
+          3,
+          4,
+          5
+        ]
+      },
+      "price1": {
+        "int": [
+          4,
+          30
+        ]
+      },
+      "price2": {
+        "int": [
+          6,
+          60
+        ]
+      }
+    },
+    "let": {
+      "u": "price1 / k1",
+      "cross": "k1 * price2",
+      "k2": "k1 * price2 / price1"
+    },
+    "require": [
+      "floor(u) == u",
+      "u >= 2",
+      "u <= 6",
+      "floor(k2) == k2",
+      "k2 != k1",
+      "k2 >= 2",
+      "k2 <= 12"
+    ],
+    "method": {
+      "fr": "La règle de trois, en 4 étapes :\n1. Trouve l’unité : garde celle de ce que tu sais (ici, des $ par kg).\n2. Écris ce que tu sais sous forme de fraction, avec cette unité.\n3. Écris ce que tu cherches de la même façon. Cette fois, le « ? » est en bas.\n4. Le nombre manquant = les deux nombres en diagonale multipliés, divisés par le troisième.",
+      "en": "The rule of three, in 4 steps:\n1. Find the unit: keep the one of what you know (here, $ per kg).\n2. Write what you know as a fraction, with that unit.\n3. Write what you are looking for the same way. This time, the “?” is at the bottom.\n4. The missing number = the two diagonal numbers multiplied, divided by the third one."
+    },
+    "goal": {
+      "fr": "Trouve combien de kilogrammes {p1} peut acheter",
+      "en": "Find how many kilograms {p1} can buy"
+    },
+    "story": {
+      "fr": "À l’épicerie en vrac, {k1} kg {item.de} coûtent {price1:$}. {p1} a {price2:$} et veut tout dépenser pour en acheter.",
+      "en": "At the bulk store, {k1} kg of {item.en} cost {price1:$}. {p1} has {price2:$} and wants to spend all of it on {item.en}."
+    },
+    "looking_for": [
+      {
+        "fr": "Combien de kilogrammes {p1} peut acheter avec {price2:$}",
+        "en": "How many kilograms {p1} can buy with {price2:$}",
+        "correct": true
+      },
+      {
+        "fr": "Le prix de {k1} kg",
+        "en": "The price of {k1} kg"
+      },
+      {
+        "fr": "Combien d’argent il restera à {p1}",
+        "en": "How much money {p1} will have left"
+      }
+    ],
+    "checkpoints": [
+      {
+        "id": "unit",
+        "type": "choice",
+        "skill": "applications-g4",
+        "ask": {
+          "fr": "L’histoire relie un prix et une masse. Quelle est l’unité de la règle de trois ?",
+          "en": "The story links a price and a mass. What is the unit of the rule of three?"
+        },
+        "options": [
+          {
+            "fr": "des $ par kg",
+            "en": "$ per kg",
+            "correct": true
+          },
+          {
+            "fr": "des $ par personne",
+            "en": "$ per person",
+            "why_fr": "Le prix ne dépend pas du nombre de personnes, mais de la masse achetée. L’unité est des $ par kg.",
+            "why_en": "The price does not depend on the number of people, but on the mass you buy. The unit is $ per kg."
+          },
+          {
+            "fr": "des kg par semaine",
+            "en": "kg per week",
+            "why_fr": "L’histoire ne parle pas de semaines. Elle relie des dollars et des kilogrammes.",
+            "why_en": "The story does not talk about weeks. It links dollars and kilograms."
+          }
+        ],
+        "shuffle": true,
+        "hint": {
+          "fr": "Qu’est-ce que l’on sait : un prix pour combien de quoi ?",
+          "en": "What do we know: a price for how much of what?"
+        },
+        "hint2": {
+          "fr": "On sait que {k1} kg coûtent {price1:$}. On garde cette unité : des $ en haut, des kg en bas.",
+          "en": "We know that {k1} kg cost {price1:$}. Keep that unit: dollars on top, kg at the bottom."
+        },
+        "explain": {
+          "fr": "On sait un prix pour une masse : {price1:$} pour {k1} kg.\nL’unité est donc des **$ par kg** : les dollars en haut, les kilogrammes en bas.\nCette fois, ce que l’on cherche (des kg) ira en bas.",
+          "en": "We know a price for a mass: {price1:$} for {k1} kg.\nSo the unit is **$ per kg**: dollars on top, kilograms at the bottom.\nThis time, what we are looking for (kg) will go at the bottom."
+        }
+      },
+      {
+        "id": "known",
+        "type": "choice",
+        "skill": "applications-g4",
+        "ask": {
+          "fr": "Quelle fraction écrit ce que l’on sait ?",
+          "en": "Which fraction writes what we know?"
+        },
+        "options": [
+          {
+            "fr": "[[{price1:$} // {k1} kg]]",
+            "en": "[[{price1:$} // {k1} kg]]",
+            "correct": true
+          },
+          {
+            "fr": "[[{k1} kg // {price1:$}]]",
+            "en": "[[{k1} kg // {price1:$}]]",
+            "why_fr": "C’est à l’envers : l’unité est des $ par kg, donc les dollars vont en haut.",
+            "why_en": "It is upside down: the unit is $ per kg, so dollars go on top."
+          },
+          {
+            "fr": "[[{price2:$} // {k1} kg]]",
+            "en": "[[{price2:$} // {k1} kg]]",
+            "why_fr": "{price2:$}, c’est l’argent de {p1}, pas le prix de {k1} kg. Le prix de {k1} kg est {price1:$}.",
+            "why_en": "{price2:$} is {p1}’s money, not the price of {k1} kg. The price of {k1} kg is {price1:$}."
+          }
+        ],
+        "shuffle": true,
+        "hint": {
+          "fr": "Combien coûtent {k1} kg {item.de} ?",
+          "en": "How much do {k1} kg of {item.en} cost?"
+        },
+        "hint2": {
+          "fr": "Ce que l’on sait : {price1:$} pour {k1} kg. Les $ vont en haut.",
+          "en": "What we know: {price1:$} for {k1} kg. Dollars go on top."
+        },
+        "explain": {
+          "fr": "Ce que l’on sait : {price1:$} pour {k1} kg.\nOn l’écrit [[{price1:$} // {k1} kg]].",
+          "en": "What we know: {price1:$} for {k1} kg.\nWe write it [[{price1:$} // {k1} kg]]."
+        }
+      },
+      {
+        "id": "unknown",
+        "type": "choice",
+        "skill": "applications-g4",
+        "ask": {
+          "fr": "Quelle fraction écrit ce que l’on cherche ?",
+          "en": "Which fraction writes what we are looking for?"
+        },
+        "options": [
+          {
+            "fr": "[[{price2:$} // ? kg]]",
+            "en": "[[{price2:$} // ? kg]]",
+            "correct": true
+          },
+          {
+            "fr": "[[ ? kg // {price2:$}]]",
+            "en": "[[? kg // {price2:$}]]",
+            "why_fr": "Garde la même unité des deux côtés : les dollars en haut, les kilogrammes en bas. Ici, le « ? » va en bas.",
+            "why_en": "Keep the same unit on both sides: dollars on top, kilograms at the bottom. Here, the “?” goes at the bottom."
+          },
+          {
+            "fr": "[[{price1:$} // ? kg]]",
+            "en": "[[{price1:$} // ? kg]]",
+            "why_fr": "Avec {price1:$}, on sait déjà qu’on a {k1} kg. {p1} dépense {price2:$}.",
+            "why_en": "We already know that {price1:$} buys {k1} kg. {p1} spends {price2:$}."
+          }
+        ],
+        "shuffle": true,
+        "hint": {
+          "fr": "Combien {p1} dépense-t-{p1.il}, et qu’est-ce qu’on ne connaît pas ?",
+          "en": "How much does {p1} spend, and what do we not know?"
+        },
+        "hint2": {
+          "fr": "On connaît le prix, {price2:$}, mais pas la masse : le « ? » remplace les kilogrammes, donc il va en bas.",
+          "en": "We know the price, {price2:$}, but not the mass: the “?” stands for the kilograms, so it goes at the bottom."
+        },
+        "explain": {
+          "fr": "Ce que l’on cherche : la masse achetée avec {price2:$}.\nOn l’écrit [[{price2:$} // ? kg]] : les dollars en haut, le « ? » en bas.\nLa situation : [[{price1:$} // {k1} kg]] = [[{price2:$} // ? kg]]",
+          "en": "What we are looking for: the mass bought with {price2:$}.\nWe write it [[{price2:$} // ? kg]]: dollars on top, the “?” at the bottom.\nThe situation: [[{price1:$} // {k1} kg]] = [[{price2:$} // ? kg]]"
+        }
+      },
+      {
+        "id": "mass",
+        "type": "number",
+        "skill": "g4-missing-factor",
+        "ask": {
+          "fr": "Combien de kilogrammes {item.de} {p1} peut-{p1.il} acheter avec {price2:$} ?",
+          "en": "How many kilograms of {item.en} can {p1} buy with {price2:$}?"
+        },
+        "value": "k2",
+        "answer_type": "integer",
+        "unit": {
+          "fr": "kg",
+          "en": "kg"
+        },
+        "hint": {
+          "fr": "Dans [[{price1:$} // {k1}]] = [[{price2:$} // ?]], quels deux nombres sont en diagonale ?",
+          "en": "In [[{price1:$} // {k1}]] = [[{price2:$} // ?]], which two numbers are on a diagonal?"
+        },
+        "hint2": {
+          "fr": "Le « ? » est en bas. Multiplie {k1} par {price2}, puis divise par {price1}. Ou bien : trouve d’abord le prix de 1 kg.",
+          "en": "The “?” is at the bottom. Multiply {k1} by {price2}, then divide by {price1}. Or: first find the price of 1 kg."
+        },
+        "guide": [
+          {
+            "ask": {
+              "fr": "Combien coûte 1 kg {item.de} ?",
+              "en": "How much does 1 kg of {item.en} cost?"
+            },
+            "value": "u",
+            "answer_type": "money",
+            "explain": {
+              "fr": "{price1:$} ÷ {k1} = {u:$} pour 1 kg",
+              "en": "{price1:$} ÷ {k1} = {u:$} for 1 kg"
+            }
+          },
+          {
+            "ask": {
+              "fr": "À {u:$} le kilogramme, combien de kilogrammes peut-on acheter avec {price2:$} ?",
+              "en": "At {u:$} a kilogram, how many kilograms can you buy with {price2:$}?"
+            },
+            "value": "k2",
+            "answer_type": "integer",
+            "unit": {
+              "fr": "kg",
+              "en": "kg"
+            },
+            "explain": {
+              "fr": "{price2:$} ÷ {u:$} = {k2}, car {k2} × {u:$} = {price2:$}",
+              "en": "{price2:$} ÷ {u:$} = {k2}, because {k2} × {u:$} = {price2:$}"
+            }
+          }
+        ],
+        "explain": {
+          "fr": "[[{price1:$} // {k1}]] = [[{price2:$} // ?]]\nLe « ? » est en bas. Les nombres en diagonale sont {k1} et {price2} ; le troisième est {price1}.\n? = {k1} × {price2} ÷ {price1} = {cross} ÷ {price1} = **{k2} kg**\nVérification : 1 kg coûte {price1:$} ÷ {k1} = {u:$}, et {k2} × {u:$} = {price2:$}. Ça fonctionne.",
+          "en": "[[{price1:$} // {k1}]] = [[{price2:$} // ?]]\nThe “?” is at the bottom. The diagonal numbers are {k1} and {price2}; the third one is {price1}.\n? = {k1} × {price2} ÷ {price1} = {cross} ÷ {price1} = **{k2} kg**\nCheck: 1 kg costs {price1:$} ÷ {k1} = {u:$}, and {k2} × {u:$} = {price2:$}. It works."
+        },
+        "mistakes": [
+          {
+            "value": "k1 * price1 / price2",
+            "error_type": "r3_wrong_diagonal",
+            "fr": "Tu as multiplié les mauvais nombres. La diagonale du « ? » est {k1} et {price2} : multiplie-les, puis divise par {price1}.",
+            "en": "You multiplied the wrong numbers. The diagonal is {k1} and {price2}: multiply them, then divide by {price1}."
+          },
+          {
+            "value": "k1 * price2",
+            "error_type": "r3_forgot_divide",
+            "fr": "Tu as fait le produit en diagonale, mais il faut encore le diviser par {price1}.",
+            "en": "You found the diagonal product, but you still need to divide it by {price1}."
+          },
+          {
+            "value": "u",
+            "error_type": "r3_unit_only",
+            "fr": "C’est le prix de 1 kg, en dollars. On cherche combien de kilogrammes on peut acheter avec {price2:$}.",
+            "en": "That is the price of 1 kg, in dollars. We want how many kilograms {price2:$} can buy."
+          },
+          {
+            "value": "price2 * price1 / k1",
+            "error_type": "r3_upside_down",
+            "fr": "Tu as calculé comme si on cherchait un prix. Ici, le « ? » est en bas : ? = {k1} × {price2} ÷ {price1}.",
+            "en": "You worked it out as if we wanted a price. Here, the “?” is at the bottom: ? = {k1} × {price2} ÷ {price1}."
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "m4-r3-juice",
+    "kind": "mission",
+    "track": "rule3",
+    "title": "Rule of three: how many fruits to squeeze for an amount of juice (missing denominator)",
+    "schema": "rate",
+    "grades": [
+      4
+    ],
+    "level": "medium",
+    "theme": "cooking",
+    "skills": [
+      "g4-missing-factor",
+      "g4-times-tables",
+      "applications-g4"
+    ],
+    "people": [
+      "p1"
+    ],
+    "pick": {
+      "fruit": [
+        {
+          "fr": {
+            "s": "orange",
+            "p": "oranges",
+            "cd": "d’oranges"
+          },
+          "en": {
+            "s": "orange",
+            "p": "oranges"
+          }
+        },
+        {
+          "fr": {
+            "s": "citron",
+            "p": "citrons",
+            "cd": "de citrons"
+          },
+          "en": {
+            "s": "lemon",
+            "p": "lemons"
+          }
+        },
+        {
+          "fr": {
+            "s": "pamplemousse",
+            "p": "pamplemousses",
+            "cd": "de pamplemousses"
+          },
+          "en": {
+            "s": "grapefruit",
+            "p": "grapefruits"
+          }
+        }
+      ]
+    },
+    "params": {
+      "n1": {
+        "from": [
+          2,
+          3,
+          4,
+          5,
+          6
+        ]
+      },
+      "v1": {
+        "int": [
+          80,
+          600
+        ],
+        "step": 10
+      },
+      "v2": {
+        "int": [
+          200,
+          1200
+        ],
+        "step": 50
+      }
+    },
+    "let": {
+      "per": "v1 / n1",
+      "cross": "n1 * v2",
+      "k": "n1 * v2 / v1"
+    },
+    "require": [
+      "floor(per) == per",
+      "per % 5 == 0",
+      "per >= 40",
+      "per <= 100",
+      "floor(k) == k",
+      "k > n1",
+      "k <= 20",
+      "k % n1 != 0"
+    ],
+    "method": {
+      "fr": "La règle de trois, en 4 étapes :\n1. Trouve l’unité : garde celle de ce que tu sais (ici, des mL de jus par fruit).\n2. Écris ce que tu sais sous forme de fraction, avec cette unité.\n3. Écris ce que tu cherches de la même façon. Cette fois, le « ? » est en bas.\n4. Le nombre manquant = les deux nombres en diagonale multipliés, divisés par le troisième.",
+      "en": "The rule of three, in 4 steps:\n1. Find the unit: keep the one of what you know (here, mL of juice per fruit).\n2. Write what you know as a fraction, with that unit.\n3. Write what you are looking for the same way. This time, the “?” is at the bottom.\n4. The missing number = the two diagonal numbers multiplied, divided by the third one."
+    },
+    "goal": {
+      "fr": "Trouve combien de fruits {p1} doit presser",
+      "en": "Find how many fruits {p1} has to squeeze"
+    },
+    "story": {
+      "fr": "{p1} presse des {fruit.p} pour faire du jus frais. Avec {n1#fruit}, {p1.il} obtient {v1} mL de jus. Pour le déjeuner de la famille, {p1.il} veut préparer {v2} mL de jus. Chaque {fruit.s} donne la même quantité de jus.",
+      "en": "{p1} squeezes {fruit.p} to make fresh juice. With {n1#fruit}, {p1.he} gets {v1} mL of juice. For the family breakfast, {p1.he} wants to make {v2} mL of juice. Each {fruit.s} gives the same amount of juice."
+    },
+    "looking_for": [
+      {
+        "fr": "Le nombre de {fruit.p} à presser pour {v2} mL",
+        "en": "The number of {fruit.p} to squeeze for {v2} mL",
+        "correct": true
+      },
+      {
+        "fr": "La quantité de jus d’un seul fruit",
+        "en": "The amount of juice from a single fruit"
+      },
+      {
+        "fr": "Combien de personnes boivent du jus",
+        "en": "How many people drink juice"
+      }
+    ],
+    "checkpoints": [
+      {
+        "id": "unit",
+        "type": "choice",
+        "skill": "applications-g4",
+        "ask": {
+          "fr": "L’histoire relie du jus et des fruits. Quelle est l’unité de la règle de trois ?",
+          "en": "The story links juice and fruits. What is the unit of the rule of three?"
+        },
+        "options": [
+          {
+            "fr": "des mL de jus par {fruit.s}",
+            "en": "mL of juice per {fruit.s}",
+            "correct": true
+          },
+          {
+            "fr": "des {fruit.p} par personne",
+            "en": "{fruit.p} per person",
+            "why_fr": "L’histoire ne dit pas combien de personnes boivent du jus. Elle relie le jus et le nombre de {fruit.p}.",
+            "why_en": "The story does not say how many people drink juice. It links the juice and the number of {fruit.p}."
+          },
+          {
+            "fr": "des mL de jus par verre",
+            "en": "mL of juice per glass",
+            "why_fr": "L’histoire ne parle pas de verres. Elle relie le jus et le nombre de {fruit.p}.",
+            "why_en": "The story does not talk about glasses. It links the juice and the number of {fruit.p}."
+          }
+        ],
+        "shuffle": true,
+        "hint": {
+          "fr": "Qu’est-ce que l’on sait : combien de jus pour combien de quoi ?",
+          "en": "What do we know: how much juice for how many of what?"
+        },
+        "hint2": {
+          "fr": "On sait que {n1#fruit} donnent {v1} mL. On garde cette unité : les mL en haut, les {fruit.p} en bas.",
+          "en": "We know that {n1#fruit} give {v1} mL. Keep that unit: mL on top, {fruit.p} at the bottom."
+        },
+        "explain": {
+          "fr": "On sait une quantité de jus pour un nombre de {fruit.p} : {v1} mL pour {n1#fruit}.\nL’unité est donc des **mL par {fruit.s}** : les mL en haut, les {fruit.p} en bas.\nCette fois, ce que l’on cherche (des {fruit.p}) ira en bas.",
+          "en": "We know an amount of juice for a number of {fruit.p}: {v1} mL for {n1#fruit}.\nSo the unit is **mL per {fruit.s}**: mL on top, {fruit.p} at the bottom.\nThis time, what we are looking for ({fruit.p}) will go at the bottom."
+        }
+      },
+      {
+        "id": "setup",
+        "type": "choice",
+        "skill": "applications-g4",
+        "ask": {
+          "fr": "Quelle égalité décrit la situation ?",
+          "en": "Which equality describes the situation?"
+        },
+        "options": [
+          {
+            "fr": "[[{v1} mL // {n1#fruit}]] = [[{v2} mL // ? {fruit.p}]]",
+            "en": "[[{v1} mL // {n1#fruit}]] = [[{v2} mL // ? {fruit.p}]]",
+            "correct": true
+          },
+          {
+            "fr": "[[{v1} mL // {n1#fruit}]] = [[ ? {fruit.p} // {v2} mL]]",
+            "en": "[[{v1} mL // {n1#fruit}]] = [[? {fruit.p} // {v2} mL]]",
+            "why_fr": "Les deux fractions doivent être écrites pareil : les mL en haut, les {fruit.p} en bas. Le « ? » va donc en bas.",
+            "why_en": "Both fractions must be written the same way: mL on top, {fruit.p} at the bottom. So the “?” goes at the bottom."
+          },
+          {
+            "fr": "[[{v2} mL // {n1#fruit}]] = [[{v1} mL // ? {fruit.p}]]",
+            "en": "[[{v2} mL // {n1#fruit}]] = [[{v1} mL // ? {fruit.p}]]",
+            "why_fr": "Les {v1} mL vont avec {n1#fruit}. {v2} mL, c’est ce que {p1} veut obtenir.",
+            "why_en": "The {v1} mL go with {n1#fruit}. {v2} mL is what {p1} wants to get."
+          }
+        ],
+        "shuffle": true,
+        "hint": {
+          "fr": "Quels nombres vont ensemble dans l’histoire, et lequel ne connaît-on pas ?",
+          "en": "Which numbers go together in the story, and which one do we not know?"
+        },
+        "hint2": {
+          "fr": "Ce que l’on sait : {v1} mL pour {n1#fruit}. Ce que l’on cherche : {v2} mL pour ? {fruit.p}. Les mL en haut des deux côtés.",
+          "en": "What we know: {v1} mL for {n1#fruit}. What we look for: {v2} mL for ? {fruit.p}. mL on top on both sides."
+        },
+        "explain": {
+          "fr": "Ce que l’on sait : [[{v1} mL // {n1#fruit}]].\nCe que l’on cherche : [[{v2} mL // ? {fruit.p}]], le « ? » en bas.\nLa situation : [[{v1} mL // {n1#fruit}]] = [[{v2} mL // ? {fruit.p}]]",
+          "en": "What we know: [[{v1} mL // {n1#fruit}]].\nWhat we look for: [[{v2} mL // ? {fruit.p}]], the “?” at the bottom.\nThe situation: [[{v1} mL // {n1#fruit}]] = [[{v2} mL // ? {fruit.p}]]"
+        }
+      },
+      {
+        "id": "count",
+        "type": "number",
+        "skill": "g4-missing-factor",
+        "ask": {
+          "fr": "Combien {fruit.cd} {p1} doit-{p1.il} presser pour obtenir {v2} mL de jus ?",
+          "en": "How many {fruit.p} does {p1} have to squeeze to get {v2} mL of juice?"
+        },
+        "value": "k",
+        "answer_type": "integer",
+        "unit": {
+          "fr": "{fruit.p}",
+          "en": "{fruit.p}"
+        },
+        "hint": {
+          "fr": "Dans [[{v1} // {n1}]] = [[{v2} // ?]], quels deux nombres sont en diagonale ?",
+          "en": "In [[{v1} // {n1}]] = [[{v2} // ?]], which two numbers are on a diagonal?"
+        },
+        "hint2": {
+          "fr": "Le « ? » est en bas. Multiplie {n1} par {v2}, puis divise par {v1}. Ou bien : trouve d’abord le jus de 1 {fruit.s}.",
+          "en": "The “?” is at the bottom. Multiply {n1} by {v2}, then divide by {v1}. Or: first find the juice from 1 {fruit.s}."
+        },
+        "guide": [
+          {
+            "ask": {
+              "fr": "Combien de mL de jus donne 1 {fruit.s} ?",
+              "en": "How many mL of juice does 1 {fruit.s} give?"
+            },
+            "value": "per",
+            "answer_type": "integer",
+            "unit": {
+              "fr": "mL",
+              "en": "mL"
+            },
+            "explain": {
+              "fr": "{v1} ÷ {n1} = {per} mL pour 1 {fruit.s}",
+              "en": "{v1} ÷ {n1} = {per} mL for 1 {fruit.s}"
+            }
+          },
+          {
+            "ask": {
+              "fr": "Si 1 {fruit.s} donne {per} mL, combien {fruit.cd} faut-il pour {v2} mL ?",
+              "en": "If 1 {fruit.s} gives {per} mL, how many {fruit.p} are needed for {v2} mL?"
+            },
+            "value": "k",
+            "answer_type": "integer",
+            "unit": {
+              "fr": "{fruit.p}",
+              "en": "{fruit.p}"
+            },
+            "explain": {
+              "fr": "{v2} ÷ {per} = {k}, car {k} × {per} = {v2}",
+              "en": "{v2} ÷ {per} = {k}, because {k} × {per} = {v2}"
+            }
+          }
+        ],
+        "explain": {
+          "fr": "[[{v1} // {n1}]] = [[{v2} // ?]]\nLe « ? » est en bas. Les nombres en diagonale sont {n1} et {v2} ; le troisième est {v1}.\n? = {n1} × {v2} ÷ {v1} = {cross} ÷ {v1} = **{k} {fruit.p}**\nVérification : 1 {fruit.s} donne {v1} ÷ {n1} = {per} mL, et {k} × {per} = {v2} mL. Ça fonctionne.",
+          "en": "[[{v1} // {n1}]] = [[{v2} // ?]]\nThe “?” is at the bottom. The diagonal numbers are {n1} and {v2}; the third one is {v1}.\n? = {n1} × {v2} ÷ {v1} = {cross} ÷ {v1} = **{k} {fruit.p}**\nCheck: 1 {fruit.s} gives {v1} ÷ {n1} = {per} mL, and {k} × {per} = {v2} mL. It works."
+        },
+        "mistakes": [
+          {
+            "value": "n1 * v1 / v2",
+            "error_type": "r3_wrong_diagonal",
+            "fr": "Tu as multiplié les mauvais nombres. La diagonale du « ? » est {n1} et {v2} : multiplie-les, puis divise par {v1}.",
+            "en": "You multiplied the wrong numbers. The diagonal is {n1} and {v2}: multiply them, then divide by {v1}."
+          },
+          {
+            "value": "cross",
+            "error_type": "r3_forgot_divide",
+            "fr": "Tu as fait le produit en diagonale, mais il faut encore le diviser par {v1}.",
+            "en": "You found the diagonal product, but you still need to divide it by {v1}."
+          },
+          {
+            "value": "per",
+            "error_type": "r3_unit_only",
+            "fr": "C’est le jus de 1 {fruit.s}, en mL. On cherche combien {fruit.cd} il faut pour {v2} mL.",
+            "en": "That is the juice from 1 {fruit.s}, in mL. We want how many {fruit.p} are needed for {v2} mL."
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "m4-r3-tennis",
+    "kind": "mission",
+    "track": "rule3",
+    "title": "Rule of three: how many tennis balls for a budget (missing denominator)",
+    "schema": "rate",
+    "grades": [
+      4
+    ],
+    "level": "hard",
+    "theme": "sports",
+    "skills": [
+      "g4-missing-factor",
+      "g4-grouping-problem",
+      "g4-decimal-equivalences",
+      "applications-g4"
+    ],
+    "people": [
+      "p1"
+    ],
+    "params": {
+      "n1": {
+        "from": [
+          3,
+          4
+        ]
+      },
+      "price1": {
+        "money": [
+          5,
+          12
+        ],
+        "step": 0.5
+      },
+      "price2": {
+        "int": [
+          20,
+          120
+        ]
+      }
+    },
+    "let": {
+      "tubes": "price2 / price1",
+      "cross": "n1 * price2",
+      "balls": "n1 * price2 / price1"
+    },
+    "require": [
+      "floor(price1 * 100 / n1) != price1 * 100 / n1",
+      "floor(tubes) == tubes",
+      "tubes >= 3",
+      "tubes <= 12"
+    ],
+    "method": {
+      "fr": "La règle de trois, en 4 étapes :\n1. Trouve l’unité : garde celle de ce que tu sais (ici, des $ par balle).\n2. Écris ce que tu sais sous forme de fraction, avec cette unité.\n3. Écris ce que tu cherches de la même façon. Cette fois, le « ? » est en bas.\n4. Le nombre manquant = les deux nombres en diagonale multipliés, divisés par le troisième.",
+      "en": "The rule of three, in 4 steps:\n1. Find the unit: keep the one of what you know (here, $ per ball).\n2. Write what you know as a fraction, with that unit.\n3. Write what you are looking for the same way. This time, the “?” is at the bottom.\n4. The missing number = the two diagonal numbers multiplied, divided by the third one."
+    },
+    "goal": {
+      "fr": "Trouve combien de balles le club peut acheter",
+      "en": "Find how many balls the club can buy"
+    },
+    "story": {
+      "fr": "Le club de tennis du quartier achète des balles neuves. Elles se vendent en tubes de {n1} balles, à {price1:$} le tube. Le club a un budget de {price2:$} et veut le dépenser au complet.",
+      "en": "The neighbourhood tennis club is buying new balls. They come in tubes of {n1} balls, at {price1:$} per tube. The club has a budget of {price2:$} and wants to spend all of it."
+    },
+    "looking_for": [
+      {
+        "fr": "Le nombre de balles achetées avec {price2:$}",
+        "en": "The number of balls bought with {price2:$}",
+        "correct": true
+      },
+      {
+        "fr": "Le prix d’une seule balle",
+        "en": "The price of a single ball"
+      },
+      {
+        "fr": "Combien de joueurs a le club",
+        "en": "How many players the club has"
+      }
+    ],
+    "checkpoints": [
+      {
+        "id": "unit",
+        "type": "choice",
+        "skill": "applications-g4",
+        "ask": {
+          "fr": "L’histoire relie un prix et des balles. Quelle est l’unité de la règle de trois ?",
+          "en": "The story links a price and balls. What is the unit of the rule of three?"
+        },
+        "options": [
+          {
+            "fr": "des $ par balle",
+            "en": "$ per ball",
+            "correct": true
+          },
+          {
+            "fr": "des balles par joueur",
+            "en": "balls per player",
+            "why_fr": "L’histoire ne donne pas de nombre de joueurs. Elle relie des dollars et des balles.",
+            "why_en": "The story does not give a number of players. It links dollars and balls."
+          },
+          {
+            "fr": "des $ par match",
+            "en": "$ per match",
+            "why_fr": "L’histoire ne parle pas de matchs. Elle relie des dollars et des balles.",
+            "why_en": "The story does not talk about matches. It links dollars and balls."
+          }
+        ],
+        "shuffle": true,
+        "hint": {
+          "fr": "Qu’est-ce que l’on sait : un prix pour combien de quoi ?",
+          "en": "What do we know: a price for how many of what?"
+        },
+        "hint2": {
+          "fr": "On sait que {n1} balles coûtent {price1:$}. On garde cette unité : les $ en haut, les balles en bas.",
+          "en": "We know that {n1} balls cost {price1:$}. Keep that unit: dollars on top, balls at the bottom."
+        },
+        "explain": {
+          "fr": "On sait un prix pour un nombre de balles : {price1:$} pour {n1} balles.\nL’unité est donc des **$ par balle** : les dollars en haut, les balles en bas.\nCette fois, ce que l’on cherche (des balles) ira en bas.",
+          "en": "We know a price for a number of balls: {price1:$} for {n1} balls.\nSo the unit is **$ per ball**: dollars on top, balls at the bottom.\nThis time, what we are looking for (balls) will go at the bottom."
+        }
+      },
+      {
+        "id": "known",
+        "type": "choice",
+        "skill": "applications-g4",
+        "ask": {
+          "fr": "Quelle fraction écrit ce que l’on sait ?",
+          "en": "Which fraction writes what we know?"
+        },
+        "options": [
+          {
+            "fr": "[[{price1:$} // {n1} balles]]",
+            "en": "[[{price1:$} // {n1} balls]]",
+            "correct": true
+          },
+          {
+            "fr": "[[{n1} balles // {price1:$}]]",
+            "en": "[[{n1} balls // {price1:$}]]",
+            "why_fr": "C’est à l’envers : l’unité est des $ par balle, donc les dollars vont en haut.",
+            "why_en": "It is upside down: the unit is $ per ball, so dollars go on top."
+          },
+          {
+            "fr": "[[{price2:$} // {n1} balles]]",
+            "en": "[[{price2:$} // {n1} balls]]",
+            "why_fr": "{price2:$}, c’est le budget du club, pas le prix d’un tube de {n1} balles.",
+            "why_en": "{price2:$} is the club’s budget, not the price of a tube of {n1} balls."
+          }
+        ],
+        "shuffle": true,
+        "hint": {
+          "fr": "Combien coûte un tube, et combien de balles contient-il ?",
+          "en": "How much does a tube cost, and how many balls does it hold?"
+        },
+        "hint2": {
+          "fr": "Ce que l’on sait : {price1:$} pour {n1} balles. Les $ vont en haut.",
+          "en": "What we know: {price1:$} for {n1} balls. Dollars go on top."
+        },
+        "explain": {
+          "fr": "Ce que l’on sait : un tube de {n1} balles coûte {price1:$}.\nOn l’écrit [[{price1:$} // {n1} balles]].",
+          "en": "What we know: a tube of {n1} balls costs {price1:$}.\nWe write it [[{price1:$} // {n1} balls]]."
+        }
+      },
+      {
+        "id": "unknown",
+        "type": "choice",
+        "skill": "applications-g4",
+        "ask": {
+          "fr": "Quelle fraction écrit ce que l’on cherche ?",
+          "en": "Which fraction writes what we are looking for?"
+        },
+        "options": [
+          {
+            "fr": "[[{price2:$} // ? balles]]",
+            "en": "[[{price2:$} // ? balls]]",
+            "correct": true
+          },
+          {
+            "fr": "[[ ? balles // {price2:$}]]",
+            "en": "[[? balls // {price2:$}]]",
+            "why_fr": "Garde la même unité des deux côtés : les dollars en haut, les balles en bas. Ici, le « ? » va en bas.",
+            "why_en": "Keep the same unit on both sides: dollars on top, balls at the bottom. Here, the “?” goes at the bottom."
+          },
+          {
+            "fr": "[[{price1:$} // ? balles]]",
+            "en": "[[{price1:$} // ? balls]]",
+            "why_fr": "Avec {price1:$}, on sait déjà qu’on a {n1} balles. Le club dépense {price2:$}.",
+            "why_en": "We already know that {price1:$} buys {n1} balls. The club spends {price2:$}."
+          }
+        ],
+        "shuffle": true,
+        "hint": {
+          "fr": "Combien le club dépense-t-il, et qu’est-ce qu’on ne connaît pas ?",
+          "en": "How much does the club spend, and what do we not know?"
+        },
+        "hint2": {
+          "fr": "On connaît l’argent dépensé, {price2:$}, mais pas le nombre de balles : le « ? » va en bas.",
+          "en": "We know the money spent, {price2:$}, but not the number of balls: the “?” goes at the bottom."
+        },
+        "explain": {
+          "fr": "Ce que l’on cherche : le nombre de balles pour {price2:$}.\nOn l’écrit [[{price2:$} // ? balles]].\nLa situation : [[{price1:$} // {n1} balles]] = [[{price2:$} // ? balles]]",
+          "en": "What we are looking for: the number of balls for {price2:$}.\nWe write it [[{price2:$} // ? balls]].\nThe situation: [[{price1:$} // {n1} balls]] = [[{price2:$} // ? balls]]"
+        }
+      },
+      {
+        "id": "balls",
+        "type": "number",
+        "skill": "g4-missing-factor",
+        "ask": {
+          "fr": "Combien de balles le club peut-il acheter avec {price2:$} ?",
+          "en": "How many balls can the club buy with {price2:$}?"
+        },
+        "value": "balls",
+        "answer_type": "integer",
+        "unit": {
+          "fr": "balles",
+          "en": "balls"
+        },
+        "hint": {
+          "fr": "Dans [[{price1:$} // {n1}]] = [[{price2:$} // ?]], quels deux nombres sont en diagonale ?",
+          "en": "In [[{price1:$} // {n1}]] = [[{price2:$} // ?]], which two numbers are on a diagonal?"
+        },
+        "hint2": {
+          "fr": "Le prix d’une seule balle ne tombe pas juste. Multiplie {n1} par {price2:$}, puis divise le résultat par {price1:$}.",
+          "en": "The price of one ball does not come out exact. Multiply {n1} by {price2:$}, then divide the result by {price1:$}."
+        },
+        "guide": [
+          {
+            "ask": {
+              "fr": "Quel est le produit des deux nombres en diagonale, {n1} × {price2:$} ?",
+              "en": "What is the product of the two diagonal numbers, {n1} × {price2:$}?"
+            },
+            "value": "cross",
+            "answer_type": "money",
+            "explain": {
+              "fr": "{n1} × {price2:$} = {cross:$}",
+              "en": "{n1} × {price2:$} = {cross:$}"
+            }
+          },
+          {
+            "ask": {
+              "fr": "Combien font {cross:$} ÷ {price1:$} ?",
+              "en": "What is {cross:$} ÷ {price1:$}?"
+            },
+            "value": "balls",
+            "answer_type": "integer",
+            "unit": {
+              "fr": "balles",
+              "en": "balls"
+            },
+            "explain": {
+              "fr": "{cross:$} ÷ {price1:$} = {balls}, car {balls} × {price1:$} = {cross:$}",
+              "en": "{cross:$} ÷ {price1:$} = {balls}, because {balls} × {price1:$} = {cross:$}"
+            }
+          }
+        ],
+        "explain": {
+          "fr": "[[{price1:$} // {n1}]] = [[{price2:$} // ?]]\nLe « ? » est en bas. Les nombres en diagonale sont {n1} et {price2:$} ; le troisième est {price1:$}.\n? = {n1} × {price2:$} ÷ {price1:$} = {cross:$} ÷ {price1:$} = **{balls} balles**\nVérification : avec {price2:$}, le club achète {price2:$} ÷ {price1:$} = {tubes} tubes, et {tubes} × {n1} = {balls} balles. Ça fonctionne.",
+          "en": "[[{price1:$} // {n1}]] = [[{price2:$} // ?]]\nThe “?” is at the bottom. The diagonal numbers are {n1} and {price2:$}; the third one is {price1:$}.\n? = {n1} × {price2:$} ÷ {price1:$} = {cross:$} ÷ {price1:$} = **{balls} balls**\nCheck: with {price2:$}, the club buys {price2:$} ÷ {price1:$} = {tubes} tubes, and {tubes} × {n1} = {balls} balls. It works."
+        },
+        "mistakes": [
+          {
+            "value": "tubes",
+            "error_type": "r3_stopped_early",
+            "fr": "C’est le nombre de tubes. Chaque tube contient {n1} balles : combien de balles en tout ?",
+            "en": "That is the number of tubes. Each tube holds {n1} balls: how many balls in all?"
+          },
+          {
+            "value": "cross",
+            "error_type": "r3_forgot_divide",
+            "fr": "Tu as fait le produit en diagonale, mais il faut encore le diviser par {price1:$}.",
+            "en": "You found the diagonal product, but you still need to divide it by {price1:$}."
+          },
+          {
+            "value": "n1 * price1 / price2",
+            "error_type": "r3_wrong_diagonal",
+            "fr": "Tu as multiplié les mauvais nombres. La diagonale du « ? » est {n1} et {price2:$} : multiplie-les, puis divise par {price1:$}.",
+            "en": "You multiplied the wrong numbers. The diagonal is {n1} and {price2:$}: multiply them, then divide by {price1:$}."
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "m4-r3-babysit",
+    "kind": "mission",
+    "track": "rule3",
+    "title": "Rule of three: pay per hour for minutes of babysitting (convert first)",
+    "schema": "rate",
+    "grades": [
+      4
+    ],
+    "level": "medium",
+    "theme": "jobs",
+    "skills": [
+      "g4-time-units",
+      "g4-times-tables",
+      "g4-decimal-equivalences",
+      "applications-g4"
+    ],
+    "people": [
+      "p1"
+    ],
+    "facts": [
+      "min_per_hour"
+    ],
+    "params": {
+      "rate": {
+        "int": [
+          12,
+          20
+        ]
+      },
+      "mins": {
+        "from": [
+          75,
+          90,
+          105,
+          150,
+          210
+        ]
+      }
+    },
+    "let": {
+      "hrs": "mins / min_per_hour",
+      "whole": "floor(mins / min_per_hour)",
+      "rest": "mins - whole * min_per_hour",
+      "rfrac": "rest / min_per_hour",
+      "q": "mins / 15",
+      "qp": "rate / 4",
+      "pay": "rate * mins / min_per_hour"
+    },
+    "require": [
+      "floor(pay * 100) == pay * 100"
+    ],
+    "method": {
+      "fr": "La règle de trois, en 5 étapes :\n1. Convertis d’abord : les deux côtés doivent avoir la même unité (ici, des minutes en heures).\n2. Trouve l’unité : la quantité que tu cherches va en haut (ici, des $ par heure).\n3. Écris ce que tu sais sous forme de fraction.\n4. Écris ce que tu cherches de la même façon, avec un « ? ».\n5. Le nombre manquant = les deux nombres en diagonale multipliés, divisés par le troisième.",
+      "en": "The rule of three, in 5 steps:\n1. Convert first: both sides must use the same unit (here, minutes into hours).\n2. Find the unit: what you are looking for goes on top (here, $ per hour).\n3. Write what you know as a fraction.\n4. Write what you are looking for the same way, with a “?”.\n5. The missing number = the two diagonal numbers multiplied, divided by the third one."
+    },
+    "goal": {
+      "fr": "Trouve combien la cousine de {p1} gagne samedi",
+      "en": "Find how much {p1}’s cousin earns on Saturday"
+    },
+    "story": {
+      "fr": "La cousine de {p1} fait du gardiennage. Elle gagne {rate:$} de l’heure. Samedi, elle garde les enfants des voisins pendant {mins} minutes.",
+      "en": "{p1}’s cousin does babysitting. She earns {rate:$} an hour. On Saturday, she looks after the neighbours’ children for {mins} minutes."
+    },
+    "looking_for": [
+      {
+        "fr": "Ce que la cousine gagne samedi",
+        "en": "What the cousin earns on Saturday",
+        "correct": true
+      },
+      {
+        "fr": "Ce qu’elle gagne en 1 heure",
+        "en": "What she earns in 1 hour"
+      },
+      {
+        "fr": "Combien d’enfants elle garde",
+        "en": "How many children she looks after"
+      }
+    ],
+    "checkpoints": [
+      {
+        "id": "hours",
+        "type": "number",
+        "skill": "g4-time-units",
+        "ask": {
+          "fr": "Combien d’heures font {mins} minutes ?",
+          "en": "How many hours is {mins} minutes?"
+        },
+        "value": "hrs",
+        "answer_type": "decimal",
+        "unit": {
+          "fr": "h",
+          "en": "h"
+        },
+        "hint": {
+          "fr": "Combien de minutes y a-t-il dans 1 heure ?",
+          "en": "How many minutes are in 1 hour?"
+        },
+        "hint2": {
+          "fr": "1 h = 60 min. Une demi-heure (30 min) = 0,5 h, un quart d’heure (15 min) = 0,25 h, trois quarts d’heure (45 min) = 0,75 h.",
+          "en": "1 h = 60 min. Half an hour (30 min) = 0.5 h, a quarter of an hour (15 min) = 0.25 h, three quarters of an hour (45 min) = 0.75 h."
+        },
+        "guide": [
+          {
+            "ask": {
+              "fr": "Combien d’heures complètes y a-t-il dans {mins} minutes ?",
+              "en": "How many whole hours are in {mins} minutes?"
+            },
+            "value": "whole",
+            "answer_type": "integer",
+            "unit": {
+              "fr": "h",
+              "en": "h"
+            },
+            "explain": {
+              "fr": "{mins} min = {mins:dur}, donc {whole} {whole|heure complète|heures complètes}.",
+              "en": "{mins} min = {mins:dur}, so {whole} whole {whole|hour|hours}."
+            }
+          },
+          {
+            "ask": {
+              "fr": "Combien de minutes reste-t-il après ces heures complètes ?",
+              "en": "How many minutes are left after those whole hours?"
+            },
+            "value": "rest",
+            "answer_type": "integer",
+            "unit": {
+              "fr": "min",
+              "en": "min"
+            },
+            "explain": {
+              "fr": "{mins} − {whole} × 60 = {rest} min",
+              "en": "{mins} − {whole} × 60 = {rest} min"
+            }
+          }
+        ],
+        "explain": {
+          "fr": "1 h = 60 min.\n{mins} min = {mins:dur}.\n{rest} min, c’est [[{rest} // 60]] d’heure = {rfrac} h (30 min = 0,5 h ; 15 min = 0,25 h ; 45 min = 0,75 h).\nDonc {mins} min = {whole} h + {rfrac} h = **{hrs} h**.",
+          "en": "1 h = 60 min.\n{mins} min = {mins:dur}.\n{rest} min is [[{rest} // 60]] of an hour = {rfrac} h (30 min = 0.5 h; 15 min = 0.25 h; 45 min = 0.75 h).\nSo {mins} min = {whole} h + {rfrac} h = **{hrs} h**."
+        },
+        "mistakes": [
+          {
+            "value": "mins / 100",
+            "error_type": "wrong_conversion",
+            "fr": "Une heure compte 60 minutes, pas 100. Compte combien de fois 60 min entrent dans {mins} min.",
+            "en": "An hour has 60 minutes, not 100. Count how many times 60 min goes into {mins} min."
+          },
+          {
+            "value": "whole + rest / 100",
+            "error_type": "time_as_decimal",
+            "fr": "{mins:dur} ne s’écrit pas {whole},{rest} h : {rest} min, c’est {rfrac} h. Donc {whole} h + {rfrac} h.",
+            "en": "{mins:dur} is not written {whole}.{rest} h: {rest} min is {rfrac} h. So {whole} h + {rfrac} h."
+          },
+          {
+            "value": "mins",
+            "error_type": "not_converted",
+            "fr": "{mins}, ce sont des minutes. On demande des heures : 60 min = 1 h.",
+            "en": "{mins} is in minutes. The question asks for hours: 60 min = 1 h."
+          }
+        ]
+      },
+      {
+        "id": "unit",
+        "type": "choice",
+        "skill": "applications-g4",
+        "ask": {
+          "fr": "On cherche ce que la cousine gagne. Quelle est l’unité de la règle de trois ?",
+          "en": "We are looking for what the cousin earns. What is the unit of the rule of three?"
+        },
+        "options": [
+          {
+            "fr": "des $ par heure",
+            "en": "$ per hour",
+            "correct": true
+          },
+          {
+            "fr": "des heures par $",
+            "en": "hours per $",
+            "why_fr": "On cherche des dollars : les dollars vont en haut. L’unité est des $ par heure.",
+            "why_en": "We are looking for dollars: dollars go on top. The unit is $ per hour."
+          },
+          {
+            "fr": "des $ par enfant",
+            "en": "$ per child",
+            "why_fr": "La paie dépend du temps de garde, pas du nombre d’enfants. L’unité est des $ par heure.",
+            "why_en": "The pay depends on the time spent babysitting, not on the number of children. The unit is $ per hour."
+          }
+        ],
+        "shuffle": true,
+        "hint": {
+          "fr": "De quoi dépend ce que la cousine gagne ?",
+          "en": "What does the cousin’s pay depend on?"
+        },
+        "hint2": {
+          "fr": "Elle gagne {rate:$} pour chaque heure : l’argent dépend du temps. Ce qu’on cherche, des $, va en haut.",
+          "en": "She earns {rate:$} for each hour: the money depends on the time. What we look for, dollars, goes on top."
+        },
+        "explain": {
+          "fr": "On cherche des dollars, et ils dépendent du temps de garde.\nL’unité est donc des **$ par heure** : les dollars en haut, les heures en bas.",
+          "en": "We are looking for dollars, and they depend on the time spent babysitting.\nSo the unit is **$ per hour**: dollars on top, hours at the bottom."
+        }
+      },
+      {
+        "id": "same",
+        "type": "choice",
+        "skill": "g4-time-units",
+        "ask": {
+          "fr": "Quelle égalité utilise la même unité de temps des deux côtés ?",
+          "en": "Which equality uses the same unit of time on both sides?"
+        },
+        "options": [
+          {
+            "fr": "[[{rate:$} // 1 h]] = [[ ? $ // {hrs} h]]",
+            "en": "[[{rate:$} // 1 h]] = [[$? // {hrs} h]]",
+            "correct": true
+          },
+          {
+            "fr": "[[{rate:$} // 1 h]] = [[ ? $ // {mins} min]]",
+            "en": "[[{rate:$} // 1 h]] = [[$? // {mins} min]]",
+            "why_fr": "En bas, il y a des heures d’un côté et des minutes de l’autre. On ne peut pas les mélanger : on utilise {hrs} h.",
+            "why_en": "At the bottom, there are hours on one side and minutes on the other. They cannot be mixed: use {hrs} h."
+          },
+          {
+            "fr": "[[{rate:$} // {hrs} h]] = [[ ? $ // 1 h]]",
+            "en": "[[{rate:$} // {hrs} h]] = [[$? // 1 h]]",
+            "why_fr": "{rate:$}, c’est la paie pour 1 heure, pas pour {hrs} h. On garde ensemble les nombres qui vont ensemble.",
+            "why_en": "{rate:$} is the pay for 1 hour, not for {hrs} h. Keep together the numbers that go together."
+          }
+        ],
+        "shuffle": true,
+        "hint": {
+          "fr": "En bas des deux fractions, le temps est-il écrit dans la même unité ?",
+          "en": "At the bottom of both fractions, is the time written in the same unit?"
+        },
+        "hint2": {
+          "fr": "La paie est donnée pour 1 heure. Le temps de samedi doit donc être écrit en heures : {hrs} h.",
+          "en": "The pay is given for 1 hour. So Saturday’s time must be written in hours: {hrs} h."
+        },
+        "explain": {
+          "fr": "Ce que l’on sait : {rate:$} pour 1 h.\nLe temps de samedi doit aussi être en heures : {mins} min = {hrs} h.\nLa situation : [[{rate:$} // 1 h]] = [[ ? $ // {hrs} h]]",
+          "en": "What we know: {rate:$} for 1 h.\nSaturday’s time must be in hours too: {mins} min = {hrs} h.\nThe situation: [[{rate:$} // 1 h]] = [[$? // {hrs} h]]"
+        }
+      },
+      {
+        "id": "pay",
+        "type": "number",
+        "skill": "g4-times-tables",
+        "ask": {
+          "fr": "Combien la cousine de {p1} gagne-t-elle samedi ?",
+          "en": "How much does {p1}’s cousin earn on Saturday?"
+        },
+        "value": "pay",
+        "answer_type": "money",
+        "hint": {
+          "fr": "Quels deux nombres sont en diagonale dans [[{rate:$} // 1]] = [[ ? // {hrs}]] ?",
+          "en": "Which two numbers are on a diagonal in [[{rate:$} // 1]] = [[ ? // {hrs}]]?"
+        },
+        "hint2": {
+          "fr": "Multiplie {rate:$} par {hrs}. Diviser par 1 ne change rien. Tu peux aussi compter par quarts d’heure.",
+          "en": "Multiply {rate:$} by {hrs}. Dividing by 1 changes nothing. You can also count in quarters of an hour."
+        },
+        "guide": [
+          {
+            "ask": {
+              "fr": "Combien gagne-t-elle en 15 minutes ?",
+              "en": "How much does she earn in 15 minutes?"
+            },
+            "value": "qp",
+            "answer_type": "money",
+            "explain": {
+              "fr": "15 min, c’est un quart d’heure : {rate:$} ÷ 4 = {qp:$}",
+              "en": "15 min is a quarter of an hour: {rate:$} ÷ 4 = {qp:$}"
+            }
+          },
+          {
+            "ask": {
+              "fr": "Combien de quarts d’heure y a-t-il dans {mins} minutes ?",
+              "en": "How many quarters of an hour are in {mins} minutes?"
+            },
+            "value": "q",
+            "answer_type": "integer",
+            "unit": {
+              "fr": "quarts d’heure",
+              "en": "quarters of an hour"
+            },
+            "explain": {
+              "fr": "{mins} ÷ 15 = {q}",
+              "en": "{mins} ÷ 15 = {q}"
+            }
+          },
+          {
+            "ask": {
+              "fr": "Combien gagne-t-elle pour {q} quarts d’heure ?",
+              "en": "How much does she earn for {q} quarters of an hour?"
+            },
+            "value": "pay",
+            "answer_type": "money",
+            "explain": {
+              "fr": "{q} × {qp:$} = {pay:$}",
+              "en": "{q} × {qp:$} = {pay:$}"
+            }
+          }
+        ],
+        "explain": {
+          "fr": "[[{rate:$} // 1]] = [[ ? // {hrs}]]\nOn multiplie les nombres en diagonale, puis on divise par le troisième :\n? = {rate:$} × {hrs} ÷ 1 = **{pay:$}**\nVérification : en 15 min, elle gagne {rate:$} ÷ 4 = {qp:$}. Dans {mins} min, il y a {q} quarts d’heure : {q} × {qp:$} = {pay:$}.",
+          "en": "[[{rate:$} // 1]] = [[ ? // {hrs}]]\nMultiply the diagonal numbers, then divide by the third one:\n? = {rate:$} × {hrs} ÷ 1 = **{pay:$}**\nCheck: in 15 min, she earns {rate:$} ÷ 4 = {qp:$}. In {mins} min there are {q} quarters of an hour: {q} × {qp:$} = {pay:$}."
+        },
+        "mistakes": [
+          {
+            "value": "rate * mins",
+            "error_type": "r3_not_converted",
+            "fr": "Tu as multiplié par {mins} comme si c’étaient des heures. Utilise le temps en heures : {hrs} h.",
+            "en": "You multiplied by {mins} as if it were hours. Use the time in hours: {hrs} h."
+          },
+          {
+            "value": "rate * mins / 100",
+            "error_type": "wrong_conversion",
+            "fr": "Une heure compte 60 minutes, pas 100 : {mins} min = {hrs} h.",
+            "en": "An hour has 60 minutes, not 100: {mins} min = {hrs} h."
+          },
+          {
+            "value": "rate * (whole + rest / 100)",
+            "error_type": "time_as_decimal",
+            "fr": "{mins:dur}, ce n’est pas {whole},{rest} h : {rest} min = {rfrac} h. Multiplie {rate:$} par {hrs}.",
+            "en": "{mins:dur} is not {whole}.{rest} h: {rest} min = {rfrac} h. Multiply {rate:$} by {hrs}."
+          },
+          {
+            "value": "rate",
+            "error_type": "r3_unit_only",
+            "fr": "C’est ce qu’elle gagne en 1 heure. Elle travaille {hrs} h.",
+            "en": "That is what she earns in 1 hour. She works {hrs} h."
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "m4-r3-reading",
+    "kind": "mission",
+    "track": "rule3",
+    "title": "Rule of three: pages read per hour, reading time in minutes (convert first)",
+    "schema": "rate",
+    "grades": [
+      4
+    ],
+    "level": "easy",
+    "theme": "reading",
+    "skills": [
+      "g4-time-units",
+      "g4-times-tables",
+      "applications-g4"
+    ],
+    "people": [
+      "p1"
+    ],
+    "facts": [
+      "min_per_hour"
+    ],
+    "params": {
+      "r": {
+        "from": [
+          12,
+          14,
+          16,
+          18,
+          20,
+          24,
+          30
+        ]
+      },
+      "mins": {
+        "from": [
+          90,
+          120,
+          150,
+          180
+        ]
+      }
+    },
+    "let": {
+      "hrs": "mins / min_per_hour",
+      "whole": "floor(mins / min_per_hour)",
+      "rest": "mins - whole * min_per_hour",
+      "half": "mins / 30",
+      "hp": "r / 2",
+      "pages": "r * mins / min_per_hour"
+    },
+    "require": [
+      "pages <= 90"
+    ],
+    "method": {
+      "fr": "La règle de trois, en 5 étapes :\n1. Convertis d’abord : les deux côtés doivent avoir la même unité (ici, des minutes en heures).\n2. Trouve l’unité : la quantité que tu cherches va en haut (ici, des pages par heure).\n3. Écris ce que tu sais sous forme de fraction.\n4. Écris ce que tu cherches de la même façon, avec un « ? ».\n5. Le nombre manquant = les deux nombres en diagonale multipliés, divisés par le troisième.",
+      "en": "The rule of three, in 5 steps:\n1. Convert first: both sides must use the same unit (here, minutes into hours).\n2. Find the unit: what you are looking for goes on top (here, pages per hour).\n3. Write what you know as a fraction.\n4. Write what you are looking for the same way, with a “?”.\n5. The missing number = the two diagonal numbers multiplied, divided by the third one."
+    },
+    "goal": {
+      "fr": "Trouve combien de pages {p1} lit dimanche",
+      "en": "Find how many pages {p1} reads on Sunday"
+    },
+    "story": {
+      "fr": "Pendant le congé des Fêtes, {p1} lit un roman. {p1.Il} lit {r} pages par heure. Dimanche, {p1.il} lit pendant {mins} minutes sans s’arrêter.",
+      "en": "During the holiday break, {p1} is reading a novel. {p1.He} reads {r} pages an hour. On Sunday, {p1.he} reads for {mins} minutes without stopping."
+    },
+    "looking_for": [
+      {
+        "fr": "Le nombre de pages lues dimanche",
+        "en": "The number of pages read on Sunday",
+        "correct": true
+      },
+      {
+        "fr": "Le nombre de pages du roman",
+        "en": "The number of pages in the novel"
+      },
+      {
+        "fr": "Combien de temps {p1} lit en tout pendant le congé",
+        "en": "How long {p1} reads during the whole break"
+      }
+    ],
+    "checkpoints": [
+      {
+        "id": "hours",
+        "type": "number",
+        "skill": "g4-time-units",
+        "ask": {
+          "fr": "Combien d’heures font {mins} minutes ?",
+          "en": "How many hours is {mins} minutes?"
+        },
+        "value": "hrs",
+        "answer_type": "decimal",
+        "unit": {
+          "fr": "h",
+          "en": "h"
+        },
+        "hint": {
+          "fr": "Combien de minutes y a-t-il dans 1 heure ?",
+          "en": "How many minutes are in 1 hour?"
+        },
+        "hint2": {
+          "fr": "1 h = 60 min, et 30 min, c’est une demi-heure, donc 0,5 h.",
+          "en": "1 h = 60 min, and 30 min is half an hour, so 0.5 h."
+        },
+        "guide": [
+          {
+            "ask": {
+              "fr": "Combien de minutes y a-t-il dans 1 heure ?",
+              "en": "How many minutes are in 1 hour?"
+            },
+            "value": "min_per_hour",
+            "answer_type": "integer",
+            "unit": {
+              "fr": "min",
+              "en": "min"
+            },
+            "explain": {
+              "fr": "1 h = 60 min",
+              "en": "1 h = 60 min"
+            }
+          },
+          {
+            "ask": {
+              "fr": "Combien de demi-heures y a-t-il dans {mins} minutes ?",
+              "en": "How many half hours are in {mins} minutes?"
+            },
+            "value": "half",
+            "answer_type": "integer",
+            "unit": {
+              "fr": "demi-heures",
+              "en": "half hours"
+            },
+            "explain": {
+              "fr": "Une demi-heure = 30 min. {mins} ÷ 30 = {half} demi-heures.",
+              "en": "Half an hour = 30 min. {mins} ÷ 30 = {half} half hours."
+            }
+          }
+        ],
+        "explain": {
+          "fr": "1 h = 60 min, et 30 min = une demi-heure = 0,5 h.\n{mins} min = {mins:dur}.\n{half} demi-heures, c’est {half} × 0,5 h = **{hrs} h**.",
+          "en": "1 h = 60 min, and 30 min = half an hour = 0.5 h.\n{mins} min = {mins:dur}.\n{half} half hours is {half} × 0.5 h = **{hrs} h**."
+        },
+        "mistakes": [
+          {
+            "value": "mins / 100",
+            "error_type": "wrong_conversion",
+            "fr": "Une heure compte 60 minutes, pas 100. Compte combien de fois 60 min entrent dans {mins} min.",
+            "en": "An hour has 60 minutes, not 100. Count how many times 60 min goes into {mins} min."
+          },
+          {
+            "value": "half",
+            "error_type": "counted_half_hours",
+            "fr": "C’est le nombre de demi-heures. Deux demi-heures font 1 heure : {half} demi-heures = {hrs} h.",
+            "en": "That is the number of half hours. Two half hours make 1 hour: {half} half hours = {hrs} h."
+          },
+          {
+            "value": "mins",
+            "error_type": "not_converted",
+            "fr": "{mins}, ce sont des minutes. On demande des heures : 60 min = 1 h.",
+            "en": "{mins} is in minutes. The question asks for hours: 60 min = 1 h."
+          }
+        ]
+      },
+      {
+        "id": "unit",
+        "type": "choice",
+        "skill": "applications-g4",
+        "ask": {
+          "fr": "On cherche un nombre de pages. Quelle est l’unité de la règle de trois ?",
+          "en": "We are looking for a number of pages. What is the unit of the rule of three?"
+        },
+        "options": [
+          {
+            "fr": "des pages par heure",
+            "en": "pages per hour",
+            "correct": true
+          },
+          {
+            "fr": "des heures par page",
+            "en": "hours per page",
+            "why_fr": "On cherche des pages : les pages vont en haut. L’unité est des pages par heure.",
+            "why_en": "We are looking for pages: pages go on top. The unit is pages per hour."
+          },
+          {
+            "fr": "des pages par roman",
+            "en": "pages per novel",
+            "why_fr": "L’histoire relie les pages lues et le temps de lecture, pas le nombre de romans.",
+            "why_en": "The story links the pages read and the reading time, not the number of novels."
+          }
+        ],
+        "shuffle": true,
+        "hint": {
+          "fr": "De quoi dépend le nombre de pages lues ?",
+          "en": "What does the number of pages read depend on?"
+        },
+        "hint2": {
+          "fr": "{p1} lit {r} pages chaque heure : les pages dépendent du temps. Ce qu’on cherche, des pages, va en haut.",
+          "en": "{p1} reads {r} pages each hour: the pages depend on the time. What we look for, pages, goes on top."
+        },
+        "explain": {
+          "fr": "On cherche des pages, et elles dépendent du temps de lecture.\nL’unité est donc des **pages par heure** : les pages en haut, les heures en bas.",
+          "en": "We are looking for pages, and they depend on the reading time.\nSo the unit is **pages per hour**: pages on top, hours at the bottom."
+        }
+      },
+      {
+        "id": "same",
+        "type": "choice",
+        "skill": "g4-time-units",
+        "ask": {
+          "fr": "Quelle égalité utilise la même unité de temps des deux côtés ?",
+          "en": "Which equality uses the same unit of time on both sides?"
+        },
+        "options": [
+          {
+            "fr": "[[{r} pages // 1 h]] = [[ ? pages // {hrs} h]]",
+            "en": "[[{r} pages // 1 h]] = [[? pages // {hrs} h]]",
+            "correct": true
+          },
+          {
+            "fr": "[[{r} pages // 1 h]] = [[ ? pages // {mins} min]]",
+            "en": "[[{r} pages // 1 h]] = [[? pages // {mins} min]]",
+            "why_fr": "En bas, il y a des heures d’un côté et des minutes de l’autre. Il faut la même unité : {hrs} h.",
+            "why_en": "At the bottom, there are hours on one side and minutes on the other. Use the same unit: {hrs} h."
+          },
+          {
+            "fr": "[[1 h // {r} pages]] = [[ ? pages // {hrs} h]]",
+            "en": "[[1 h // {r} pages]] = [[? pages // {hrs} h]]",
+            "why_fr": "Les deux fractions doivent être écrites pareil : les pages en haut et les heures en bas, des deux côtés.",
+            "why_en": "Both fractions must be written the same way: pages on top and hours at the bottom, on both sides."
+          }
+        ],
+        "shuffle": true,
+        "hint": {
+          "fr": "En bas des deux fractions, le temps est-il écrit dans la même unité ?",
+          "en": "At the bottom of both fractions, is the time written in the same unit?"
+        },
+        "hint2": {
+          "fr": "La vitesse de lecture est donnée pour 1 heure. Le temps de dimanche doit donc être écrit en heures : {hrs} h.",
+          "en": "The reading speed is given for 1 hour. So Sunday’s time must be written in hours: {hrs} h."
+        },
+        "explain": {
+          "fr": "Ce que l’on sait : {r} pages en 1 h.\nLe temps de dimanche doit aussi être en heures : {mins} min = {hrs} h.\nLa situation : [[{r} pages // 1 h]] = [[ ? pages // {hrs} h]]",
+          "en": "What we know: {r} pages in 1 h.\nSunday’s time must be in hours too: {mins} min = {hrs} h.\nThe situation: [[{r} pages // 1 h]] = [[? pages // {hrs} h]]"
+        }
+      },
+      {
+        "id": "pages",
+        "type": "number",
+        "skill": "g4-times-tables",
+        "ask": {
+          "fr": "Combien de pages {p1} lit-{p1.il} dimanche ?",
+          "en": "How many pages does {p1} read on Sunday?"
+        },
+        "value": "pages",
+        "answer_type": "integer",
+        "unit": {
+          "fr": "pages",
+          "en": "pages"
+        },
+        "hint": {
+          "fr": "Quels deux nombres sont en diagonale dans [[{r} // 1]] = [[ ? // {hrs}]] ?",
+          "en": "Which two numbers are on a diagonal in [[{r} // 1]] = [[ ? // {hrs}]]?"
+        },
+        "hint2": {
+          "fr": "Multiplie {r} par {hrs}. Ou bien : compte les pages lues à chaque demi-heure.",
+          "en": "Multiply {r} by {hrs}. Or: count the pages read in each half hour."
+        },
+        "guide": [
+          {
+            "ask": {
+              "fr": "Combien de pages {p1} lit-{p1.il} en une demi-heure ?",
+              "en": "How many pages does {p1} read in half an hour?"
+            },
+            "value": "hp",
+            "answer_type": "integer",
+            "unit": {
+              "fr": "pages",
+              "en": "pages"
+            },
+            "explain": {
+              "fr": "{r} ÷ 2 = {hp} pages",
+              "en": "{r} ÷ 2 = {hp} pages"
+            }
+          },
+          {
+            "ask": {
+              "fr": "Combien de demi-heures y a-t-il dans {mins} minutes ?",
+              "en": "How many half hours are in {mins} minutes?"
+            },
+            "value": "half",
+            "answer_type": "integer",
+            "unit": {
+              "fr": "demi-heures",
+              "en": "half hours"
+            },
+            "explain": {
+              "fr": "{mins} ÷ 30 = {half}",
+              "en": "{mins} ÷ 30 = {half}"
+            }
+          },
+          {
+            "ask": {
+              "fr": "Combien de pages {p1} lit-{p1.il} en {half} demi-heures ?",
+              "en": "How many pages does {p1} read in {half} half hours?"
+            },
+            "value": "pages",
+            "answer_type": "integer",
+            "unit": {
+              "fr": "pages",
+              "en": "pages"
+            },
+            "explain": {
+              "fr": "{half} × {hp} = {pages} pages",
+              "en": "{half} × {hp} = {pages} pages"
+            }
+          }
+        ],
+        "explain": {
+          "fr": "[[{r} // 1]] = [[ ? // {hrs}]]\nOn multiplie les nombres en diagonale, puis on divise par le troisième :\n? = {r} × {hrs} ÷ 1 = **{pages} pages**\nVérification : en une demi-heure, {p1} lit {r} ÷ 2 = {hp} pages. Dans {mins} min, il y a {half} demi-heures : {half} × {hp} = {pages} pages.",
+          "en": "[[{r} // 1]] = [[ ? // {hrs}]]\nMultiply the diagonal numbers, then divide by the third one:\n? = {r} × {hrs} ÷ 1 = **{pages} pages**\nCheck: in half an hour, {p1} reads {r} ÷ 2 = {hp} pages. In {mins} min there are {half} half hours: {half} × {hp} = {pages} pages."
+        },
+        "mistakes": [
+          {
+            "value": "r * mins",
+            "error_type": "r3_not_converted",
+            "fr": "Tu as multiplié par {mins} comme si c’étaient des heures. Utilise le temps en heures : {hrs} h.",
+            "en": "You multiplied by {mins} as if it were hours. Use the time in hours: {hrs} h."
+          },
+          {
+            "value": "r * mins / 100",
+            "error_type": "wrong_conversion",
+            "fr": "Une heure compte 60 minutes, pas 100 : {mins} min = {hrs} h.",
+            "en": "An hour has 60 minutes, not 100: {mins} min = {hrs} h."
+          },
+          {
+            "value": "r",
+            "error_type": "r3_unit_only",
+            "fr": "C’est ce que {p1} lit en 1 heure. Dimanche, {p1.il} lit {hrs} h.",
+            "en": "That is what {p1} reads in 1 hour. On Sunday, {p1.he} reads for {hrs} h."
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "m4-r3-cheese",
+    "kind": "mission",
+    "track": "rule3",
+    "title": "Rule of three: price of grams of cheese curds sold by the kg (convert first)",
+    "schema": "rate",
+    "grades": [
+      4
+    ],
+    "level": "hard",
+    "theme": "shopping",
+    "skills": [
+      "g4-times-tables",
+      "g4-missing-factor",
+      "g4-decimal-equivalences",
+      "applications-g4"
+    ],
+    "people": [
+      "p1"
+    ],
+    "facts": [
+      "g_per_kg"
+    ],
+    "params": {
+      "k1": {
+        "from": [
+          2,
+          3
+        ]
+      },
+      "price1": {
+        "int": [
+          24,
+          60
+        ]
+      },
+      "g2": {
+        "from": [
+          200,
+          300,
+          400,
+          500,
+          600,
+          800
+        ]
+      }
+    },
+    "let": {
+      "grams": "k1 * g_per_kg",
+      "cross": "price1 * g2",
+      "cost": "price1 * g2 / grams",
+      "tens": "grams / 100",
+      "c100": "price1 / tens",
+      "g2h": "g2 / 100"
+    },
+    "require": [
+      "floor(c100 * 100) == c100 * 100",
+      "cost >= 3"
+    ],
+    "method": {
+      "fr": "La règle de trois, en 5 étapes :\n1. Convertis d’abord : les deux côtés doivent avoir la même unité (ici, des kilogrammes en grammes).\n2. Trouve l’unité : la quantité que tu cherches va en haut (ici, des $ par gramme).\n3. Écris ce que tu sais sous forme de fraction.\n4. Écris ce que tu cherches de la même façon, avec un « ? ».\n5. Le nombre manquant = les deux nombres en diagonale multipliés, divisés par le troisième.",
+      "en": "The rule of three, in 5 steps:\n1. Convert first: both sides must use the same unit (here, kilograms into grams).\n2. Find the unit: what you are looking for goes on top (here, $ per gram).\n3. Write what you know as a fraction.\n4. Write what you are looking for the same way, with a “?”.\n5. The missing number = the two diagonal numbers multiplied, divided by the third one."
+    },
+    "goal": {
+      "fr": "Trouve combien {p1} va payer à la fromagerie",
+      "en": "Find how much {p1} will pay at the cheese shop"
+    },
+    "story": {
+      "fr": "À la fromagerie du village, {k1} kg de fromage en grains coûtent {price1:$}. Pour la poutine du souper, {p1} en achète {g2} g au comptoir.",
+      "en": "At the village cheese shop, {k1} kg of cheese curds cost {price1:$}. For the poutine at supper, {p1} buys {g2} g at the counter."
+    },
+    "looking_for": [
+      {
+        "fr": "Le prix de {g2} g de fromage",
+        "en": "The price of {g2} g of cheese",
+        "correct": true
+      },
+      {
+        "fr": "Le prix de 1 kg de fromage",
+        "en": "The price of 1 kg of cheese"
+      },
+      {
+        "fr": "Combien de poutines on peut faire",
+        "en": "How many poutines can be made"
+      }
+    ],
+    "checkpoints": [
+      {
+        "id": "grams",
+        "type": "number",
+        "skill": "g4-times-tables",
+        "ask": {
+          "fr": "Combien de grammes font {k1} kg ?",
+          "en": "How many grams is {k1} kg?"
+        },
+        "value": "grams",
+        "answer_type": "integer",
+        "unit": {
+          "fr": "g",
+          "en": "g"
+        },
+        "hint": {
+          "fr": "Combien de grammes y a-t-il dans 1 kg ?",
+          "en": "How many grams are in 1 kg?"
+        },
+        "hint2": {
+          "fr": "1 kg = 1000 g. Multiplie {k1} par 1000.",
+          "en": "1 kg = 1000 g. Multiply {k1} by 1000."
+        },
+        "guide": [
+          {
+            "ask": {
+              "fr": "Combien de grammes y a-t-il dans 1 kg ?",
+              "en": "How many grams are in 1 kg?"
+            },
+            "value": "g_per_kg",
+            "answer_type": "integer",
+            "unit": {
+              "fr": "g",
+              "en": "g"
+            },
+            "explain": {
+              "fr": "1 kg = 1000 g",
+              "en": "1 kg = 1000 g"
+            }
+          },
+          {
+            "ask": {
+              "fr": "Combien font {k1} × 1000 ?",
+              "en": "What is {k1} × 1000?"
+            },
+            "value": "grams",
+            "answer_type": "integer",
+            "unit": {
+              "fr": "g",
+              "en": "g"
+            },
+            "explain": {
+              "fr": "{k1} × 1000 = {grams}",
+              "en": "{k1} × 1000 = {grams}"
+            }
+          }
+        ],
+        "explain": {
+          "fr": "1 kg = 1000 g, donc {k1} kg = {k1} × 1000 g = **{grams} g**.",
+          "en": "1 kg = 1000 g, so {k1} kg = {k1} × 1000 g = **{grams} g**."
+        },
+        "mistakes": [
+          {
+            "value": "k1 * 100",
+            "error_type": "wrong_conversion",
+            "fr": "1 kg, c’est 1000 g, pas 100 g.",
+            "en": "1 kg is 1000 g, not 100 g."
+          },
+          {
+            "value": "k1 * 10",
+            "error_type": "wrong_conversion",
+            "fr": "1 kg, c’est 1000 g, pas 10 g.",
+            "en": "1 kg is 1000 g, not 10 g."
+          },
+          {
+            "value": "k1",
+            "error_type": "not_converted",
+            "fr": "{k1}, ce sont des kilogrammes. On demande des grammes.",
+            "en": "{k1} is in kilograms. The question asks for grams."
+          }
+        ]
+      },
+      {
+        "id": "unit",
+        "type": "choice",
+        "skill": "applications-g4",
+        "ask": {
+          "fr": "On cherche un prix. Quelle est l’unité de la règle de trois ?",
+          "en": "We are looking for a price. What is the unit of the rule of three?"
+        },
+        "options": [
+          {
+            "fr": "des $ par gramme",
+            "en": "$ per gram",
+            "correct": true
+          },
+          {
+            "fr": "des grammes par $",
+            "en": "grams per $",
+            "why_fr": "On cherche des dollars : les dollars vont en haut. L’unité est des $ par gramme.",
+            "why_en": "We are looking for dollars: dollars go on top. The unit is $ per gram."
+          },
+          {
+            "fr": "des $ par poutine",
+            "en": "$ per poutine",
+            "why_fr": "On ne compte pas les poutines : le fromage se vend au poids. L’unité est des $ par gramme.",
+            "why_en": "We are not counting poutines: the cheese is sold by weight. The unit is $ per gram."
+          }
+        ],
+        "shuffle": true,
+        "hint": {
+          "fr": "Comment la fromagerie calcule-t-elle le prix du fromage ?",
+          "en": "How does the cheese shop work out the price of the cheese?"
+        },
+        "hint2": {
+          "fr": "Le fromage se vend au poids : le prix dépend de la masse. {p1} achète des grammes, donc on compte en grammes.",
+          "en": "The cheese is sold by weight: the price depends on the mass. {p1} buys grams, so we count in grams."
+        },
+        "explain": {
+          "fr": "On cherche un prix (des $), et il dépend de la masse de fromage.\nComme {p1} achète des grammes, l’unité est des **$ par gramme** : les dollars en haut, les grammes en bas.",
+          "en": "We are looking for a price ($), and it depends on the mass of cheese.\nSince {p1} buys grams, the unit is **$ per gram**: dollars on top, grams at the bottom."
+        }
+      },
+      {
+        "id": "same",
+        "type": "choice",
+        "skill": "g4-decimal-equivalences",
+        "ask": {
+          "fr": "Quelle égalité utilise la même unité de masse des deux côtés ?",
+          "en": "Which equality uses the same unit of mass on both sides?"
+        },
+        "options": [
+          {
+            "fr": "[[{price1:$} // {grams} g]] = [[ ? $ // {g2} g]]",
+            "en": "[[{price1:$} // {grams} g]] = [[$? // {g2} g]]",
+            "correct": true
+          },
+          {
+            "fr": "[[{price1:$} // {k1} kg]] = [[ ? $ // {g2} g]]",
+            "en": "[[{price1:$} // {k1} kg]] = [[$? // {g2} g]]",
+            "why_fr": "En bas, il y a des kilogrammes d’un côté et des grammes de l’autre. On écrit {k1} kg = {grams} g pour avoir la même unité.",
+            "why_en": "At the bottom, there are kilograms on one side and grams on the other. Write {k1} kg = {grams} g to use the same unit."
+          },
+          {
+            "fr": "[[{price1:$} // {g2} g]] = [[ ? $ // {grams} g]]",
+            "en": "[[{price1:$} // {g2} g]] = [[$? // {grams} g]]",
+            "why_fr": "{price1:$}, c’est le prix de {grams} g ({k1} kg), pas de {g2} g. On garde ensemble les nombres qui vont ensemble.",
+            "why_en": "{price1:$} is the price of {grams} g ({k1} kg), not of {g2} g. Keep together the numbers that go together."
+          }
+        ],
+        "shuffle": true,
+        "hint": {
+          "fr": "En bas des deux fractions, la masse est-elle écrite dans la même unité ?",
+          "en": "At the bottom of both fractions, is the mass written in the same unit?"
+        },
+        "hint2": {
+          "fr": "{p1} achète des grammes. Le prix connu doit donc aussi aller avec des grammes : {k1} kg = {grams} g.",
+          "en": "{p1} buys grams. So the known price must go with grams too: {k1} kg = {grams} g."
+        },
+        "explain": {
+          "fr": "Ce que l’on sait : {price1:$} pour {k1} kg, c’est-à-dire {price1:$} pour {grams} g.\nCe que l’on cherche : le prix de {g2} g.\nLa situation : [[{price1:$} // {grams} g]] = [[ ? $ // {g2} g]]",
+          "en": "What we know: {price1:$} for {k1} kg, that is {price1:$} for {grams} g.\nWhat we look for: the price of {g2} g.\nThe situation: [[{price1:$} // {grams} g]] = [[$? // {g2} g]]"
+        }
+      },
+      {
+        "id": "cost",
+        "type": "number",
+        "skill": "g4-missing-factor",
+        "ask": {
+          "fr": "Combien {p1} va-t-{p1.il} payer pour {g2} g de fromage en grains ?",
+          "en": "How much will {p1} pay for {g2} g of cheese curds?"
+        },
+        "value": "cost",
+        "answer_type": "money",
+        "hint": {
+          "fr": "Quels deux nombres sont en diagonale dans [[{price1:$} // {grams}]] = [[ ? // {g2}]] ?",
+          "en": "Which two numbers are on a diagonal in [[{price1:$} // {grams}]] = [[ ? // {g2}]]?"
+        },
+        "hint2": {
+          "fr": "Multiplie {price1:$} par {g2}, puis divise le résultat par {grams}. Ou bien : trouve d’abord le prix de 100 g.",
+          "en": "Multiply {price1:$} by {g2}, then divide the result by {grams}. Or: first find the price of 100 g."
+        },
+        "guide": [
+          {
+            "ask": {
+              "fr": "Combien de fois 100 g y a-t-il dans {grams} g ?",
+              "en": "How many times does 100 g go into {grams} g?"
+            },
+            "value": "tens",
+            "answer_type": "integer",
+            "unit": {
+              "fr": "fois",
+              "en": "times"
+            },
+            "explain": {
+              "fr": "{grams} ÷ 100 = {tens}",
+              "en": "{grams} ÷ 100 = {tens}"
+            }
+          },
+          {
+            "ask": {
+              "fr": "Combien coûtent 100 g de fromage ?",
+              "en": "How much do 100 g of cheese cost?"
+            },
+            "value": "c100",
+            "answer_type": "money",
+            "explain": {
+              "fr": "{price1:$} ÷ {tens} = {c100:$} pour 100 g",
+              "en": "{price1:$} ÷ {tens} = {c100:$} for 100 g"
+            }
+          },
+          {
+            "ask": {
+              "fr": "Si 100 g coûtent {c100:$}, combien coûtent {g2} g ?",
+              "en": "If 100 g cost {c100:$}, how much do {g2} g cost?"
+            },
+            "value": "cost",
+            "answer_type": "money",
+            "explain": {
+              "fr": "{g2} g, c’est {g2h} fois 100 g : {g2h} × {c100:$} = {cost:$}",
+              "en": "{g2} g is {g2h} times 100 g: {g2h} × {c100:$} = {cost:$}"
+            }
+          }
+        ],
+        "explain": {
+          "fr": "[[{price1:$} // {grams}]] = [[ ? // {g2}]]\nOn multiplie les nombres en diagonale, puis on divise par le troisième :\n? = {price1:$} × {g2} ÷ {grams} = {cross:$} ÷ {grams} = **{cost:$}**\nVérification : 100 g coûtent {price1:$} ÷ {tens} = {c100:$}, et {g2} g, c’est {g2h} fois 100 g : {g2h} × {c100:$} = {cost:$}. {g2} g, c’est moins que {grams} g, donc ça coûte moins que {price1:$} : ça a du sens.",
+          "en": "[[{price1:$} // {grams}]] = [[ ? // {g2}]]\nMultiply the diagonal numbers, then divide by the third one:\n? = {price1:$} × {g2} ÷ {grams} = {cross:$} ÷ {grams} = **{cost:$}**\nCheck: 100 g cost {price1:$} ÷ {tens} = {c100:$}, and {g2} g is {g2h} times 100 g: {g2h} × {c100:$} = {cost:$}. {g2} g is less than {grams} g, so it costs less than {price1:$}: it makes sense."
+        },
+        "mistakes": [
+          {
+            "value": "price1 * g2 / k1",
+            "error_type": "r3_not_converted",
+            "fr": "Tu as mélangé des kilogrammes et des grammes. Écris d’abord {k1} kg = {grams} g, puis divise par {grams}.",
+            "en": "You mixed kilograms and grams. First write {k1} kg = {grams} g, then divide by {grams}."
+          },
+          {
+            "value": "cross",
+            "error_type": "r3_forgot_divide",
+            "fr": "Tu as fait le produit en diagonale, mais il faut encore le diviser par {grams}.",
+            "en": "You found the diagonal product, but you still need to divide it by {grams}."
+          },
+          {
+            "value": "price1 * grams / g2",
+            "error_type": "r3_wrong_diagonal",
+            "fr": "Tu as multiplié les mauvais nombres. La diagonale est {price1:$} et {g2} : multiplie-les, puis divise par {grams}.",
+            "en": "You multiplied the wrong numbers. The diagonal is {price1:$} and {g2}: multiply them, then divide by {grams}."
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "m4-r3-maple",
+    "kind": "mission",
+    "track": "rule3",
+    "title": "Chained rule of three: cans filled by a machine, then full boxes",
+    "schema": "rate",
+    "grades": [
+      4
+    ],
+    "level": "medium",
+    "theme": "maple",
+    "skills": [
+      "g4-times-tables",
+      "g4-missing-factor",
+      "g4-grouping-problem",
+      "applications-g4"
+    ],
+    "people": [
+      "p1"
+    ],
+    "params": {
+      "c1": {
+        "int": [
+          120,
+          480
+        ],
+        "step": 20
+      },
+      "h1": {
+        "from": [
+          2,
+          3,
+          4
+        ]
+      },
+      "h2": {
+        "from": [
+          2,
+          3,
+          4,
+          5,
+          6
+        ]
+      },
+      "per": {
+        "from": [
+          12,
+          20,
+          24
+        ]
+      }
+    },
+    "let": {
+      "r": "c1 / h1",
+      "cross": "c1 * h2",
+      "cans": "c1 * h2 / h1",
+      "bph": "r / per",
+      "boxes": "cans / per"
+    },
+    "require": [
+      "floor(r) == r",
+      "r % per == 0",
+      "h2 != h1",
+      "cans <= 600",
+      "boxes <= 30"
+    ],
+    "method": {
+      "fr": "La règle de trois, en 4 étapes :\n1. Trouve l’unité : la quantité que tu cherches va en haut (ici, des canettes par heure).\n2. Écris ce que tu sais sous forme de fraction, avec cette unité.\n3. Écris ce que tu cherches de la même façon, avec un « ? ».\n4. Le nombre manquant = les deux nombres en diagonale multipliés, divisés par le troisième.\n5. Utilise ce résultat pour la suite : ici, ranger les canettes dans des caisses.",
+      "en": "The rule of three, in 4 steps:\n1. Find the unit: what you are looking for goes on top (here, cans per hour).\n2. Write what you know as a fraction, with that unit.\n3. Write what you are looking for the same way, with a “?”.\n4. The missing number = the two diagonal numbers multiplied, divided by the third one.\n5. Use that result for the next step: here, packing the cans into boxes."
+    },
+    "goal": {
+      "fr": "Trouve combien de caisses de sirop on remplit aujourd’hui",
+      "en": "Find how many boxes of syrup are filled today"
+    },
+    "story": {
+      "fr": "À l’érablière, une machine remplit {c1} canettes de sirop d’érable en {h1} heures, toujours au même rythme. Ensuite, on range les canettes dans des caisses de {per} canettes. Aujourd’hui, la machine fonctionne pendant {h2} heures.",
+      "en": "At the sugar bush, a machine fills {c1} cans of maple syrup in {h1} hours, always at the same pace. Then the cans are packed in boxes of {per} cans. Today, the machine runs for {h2} hours."
+    },
+    "looking_for": [
+      {
+        "fr": "Le nombre de caisses pleines aujourd’hui",
+        "en": "The number of full boxes today",
+        "correct": true
+      },
+      {
+        "fr": "Le nombre de canettes dans une caisse",
+        "en": "The number of cans in one box"
+      },
+      {
+        "fr": "Le nombre de canettes remplies en {h1} heures",
+        "en": "The number of cans filled in {h1} hours"
+      }
+    ],
+    "checkpoints": [
+      {
+        "id": "unit",
+        "type": "choice",
+        "skill": "applications-g4",
+        "ask": {
+          "fr": "On cherche d’abord le nombre de canettes d’aujourd’hui. Quelle est l’unité de la règle de trois ?",
+          "en": "First we look for today’s number of cans. What is the unit of the rule of three?"
+        },
+        "options": [
+          {
+            "fr": "des canettes par heure",
+            "en": "cans per hour",
+            "correct": true
+          },
+          {
+            "fr": "des heures par canette",
+            "en": "hours per can",
+            "why_fr": "On cherche des canettes : elles vont en haut. L’unité est des canettes par heure.",
+            "why_en": "We are looking for cans: they go on top. The unit is cans per hour."
+          },
+          {
+            "fr": "des canettes par caisse",
+            "en": "cans per box",
+            "why_fr": "Une caisse contient bien {per} canettes, mais d’abord, le nombre de canettes dépend du temps de travail de la machine.",
+            "why_en": "A box does hold {per} cans, but first, the number of cans depends on how long the machine works."
+          }
+        ],
+        "shuffle": true,
+        "hint": {
+          "fr": "De quoi dépend le nombre de canettes remplies par la machine ?",
+          "en": "What does the number of cans filled by the machine depend on?"
+        },
+        "hint2": {
+          "fr": "Plus la machine fonctionne longtemps, plus elle remplit de canettes. Ce qu’on cherche, des canettes, va en haut.",
+          "en": "The longer the machine runs, the more cans it fills. What we look for, cans, goes on top."
+        },
+        "explain": {
+          "fr": "On cherche des canettes, et elles dépendent du temps de travail de la machine.\nL’unité est donc des **canettes par heure** : les canettes en haut, les heures en bas.",
+          "en": "We are looking for cans, and they depend on how long the machine works.\nSo the unit is **cans per hour**: cans on top, hours at the bottom."
+        }
+      },
+      {
+        "id": "setup",
+        "type": "choice",
+        "skill": "applications-g4",
+        "ask": {
+          "fr": "Quelle égalité décrit la situation ?",
+          "en": "Which equality describes the situation?"
+        },
+        "options": [
+          {
+            "fr": "[[{c1} canettes // {h1} h]] = [[ ? canettes // {h2} h]]",
+            "en": "[[{c1} cans // {h1} h]] = [[? cans // {h2} h]]",
+            "correct": true
+          },
+          {
+            "fr": "[[{c1} canettes // {h1} h]] = [[{h2} h // ? canettes]]",
+            "en": "[[{c1} cans // {h1} h]] = [[{h2} h // ? cans]]",
+            "why_fr": "Les deux fractions doivent être écrites pareil : les canettes en haut et les heures en bas, des deux côtés.",
+            "why_en": "Both fractions must be written the same way: cans on top and hours at the bottom, on both sides."
+          },
+          {
+            "fr": "[[{c1} canettes // {h2} h]] = [[ ? canettes // {h1} h]]",
+            "en": "[[{c1} cans // {h2} h]] = [[? cans // {h1} h]]",
+            "why_fr": "Les {c1} canettes sont remplies en {h1} heures, pas en {h2} heures. On garde ensemble les nombres qui vont ensemble.",
+            "why_en": "The {c1} cans are filled in {h1} hours, not {h2} hours. Keep together the numbers that go together."
+          }
+        ],
+        "shuffle": true,
+        "hint": {
+          "fr": "Combien de canettes en combien d’heures, et combien d’heures aujourd’hui ?",
+          "en": "How many cans in how many hours, and how many hours today?"
+        },
+        "hint2": {
+          "fr": "Ce que l’on sait : {c1} canettes en {h1} h. Ce que l’on cherche : ? canettes en {h2} h.",
+          "en": "What we know: {c1} cans in {h1} h. What we look for: ? cans in {h2} h."
+        },
+        "explain": {
+          "fr": "Ce que l’on sait : [[{c1} canettes // {h1} h]].\nCe que l’on cherche : [[ ? canettes // {h2} h]].\nLa situation : [[{c1} canettes // {h1} h]] = [[ ? canettes // {h2} h]]",
+          "en": "What we know: [[{c1} cans // {h1} h]].\nWhat we look for: [[? cans // {h2} h]].\nThe situation: [[{c1} cans // {h1} h]] = [[? cans // {h2} h]]"
+        }
+      },
+      {
+        "id": "cans",
+        "type": "number",
+        "skill": "g4-times-tables",
+        "ask": {
+          "fr": "Combien de canettes la machine remplit-elle en {h2} heures ?",
+          "en": "How many cans does the machine fill in {h2} hours?"
+        },
+        "value": "cans",
+        "answer_type": "integer",
+        "unit": {
+          "fr": "canettes",
+          "en": "cans"
+        },
+        "hint": {
+          "fr": "Quels deux nombres sont en diagonale dans [[{c1} // {h1}]] = [[ ? // {h2}]] ?",
+          "en": "Which two numbers are on a diagonal in [[{c1} // {h1}]] = [[ ? // {h2}]]?"
+        },
+        "hint2": {
+          "fr": "Multiplie {c1} par {h2}, puis divise par {h1}. Ou bien : trouve d’abord le nombre de canettes en 1 heure.",
+          "en": "Multiply {c1} by {h2}, then divide by {h1}. Or: first find the number of cans in 1 hour."
+        },
+        "guide": [
+          {
+            "ask": {
+              "fr": "Combien de canettes la machine remplit-elle en 1 heure ?",
+              "en": "How many cans does the machine fill in 1 hour?"
+            },
+            "value": "r",
+            "answer_type": "integer",
+            "unit": {
+              "fr": "canettes",
+              "en": "cans"
+            },
+            "explain": {
+              "fr": "{c1} ÷ {h1} = {r} canettes par heure",
+              "en": "{c1} ÷ {h1} = {r} cans per hour"
+            }
+          },
+          {
+            "ask": {
+              "fr": "Si la machine remplit {r} canettes par heure, combien en remplit-elle en {h2} heures ?",
+              "en": "If the machine fills {r} cans per hour, how many does it fill in {h2} hours?"
+            },
+            "value": "cans",
+            "answer_type": "integer",
+            "unit": {
+              "fr": "canettes",
+              "en": "cans"
+            },
+            "explain": {
+              "fr": "{r} × {h2} = {cans} canettes",
+              "en": "{r} × {h2} = {cans} cans"
+            }
+          }
+        ],
+        "explain": {
+          "fr": "[[{c1} // {h1}]] = [[ ? // {h2}]]\nOn multiplie les nombres en diagonale, puis on divise par le troisième :\n? = {c1} × {h2} ÷ {h1} = {cross} ÷ {h1} = **{cans} canettes**\nVérification : en 1 heure, la machine remplit {c1} ÷ {h1} = {r} canettes, et {r} × {h2} = {cans}.",
+          "en": "[[{c1} // {h1}]] = [[ ? // {h2}]]\nMultiply the diagonal numbers, then divide by the third one:\n? = {c1} × {h2} ÷ {h1} = {cross} ÷ {h1} = **{cans} cans**\nCheck: in 1 hour, the machine fills {c1} ÷ {h1} = {r} cans, and {r} × {h2} = {cans}."
+        },
+        "mistakes": [
+          {
+            "value": "c1 * h1 / h2",
+            "error_type": "r3_wrong_diagonal",
+            "fr": "Tu as multiplié les mauvais nombres. La diagonale est {c1} et {h2} : multiplie-les, puis divise par {h1}.",
+            "en": "You multiplied the wrong numbers. The diagonal is {c1} and {h2}: multiply them, then divide by {h1}."
+          },
+          {
+            "value": "cross",
+            "error_type": "r3_forgot_divide",
+            "fr": "Tu as fait le produit en diagonale, mais il faut encore le diviser par {h1}.",
+            "en": "You found the diagonal product, but you still need to divide it by {h1}."
+          },
+          {
+            "value": "r",
+            "error_type": "r3_unit_only",
+            "fr": "C’est le nombre de canettes en 1 heure. La machine fonctionne {h2} heures.",
+            "en": "That is the number of cans in 1 hour. The machine runs for {h2} hours."
+          }
+        ]
+      },
+      {
+        "id": "boxes",
+        "type": "number",
+        "skill": "g4-grouping-problem",
+        "ask": {
+          "fr": "Combien de caisses pleines peut-on remplir avec les canettes d’aujourd’hui ?",
+          "en": "How many full boxes can be filled with today’s cans?"
+        },
+        "value": "boxes",
+        "answer_type": "integer",
+        "unit": {
+          "fr": "caisses",
+          "en": "boxes"
+        },
+        "hint": {
+          "fr": "Combien de fois {per} canettes entrent-elles dans le nombre de canettes d’aujourd’hui ?",
+          "en": "How many times do {per} cans go into today’s number of cans?"
+        },
+        "hint2": {
+          "fr": "Divise le nombre de canettes d’aujourd’hui par {per}. Ou bien : combien de caisses remplit-on avec les canettes d’une heure ?",
+          "en": "Divide today’s number of cans by {per}. Or: how many boxes do one hour’s cans fill?"
+        },
+        "guide": [
+          {
+            "ask": {
+              "fr": "Combien de caisses remplit-on avec les canettes d’une heure ?",
+              "en": "How many boxes do one hour’s cans fill?"
+            },
+            "value": "bph",
+            "answer_type": "integer",
+            "unit": {
+              "fr": "caisses",
+              "en": "boxes"
+            },
+            "explain": {
+              "fr": "{r} ÷ {per} = {bph}",
+              "en": "{r} ÷ {per} = {bph}"
+            }
+          },
+          {
+            "ask": {
+              "fr": "Combien de caisses remplit-on avec les canettes de {h2} heures ?",
+              "en": "How many boxes do {h2} hours of cans fill?"
+            },
+            "value": "boxes",
+            "answer_type": "integer",
+            "unit": {
+              "fr": "caisses",
+              "en": "boxes"
+            },
+            "explain": {
+              "fr": "{bph} × {h2} = {boxes} caisses",
+              "en": "{bph} × {h2} = {boxes} boxes"
+            }
+          }
+        ],
+        "explain": {
+          "fr": "Chaque caisse contient {per} canettes.\n{cans} ÷ {per} = **{boxes} caisses**, car {boxes} × {per} = {cans}.\nVérification : les canettes d’une heure remplissent {r} ÷ {per} = {bph} {bph|caisse|caisses}, et en {h2} heures, {bph} × {h2} = {boxes} caisses.",
+          "en": "Each box holds {per} cans.\n{cans} ÷ {per} = **{boxes} boxes**, because {boxes} × {per} = {cans}.\nCheck: one hour’s cans fill {r} ÷ {per} = {bph} {bph|box|boxes}, and in {h2} hours, {bph} × {h2} = {boxes} boxes."
+        },
+        "mistakes": [
+          {
+            "value": "cans * per",
+            "error_type": "multiplied_not_divided",
+            "fr": "Tu as multiplié. On cherche combien de groupes de {per} canettes il y a : on divise.",
+            "en": "You multiplied. We want how many groups of {per} cans there are: divide."
+          },
+          {
+            "value": "c1 / per",
+            "error_type": "r3_wrong_quantity",
+            "fr": "Tu as rangé les canettes de {h1} heures. Il faut ranger celles d’aujourd’hui : {cans} canettes.",
+            "en": "You packed the cans from {h1} hours. Pack today’s cans: {cans} cans."
+          },
+          {
+            "value": "cans",
+            "error_type": "r3_stopped_early",
+            "fr": "C’est le nombre de canettes. Il faut encore les ranger par {per} dans des caisses.",
+            "en": "That is the number of cans. They still need to be packed {per} to a box."
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "m4-r3-pencils",
+    "kind": "mission",
+    "track": "rule3",
+    "title": "Chained: total pencils in boxes, then rule of three for the price of a few",
+    "schema": "rate",
+    "grades": [
+      4
+    ],
+    "level": "medium",
+    "theme": "school",
+    "skills": [
+      "g4-times-tables",
+      "g4-missing-factor",
+      "g4-arrays",
+      "applications-g4"
+    ],
+    "people": [
+      "p1"
+    ],
+    "pick": {
+      "item": [
+        {
+          "fr": {
+            "s": "crayon à mine",
+            "p": "crayons à mine"
+          },
+          "en": {
+            "s": "pencil",
+            "p": "pencils"
+          }
+        },
+        {
+          "fr": {
+            "s": "crayon de couleur",
+            "p": "crayons de couleur"
+          },
+          "en": {
+            "s": "coloured pencil",
+            "p": "coloured pencils"
+          }
+        },
+        {
+          "fr": {
+            "s": "stylo",
+            "p": "stylos"
+          },
+          "en": {
+            "s": "pen",
+            "p": "pens"
+          }
+        },
+        {
+          "fr": {
+            "s": "surligneur",
+            "p": "surligneurs"
+          },
+          "en": {
+            "s": "highlighter",
+            "p": "highlighters"
+          }
+        }
+      ]
+    },
+    "params": {
+      "n1": {
+        "from": [
+          4,
+          5,
+          6,
+          8,
+          10
+        ]
+      },
+      "b": {
+        "from": [
+          10,
+          12,
+          24
+        ]
+      },
+      "price": {
+        "int": [
+          10,
+          150
+        ]
+      },
+      "k": {
+        "int": [
+          6,
+          30
+        ]
+      }
+    },
+    "let": {
+      "total": "n1 * b",
+      "two": "2 * b",
+      "u": "price / total",
+      "cross": "price * k",
+      "cost": "price * k / total"
+    },
+    "require": [
+      "total <= 240",
+      "n1 != b",
+      "floor(u * 20) == u * 20",
+      "u >= 0.25",
+      "u <= 1.5",
+      "k < total",
+      "k % b != 0"
+    ],
+    "method": {
+      "fr": "La règle de trois, en 4 étapes :\n1. Trouve l’unité : la quantité que tu cherches va en haut (ici, des $ par crayon).\n2. Écris ce que tu sais sous forme de fraction, avec cette unité.\n3. Écris ce que tu cherches de la même façon, avec un « ? ».\n4. Le nombre manquant = les deux nombres en diagonale multipliés, divisés par le troisième.\nAvant de commencer : compte d’abord tous les articles, pour que les deux côtés parlent de la même chose.",
+      "en": "The rule of three, in 4 steps:\n1. Find the unit: what you are looking for goes on top (here, $ per pencil).\n2. Write what you know as a fraction, with that unit.\n3. Write what you are looking for the same way, with a “?”.\n4. The missing number = the two diagonal numbers multiplied, divided by the third one.\nBefore you start: first count all the items, so both sides talk about the same thing."
+    },
+    "goal": {
+      "fr": "Trouve combien {p1} va payer ses articles",
+      "en": "Find how much {p1} will pay for {p1.his} items"
+    },
+    "story": {
+      "fr": "Au magasin de fournitures scolaires, {n1} boîtes de {b#item} coûtent {price:$}. {p1} a seulement besoin de {k#item}. Le magasin les vend aussi à l’unité, au même prix.",
+      "en": "At the school supply store, {n1} boxes of {b#item} cost {price:$}. {p1} only needs {k#item}. The store also sells them one at a time, at the same price."
+    },
+    "looking_for": [
+      {
+        "fr": "Le prix de {k#item}",
+        "en": "The price of {k#item}",
+        "correct": true
+      },
+      {
+        "fr": "Le prix d’une boîte",
+        "en": "The price of one box"
+      },
+      {
+        "fr": "Combien de boîtes {p1} doit acheter",
+        "en": "How many boxes {p1} has to buy"
+      }
+    ],
+    "checkpoints": [
+      {
+        "id": "total",
+        "type": "number",
+        "skill": "g4-arrays",
+        "ask": {
+          "fr": "Combien de {item.p} y a-t-il en tout dans les {n1} boîtes ?",
+          "en": "How many {item.p} are there in all in the {n1} boxes?"
+        },
+        "value": "total",
+        "answer_type": "integer",
+        "unit": {
+          "fr": "{item.p}",
+          "en": "{item.p}"
+        },
+        "hint": {
+          "fr": "Combien de {item.p} y a-t-il dans une boîte, et combien de boîtes y a-t-il ?",
+          "en": "How many {item.p} are in one box, and how many boxes are there?"
+        },
+        "hint2": {
+          "fr": "Il y a {b#item} dans chaque boîte et {n1} boîtes : multiplie.",
+          "en": "There are {b#item} in each box and {n1} boxes: multiply."
+        },
+        "guide": [
+          {
+            "ask": {
+              "fr": "Combien de {item.p} y a-t-il dans 2 boîtes ?",
+              "en": "How many {item.p} are in 2 boxes?"
+            },
+            "value": "two",
+            "answer_type": "integer",
+            "unit": {
+              "fr": "{item.p}",
+              "en": "{item.p}"
+            },
+            "explain": {
+              "fr": "2 × {b} = {two}",
+              "en": "2 × {b} = {two}"
+            }
+          },
+          {
+            "ask": {
+              "fr": "Combien de {item.p} y a-t-il dans {n1} boîtes ?",
+              "en": "How many {item.p} are in {n1} boxes?"
+            },
+            "value": "total",
+            "answer_type": "integer",
+            "unit": {
+              "fr": "{item.p}",
+              "en": "{item.p}"
+            },
+            "explain": {
+              "fr": "{n1} × {b} = {total}",
+              "en": "{n1} × {b} = {total}"
+            }
+          }
+        ],
+        "explain": {
+          "fr": "{n1} boîtes de {b#item} : {n1} × {b} = **{total} {item.p}**.",
+          "en": "{n1} boxes of {b#item}: {n1} × {b} = **{total} {item.p}**."
+        },
+        "mistakes": [
+          {
+            "value": "n1 + b",
+            "error_type": "added_not_multiplied",
+            "fr": "Tu as additionné. Il y a {n1} boîtes de {b} : c’est {n1} fois {b}.",
+            "en": "You added. There are {n1} boxes of {b}: that is {n1} times {b}."
+          },
+          {
+            "value": "b",
+            "error_type": "one_group_only",
+            "fr": "C’est le nombre de {item.p} dans une seule boîte. Il y a {n1} boîtes.",
+            "en": "That is the number of {item.p} in a single box. There are {n1} boxes."
+          }
+        ]
+      },
+      {
+        "id": "unit",
+        "type": "choice",
+        "skill": "applications-g4",
+        "ask": {
+          "fr": "On cherche un prix. Quelle est l’unité de la règle de trois ?",
+          "en": "We are looking for a price. What is the unit of the rule of three?"
+        },
+        "options": [
+          {
+            "fr": "des $ par {item.s}",
+            "en": "$ per {item.s}",
+            "correct": true
+          },
+          {
+            "fr": "des $ par boîte",
+            "en": "$ per box",
+            "why_fr": "{p1} n’achète pas des boîtes entières : on compte en {item.p}. L’unité est des $ par {item.s}.",
+            "why_en": "{p1} is not buying whole boxes: we count in {item.p}. The unit is $ per {item.s}."
+          },
+          {
+            "fr": "des {item.p} par $",
+            "en": "{item.p} per $",
+            "why_fr": "On cherche des dollars : les dollars vont en haut. L’unité est des $ par {item.s}.",
+            "why_en": "We are looking for dollars: dollars go on top. The unit is $ per {item.s}."
+          }
+        ],
+        "shuffle": true,
+        "hint": {
+          "fr": "{p1} achète-t-{p1.il} des boîtes ou des {item.p} à l’unité ?",
+          "en": "Does {p1} buy boxes or single {item.p}?"
+        },
+        "hint2": {
+          "fr": "{p1} achète des {item.p} un par un. On cherche des dollars : ils vont en haut, les {item.p} en bas.",
+          "en": "{p1} buys {item.p} one at a time. We look for dollars: they go on top, the {item.p} at the bottom."
+        },
+        "explain": {
+          "fr": "On cherche un prix (des $) qui dépend du nombre de {item.p}.\nL’unité est donc des **$ par {item.s}** : les dollars en haut, les {item.p} en bas.",
+          "en": "We are looking for a price ($) that depends on the number of {item.p}.\nSo the unit is **$ per {item.s}**: dollars on top, {item.p} at the bottom."
+        }
+      },
+      {
+        "id": "setup",
+        "type": "choice",
+        "skill": "applications-g4",
+        "ask": {
+          "fr": "Quelle égalité décrit la situation ?",
+          "en": "Which equality describes the situation?"
+        },
+        "options": [
+          {
+            "fr": "[[{price:$} // {total#item}]] = [[ ? $ // {k#item}]]",
+            "en": "[[{price:$} // {total#item}]] = [[$? // {k#item}]]",
+            "correct": true
+          },
+          {
+            "fr": "[[{price:$} // {n1} boîtes]] = [[ ? $ // {k#item}]]",
+            "en": "[[{price:$} // {n1} boxes]] = [[$? // {k#item}]]",
+            "why_fr": "En bas, il y a des boîtes d’un côté et des {item.p} de l’autre. Il faut la même unité : {total#item}.",
+            "why_en": "At the bottom, there are boxes on one side and {item.p} on the other. Use the same unit: {total#item}."
+          },
+          {
+            "fr": "[[{price:$} // {k#item}]] = [[ ? $ // {total#item}]]",
+            "en": "[[{price:$} // {k#item}]] = [[$? // {total#item}]]",
+            "why_fr": "{price:$}, c’est le prix des {total#item}, pas de {k#item}. On garde ensemble les nombres qui vont ensemble.",
+            "why_en": "{price:$} is the price of the {total#item}, not of {k#item}. Keep together the numbers that go together."
+          }
+        ],
+        "shuffle": true,
+        "hint": {
+          "fr": "Pour {price:$}, combien de {item.p} reçoit-on en tout ?",
+          "en": "For {price:$}, how many {item.p} do you get in all?"
+        },
+        "hint2": {
+          "fr": "Ce que l’on sait : {price:$} pour {total#item}. Ce que l’on cherche : ? $ pour {k#item}.",
+          "en": "What we know: {price:$} for {total#item}. What we look for: $? for {k#item}."
+        },
+        "explain": {
+          "fr": "Ce que l’on sait : {price:$} pour {total#item} (les {n1} boîtes).\nCe que l’on cherche : le prix de {k#item}.\nLa situation : [[{price:$} // {total#item}]] = [[ ? $ // {k#item}]]",
+          "en": "What we know: {price:$} for {total#item} (the {n1} boxes).\nWhat we look for: the price of {k#item}.\nThe situation: [[{price:$} // {total#item}]] = [[$? // {k#item}]]"
+        }
+      },
+      {
+        "id": "cost",
+        "type": "number",
+        "skill": "g4-missing-factor",
+        "ask": {
+          "fr": "Combien {p1} va-t-{p1.il} payer pour {k#item} ?",
+          "en": "How much will {p1} pay for {k#item}?"
+        },
+        "value": "cost",
+        "answer_type": "money",
+        "hint": {
+          "fr": "Quels deux nombres sont en diagonale dans [[{price:$} // {total}]] = [[ ? // {k}]] ?",
+          "en": "Which two numbers are on a diagonal in [[{price:$} // {total}]] = [[ ? // {k}]]?"
+        },
+        "hint2": {
+          "fr": "Multiplie {price:$} par {k}, puis divise par {total}. Ou bien : trouve d’abord le prix d’un seul {item.s}.",
+          "en": "Multiply {price:$} by {k}, then divide by {total}. Or: first find the price of a single {item.s}."
+        },
+        "guide": [
+          {
+            "ask": {
+              "fr": "Combien coûte un seul {item.s} ?",
+              "en": "How much does a single {item.s} cost?"
+            },
+            "value": "u",
+            "answer_type": "money",
+            "explain": {
+              "fr": "{price:$} ÷ {total} = {u:$}",
+              "en": "{price:$} ÷ {total} = {u:$}"
+            }
+          },
+          {
+            "ask": {
+              "fr": "Si un {item.s} coûte {u:$}, combien coûtent {k#item} ?",
+              "en": "If one {item.s} costs {u:$}, how much do {k#item} cost?"
+            },
+            "value": "cost",
+            "answer_type": "money",
+            "explain": {
+              "fr": "{k} × {u:$} = {cost:$}",
+              "en": "{k} × {u:$} = {cost:$}"
+            }
+          }
+        ],
+        "explain": {
+          "fr": "[[{price:$} // {total}]] = [[ ? // {k}]]\nOn multiplie les nombres en diagonale, puis on divise par le troisième :\n? = {price:$} × {k} ÷ {total} = {cross:$} ÷ {total} = **{cost:$}**\nVérification : 1 {item.s} coûte {price:$} ÷ {total} = {u:$}, et {k} × {u:$} = {cost:$}. {k} {item.p}, c’est moins que {total}, donc ça coûte moins que {price:$} : ça a du sens.",
+          "en": "[[{price:$} // {total}]] = [[ ? // {k}]]\nMultiply the diagonal numbers, then divide by the third one:\n? = {price:$} × {k} ÷ {total} = {cross:$} ÷ {total} = **{cost:$}**\nCheck: 1 {item.s} costs {price:$} ÷ {total} = {u:$}, and {k} × {u:$} = {cost:$}. {k} {item.p} is fewer than {total}, so it costs less than {price:$}: it makes sense."
+        },
+        "mistakes": [
+          {
+            "value": "price * k / n1",
+            "error_type": "r3_not_converted",
+            "fr": "Tu as divisé par le nombre de boîtes. Il faut diviser par le nombre de {item.p} : {total}.",
+            "en": "You divided by the number of boxes. Divide by the number of {item.p}: {total}."
+          },
+          {
+            "value": "cross",
+            "error_type": "r3_forgot_divide",
+            "fr": "Tu as fait le produit en diagonale, mais il faut encore le diviser par {total}.",
+            "en": "You found the diagonal product, but you still need to divide it by {total}."
+          },
+          {
+            "value": "u",
+            "error_type": "r3_unit_only",
+            "fr": "C’est le prix d’un seul {item.s}. Multiplie-le par {k}.",
+            "en": "That is the price of a single {item.s}. Multiply it by {k}."
+          },
+          {
+            "value": "price * total / k",
+            "error_type": "r3_wrong_diagonal",
+            "fr": "Tu as multiplié les mauvais nombres. La diagonale est {price:$} et {k} : multiplie-les, puis divise par {total}.",
+            "en": "You multiplied the wrong numbers. The diagonal is {price:$} and {k}: multiply them, then divide by {total}."
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "m4-r3-market",
+    "kind": "mission",
+    "track": "rule3",
+    "title": "Best buy: compare the price of 1 kg in two bags at the market",
+    "schema": "rate",
+    "grades": [
+      4
+    ],
+    "level": "easy",
+    "theme": "shopping",
+    "skills": [
+      "g4-missing-factor",
+      "g4-decimal-equivalences",
+      "applications-g4"
+    ],
+    "people": [
+      "p1"
+    ],
+    "pick": {
+      "item": [
+        {
+          "fr": {
+            "de": "de pommes de terre"
+          },
+          "en": {
+            "en": "potatoes"
+          }
+        },
+        {
+          "fr": {
+            "de": "de carottes"
+          },
+          "en": {
+            "en": "carrots"
+          }
+        },
+        {
+          "fr": {
+            "de": "d’oignons"
+          },
+          "en": {
+            "en": "onions"
+          }
+        }
+      ]
+    },
+    "params": {
+      "k1": {
+        "from": [
+          2,
+          3,
+          4,
+          5
+        ]
+      },
+      "k2": {
+        "from": [
+          5,
+          6,
+          8,
+          10
+        ]
+      },
+      "pa": {
+        "int": [
+          4,
+          30
+        ]
+      },
+      "pb": {
+        "int": [
+          8,
+          60
+        ]
+      }
+    },
+    "let": {
+      "ua": "pa / k1",
+      "ub": "pb / k2"
+    },
+    "require": [
+      "k2 > k1",
+      "floor(ua * 2) == ua * 2",
+      "floor(ub * 2) == ub * 2",
+      "ua != ub",
+      "ua >= 1",
+      "ua <= 5",
+      "ub >= 1",
+      "ub <= 5"
+    ],
+    "method": {
+      "fr": "Pour trouver le meilleur achat :\n1. Trouve l’unité qui permet de comparer : des $ par kg.\n2. Pour chaque sac, trouve le prix de 1 kg : [[prix du sac // masse du sac]] = [[ ? $ // 1 kg]].\n3. Le « ? » = les deux nombres en diagonale multipliés, divisés par le troisième.\n4. Compare : le plus petit prix pour 1 kg est le meilleur achat.",
+      "en": "To find the best buy:\n1. Find the unit that lets you compare: $ per kg.\n2. For each bag, find the price of 1 kg: [[price of the bag // mass of the bag]] = [[$? // 1 kg]].\n3. The “?” = the two diagonal numbers multiplied, divided by the third one.\n4. Compare: the lower price for 1 kg is the best buy."
+    },
+    "goal": {
+      "fr": "Trouve quel sac est le meilleur achat",
+      "en": "Find which bag is the best buy"
+    },
+    "story": {
+      "fr": "Au marché public, {p1} compare deux sacs {item.de}. Le sac A contient {k1} kg et coûte {pa:$}. Le sac B contient {k2} kg et coûte {pb:$}.",
+      "en": "At the farmers’ market, {p1} compares two bags of {item.en}. Bag A holds {k1} kg and costs {pa:$}. Bag B holds {k2} kg and costs {pb:$}."
+    },
+    "looking_for": [
+      {
+        "fr": "Le sac où 1 kg coûte le moins cher",
+        "en": "The bag where 1 kg costs the least",
+        "correct": true
+      },
+      {
+        "fr": "Le sac le moins cher",
+        "en": "The cheaper bag"
+      },
+      {
+        "fr": "Le sac le plus lourd",
+        "en": "The heavier bag"
+      }
+    ],
+    "checkpoints": [
+      {
+        "id": "unit",
+        "type": "choice",
+        "skill": "applications-g4",
+        "ask": {
+          "fr": "Pour comparer les deux sacs, quelle unité faut-il utiliser ?",
+          "en": "To compare the two bags, which unit should you use?"
+        },
+        "options": [
+          {
+            "fr": "des $ par kg",
+            "en": "$ per kg",
+            "correct": true
+          },
+          {
+            "fr": "des $ par sac",
+            "en": "$ per bag",
+            "why_fr": "Les sacs n’ont pas la même masse : un sac plus gros coûte plus cher, c’est normal. Il faut comparer le prix d’une même masse : 1 kg.",
+            "why_en": "The bags do not have the same mass: a bigger bag costs more, that is normal. Compare the price of the same mass: 1 kg."
+          },
+          {
+            "fr": "des kg par sac",
+            "en": "kg per bag",
+            "why_fr": "Ça dit seulement la grosseur des sacs, pas leur prix. On compare des $ par kg.",
+            "why_en": "That only tells the size of the bags, not their price. Compare $ per kg."
+          }
+        ],
+        "shuffle": true,
+        "hint": {
+          "fr": "Peut-on comparer directement les prix si les sacs n’ont pas la même masse ?",
+          "en": "Can you compare the prices directly if the bags do not have the same mass?"
+        },
+        "hint2": {
+          "fr": "Un sac plus gros coûte souvent plus cher. Pour être juste, compare le prix d’un même poids : 1 kg.",
+          "en": "A bigger bag often costs more. To be fair, compare the price of the same weight: 1 kg."
+        },
+        "explain": {
+          "fr": "Les deux sacs n’ont pas la même masse, donc on ne peut pas comparer les prix des sacs.\nOn compare le prix de 1 kg dans chaque sac : l’unité est des **$ par kg**.",
+          "en": "The two bags do not have the same mass, so you cannot compare the bag prices.\nCompare the price of 1 kg in each bag: the unit is **$ per kg**."
+        }
+      },
+      {
+        "id": "ua",
+        "type": "number",
+        "skill": "g4-missing-factor",
+        "ask": {
+          "fr": "Combien coûte 1 kg {item.de} dans le sac A ?",
+          "en": "How much does 1 kg of {item.en} cost in bag A?"
+        },
+        "value": "ua",
+        "answer_type": "money",
+        "hint": {
+          "fr": "Quels nombres sont en diagonale dans [[{pa:$} // {k1}]] = [[ ? // 1]] ?",
+          "en": "Which numbers are on a diagonal in [[{pa:$} // {k1}]] = [[ ? // 1]]?"
+        },
+        "hint2": {
+          "fr": "La diagonale est {pa:$} et 1 : {pa:$} × 1 = {pa:$}. Il reste à diviser par {k1}.",
+          "en": "The diagonal is {pa:$} and 1: {pa:$} × 1 = {pa:$}. Then divide by {k1}."
+        },
+        "guide": [
+          {
+            "ask": {
+              "fr": "Quel est le produit des deux nombres en diagonale, {pa:$} × 1 ?",
+              "en": "What is the product of the two diagonal numbers, {pa:$} × 1?"
+            },
+            "value": "pa",
+            "answer_type": "money",
+            "explain": {
+              "fr": "{pa:$} × 1 = {pa:$}",
+              "en": "{pa:$} × 1 = {pa:$}"
+            }
+          },
+          {
+            "ask": {
+              "fr": "Combien font {pa:$} ÷ {k1} ?",
+              "en": "What is {pa:$} ÷ {k1}?"
+            },
+            "value": "ua",
+            "answer_type": "money",
+            "explain": {
+              "fr": "{pa:$} ÷ {k1} = {ua:$}",
+              "en": "{pa:$} ÷ {k1} = {ua:$}"
+            }
+          }
+        ],
+        "explain": {
+          "fr": "[[{pa:$} // {k1} kg]] = [[ ? $ // 1 kg]]\nOn multiplie les nombres en diagonale, puis on divise par le troisième :\n? = {pa:$} × 1 ÷ {k1} = **{ua:$}**\nDans le sac A, 1 kg coûte {ua:$}. Vérification : {k1} × {ua:$} = {pa:$}.",
+          "en": "[[{pa:$} // {k1} kg]] = [[$? // 1 kg]]\nMultiply the diagonal numbers, then divide by the third one:\n? = {pa:$} × 1 ÷ {k1} = **{ua:$}**\nIn bag A, 1 kg costs {ua:$}. Check: {k1} × {ua:$} = {pa:$}."
+        },
+        "mistakes": [
+          {
+            "value": "pa * k1",
+            "error_type": "multiplied_not_divided",
+            "fr": "Tu as multiplié. Le prix de 1 kg est plus petit que celui du sac : divise {pa:$} par {k1}.",
+            "en": "You multiplied. The price of 1 kg is less than the price of the bag: divide {pa:$} by {k1}."
+          },
+          {
+            "value": "pa",
+            "error_type": "r3_forgot_divide",
+            "fr": "C’est le prix du sac entier. Divise-le par {k1} pour avoir le prix de 1 kg.",
+            "en": "That is the price of the whole bag. Divide it by {k1} to get the price of 1 kg."
+          },
+          {
+            "value": "k1 / pa",
+            "error_type": "r3_upside_down",
+            "fr": "C’est à l’envers : tu as calculé des kg par dollar. On cherche des $ par kg : {pa:$} ÷ {k1}.",
+            "en": "It is upside down: you worked out kg per dollar. We want $ per kg: {pa:$} ÷ {k1}."
+          }
+        ]
+      },
+      {
+        "id": "ub",
+        "type": "number",
+        "skill": "g4-missing-factor",
+        "ask": {
+          "fr": "Combien coûte 1 kg {item.de} dans le sac B ?",
+          "en": "How much does 1 kg of {item.en} cost in bag B?"
+        },
+        "value": "ub",
+        "answer_type": "money",
+        "hint": {
+          "fr": "Quels nombres sont en diagonale dans [[{pb:$} // {k2}]] = [[ ? // 1]] ?",
+          "en": "Which numbers are on a diagonal in [[{pb:$} // {k2}]] = [[ ? // 1]]?"
+        },
+        "hint2": {
+          "fr": "La diagonale est {pb:$} et 1 : {pb:$} × 1 = {pb:$}. Il reste à diviser par {k2}.",
+          "en": "The diagonal is {pb:$} and 1: {pb:$} × 1 = {pb:$}. Then divide by {k2}."
+        },
+        "guide": [
+          {
+            "ask": {
+              "fr": "Quel est le produit des deux nombres en diagonale, {pb:$} × 1 ?",
+              "en": "What is the product of the two diagonal numbers, {pb:$} × 1?"
+            },
+            "value": "pb",
+            "answer_type": "money",
+            "explain": {
+              "fr": "{pb:$} × 1 = {pb:$}",
+              "en": "{pb:$} × 1 = {pb:$}"
+            }
+          },
+          {
+            "ask": {
+              "fr": "Combien font {pb:$} ÷ {k2} ?",
+              "en": "What is {pb:$} ÷ {k2}?"
+            },
+            "value": "ub",
+            "answer_type": "money",
+            "explain": {
+              "fr": "{pb:$} ÷ {k2} = {ub:$}",
+              "en": "{pb:$} ÷ {k2} = {ub:$}"
+            }
+          }
+        ],
+        "explain": {
+          "fr": "[[{pb:$} // {k2} kg]] = [[ ? $ // 1 kg]]\nOn multiplie les nombres en diagonale, puis on divise par le troisième :\n? = {pb:$} × 1 ÷ {k2} = **{ub:$}**\nDans le sac B, 1 kg coûte {ub:$}. Vérification : {k2} × {ub:$} = {pb:$}.",
+          "en": "[[{pb:$} // {k2} kg]] = [[$? // 1 kg]]\nMultiply the diagonal numbers, then divide by the third one:\n? = {pb:$} × 1 ÷ {k2} = **{ub:$}**\nIn bag B, 1 kg costs {ub:$}. Check: {k2} × {ub:$} = {pb:$}."
+        },
+        "mistakes": [
+          {
+            "value": "pb * k2",
+            "error_type": "multiplied_not_divided",
+            "fr": "Tu as multiplié. Le prix de 1 kg est plus petit que celui du sac : divise {pb:$} par {k2}.",
+            "en": "You multiplied. The price of 1 kg is less than the price of the bag: divide {pb:$} by {k2}."
+          },
+          {
+            "value": "pb",
+            "error_type": "r3_forgot_divide",
+            "fr": "C’est le prix du sac entier. Divise-le par {k2} pour avoir le prix de 1 kg.",
+            "en": "That is the price of the whole bag. Divide it by {k2} to get the price of 1 kg."
+          },
+          {
+            "value": "k2 / pb",
+            "error_type": "r3_upside_down",
+            "fr": "C’est à l’envers : tu as calculé des kg par dollar. On cherche des $ par kg : {pb:$} ÷ {k2}.",
+            "en": "It is upside down: you worked out kg per dollar. We want $ per kg: {pb:$} ÷ {k2}."
+          }
+        ]
+      },
+      {
+        "id": "best_a",
+        "type": "choice",
+        "skill": "applications-g4",
+        "ask": {
+          "fr": "Quel sac est le meilleur achat ?",
+          "en": "Which bag is the best buy?"
+        },
+        "options": [
+          {
+            "fr": "Le sac A",
+            "en": "Bag A",
+            "correct": true
+          },
+          {
+            "fr": "Le sac B",
+            "en": "Bag B",
+            "why_fr": "Dans le sac B, 1 kg coûte {ub:$} ; dans le sac A, {ua:$}. Le meilleur achat est le plus petit prix pour 1 kg.",
+            "why_en": "In bag B, 1 kg costs {ub:$}; in bag A, {ua:$}. The best buy is the lowest price for 1 kg."
+          },
+          {
+            "fr": "Les deux sacs, c’est pareil",
+            "en": "Both bags are the same",
+            "why_fr": "Les prix pour 1 kg ne sont pas égaux : {ua:$} pour le sac A et {ub:$} pour le sac B.",
+            "why_en": "The prices for 1 kg are not equal: {ua:$} for bag A and {ub:$} for bag B."
+          }
+        ],
+        "shuffle": true,
+        "hint": {
+          "fr": "Lequel des deux prix pour 1 kg est le plus petit ?",
+          "en": "Which of the two prices for 1 kg is lower?"
+        },
+        "hint2": {
+          "fr": "Sac A : {ua:$} le kilogramme. Sac B : {ub:$} le kilogramme. Le plus petit prix gagne.",
+          "en": "Bag A: {ua:$} a kilogram. Bag B: {ub:$} a kilogram. The lower price wins."
+        },
+        "explain": {
+          "fr": "Sac A : 1 kg coûte {ua:$}.\nSac B : 1 kg coûte {ub:$}.\n{ua:$} < {ub:$} : le **sac A** est le meilleur achat : 1 kg y coûte moins cher.",
+          "en": "Bag A: 1 kg costs {ua:$}.\nBag B: 1 kg costs {ub:$}.\n{ua:$} < {ub:$}: **bag A** is the best buy: 1 kg costs less in it."
+        },
+        "when": "ua < ub"
+      },
+      {
+        "id": "best_b",
+        "type": "choice",
+        "skill": "applications-g4",
+        "ask": {
+          "fr": "Quel sac est le meilleur achat ?",
+          "en": "Which bag is the best buy?"
+        },
+        "options": [
+          {
+            "fr": "Le sac A",
+            "en": "Bag A",
+            "why_fr": "Dans le sac A, 1 kg coûte {ua:$} ; dans le sac B, {ub:$}. Le meilleur achat est le plus petit prix pour 1 kg.",
+            "why_en": "In bag A, 1 kg costs {ua:$}; in bag B, {ub:$}. The best buy is the lowest price for 1 kg."
+          },
+          {
+            "fr": "Le sac B",
+            "en": "Bag B",
+            "correct": true
+          },
+          {
+            "fr": "Les deux sacs, c’est pareil",
+            "en": "Both bags are the same",
+            "why_fr": "Les prix pour 1 kg ne sont pas égaux : {ua:$} pour le sac A et {ub:$} pour le sac B.",
+            "why_en": "The prices for 1 kg are not equal: {ua:$} for bag A and {ub:$} for bag B."
+          }
+        ],
+        "shuffle": true,
+        "hint": {
+          "fr": "Lequel des deux prix pour 1 kg est le plus petit ?",
+          "en": "Which of the two prices for 1 kg is lower?"
+        },
+        "hint2": {
+          "fr": "Sac A : {ua:$} le kilogramme. Sac B : {ub:$} le kilogramme. Le plus petit prix gagne.",
+          "en": "Bag A: {ua:$} a kilogram. Bag B: {ub:$} a kilogram. The lower price wins."
+        },
+        "explain": {
+          "fr": "Sac A : 1 kg coûte {ua:$}.\nSac B : 1 kg coûte {ub:$}.\n{ub:$} < {ua:$} : le **sac B** est le meilleur achat : 1 kg y coûte moins cher.",
+          "en": "Bag A: 1 kg costs {ua:$}.\nBag B: 1 kg costs {ub:$}.\n{ub:$} < {ua:$}: **bag B** is the best buy: 1 kg costs less in it."
+        },
+        "when": "ub < ua"
+      }
+    ]
+  }
+]
