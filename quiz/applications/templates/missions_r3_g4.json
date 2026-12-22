@@ -1431,10 +1431,10 @@
             "correct": true
           },
           {
-            "fr": "[[{v1} mL // {n1#fruit}]] = [[{dv} mL // ? {fruit.p}]]",
-            "en": "[[{v1} mL // {n1#fruit}]] = [[{dv} mL // ? {fruit.p}]]",
-            "why_fr": "{dv} mL, c’est seulement la différence entre {v2} mL et {v1} mL. {p1} veut {v2} mL en tout.",
-            "why_en": "{dv} mL is only the difference between {v2} mL and {v1} mL. {p1} wants {v2} mL in all."
+            "fr": "[[{v1} mL // {n1#fruit}]] = [[ ? mL // {v2} {fruit.p}]]",
+            "en": "[[{v1} mL // {n1#fruit}]] = [[? mL // {v2} {fruit.p}]]",
+            "why_fr": "{v2} mL, c’est une quantité de jus, pas un nombre de {fruit.p}. Ce qu’on cherche, c’est le nombre de {fruit.p} : le « ? » va en bas, sous {v2} mL.",
+            "why_en": "{v2} mL is an amount of juice, not a number of {fruit.p}. We are looking for the number of {fruit.p}: the “?” goes at the bottom, under {v2} mL."
           },
           {
             "fr": "[[{v2} mL // {n1#fruit}]] = [[{v1} mL // ? {fruit.p}]]",

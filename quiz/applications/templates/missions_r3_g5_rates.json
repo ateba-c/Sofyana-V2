@@ -1606,7 +1606,7 @@
       "en": "Find how many km the car can still drive"
     },
     "story": {
-      "fr": "La famille de {p1} part en voyage {trip.s}. Sa voiture consomme {c} L d’essence pour {base} km. Il y a {F} L d’essence dans le réservoir.",
+      "fr": "La famille de {p1} part en voyage {trip.s}. La voiture de la famille consomme {c} L d’essence pour {base} km. Il y a {F} L d’essence dans le réservoir.",
       "en": "{p1}’s family is going on a trip {trip.s}. Their car uses {c} L of gas for {base} km. There are {F} L of gas in the tank."
     },
     "looking_for": [
