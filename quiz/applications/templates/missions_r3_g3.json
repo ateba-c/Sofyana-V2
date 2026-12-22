@@ -1824,7 +1824,7 @@
     "params": {
       "P": {
         "int": [
-          4,
+          6,
           20
         ]
       },
@@ -1840,15 +1840,12 @@
         "from": [
           2,
           3,
-          4,
-          5
+          4
         ]
       },
       "j": {
         "from": [
-          3,
           4,
-          5,
           6
         ]
       }
@@ -1861,7 +1858,7 @@
     },
     "require": [
       "floor(u) == u",
-      "u >= 2",
+      "u >= 3",
       "u <= 4",
       "N != n1",
       "total <= 100"
@@ -2340,7 +2337,7 @@
     "id": "m3-r3-autobus",
     "kind": "mission",
     "track": "rule3",
-    "title": "Rule of three G3: school buses for a sugar shack trip (students per bus, buses, adults)",
+    "title": "Rule of three G3: school minibuses for a sugar shack trip (students per minibus, minibuses, adults)",
     "schema": "multi-step",
     "grades": [
       3
@@ -2360,10 +2357,9 @@
     "params": {
       "S": {
         "int": [
-          20,
-          100
-        ],
-        "step": 5
+          24,
+          80
+        ]
       },
       "n1": {
         "from": [
@@ -2374,15 +2370,13 @@
       },
       "T": {
         "int": [
-          20,
+          24,
           100
-        ],
-        "step": 5
+        ]
       },
       "a": {
         "from": [
-          2,
-          3
+          2
         ]
       }
     },
@@ -2394,30 +2388,28 @@
     },
     "require": [
       "floor(u) == u",
-      "u % 5 == 0",
-      "u >= 10",
-      "u <= 25",
+      "(u - 12) * (u - 15) * (u - 20) == 0",
       "floor(m) == m",
       "m >= 2",
       "m <= 6",
       "m != n1"
     ],
     "method": {
-      "fr": "La règle de trois, en 3 étapes :\n1. Trouve l’unité : ce qui est relié à quoi (ici, des élèves par autobus).\n2. Trouve la valeur pour 1 : on partage, donc on divise.\n3. Trouve la valeur pour le nombre demandé : on multiplie.\nÉcris-le dans un tableau avec des flèches : 4 gâteaux → 12 $, 1 gâteau → 3 $, 7 gâteaux → 21 $.\nPour trouver un nombre d’autobus, on cherche combien de groupes d’élèves entrent dans le total : on divise.",
-      "en": "The rule of three, in 3 steps:\n1. Find the unit: what is linked to what (here, students per bus).\n2. Find the value for 1: you share, so you divide.\n3. Find the value for the number asked: you multiply.\nWrite it in a table with arrows: 4 cakes → $12, 1 cake → $3, 7 cakes → $21.\nTo find a number of buses, look for how many groups of students fit into the total: divide."
+      "fr": "La règle de trois, en 3 étapes :\n1. Trouve l’unité : ce qui est relié à quoi (ici, des élèves par minibus).\n2. Trouve la valeur pour 1 : on partage, donc on divise.\n3. Trouve la valeur pour le nombre demandé : on multiplie.\nÉcris-le dans un tableau avec des flèches : 4 gâteaux → 12 $, 1 gâteau → 3 $, 7 gâteaux → 21 $.\nPour trouver un nombre de minibus, on cherche combien de groupes d’élèves entrent dans le total : on divise.",
+      "en": "The rule of three, in 3 steps:\n1. Find the unit: what is linked to what (here, students per minibus).\n2. Find the value for 1: you share, so you divide.\n3. Find the value for the number asked: you multiply.\nWrite it in a table with arrows: 4 cakes → $12, 1 cake → $3, 7 cakes → $21.\nTo find a number of minibuses, look for how many groups of students fit into the total: divide."
     },
     "goal": {
-      "fr": "Prépare les autobus pour la sortie à la cabane à sucre",
-      "en": "Plan the buses for the sugar shack trip"
+      "fr": "Prépare les minibus pour la sortie à la cabane à sucre",
+      "en": "Plan the minibuses for the sugar shack trip"
     },
     "story": {
-      "fr": "L’école de {p1} va à la cabane à sucre dans des autobus scolaires, tous pareils. L’an dernier, {n1} autobus ont transporté {S} élèves, et toutes les places d’élèves étaient prises. Cette année, {T} élèves y vont, et toutes les places d’élèves seront encore prises. Dans chaque autobus, il faut aussi {a} adultes pour surveiller ; ils s’assoient à l’avant, sur leurs propres sièges.",
-      "en": "{p1}’s school is going to the sugar shack in school buses that are all the same. Last year, {n1} buses carried {S} students, and every student seat was taken. This year, {T} students are going, and every student seat will be taken again. Each bus also needs {a} adults to watch the students; they sit at the front, in their own seats."
+      "fr": "L’école de {p1} va à la cabane à sucre dans des minibus scolaires, tous pareils. L’an dernier, {n1} minibus ont transporté {S} élèves, et toutes les places d’élèves étaient prises. Cette année, {T} élèves y vont, et toutes les places d’élèves seront encore prises. Dans chaque minibus, il faut aussi {a} adultes pour surveiller ; ils s’assoient à l’avant, sur leurs propres sièges.",
+      "en": "{p1}’s school is going to the sugar shack in school minibuses that are all the same. Last year, {n1} minibuses carried {S} students, and every student seat was taken. This year, {T} students are going, and every student seat will be taken again. Each minibus also needs {a} adults to watch the students; they sit at the front, in their own seats."
     },
     "looking_for": [
       {
-        "fr": "Le nombre d’autobus et le nombre d’adultes cette année",
-        "en": "The number of buses and of adults this year",
+        "fr": "Le nombre de minibus et le nombre d’adultes cette année",
+        "en": "The number of minibuses and of adults this year",
         "correct": true
       },
       {
@@ -2440,21 +2432,21 @@
         },
         "options": [
           {
-            "fr": "des élèves par autobus",
-            "en": "students per bus",
+            "fr": "des élèves par minibus",
+            "en": "students per minibus",
             "correct": true
           },
           {
             "fr": "des $ par élève",
             "en": "$ per student",
-            "why_fr": "L’histoire ne parle pas de prix. Elle relie des élèves et des autobus.",
-            "why_en": "The story does not talk about prices. It links students and buses."
+            "why_fr": "L’histoire ne parle pas de prix. Elle relie des élèves et des minibus.",
+            "why_en": "The story does not talk about prices. It links students and minibuses."
           },
           {
             "fr": "des élèves par année",
             "en": "students per year",
-            "why_fr": "Le nombre d’élèves change d’une année à l’autre. Ce qui reste pareil, c’est le nombre de places d’élèves dans un autobus.",
-            "why_en": "The number of students changes from year to year. What stays the same is the number of student seats in a bus."
+            "why_fr": "Le nombre d’élèves change d’une année à l’autre. Ce qui reste pareil, c’est le nombre de places d’élèves dans un minibus.",
+            "why_en": "The number of students changes from year to year. What stays the same is the number of student seats in a minibus."
           }
         ],
         "shuffle": true,
@@ -2463,12 +2455,12 @@
           "en": "What stays the same from one year to the next?"
         },
         "hint2": {
-          "fr": "Les autobus sont pareils et toutes les places d’élèves sont prises : chacun transporte le même nombre d’élèves.",
-          "en": "The buses are the same and every student seat is taken: each one carries the same number of students."
+          "fr": "Les minibus sont pareils et toutes les places d’élèves sont prises : chacun transporte le même nombre d’élèves.",
+          "en": "The minibuses are the same and every student seat is taken: each one carries the same number of students."
         },
         "explain": {
-          "fr": "Chaque autobus transporte le même nombre d’élèves.\nL’unité est donc des **élèves par autobus**.",
-          "en": "Each bus carries the same number of students.\nSo the unit is **students per bus**."
+          "fr": "Chaque minibus transporte le même nombre d’élèves.\nL’unité est donc des **élèves par minibus**.",
+          "en": "Each minibus carries the same number of students.\nSo the unit is **students per minibus**."
         }
       },
       {
@@ -2476,8 +2468,8 @@
         "type": "number",
         "skill": "division-sharing",
         "ask": {
-          "fr": "Combien d’élèves y a-t-il dans un seul autobus ?",
-          "en": "How many students ride in a single bus?"
+          "fr": "Combien d’élèves y a-t-il dans un seul minibus ?",
+          "en": "How many students ride in a single minibus?"
         },
         "value": "u",
         "answer_type": "integer",
@@ -2486,23 +2478,23 @@
           "en": "students"
         },
         "hint": {
-          "fr": "Comment partager {S} élèves également entre {n1} autobus ?",
-          "en": "How do you share {S} students equally among {n1} buses?"
+          "fr": "Comment partager {S} élèves également entre {n1} minibus ?",
+          "en": "How do you share {S} students equally among {n1} minibuses?"
         },
         "hint2": {
           "fr": "Divise {S} par {n1}.",
           "en": "Divide {S} by {n1}."
         },
         "explain": {
-          "fr": "{n1} autobus → {S} élèves\n1 autobus → {S} ÷ {n1} = **{u}** élèves\nVérification : {u} × {n1} = {S}.",
-          "en": "{n1} buses → {S} students\n1 bus → {S} ÷ {n1} = **{u}** students\nCheck: {u} × {n1} = {S}."
+          "fr": "{n1} minibus → {S} élèves\n1 minibus → {S} ÷ {n1} = **{u}** élèves\nVérification : {u} × {n1} = {S}.",
+          "en": "{n1} minibuses → {S} students\n1 minibus → {S} ÷ {n1} = **{u}** students\nCheck: {u} × {n1} = {S}."
         },
         "mistakes": [
           {
             "value": "S * n1",
             "error_type": "r3_multiplied_not_divided",
-            "fr": "Tu as multiplié. Un seul autobus transporte moins d’élèves que {n1} autobus : divise {S} par {n1}.",
-            "en": "You multiplied. One bus carries fewer students than {n1} buses: divide {S} by {n1}."
+            "fr": "Tu as multiplié. Un seul minibus transporte moins d’élèves que {n1} minibus : divise {S} par {n1}.",
+            "en": "You multiplied. One minibus carries fewer students than {n1} minibuses: divide {S} by {n1}."
           },
           {
             "value": "S - n1",
@@ -2517,14 +2509,14 @@
         "type": "number",
         "skill": "count-groups",
         "ask": {
-          "fr": "Combien d’autobus faut-il cette année pour {T} élèves ?",
-          "en": "How many buses are needed this year for {T} students?"
+          "fr": "Combien de minibus faut-il cette année pour {T} élèves ?",
+          "en": "How many minibuses are needed this year for {T} students?"
         },
         "value": "m",
         "answer_type": "integer",
         "unit": {
-          "fr": "autobus",
-          "en": "buses"
+          "fr": "minibus",
+          "en": "minibuses"
         },
         "hint": {
           "fr": "Combien de groupes de {u} élèves y a-t-il dans {T} élèves ?",
@@ -2535,21 +2527,21 @@
           "en": "Count by {u}s up to {T}, or divide {T} by {u}."
         },
         "explain": {
-          "fr": "Le tableau de la règle de trois :\n{n1} autobus → {S} élèves\n1 autobus → {S} ÷ {n1} = {u} élèves\n? autobus → {T} élèves\n{T} ÷ {u} = **{m}** autobus\nVérification : {m} × {u} = {T}.",
-          "en": "The rule-of-three table:\n{n1} buses → {S} students\n1 bus → {S} ÷ {n1} = {u} students\n? buses → {T} students\n{T} ÷ {u} = **{m}** buses\nCheck: {m} × {u} = {T}."
+          "fr": "Le tableau de la règle de trois :\n{n1} minibus → {S} élèves\n1 minibus → {S} ÷ {n1} = {u} élèves\n? minibus → {T} élèves\n{T} ÷ {u} = **{m}** minibus\nVérification : {m} × {u} = {T}.",
+          "en": "The rule-of-three table:\n{n1} minibuses → {S} students\n1 minibus → {S} ÷ {n1} = {u} students\n? minibuses → {T} students\n{T} ÷ {u} = **{m}** minibuses\nCheck: {m} × {u} = {T}."
         },
         "mistakes": [
           {
             "value": "T / n1",
             "error_type": "r3_wrong_divisor",
-            "fr": "Tu as divisé par {n1}, le nombre d’autobus de l’an dernier. Divise par le nombre d’élèves dans un autobus : {u}.",
-            "en": "You divided by {n1}, last year’s number of buses. Divide by the number of students in one bus: {u}."
+            "fr": "Tu as divisé par {n1}, le nombre de minibus de l’an dernier. Divise par le nombre d’élèves dans un minibus : {u}.",
+            "en": "You divided by {n1}, last year’s number of minibuses. Divide by the number of students in one minibus: {u}."
           },
           {
             "value": "n1",
             "error_type": "r3_same_as_before",
-            "fr": "C’est le nombre d’autobus de l’an dernier. Cette année, il y a {T} élèves, pas {S}.",
-            "en": "That is last year’s number of buses. This year there are {T} students, not {S}."
+            "fr": "C’est le nombre de minibus de l’an dernier. Cette année, il y a {T} élèves, pas {S}.",
+            "en": "That is last year’s number of minibuses. This year there are {T} students, not {S}."
           },
           {
             "value": "T - S",
@@ -2564,8 +2556,8 @@
         "type": "number",
         "skill": "multiply-context",
         "ask": {
-          "fr": "Combien d’adultes faut-il pour surveiller dans les autobus cette année ?",
-          "en": "How many adults are needed to watch the students on the buses this year?"
+          "fr": "Combien d’adultes faut-il pour surveiller dans les minibus cette année ?",
+          "en": "How many adults are needed to watch the students on the minibuses this year?"
         },
         "value": "adults",
         "answer_type": "integer",
@@ -2574,35 +2566,35 @@
           "en": "adults"
         },
         "hint": {
-          "fr": "Combien d’autobus y a-t-il, et combien d’adultes dans chacun ?",
-          "en": "How many buses are there, and how many adults on each?"
+          "fr": "Combien de minibus y a-t-il, et combien d’adultes dans chacun ?",
+          "en": "How many minibuses are there, and how many adults on each?"
         },
         "hint2": {
-          "fr": "Il faut {a} adultes dans chacun des {m} autobus.",
-          "en": "Each of the {m} buses needs {a} adults."
+          "fr": "Il faut {a} adultes dans chacun des {m} minibus.",
+          "en": "Each of the {m} minibuses needs {a} adults."
         },
         "explain": {
-          "fr": "1 autobus → {a} adultes\n{m} autobus → {m} × {a} = **{adults}** adultes",
-          "en": "1 bus → {a} adults\n{m} buses → {m} × {a} = **{adults}** adults"
+          "fr": "1 minibus → {a} adultes\n{m} minibus → {m} × {a} = **{adults}** adultes",
+          "en": "1 minibus → {a} adults\n{m} minibuses → {m} × {a} = **{adults}** adults"
         },
         "mistakes": [
           {
             "value": "wrongadults",
             "error_type": "r3_same_as_before",
-            "fr": "Tu as utilisé les {n1} autobus de l’an dernier. Cette année, il y en a {m}.",
-            "en": "You used last year’s {n1} buses. This year there are {m}."
+            "fr": "Tu as utilisé les {n1} minibus de l’an dernier. Cette année, il y en a {m}.",
+            "en": "You used last year’s {n1} minibuses. This year there are {m}."
           },
           {
             "value": "m + a",
             "error_type": "r3_added",
-            "fr": "Tu as additionné. Il y a {a} adultes dans chacun des {m} autobus : on multiplie.",
-            "en": "You added. There are {a} adults on each of the {m} buses: multiply."
+            "fr": "Tu as additionné. Il y a {a} adultes dans chacun des {m} minibus : on multiplie.",
+            "en": "You added. There are {a} adults on each of the {m} minibuses: multiply."
           },
           {
             "value": "T * a",
             "error_type": "wrong_count",
-            "fr": "Les adultes vont par autobus, pas par élève.",
-            "en": "The adults go per bus, not per student."
+            "fr": "Les adultes vont par minibus, pas par élève.",
+            "en": "The adults go per minibus, not per student."
           }
         ]
       }

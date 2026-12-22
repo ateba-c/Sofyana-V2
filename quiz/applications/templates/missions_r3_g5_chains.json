@@ -99,8 +99,8 @@
         "type": "choice",
         "skill": "applications-g5",
         "ask": {
-          "fr": "Le fourgon roule {t} minutes, mais sa vitesse est en km par heure. Quelle égalité donne la distance ?",
-          "en": "The van drives for {t} minutes, but its speed is in km per hour. Which equality gives the distance?"
+          "fr": "Le fourgon roule {t} minutes, mais sa vitesse est en km par heure. Quelle égalité donne la distance, avec la même unité de temps des deux côtés ?",
+          "en": "The van drives for {t} minutes, but its speed is in km per hour. Which equality gives the distance, with the same unit of time on both sides?"
         },
         "options": [
           {
@@ -393,8 +393,8 @@
       },
       "P": {
         "int": [
-          60,
-          144
+          68,
+          160
         ],
         "step": 1
       },
@@ -427,8 +427,8 @@
     },
     "require": [
       "floor(r) == r",
-      "r >= 15",
-      "r <= 18",
+      "r >= 17",
+      "r <= 20",
       "hrs < H"
     ],
     "method": {
@@ -1150,8 +1150,8 @@
         "guide": [
           {
             "ask": {
-              "fr": "Un mille, c’est 1 km plus 0,6 km. Combien de km font les 0,6 km de chacun des {mi} milles ?",
-              "en": "One mile is 1 km plus 0.6 km. How many km do the 0.6 km of each of the {mi} miles make?"
+              "fr": "Un mille, c’est 1 km plus 0,6 km. Combien font {mi} × 0,6 km ?",
+              "en": "One mile is 1 km plus 0.6 km. What is {mi} × 0.6 km?"
             },
             "value": "km6",
             "answer_type": "decimal",
@@ -1458,27 +1458,9 @@
           "fr": "Écris [[{R} L // 1 min]] = [[ ? L // {t} min]] : multiplie {R} par {t}.",
           "en": "Write [[{R} L // 1 min]] = [[? L // {t} min]]: multiply {R} by {t}."
         },
-        "guide": [
-          {
-            "ask": {
-              "fr": "Combien de décilitres (dL) la pompe verse-t-elle chaque minute, si 1 L = 10 dL ?",
-              "en": "How many decilitres (dL) does the pump pour each minute, if 1 L = 10 dL?"
-            },
-            "value": "R10",
-            "answer_type": "integer",
-            "unit": {
-              "fr": "dL",
-              "en": "dL"
-            },
-            "explain": {
-              "fr": "{R} L = {R10} dL. Multiplie par {t}, puis remets les dL en litres (÷ 10).",
-              "en": "{R} L = {R10} dL. Multiply by {t}, then change the dL back into litres (÷ 10)."
-            }
-          }
-        ],
         "explain": {
-          "fr": "[[{R} L // 1 min]] = [[ ? L // {t} min]]\n? = {R} × {t} ÷ 1 = **{L} L**\nEn dL : {R10} dL × {t} = {L10} dL = {L} L.\nmin × [[L // min]] = L : les minutes s’annulent.",
-          "en": "[[{R} L // 1 min]] = [[? L // {t} min]]\n? = {R} × {t} ÷ 1 = **{L} L**\nIn dL: {R10} dL × {t} = {L10} dL = {L} L.\nmin × [[L // min]] = L: the minutes cancel out."
+          "fr": "[[{R} L // 1 min]] = [[ ? L // {t} min]]\n? = {R} × {t} ÷ 1 = **{L} L**\nVérification : chaque minute ajoute {R} L, et {t} fois {R} L = {L} L.\nmin × [[L // min]] = L : les minutes s’annulent.",
+          "en": "[[{R} L // 1 min]] = [[? L // {t} min]]\n? = {R} × {t} ÷ 1 = **{L} L**\nCheck: each minute adds {R} L, and {t} times {R} L = {L} L.\nmin × [[L // min]] = L: the minutes cancel out."
         },
         "mistakes": [
           {
@@ -1749,8 +1731,8 @@
       "en": "Find how many litres of gas the car uses on the highway"
     },
     "story": {
-      "fr": "La famille de {p1} part en voiture vers Tadoussac. Sur l’autoroute 20, la voiture roule à {v} km/h pendant {t} minutes. Elle consomme {c} L d’essence par kilomètre.",
-      "en": "{p1}’s family is driving to Tadoussac. On Highway 20, the car drives at {v} km/h for {t} minutes. It uses {c} L of gas per kilometre."
+      "fr": "La famille de {p1} part en voiture vers Rivière-du-Loup. Sur l’autoroute 20, la voiture roule à {v} km/h pendant {t} minutes. Elle consomme {c} L d’essence par kilomètre.",
+      "en": "{p1}’s family is driving to Rivière-du-Loup. On Highway 20, the car drives at {v} km/h for {t} minutes. It uses {c} L of gas per kilometre."
     },
     "looking_for": [
       {
@@ -1763,8 +1745,8 @@
         "en": "The price of one litre of gas"
       },
       {
-        "fr": "L’heure d’arrivée à Tadoussac",
-        "en": "The time they arrive in Tadoussac"
+        "fr": "L’heure d’arrivée à Rivière-du-Loup",
+        "en": "The time they arrive in Rivière-du-Loup"
       }
     ],
     "checkpoints": [
@@ -2197,8 +2179,8 @@
           "en": "You need the same unit: 1 kg = 1000 g."
         },
         "explain": {
-          "fr": "On ne mélange pas les unités : on change tout en grammes.\n1 kg = 1000 g, donc {kg} kg = {kg} × 1000 = {g} g.",
-          "en": "Do not mix units: change everything into grams.\n1 kg = 1000 g, so {kg} kg = {kg} × 1000 = {g} g."
+          "fr": "On ne mélange pas les unités : on change tout en grammes.\n1 kg = 1000 g, donc on multiplie {kg} par 1000.",
+          "en": "Do not mix units: change everything into grams.\n1 kg = 1000 g, so multiply {kg} by 1000."
         }
       },
       {
@@ -2220,30 +2202,30 @@
           "en": "How many grams of sugar are there in all, and how much goes into one small bag?"
         },
         "hint2": {
-          "fr": "Divise {g} g par {s} g. Ou bien : combien de sachets fait 1 kg ?",
-          "en": "Divide {g} g by {s} g. Or: how many small bags does 1 kg make?"
+          "fr": "Change {kg} kg en grammes (× 1000), puis divise par {s} g.",
+          "en": "Change {kg} kg into grams (× 1000), then divide by {s} g."
         },
         "guide": [
           {
             "ask": {
-              "fr": "Combien de sachets de {s} g peut-on remplir avec 1 kg de sucre ?",
-              "en": "How many {s} g bags can you fill with 1 kg of sugar?"
+              "fr": "Combien de grammes de sucre y a-t-il en tout ?",
+              "en": "How many grams of sugar are there in all?"
             },
-            "value": "per",
+            "value": "g",
             "answer_type": "integer",
             "unit": {
-              "fr": "sachets",
-              "en": "small bags"
+              "fr": "g",
+              "en": "g"
             },
             "explain": {
-              "fr": "1 kg = 1000 g, et 1000 ÷ {s} = {per} sachets. Il reste à multiplier par {kg} kg.",
-              "en": "1 kg = 1000 g, and 1000 ÷ {s} = {per} small bags. Now multiply by {kg} kg."
+              "fr": "{kg} × 1000 = {g} g. Il reste à diviser par {s} g.",
+              "en": "{kg} × 1000 = {g} g. Now divide by {s} g."
             }
           }
         ],
         "explain": {
-          "fr": "[[1 sachet // {s} g]] = [[ ? sachets // {g} g]]\n? = 1 × {g} ÷ {s} = **{n} sachets**\nAutrement : 1 kg donne {per} sachets, et {kg} × {per} = {n}.",
-          "en": "[[1 bag // {s} g]] = [[? bags // {g} g]]\n? = 1 × {g} ÷ {s} = **{n} small bags**\nAnother way: 1 kg makes {per} small bags, and {kg} × {per} = {n}."
+          "fr": "[[1 sachet // {s} g]] = [[ ? sachets // {g} g]]\n? = 1 × {g} ÷ {s} = **{n} sachets**\nVérification : {n} × {s} g = {g} g.",
+          "en": "[[1 bag // {s} g]] = [[? bags // {g} g]]\n? = 1 × {g} ÷ {s} = **{n} small bags**\nCheck: {n} × {s} g = {g} g."
         },
         "mistakes": [
           {
@@ -3387,8 +3369,8 @@
       "en": "A chain of rules of three:\n1. Find the unit of each link: what you are looking for goes on top.\n2. Use the same units on both sides; convert first if needed.\n3. Write what you know = what you are looking for: [[known number // its unit]] = [[? // new number]].\n4. The missing number = the two diagonal numbers multiplied, divided by the third one.\n5. That result is the starting point of the next link.\nHere: the volume in cm³ → litres (÷ 1000) → kg of water (1 L weighs 1 kg) → plus the mass of the glass."
     },
     "goal": {
-      "fr": "Trouve la masse de l’aquarium rempli",
-      "en": "Find the mass of the filled aquarium"
+      "fr": "Trouve la masse de l’aquarium rempli d’eau, avant d’y mettre les poissons",
+      "en": "Find the mass of the aquarium filled with water, before the fish go in"
     },
     "story": {
       "fr": "La classe de {p1} installe un aquarium pour ses {fish} poissons. L’aquarium vide mesure {a} cm de long, {w} cm de large et {h} cm de haut, et il pèse {E} kg. On le remplit d’eau jusqu’au bord. On sait que 1000 cm³ = 1 L et qu’un litre d’eau pèse 1 kg.",
@@ -3556,8 +3538,8 @@
         "type": "number",
         "skill": "g5-decimal-story",
         "ask": {
-          "fr": "Quelle est la masse de l’aquarium rempli d’eau ?",
-          "en": "What is the mass of the aquarium filled with water?"
+          "fr": "Quelle est la masse de l’aquarium rempli d’eau, avant d’y mettre les poissons ?",
+          "en": "What is the mass of the aquarium filled with water, before the fish go in?"
         },
         "value": "tot",
         "answer_type": "decimal",

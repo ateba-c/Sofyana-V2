@@ -408,7 +408,7 @@
     },
     "goal": {
       "fr": "Trouve quelle quantité de farine {p1} doit mesurer",
-      "en": "Find what amount of flour {p1} has to measure"
+      "en": "Find how much flour {p1} has to measure"
     },
     "story": {
       "fr": "À la cabane à sucre, {p1} aide à préparer le brunch. La recette donne {n1#item} avec {f1} g de farine. Ce matin, il faut {n2#item}, et on garde la même recette.",
@@ -666,7 +666,10 @@
       "cross": "price * k2",
       "total": "price * k2 / k1",
       "d": "k2 - k1",
-      "kk": "k1 * k2"
+      "g": "gcd(k1, k2)",
+      "m": "k1 / gcd(k1, k2)",
+      "pg": "price * gcd(k1, k2) / k1",
+      "q": "k2 / gcd(k1, k2)"
     },
     "require": [
       "k2 > k1",
@@ -674,7 +677,9 @@
       "floor(total * 100) == total * 100",
       "price / k1 >= 1.5",
       "price / k1 <= 4",
-      "k2 % k1 != 0"
+      "k2 % k1 != 0",
+      "g >= 3",
+      "floor(pg * 100) == pg * 100"
     ],
     "method": {
       "fr": "La règle de trois, en 4 étapes :\n1. Trouve l’unité : la quantité que tu cherches va en haut (ici, des $ par kg).\n2. Écris ce que tu sais sous forme de fraction, avec cette unité.\n3. Écris ce que tu cherches de la même façon, avec un « ? ».\n4. Le nombre manquant = les deux nombres en diagonale multipliés, divisés par le troisième.\nAstuce : si le prix de 1 kg ne tombe pas juste, la diagonale marche quand même.",
@@ -842,42 +847,42 @@
           "en": "Which two numbers are on a diagonal in [[{price:$} // {k1}]] = [[ ? // {k2}]]?"
         },
         "hint2": {
-          "fr": "Ici, {price:$} ÷ {k1} ne tombe pas juste. Multiplie d’abord {price:$} par {k2}, puis divise le résultat par {k1}.",
-          "en": "Here, {price:$} ÷ {k1} does not come out exact. First multiply {price:$} by {k2}, then divide the result by {k1}."
+          "fr": "Ici, {price:$} ÷ {k1} ne tombe pas juste. Multiplie {price:$} par {k2}, puis divise par {k1}. Ou bien : trouve d’abord le prix de {g} kg.",
+          "en": "Here, {price:$} ÷ {k1} does not come out exact. Multiply {price:$} by {k2}, then divide by {k1}. Or: first find the price of {g} kg."
         },
         "guide": [
           {
             "ask": {
-              "fr": "Combien coûteraient {k2} fois {k1} kg de ces pommes ?",
-              "en": "How much would {k2} times {k1} kg of these apples cost?"
+              "fr": "Combien coûtent {g} kg de ces pommes ?",
+              "en": "How much do {g} kg of these apples cost?"
             },
-            "value": "cross",
+            "value": "pg",
             "answer_type": "money",
             "explain": {
-              "fr": "{k1} kg coûtent {price:$}, donc {k2} fois {k1} kg coûtent {k2} × {price:$} = {cross:$}.",
-              "en": "{k1} kg cost {price:$}, so {k2} times {k1} kg cost {k2} × {price:$} = {cross:$}."
+              "fr": "{k1} kg, c’est {m} fois {g} kg. Donc {g} kg coûtent {price:$} ÷ {m} = {pg:$}.",
+              "en": "{k1} kg is {m} times {g} kg. So {g} kg cost {price:$} ÷ {m} = {pg:$}."
             }
           },
           {
             "ask": {
-              "fr": "Combien de kilogrammes font {k2} fois {k1} kg ?",
-              "en": "How many kilograms is {k2} times {k1} kg?"
+              "fr": "Combien de fois {g} kg y a-t-il dans {k2} kg ?",
+              "en": "How many times does {g} kg go into {k2} kg?"
             },
-            "value": "kk",
+            "value": "q",
             "answer_type": "integer",
             "unit": {
-              "fr": "kg",
-              "en": "kg"
+              "fr": "fois",
+              "en": "times"
             },
             "explain": {
-              "fr": "{k2} × {k1} = {kk} kg",
-              "en": "{k2} × {k1} = {kk} kg"
+              "fr": "{k2} ÷ {g} = {q}",
+              "en": "{k2} ÷ {g} = {q}"
             }
           }
         ],
         "explain": {
-          "fr": "[[{price:$} // {k1}]] = [[ ? // {k2}]]\nOn multiplie les nombres en diagonale, puis on divise par le troisième :\n? = {price:$} × {k2} ÷ {k1} = {cross:$} ÷ {k1} = **{total:$}**\nPourquoi : {cross:$}, c’est le prix de {kk} kg ({k2} fois {k1} kg). La tante veut {k2} kg, {k1} fois moins : on divise par {k1}.\nLe prix de 1 kg ({price:$} ÷ {k1}) ne tombe pas juste en cents, mais ce chemin donne un prix exact.\nVérification : {k2} kg, c’est plus que {k1} kg, donc on paie plus que {price:$} : ça a du sens.",
-          "en": "[[{price:$} // {k1}]] = [[ ? // {k2}]]\nMultiply the diagonal numbers, then divide by the third one:\n? = {price:$} × {k2} ÷ {k1} = {cross:$} ÷ {k1} = **{total:$}**\nWhy: {cross:$} is the price of {kk} kg ({k2} times {k1} kg). The aunt wants {k2} kg, {k1} times less: divide by {k1}.\nThe price of 1 kg ({price:$} ÷ {k1}) is not an exact number of cents, but this path gives an exact price.\nCheck: {k2} kg is more than {k1} kg, so we pay more than {price:$}: it makes sense."
+          "fr": "[[{price:$} // {k1}]] = [[ ? // {k2}]]\nOn multiplie les nombres en diagonale, puis on divise par le troisième :\n? = {price:$} × {k2} ÷ {k1} = {cross:$} ÷ {k1} = **{total:$}**\nLe prix de 1 kg ({price:$} ÷ {k1}) ne tombe pas juste en cents. Passe plutôt par {g} kg :\n{g} kg coûtent {price:$} ÷ {m} = {pg:$}, et {k2} kg, c’est {q} fois {g} kg : {q} × {pg:$} = {total:$}.\nVérification : {k2} kg, c’est plus que {k1} kg, donc on paie plus que {price:$} : ça a du sens.",
+          "en": "[[{price:$} // {k1}]] = [[ ? // {k2}]]\nMultiply the diagonal numbers, then divide by the third one:\n? = {price:$} × {k2} ÷ {k1} = {cross:$} ÷ {k1} = **{total:$}**\nThe price of 1 kg ({price:$} ÷ {k1}) is not an exact number of cents. Go through {g} kg instead:\n{g} kg cost {price:$} ÷ {m} = {pg:$}, and {k2} kg is {q} times {g} kg: {q} × {pg:$} = {total:$}.\nCheck: {k2} kg is more than {k1} kg, so we pay more than {price:$}: it makes sense."
         },
         "mistakes": [
           {
@@ -1333,8 +1338,8 @@
       "en": "The rule of three, in 4 steps:\n1. Find the unit: keep the one of what you know (here, mL of juice per fruit).\n2. Write what you know as a fraction, with that unit.\n3. Write what you are looking for the same way. This time, the “?” is at the bottom.\n4. The missing number = the two diagonal numbers multiplied, divided by the third one."
     },
     "goal": {
-      "fr": "Trouve combien de fruits {p1} doit presser",
-      "en": "Find how many fruits {p1} has to squeeze"
+      "fr": "Trouve combien {fruit.cd} {p1} doit presser",
+      "en": "Find how many {fruit.p} {p1} has to squeeze"
     },
     "story": {
       "fr": "{p1} presse des {fruit.p} pour faire du jus frais. Avec {n1#fruit}, {p1.il} obtient {v1} mL de jus. Pour le déjeuner de la famille, {p1.il} veut préparer {v2} mL de jus. Chaque {fruit.s} donne la même quantité de jus.",
@@ -1727,30 +1732,30 @@
           "en": "In [[{price1:$} // {n1}]] = [[{price2:$} // ?]], which two numbers are on a diagonal?"
         },
         "hint2": {
-          "fr": "Le prix d’une seule balle ne tombe pas juste. Divise d’abord {price2:$} par {price1:$} : ça donne le nombre de tubes. Puis multiplie par {n1}.",
-          "en": "The price of one ball does not come out exact. First divide {price2:$} by {price1:$}: that gives the number of tubes. Then multiply by {n1}."
+          "fr": "Le prix d’une seule balle ne tombe pas juste. Cherche combien de fois {price1:$} entre dans {price2:$}, puis multiplie par {n1} balles.",
+          "en": "The price of one ball does not come out exact. Find how many times {price1:$} goes into {price2:$}, then multiply by {n1} balls."
         },
         "guide": [
           {
             "ask": {
-              "fr": "Combien de tubes le club peut-il acheter avec {price2:$} ?",
-              "en": "How many tubes can the club buy with {price2:$}?"
+              "fr": "Combien de fois {price1:$} entre-t-il dans {price2:$} ?",
+              "en": "How many times does {price1:$} go into {price2:$}?"
             },
             "value": "tubes",
             "answer_type": "integer",
             "unit": {
-              "fr": "tubes",
-              "en": "tubes"
+              "fr": "fois",
+              "en": "times"
             },
             "explain": {
-              "fr": "Combien de fois {price1:$} entre-t-il dans {price2:$} ? {price2:$} ÷ {price1:$} = {tubes} tubes, car {tubes} × {price1:$} = {price2:$}.",
-              "en": "How many times does {price1:$} go into {price2:$}? {price2:$} ÷ {price1:$} = {tubes} tubes, because {tubes} × {price1:$} = {price2:$}."
+              "fr": "{price2:$} ÷ {price1:$} = {tubes}, car {tubes} × {price1:$} = {price2:$}. Avec {price2:$}, on a donc {tubes} fois {n1} balles.",
+              "en": "{price2:$} ÷ {price1:$} = {tubes}, because {tubes} × {price1:$} = {price2:$}. So {price2:$} buys {tubes} times {n1} balls."
             }
           }
         ],
         "explain": {
-          "fr": "[[{price1:$} // {n1}]] = [[{price2:$} // ?]]\nLe « ? » est en bas : ? = {n1} × {price2:$} ÷ {price1:$}. On peut faire la division en premier.\n{price2:$} ÷ {price1:$} = {tubes} : le club peut acheter {tubes} tubes.\n? = {tubes} × {n1} = **{balls} balles**\nVérification : {tubes} tubes coûtent {tubes} × {price1:$} = {price2:$}. Ça fonctionne.",
-          "en": "[[{price1:$} // {n1}]] = [[{price2:$} // ?]]\nThe “?” is at the bottom: ? = {n1} × {price2:$} ÷ {price1:$}. You can do the division first.\n{price2:$} ÷ {price1:$} = {tubes}: the club can buy {tubes} tubes.\n? = {tubes} × {n1} = **{balls} balls**\nCheck: {tubes} tubes cost {tubes} × {price1:$} = {price2:$}. It works."
+          "fr": "[[{price1:$} // {n1}]] = [[{price2:$} // ?]]\nLe « ? » est en bas : ? = {n1} × {price2:$} ÷ {price1:$}. On peut faire la division en premier.\n{price2:$} ÷ {price1:$} = {tubes} : {price2:$}, c’est {tubes} fois {price1:$}, donc on a {tubes} fois {n1} balles.\n? = {tubes} × {n1} = **{balls} balles**\nVérification : {tubes} tubes coûtent {tubes} × {price1:$} = {price2:$}. Ça fonctionne.",
+          "en": "[[{price1:$} // {n1}]] = [[{price2:$} // ?]]\nThe “?” is at the bottom: ? = {n1} × {price2:$} ÷ {price1:$}. You can do the division first.\n{price2:$} ÷ {price1:$} = {tubes}: {price2:$} is {tubes} times {price1:$}, so you get {tubes} times {n1} balls.\n? = {tubes} × {n1} = **{balls} balls**\nCheck: {tubes} tubes cost {tubes} × {price1:$} = {price2:$}. It works."
         },
         "mistakes": [
           {
@@ -1762,8 +1767,8 @@
           {
             "value": "cross",
             "error_type": "r3_forgot_divide",
-            "fr": "Tu as multiplié {n1} par {price2}, mais il faut encore diviser par {price1}. Plus simple : {price2:$} ÷ {price1:$} donne le nombre de tubes.",
-            "en": "You multiplied {n1} by {price2}, but you still need to divide by {price1}. Simpler: {price2:$} ÷ {price1:$} gives the number of tubes."
+            "fr": "Tu as multiplié {n1} par {price2}, mais il faut encore diviser par {price1}. Plus simple : {price2:$} ÷ {price1:$} dit combien de fois {price1:$} entre dans {price2:$}.",
+            "en": "You multiplied {n1} by {price2}, but you still need to divide by {price1}. Simpler: {price2:$} ÷ {price1:$} tells how many times {price1:$} goes into {price2:$}."
           },
           {
             "value": "n1 * price1 / price2",
@@ -1801,8 +1806,8 @@
     "params": {
       "rate": {
         "int": [
-          15,
-          18
+          17,
+          19
         ]
       },
       "mins": {
@@ -1982,8 +1987,8 @@
         "type": "choice",
         "skill": "g4-time-units",
         "ask": {
-          "fr": "Quelle égalité utilise la même unité de temps des deux côtés ?",
-          "en": "Which equality uses the same unit of time on both sides?"
+          "fr": "Quelle égalité écrit la situation de samedi ?",
+          "en": "Which equality writes Saturday’s situation?"
         },
         "options": [
           {
@@ -2309,8 +2314,8 @@
         "type": "choice",
         "skill": "g4-time-units",
         "ask": {
-          "fr": "Quelle égalité utilise la même unité de temps des deux côtés ?",
-          "en": "Which equality uses the same unit of time on both sides?"
+          "fr": "Quelle égalité écrit la situation de dimanche ?",
+          "en": "Which equality writes Sunday’s situation?"
         },
         "options": [
           {
@@ -2806,7 +2811,7 @@
       "boxes <= 30"
     ],
     "method": {
-      "fr": "La règle de trois, en 4 étapes :\n1. Trouve l’unité : la quantité que tu cherches va en haut (ici, des canettes par heure).\n2. Écris ce que tu sais sous forme de fraction, avec cette unité.\n3. Écris ce que tu cherches de la même façon, avec un « ? ».\n4. Le nombre manquant = les deux nombres en diagonale multipliés, divisés par le troisième.\n5. Utilise ce résultat pour la suite : ici, ranger les canettes dans des caisses.",
+      "fr": "La règle de trois, en 4 étapes :\n1. Trouve l’unité : la quantité que tu cherches va en haut (ici, des boîtes par heure).\n2. Écris ce que tu sais sous forme de fraction, avec cette unité.\n3. Écris ce que tu cherches de la même façon, avec un « ? ».\n4. Le nombre manquant = les deux nombres en diagonale multipliés, divisés par le troisième.\n5. Utilise ce résultat pour la suite : ici, ranger les boîtes dans des caisses.",
       "en": "The rule of three, in 4 steps:\n1. Find the unit: what you are looking for goes on top (here, cans per hour).\n2. Write what you know as a fraction, with that unit.\n3. Write what you are looking for the same way, with a “?”.\n4. The missing number = the two diagonal numbers multiplied, divided by the third one.\n5. Use that result for the next step: here, packing the cans into boxes."
     },
     "goal": {
@@ -2814,7 +2819,7 @@
       "en": "Find how many boxes of syrup are filled today"
     },
     "story": {
-      "fr": "À l’érablière, une machine remplit {c1} canettes de sirop d’érable en {h1} heures, toujours au même rythme. Ensuite, on range les canettes dans des caisses de {per} canettes. Aujourd’hui, la machine fonctionne pendant {h2} heures.",
+      "fr": "À l’érablière, une machine remplit {c1} boîtes de sirop d’érable en {h1} heures, toujours au même rythme. Ensuite, on range les boîtes dans des caisses de {per} boîtes. Aujourd’hui, la machine fonctionne pendant {h2} heures.",
       "en": "At the sugar bush, a machine fills {c1} cans of maple syrup in {h1} hours, always at the same pace. Then the cans are packed in boxes of {per} cans. Today, the machine runs for {h2} hours."
     },
     "looking_for": [
@@ -2824,11 +2829,11 @@
         "correct": true
       },
       {
-        "fr": "Le nombre de canettes dans une caisse",
+        "fr": "Le nombre de boîtes dans une caisse",
         "en": "The number of cans in one box"
       },
       {
-        "fr": "Le nombre de canettes remplies en {h1} heures",
+        "fr": "Le nombre de boîtes remplies en {h1} heures",
         "en": "The number of cans filled in {h1} hours"
       }
     ],
@@ -2838,39 +2843,39 @@
         "type": "choice",
         "skill": "applications-g4",
         "ask": {
-          "fr": "On cherche d’abord le nombre de canettes d’aujourd’hui. Quelle est l’unité de la règle de trois ?",
+          "fr": "On cherche d’abord le nombre de boîtes d’aujourd’hui. Quelle est l’unité de la règle de trois ?",
           "en": "First we look for today’s number of cans. What is the unit of the rule of three?"
         },
         "options": [
           {
-            "fr": "des canettes par heure",
+            "fr": "des boîtes par heure",
             "en": "cans per hour",
             "correct": true
           },
           {
-            "fr": "des canettes par érable",
+            "fr": "des boîtes par érable",
             "en": "cans per maple tree",
-            "why_fr": "L’histoire ne compte pas les érables. Elle relie des canettes et le temps de travail de la machine.",
+            "why_fr": "L’histoire ne compte pas les érables. Elle relie des boîtes et le temps de travail de la machine.",
             "why_en": "The story does not count maple trees. It links cans and how long the machine works."
           },
           {
-            "fr": "des litres par canette",
+            "fr": "des litres par boîte",
             "en": "litres per can",
-            "why_fr": "L’histoire ne donne pas le volume d’une canette. Elle relie des canettes et le temps de travail de la machine.",
+            "why_fr": "L’histoire ne donne pas le volume d’une boîte. Elle relie des boîtes et le temps de travail de la machine.",
             "why_en": "The story does not give the volume of a can. It links cans and how long the machine works."
           }
         ],
         "shuffle": true,
         "hint": {
-          "fr": "De quoi dépend le nombre de canettes remplies par la machine ?",
+          "fr": "De quoi dépend le nombre de boîtes remplies par la machine ?",
           "en": "What does the number of cans filled by the machine depend on?"
         },
         "hint2": {
-          "fr": "Plus la machine fonctionne longtemps, plus elle remplit de canettes. Ce qu’on cherche, des canettes, va en haut.",
+          "fr": "Plus la machine fonctionne longtemps, plus elle remplit de boîtes. Ce qu’on cherche, des boîtes, va en haut.",
           "en": "The longer the machine runs, the more cans it fills. What we look for, cans, goes on top."
         },
         "explain": {
-          "fr": "On cherche des canettes, et elles dépendent du temps de travail de la machine.\nL’unité est donc des **canettes par heure** : les canettes en haut, les heures en bas.",
+          "fr": "On cherche des boîtes, et elles dépendent du temps de travail de la machine.\nL’unité est donc des **boîtes par heure** : les boîtes en haut, les heures en bas.",
           "en": "We are looking for cans, and they depend on how long the machine works.\nSo the unit is **cans per hour**: cans on top, hours at the bottom."
         }
       },
@@ -2884,34 +2889,34 @@
         },
         "options": [
           {
-            "fr": "[[{c1} canettes // {h1} h]] = [[ ? canettes // {h2} h]]",
+            "fr": "[[{c1} boîtes // {h1} h]] = [[ ? boîtes // {h2} h]]",
             "en": "[[{c1} cans // {h1} h]] = [[? cans // {h2} h]]",
             "correct": true
           },
           {
-            "fr": "[[{c1} canettes // {h1} h]] = [[ ? caisses // {h2} h]]",
+            "fr": "[[{c1} boîtes // {h1} h]] = [[ ? caisses // {h2} h]]",
             "en": "[[{c1} cans // {h1} h]] = [[? boxes // {h2} h]]",
-            "why_fr": "En haut, il y a des canettes d’un côté et des caisses de l’autre. On cherche d’abord des canettes.",
+            "why_fr": "En haut, il y a des boîtes d’un côté et des caisses de l’autre. On cherche d’abord des boîtes.",
             "why_en": "On top, there are cans on one side and boxes on the other. First we look for cans."
           },
           {
-            "fr": "[[{c1} canettes // {h2} h]] = [[ ? canettes // {h1} h]]",
+            "fr": "[[{c1} boîtes // {h2} h]] = [[ ? boîtes // {h1} h]]",
             "en": "[[{c1} cans // {h2} h]] = [[? cans // {h1} h]]",
-            "why_fr": "Les {c1} canettes sont remplies en {h1} heures, pas en {h2} heures. On garde ensemble les nombres qui vont ensemble.",
+            "why_fr": "Les {c1} boîtes sont remplies en {h1} heures, pas en {h2} heures. On garde ensemble les nombres qui vont ensemble.",
             "why_en": "The {c1} cans are filled in {h1} hours, not {h2} hours. Keep together the numbers that go together."
           }
         ],
         "shuffle": true,
         "hint": {
-          "fr": "Combien de canettes en combien d’heures, et combien d’heures aujourd’hui ?",
+          "fr": "Combien de boîtes en combien d’heures, et combien d’heures aujourd’hui ?",
           "en": "How many cans in how many hours, and how many hours today?"
         },
         "hint2": {
-          "fr": "Ce que l’on sait : {c1} canettes en {h1} h. Ce que l’on cherche : ? canettes en {h2} h.",
+          "fr": "Ce que l’on sait : {c1} boîtes en {h1} h. Ce que l’on cherche : ? boîtes en {h2} h.",
           "en": "What we know: {c1} cans in {h1} h. What we look for: ? cans in {h2} h."
         },
         "explain": {
-          "fr": "Ce que l’on sait : [[{c1} canettes // {h1} h]].\nCe que l’on cherche : [[ ? canettes // {h2} h]].\nLa situation : [[{c1} canettes // {h1} h]] = [[ ? canettes // {h2} h]]",
+          "fr": "Ce que l’on sait : [[{c1} boîtes // {h1} h]].\nCe que l’on cherche : [[ ? boîtes // {h2} h]].\nLa situation : [[{c1} boîtes // {h1} h]] = [[ ? boîtes // {h2} h]]",
           "en": "What we know: [[{c1} cans // {h1} h]].\nWhat we look for: [[? cans // {h2} h]].\nThe situation: [[{c1} cans // {h1} h]] = [[? cans // {h2} h]]"
         }
       },
@@ -2920,13 +2925,13 @@
         "type": "number",
         "skill": "g4-times-tables",
         "ask": {
-          "fr": "Combien de canettes la machine remplit-elle en {h2} heures ?",
+          "fr": "Combien de boîtes la machine remplit-elle en {h2} heures ?",
           "en": "How many cans does the machine fill in {h2} hours?"
         },
         "value": "cans",
         "answer_type": "integer",
         "unit": {
-          "fr": "canettes",
+          "fr": "boîtes",
           "en": "cans"
         },
         "hint": {
@@ -2934,29 +2939,29 @@
           "en": "Which two numbers are on a diagonal in [[{c1} // {h1}]] = [[ ? // {h2}]]?"
         },
         "hint2": {
-          "fr": "Multiplie {c1} par {h2}, puis divise par {h1}. Ou bien : trouve d’abord le nombre de canettes en 1 heure.",
+          "fr": "Multiplie {c1} par {h2}, puis divise par {h1}. Ou bien : trouve d’abord le nombre de boîtes en 1 heure.",
           "en": "Multiply {c1} by {h2}, then divide by {h1}. Or: first find the number of cans in 1 hour."
         },
         "guide": [
           {
             "ask": {
-              "fr": "Combien de canettes la machine remplit-elle en 1 heure ?",
+              "fr": "Combien de boîtes la machine remplit-elle en 1 heure ?",
               "en": "How many cans does the machine fill in 1 hour?"
             },
             "value": "r",
             "answer_type": "integer",
             "unit": {
-              "fr": "canettes",
+              "fr": "boîtes",
               "en": "cans"
             },
             "explain": {
-              "fr": "{c1} ÷ {h1} = {r} canettes par heure",
+              "fr": "{c1} ÷ {h1} = {r} boîtes par heure",
               "en": "{c1} ÷ {h1} = {r} cans per hour"
             }
           }
         ],
         "explain": {
-          "fr": "[[{c1} // {h1}]] = [[ ? // {h2}]]\nOn multiplie les nombres en diagonale, puis on divise par le troisième :\n? = {c1} × {h2} ÷ {h1} = {cross} ÷ {h1} = **{cans} canettes**\nVérification : en 1 heure, la machine remplit {c1} ÷ {h1} = {r} canettes, et {r} × {h2} = {cans}.",
+          "fr": "[[{c1} // {h1}]] = [[ ? // {h2}]]\nOn multiplie les nombres en diagonale, puis on divise par le troisième :\n? = {c1} × {h2} ÷ {h1} = {cross} ÷ {h1} = **{cans} boîtes**\nVérification : en 1 heure, la machine remplit {c1} ÷ {h1} = {r} boîtes, et {r} × {h2} = {cans}.",
           "en": "[[{c1} // {h1}]] = [[ ? // {h2}]]\nMultiply the diagonal numbers, then divide by the third one:\n? = {c1} × {h2} ÷ {h1} = {cross} ÷ {h1} = **{cans} cans**\nCheck: in 1 hour, the machine fills {c1} ÷ {h1} = {r} cans, and {r} × {h2} = {cans}."
         },
         "mistakes": [
@@ -2975,7 +2980,7 @@
           {
             "value": "r",
             "error_type": "r3_unit_only",
-            "fr": "C’est le nombre de canettes en 1 heure. La machine fonctionne {h2} heures.",
+            "fr": "C’est le nombre de boîtes en 1 heure. La machine fonctionne {h2} heures.",
             "en": "That is the number of cans in 1 hour. The machine runs for {h2} hours."
           }
         ]
@@ -2985,7 +2990,7 @@
         "type": "number",
         "skill": "g4-grouping-problem",
         "ask": {
-          "fr": "Combien de caisses pleines peut-on remplir avec les canettes d’aujourd’hui ?",
+          "fr": "Combien de caisses pleines peut-on remplir avec les boîtes d’aujourd’hui ?",
           "en": "How many full boxes can be filled with today’s cans?"
         },
         "value": "boxes",
@@ -2995,18 +3000,18 @@
           "en": "boxes"
         },
         "hint": {
-          "fr": "Combien de fois {per} canettes entrent-elles dans le nombre de canettes d’aujourd’hui ?",
+          "fr": "Combien de fois {per} boîtes entrent-elles dans le nombre de boîtes d’aujourd’hui ?",
           "en": "How many times do {per} cans go into today’s number of cans?"
         },
         "hint2": {
-          "fr": "Divise le nombre de canettes d’aujourd’hui par {per}. Ou bien : combien de caisses remplit-on avec les canettes d’une heure ?",
+          "fr": "Divise le nombre de boîtes d’aujourd’hui par {per}. Ou bien : combien de caisses remplit-on avec les boîtes d’une heure ?",
           "en": "Divide today’s number of cans by {per}. Or: how many boxes do one hour’s cans fill?"
         },
         "guide": [
           {
             "ask": {
-              "fr": "Combien de caisses remplit-on avec les canettes d’une heure ?",
-              "en": "How many boxes do one hour’s cans fill?"
+              "fr": "Combien de caisses peut-on remplir avec les boîtes d’une heure ?",
+              "en": "How many boxes can be filled with the cans from 1 hour?"
             },
             "value": "bph",
             "answer_type": "integer",
@@ -3021,26 +3026,26 @@
           }
         ],
         "explain": {
-          "fr": "Chaque caisse contient {per} canettes.\n{cans} ÷ {per} = **{boxes} caisses**, car {boxes} × {per} = {cans}.\nVérification : les canettes d’une heure remplissent {r} ÷ {per} = {bph} {bph|caisse|caisses}, et en {h2} heures, {bph} × {h2} = {boxes} caisses.",
+          "fr": "Chaque caisse contient {per} boîtes.\n{cans} ÷ {per} = **{boxes} caisses**, car {boxes} × {per} = {cans}.\nVérification : les boîtes d’une heure remplissent {r} ÷ {per} = {bph} {bph|caisse|caisses}, et en {h2} heures, {bph} × {h2} = {boxes} caisses.",
           "en": "Each box holds {per} cans.\n{cans} ÷ {per} = **{boxes} boxes**, because {boxes} × {per} = {cans}.\nCheck: one hour’s cans fill {r} ÷ {per} = {bph} {bph|box|boxes}, and in {h2} hours, {bph} × {h2} = {boxes} boxes."
         },
         "mistakes": [
           {
             "value": "cans * per",
             "error_type": "multiplied_not_divided",
-            "fr": "Tu as multiplié. On cherche combien de groupes de {per} canettes il y a : on divise.",
+            "fr": "Tu as multiplié. On cherche combien de groupes de {per} boîtes il y a : on divise.",
             "en": "You multiplied. We want how many groups of {per} cans there are: divide."
           },
           {
             "value": "c1 / per",
             "error_type": "r3_wrong_quantity",
-            "fr": "Tu as rangé les canettes de {h1} heures. Il faut ranger celles d’aujourd’hui : {cans} canettes.",
+            "fr": "Tu as rangé les boîtes de {h1} heures. Il faut ranger celles d’aujourd’hui : {cans} boîtes.",
             "en": "You packed the cans from {h1} hours. Pack today’s cans: {cans} cans."
           },
           {
             "value": "cans",
             "error_type": "r3_stopped_early",
-            "fr": "C’est le nombre de canettes. Il faut encore les ranger par {per} dans des caisses.",
+            "fr": "C’est le nombre de boîtes. Il faut encore les ranger par {per} dans des caisses.",
             "en": "That is the number of cans. They still need to be packed {per} to a box."
           }
         ]
@@ -3458,6 +3463,7 @@
     "require": [
       "k2 > k1",
       "pb > pa",
+      "ub <= ua + 0.5",
       "floor(ua * 2) == ua * 2",
       "floor(ub * 2) == ub * 2",
       "ua != ub",

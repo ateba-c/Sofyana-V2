@@ -1226,7 +1226,7 @@
       "D": {
         "int": [
           100,
-          300
+          180
         ],
         "step": 5
       }
@@ -1383,8 +1383,8 @@
         "guide": [
           {
             "ask": {
-              "fr": "Combien d’heures complètes de {v} km entrent dans {D} km ?",
-              "en": "How many full hours of {v} km fit into {D} km?"
+              "fr": "L’autocar fait {v} km chaque heure. Combien d’heures complètes roule-t-il avant le dernier bout du trajet ?",
+              "en": "The bus covers {v} km every hour. How many full hours does it drive before the last part of the trip?"
             },
             "value": "hw",
             "answer_type": "integer",
@@ -1570,7 +1570,6 @@
     "params": {
       "c": {
         "from": [
-          6.25,
           8,
           10
         ]
@@ -2085,30 +2084,14 @@
           "en": "Which two numbers are on a diagonal in [[{v} // 1]] = [[? // {hrs}]]?"
         },
         "hint2": {
-          "fr": "Multiplie {v} par {hrs}. Tu peux couper {hrs} h en morceaux : 1 h, 0,5 h, 0,25 h.",
-          "en": "Multiply {v} by {hrs}. You can cut {hrs} h into pieces: 1 h, 0.5 h, 0.25 h."
+          "fr": "Multiplie {v} par {hrs}. Tu peux passer par des quarts d’heure : trouve la distance en 0,25 h, puis compte les quarts d’heure.",
+          "en": "Multiply {v} by {hrs}. You can go through quarter hours: find the distance in 0.25 h, then count the quarter hours."
         },
         "guide": [
           {
             "ask": {
-              "fr": "Combien de km la voiture fait-elle en 0,5 h ?",
-              "en": "How many km does the car cover in 0.5 h?"
-            },
-            "value": "half",
-            "answer_type": "integer",
-            "unit": {
-              "fr": "km",
-              "en": "km"
-            },
-            "explain": {
-              "fr": "[[{v} km // 1 h]] = [[ ? km // 0,5 h]], donc {v} × 0,5 = {half} km (la moitié de {v}).",
-              "en": "[[{v} km // 1 h]] = [[? km // 0.5 h]], so {v} × 0.5 = {half} km (half of {v})."
-            }
-          },
-          {
-            "ask": {
-              "fr": "Combien de km la voiture fait-elle en 0,25 h ?",
-              "en": "How many km does the car cover in 0.25 h?"
+              "fr": "Combien de km la voiture fait-elle en 0,25 h, un quart d’heure ?",
+              "en": "How many km does the car cover in 0.25 h, a quarter of an hour?"
             },
             "value": "q",
             "answer_type": "decimal",
@@ -2117,8 +2100,24 @@
               "en": "km"
             },
             "explain": {
-              "fr": "{v} × 0,25 = {q} km (la moitié de {half}). Additionne maintenant les morceaux qui forment {hrs} h.",
-              "en": "{v} × 0.25 = {q} km (half of {half}). Now add up the pieces that make {hrs} h."
+              "fr": "[[{v} km // 1 h]] = [[ ? km // 0,25 h]], donc {v} × 0,25 = {v} ÷ 4 = {q} km.",
+              "en": "[[{v} km // 1 h]] = [[? km // 0.25 h]], so {v} × 0.25 = {v} ÷ 4 = {q} km."
+            }
+          },
+          {
+            "ask": {
+              "fr": "Combien de quarts d’heure (0,25 h) y a-t-il dans {hrs} h ?",
+              "en": "How many quarter hours (0.25 h) are there in {hrs} h?"
+            },
+            "value": "nq",
+            "answer_type": "integer",
+            "unit": {
+              "fr": "quarts d’heure",
+              "en": "quarter hours"
+            },
+            "explain": {
+              "fr": "{hrs} ÷ 0,25 = {nq}. Il reste à multiplier la distance d’un quart d’heure par {nq}.",
+              "en": "{hrs} ÷ 0.25 = {nq}. Now multiply the distance for one quarter hour by {nq}."
             }
           }
         ],
@@ -2600,7 +2599,6 @@
       "mL": {
         "from": [
           1500,
-          2000,
           2500
         ]
       }
@@ -3717,7 +3715,7 @@
       },
       "pb": {
         "money": [
-          0.5,
+          0.8,
           2.5
         ],
         "step": 0.05
@@ -3735,11 +3733,12 @@
     "require": [
       "floor(uac) == uac",
       "ua >= 1",
-      "ua <= 5",
+      "ua <= 3.5",
       "ub >= 1",
       "ub <= 5",
       "diff >= 0.1",
-      "diff <= 1.5"
+      "diff <= 1.5",
+      "ub >= ua - 0.3"
     ],
     "method": {
       "fr": "La règle de trois, en 4 étapes :\n1. Trouve l’unité : elle relie les deux sortes de nombres de l’histoire (des $ par kg, des km par h…).\n2. Écris ce que tu sais sous forme de fraction avec cette unité.\n3. Écris ce que tu cherches de la même façon, avec un « ? » à la place du nombre manquant.\n4. Le nombre manquant = les deux nombres en diagonale multipliés, divisés par le troisième.\nPour un meilleur achat : calcule le prix d’une même quantité (1 L) dans chaque format, puis compare.",
