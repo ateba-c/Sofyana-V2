@@ -89,13 +89,16 @@
     "let": {
       "u": "price / n1",
       "cross": "price * n2",
-      "total": "price * n2 / n1"
+      "total": "price * n2 / n1",
+      "d": "n2 - n1"
     },
     "require": [
       "n2 != n1",
       "floor(u * 100) == u * 100",
       "u >= 0.5",
-      "u <= 4"
+      "u <= 4",
+      "n2 > n1",
+      "n2 != 2 * n1"
     ],
     "method": {
       "fr": "La règle de trois, en 4 étapes :\n1. Trouve l’unité : la quantité que tu cherches va en haut (ici, des $ par article).\n2. Écris ce que tu sais sous forme de fraction : [[prix connu // nombre connu]].\n3. Écris ce que tu cherches de la même façon : [[ ? // nouveau nombre]].\n4. Le nombre manquant = les deux nombres en diagonale multipliés, divisés par le troisième.",
@@ -140,10 +143,10 @@
             "correct": true
           },
           {
-            "fr": "des {item.p} par $",
-            "en": "{item.p} per $",
-            "why_fr": "On cherche des dollars : les dollars vont en haut. L’unité est des $ par {item.s}.",
-            "why_en": "We are looking for dollars: dollars go on top. The unit is $ per {item.s}."
+            "fr": "des $ par semaine",
+            "en": "$ per week",
+            "why_fr": "L’histoire ne parle pas de semaines. Elle relie un prix et un nombre de {item.p}.",
+            "why_en": "The story does not talk about weeks. It links a price and a number of {item.p}."
           },
           {
             "fr": "des {item.p} par élève",
@@ -181,10 +184,10 @@
             "correct": true
           },
           {
-            "fr": "[[{n1#item} // {price:$}]]",
-            "en": "[[{n1#item} // {price:$}]]",
-            "why_fr": "C’est à l’envers : l’unité est des $ par {item.s}, donc les dollars vont en haut.",
-            "why_en": "It is upside down: the unit is $ per {item.s}, so dollars go on top."
+            "fr": "[[{price:$} // 1 {item.s}]]",
+            "en": "[[{price:$} // 1 {item.s}]]",
+            "why_fr": "{price:$}, c’est le prix de {n1#item}, pas d’un seul {item.s}.",
+            "why_en": "{price:$} is the price of {n1#item}, not of a single {item.s}."
           },
           {
             "fr": "[[{price:$} // {n2#item}]]",
@@ -222,10 +225,10 @@
             "correct": true
           },
           {
-            "fr": "[[{n2#item} // ? $]]",
-            "en": "[[{n2#item} // $?]]",
-            "why_fr": "Garde la même unité des deux côtés : les dollars en haut, les {item.p} en bas.",
-            "why_en": "Keep the same unit on both sides: dollars on top, {item.p} at the bottom."
+            "fr": "[[ ? $ // {d#item}]]",
+            "en": "[[$? // {d#item}]]",
+            "why_fr": "{d#item}, c’est seulement la différence entre {n2} et {n1}. {p1} veut {n2#item}.",
+            "why_en": "{d#item} is only the difference between {n2} and {n1}. {p1} wants {n2#item}."
           },
           {
             "fr": "[[ ? $ // {n1#item}]]",
@@ -277,18 +280,6 @@
             "explain": {
               "fr": "{n1#item} coûtent {price:$}, donc 1 {item.s} coûte {price:$} ÷ {n1} = {u:$}.",
               "en": "{n1#item} cost {price:$}, so 1 {item.s} costs {price:$} ÷ {n1} = {u:$}."
-            }
-          },
-          {
-            "ask": {
-              "fr": "Si un {item.s} coûte {u:$}, combien coûtent {n2#item} ?",
-              "en": "If one {item.s} costs {u:$}, how much do {n2#item} cost?"
-            },
-            "value": "total",
-            "answer_type": "money",
-            "explain": {
-              "fr": "{u:$} × {n2} = {total:$}",
-              "en": "{u:$} × {n2} = {total:$}"
             }
           }
         ],

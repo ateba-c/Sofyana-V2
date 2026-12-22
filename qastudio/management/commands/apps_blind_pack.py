@@ -53,6 +53,7 @@ class Command(BaseCommand):
                 if s.payload.get('q_type') == 'mission':
                     item.update(kind='mission', goal=s.payload.get(f'goal_{lang}', ''), checkpoints=[
                         dict({'n': i + 1, 'type': c['type'], 'ask': plain(c[f'ask_{lang}'])},
+                             **({'helper': True} if c.get('sub') else {}),
                              **({'unit': c.get(f'unit_{lang}', ''), 'answer_type': c.get('answer_type')} if c['type'] == 'number' else
                                 {'options': [plain(o[f'label_{lang}']) for o in c['choices']]}),
                              **({'a': plain(c[f'a_{lang}']), 'b': plain(c[f'b_{lang}'])} if c['type'] == 'enough' else {}))

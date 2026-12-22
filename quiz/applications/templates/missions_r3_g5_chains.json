@@ -19,22 +19,16 @@
       "p1"
     ],
     "facts": [
-      "min_per_hour",
-      "cents_per_dollar"
+      "min_per_hour"
     ],
     "params": {
       "v": {
         "from": [
-          54,
-          60,
-          66,
           72,
           78,
           84,
           90,
-          96,
-          102,
-          108
+          96
         ]
       },
       "t": {
@@ -60,25 +54,29 @@
       "kpm": "v / 60",
       "cross": "v * t",
       "dist": "v * t / 60",
-      "cost": "dist * c",
-      "cc": "c * 100",
-      "costc": "dist * c * 100"
+      "cost": "v * t / 60 * c",
+      "da": "floor(v * t / 600) * 10",
+      "db": "v * t / 60 - floor(v * t / 600) * 10",
+      "pa": "floor(v * t / 600) * 10 * c",
+      "pb": "(v * t / 60 - floor(v * t / 600) * 10) * c"
     },
     "require": [
       "floor(cost * 100) == cost * 100",
-      "dist != t"
+      "dist != t",
+      "db > 0",
+      "floor(pb * 100) == pb * 100"
     ],
     "method": {
       "fr": "Une chaîne de règles de trois :\n1. Trouve l’unité de chaque lien : ce que tu cherches va en haut.\n2. Mets les mêmes unités des deux côtés ; convertis d’abord s’il le faut.\n3. Écris ce que tu sais = ce que tu cherches : [[nombre connu // son unité]] = [[ ? // nouveau nombre]].\n4. Le nombre manquant = les deux nombres en diagonale multipliés, divisés par le troisième.\n5. Ce résultat devient le point de départ du lien suivant.\nIci : des minutes → des km → des $ (km/h × h = km, puis km × $/km = $).",
       "en": "A chain of rules of three:\n1. Find the unit of each link: what you are looking for goes on top.\n2. Use the same units on both sides; convert first if needed.\n3. Write what you know = what you are looking for: [[known number // its unit]] = [[? // new number]].\n4. The missing number = the two diagonal numbers multiplied, divided by the third one.\n5. That result is the starting point of the next link.\nHere: minutes → km → $ (km/h × h = km, then km × $/km = $)."
     },
     "goal": {
-      "fr": "Trouve combien coûte ce trajet sur l’autoroute",
-      "en": "Find how much this highway trip costs"
+      "fr": "Trouve combien coûte ce trajet",
+      "en": "Find how much this trip costs"
     },
     "story": {
-      "fr": "La tante de {p1} livre des paniers de légumes de sa ferme dans un fourgon. Sur l’autoroute, le fourgon roule à {v} km/h pendant {t} minutes. Chaque kilomètre parcouru coûte {c:$} en essence et en entretien.",
-      "en": "{p1}’s aunt delivers vegetable baskets from her farm in a van. On the highway, the van drives at {v} km/h for {t} minutes. Each kilometre driven costs {c:$} in gas and upkeep."
+      "fr": "La tante de {p1} livre des paniers de légumes de sa ferme dans un fourgon. Sur la route, le fourgon roule à {v} km/h pendant {t} minutes. Chaque kilomètre parcouru coûte {c:$} en essence et en entretien.",
+      "en": "{p1}’s aunt delivers vegetable baskets from her farm in a van. On the road, the van drives at {v} km/h for {t} minutes. Each kilometre driven costs {c:$} in gas and upkeep."
     },
     "looking_for": [
       {
@@ -117,10 +115,10 @@
             "why_en": "At the bottom there are hours on one side and minutes on the other: the units do not match. Convert first: 1 h = 60 min."
           },
           {
-            "fr": "[[60 min // {v} km]] = [[ ? km // {t} min]]",
-            "en": "[[60 min // {v} km]] = [[? km // {t} min]]",
-            "why_fr": "La première fraction est à l’envers : on cherche des km, donc les km vont en haut des deux côtés.",
-            "why_en": "The first fraction is upside down: we are looking for km, so km go on top on both sides."
+            "fr": "[[{v} km // {t} min]] = [[ ? km // 60 min]]",
+            "en": "[[{v} km // {t} min]] = [[? km // 60 min]]",
+            "why_fr": "Les nombres ne vont pas ensemble : le fourgon fait {v} km en 60 min, pas en {t} min.",
+            "why_en": "The numbers do not go together: the van drives {v} km in 60 min, not in {t} min."
           }
         ],
         "shuffle": true,
@@ -172,24 +170,8 @@
               "en": "km"
             },
             "explain": {
-              "fr": "{v} km en 60 min, donc en 1 min : {v} ÷ 60 = {kpm} km.",
-              "en": "{v} km in 60 min, so in 1 min: {v} ÷ 60 = {kpm} km."
-            }
-          },
-          {
-            "ask": {
-              "fr": "S’il fait {kpm} km chaque minute, combien de km fait-il en {t} minutes ?",
-              "en": "If it drives {kpm} km every minute, how many km does it drive in {t} minutes?"
-            },
-            "value": "dist",
-            "answer_type": "decimal",
-            "unit": {
-              "fr": "km",
-              "en": "km"
-            },
-            "explain": {
-              "fr": "{kpm} km × {t} = {dist} km",
-              "en": "{kpm} km × {t} = {dist} km"
+              "fr": "{v} km en 60 min, donc en 1 min : {v} ÷ 60 = {kpm} km. Il reste à multiplier par le nombre de minutes.",
+              "en": "{v} km in 60 min, so in 1 min: {v} ÷ 60 = {kpm} km. Now multiply by the number of minutes."
             }
           }
         ],
@@ -234,19 +216,19 @@
         },
         "options": [
           {
-            "fr": "On multiplie : km × $ par km = $ (les km s’annulent)",
-            "en": "Multiply: km × $ per km = $ (the km cancel out)",
+            "fr": "On multiplie la distance par {c:$}",
+            "en": "Multiply the distance by {c:$}",
             "correct": true
           },
           {
-            "fr": "On divise les km par le coût par km",
-            "en": "Divide the km by the cost per km",
+            "fr": "On divise la distance par {c:$}",
+            "en": "Divide the distance by {c:$}",
             "why_fr": "Chaque kilomètre ajoute {c:$} : plus il y a de km, plus c’est cher. On multiplie, on ne divise pas.",
             "why_en": "Each kilometre adds {c:$}: the more km, the more it costs. Multiply, do not divide."
           },
           {
-            "fr": "On multiplie les minutes par le coût par km",
-            "en": "Multiply the minutes by the cost per km",
+            "fr": "On multiplie les minutes par {c:$}",
+            "en": "Multiply the minutes by {c:$}",
             "why_fr": "Le coût est donné par kilomètre, pas par minute. Les minutes ont déjà servi à trouver la distance.",
             "why_en": "The cost is given per kilometre, not per minute. The minutes were already used to find the distance."
           }
@@ -280,46 +262,38 @@
           "en": "How much do {dist} km cost if 1 km costs {c:$}?"
         },
         "hint2": {
-          "fr": "Écris [[{c:$} // 1 km]] = [[ ? $ // {dist} km]] et multiplie {dist} par {c:$}. Calculer en cents peut aider.",
-          "en": "Write [[{c:$} // 1 km]] = [[$? // {dist} km]] and multiply {dist} by {c:$}. Working in cents can help."
+          "fr": "Écris [[{c:$} // 1 km]] = [[ ? $ // {dist} km]] et multiplie {dist} par {c:$}. Tu peux séparer les km en deux parties.",
+          "en": "Write [[{c:$} // 1 km]] = [[$? // {dist} km]] and multiply {dist} by {c:$}. You can split the km into two parts."
         },
         "guide": [
           {
             "ask": {
-              "fr": "Combien de cents (¢) coûte 1 km ?",
-              "en": "How many cents (¢) does 1 km cost?"
+              "fr": "Combien coûtent {da} km ?",
+              "en": "How much do {da} km cost?"
             },
-            "value": "cc",
-            "answer_type": "integer",
-            "unit": {
-              "fr": "¢",
-              "en": "¢"
-            },
+            "value": "pa",
+            "answer_type": "money",
             "explain": {
-              "fr": "{c:$} = {cc} ¢, car 1 $ = 100 ¢.",
-              "en": "{c:$} = {cc} ¢, because $1 = 100 ¢."
+              "fr": "{da} × {c:$} = {pa:$}",
+              "en": "{da} × {c:$} = {pa:$}"
             }
           },
           {
             "ask": {
-              "fr": "Combien de cents coûtent {dist} km ?",
-              "en": "How many cents do {dist} km cost?"
+              "fr": "Combien coûtent les {db} km qui restent ?",
+              "en": "How much do the remaining {db} km cost?"
             },
-            "value": "costc",
-            "answer_type": "integer",
-            "unit": {
-              "fr": "¢",
-              "en": "¢"
-            },
+            "value": "pb",
+            "answer_type": "money",
             "explain": {
-              "fr": "{cc} ¢ × {dist} = {costc} ¢ pour tout le trajet.",
-              "en": "{cc} ¢ × {dist} = {costc} ¢ for the whole trip."
+              "fr": "{db} × {c:$} = {pb:$}. Il reste à additionner les deux parties.",
+              "en": "{db} × {c:$} = {pb:$}. Now add the two parts."
             }
           }
         ],
         "explain": {
-          "fr": "[[{c:$} // 1 km]] = [[ ? $ // {dist} km]]\n? = {c:$} × {dist} ÷ 1 = **{cost:$}**\nEn cents : {cc} ¢ × {dist} = {costc} ¢ = {cost:$}.\nVérification : chaque km coûte moins de 1 $, donc {dist} km coûtent moins de {dist} $ : ça a du sens.",
-          "en": "[[{c:$} // 1 km]] = [[$? // {dist} km]]\n? = {c:$} × {dist} ÷ 1 = **{cost:$}**\nIn cents: {cc} ¢ × {dist} = {costc} ¢ = {cost:$}.\nCheck: each km costs less than $1, so {dist} km cost less than ${dist}: it makes sense."
+          "fr": "[[{c:$} // 1 km]] = [[ ? $ // {dist} km]]\n? = {c:$} × {dist} ÷ 1 = **{cost:$}**\nEn deux parties : {da} km coûtent {pa:$}, {db} km coûtent {pb:$}, et {pa:$} + {pb:$} = {cost:$}.\nVérification : chaque km coûte moins de 1 $, donc {dist} km coûtent moins de {dist} $ : ça a du sens.",
+          "en": "[[{c:$} // 1 km]] = [[$? // {dist} km]]\n? = {c:$} × {dist} ÷ 1 = **{cost:$}**\nIn two parts: {da} km cost {pa:$}, {db} km cost {pb:$}, and {pa:$} + {pb:$} = {cost:$}.\nCheck: each km costs less than $1, so {dist} km cost less than ${dist}: it makes sense."
         },
         "mistakes": [
           {
@@ -420,9 +394,9 @@
       "P": {
         "int": [
           60,
-          200
+          144
         ],
-        "step": 5
+        "step": 1
       },
       "M": {
         "from": [
@@ -440,24 +414,22 @@
       }
     },
     "let": {
-      "H10": "H * 10",
       "r": "P / H",
       "hrs": "M / 60",
       "earn": "P * M / 60 / H",
-      "cross": "P * hrs",
+      "cross": "P * M / 60",
       "wh": "floor(M / 60)",
       "rest": "M - floor(M / 60) * 60",
       "resth": "(M - floor(M / 60) * 60) / 60",
-      "wpay": "r * floor(M / 60)",
-      "rpay": "r * (M - floor(M / 60) * 60) / 60"
+      "wpay": "P / H * floor(M / 60)",
+      "rpay": "P / H * (M - floor(M / 60) * 60) / 60",
+      "wm": "floor(M / 60) * 60"
     },
     "require": [
       "floor(r) == r",
-      "r >= 14",
-      "r <= 30",
-      "hrs < H",
-      "M >= 60",
-      "M % 60 != 0"
+      "r >= 15",
+      "r <= 18",
+      "hrs < H"
     ],
     "method": {
       "fr": "Une chaîne de règles de trois :\n1. Trouve l’unité de chaque lien : ce que tu cherches va en haut.\n2. Mets les mêmes unités des deux côtés ; convertis d’abord s’il le faut.\n3. Écris ce que tu sais = ce que tu cherches : [[nombre connu // son unité]] = [[ ? // nouveau nombre]].\n4. Le nombre manquant = les deux nombres en diagonale multipliés, divisés par le troisième.\n5. Ce résultat devient le point de départ du lien suivant.\nIci : le salaire d’une heure, puis les minutes en heures, puis le salaire de samedi.",
@@ -505,32 +477,6 @@
           "fr": "Écris [[{P:$} // {H} h]] = [[ ? $ // 1 h]] : divise {P:$} par {H}.",
           "en": "Write [[{P:$} // {H} h]] = [[$? // 1 h]]: divide {P:$} by {H}."
         },
-        "guide": [
-          {
-            "ask": {
-              "fr": "S’il gagnait 10 $ l’heure, combien gagnerait-il en {H} heures ?",
-              "en": "If he earned $10 an hour, how much would he earn in {H} hours?"
-            },
-            "value": "H * 10",
-            "answer_type": "money",
-            "explain": {
-              "fr": "10 $ × {H} = {H10:$}. Il gagne {P:$}, donc plus de 10 $ l’heure.",
-              "en": "$10 × {H} = {H10:$}. He earns {P:$}, so more than $10 an hour."
-            }
-          },
-          {
-            "ask": {
-              "fr": "Combien font {P:$} ÷ {H} ?",
-              "en": "What is {P:$} ÷ {H}?"
-            },
-            "value": "r",
-            "answer_type": "money",
-            "explain": {
-              "fr": "{P:$} ÷ {H} = {r:$}",
-              "en": "{P:$} ÷ {H} = {r:$}"
-            }
-          }
-        ],
         "explain": {
           "fr": "[[{P:$} // {H} h]] = [[ ? $ // 1 h]]\n? = {P:$} × 1 ÷ {H} = **{r:$}** par heure\nVérification : {r:$} × {H} = {P:$}.",
           "en": "[[{P:$} // {H} h]] = [[$? // 1 h]]\n? = {P:$} × 1 ÷ {H} = **{r:$}** per hour\nCheck: {r:$} × {H} = {P:$}."
@@ -578,37 +524,37 @@
               "fr": "Combien d’heures complètes y a-t-il dans {M} minutes ?",
               "en": "How many whole hours are in {M} minutes?"
             },
-            "value": "floor(M / 60)",
+            "value": "wh",
             "answer_type": "integer",
             "unit": {
               "fr": "h",
               "en": "h"
             },
             "explain": {
-              "fr": "60 min = 1 h. {M} min = {wh} × 60 min + {rest} min, donc {wh} h complètes.",
-              "en": "60 min = 1 h. {M} min = {wh} × 60 min + {rest} min, so {wh} whole hours."
+              "fr": "60 min = 1 h, et {wh} × 60 = {wm} min.",
+              "en": "60 min = 1 h, and {wh} × 60 = {wm} min."
             }
           },
           {
             "ask": {
-              "fr": "Les {rest} minutes qui restent, combien d’heures font-elles, en nombre décimal ?",
-              "en": "The {rest} minutes left: how many hours are they, as a decimal number?"
+              "fr": "Après ces heures complètes, combien de minutes reste-t-il ?",
+              "en": "After those whole hours, how many minutes are left?"
             },
-            "value": "resth",
-            "answer_type": "decimal",
+            "value": "rest",
+            "answer_type": "integer",
             "unit": {
-              "fr": "h",
-              "en": "h"
+              "fr": "min",
+              "en": "min"
             },
             "explain": {
-              "fr": "{rest} ÷ 60 = {resth} h, donc {M} min = {wh} h + {resth} h = {hrs} h.",
-              "en": "{rest} ÷ 60 = {resth} h, so {M} min = {wh} h + {resth} h = {hrs} h."
+              "fr": "{M} − {wm} = {rest} min. Il reste à écrire ces minutes en heures : {rest} ÷ 60.",
+              "en": "{M} − {wm} = {rest} min. Now write those minutes in hours: {rest} ÷ 60."
             }
           }
         ],
         "explain": {
-          "fr": "1 h = 60 min, donc [[60 min // 1 h]] = [[{M} min // ? h]].\n? = {M} × 1 ÷ 60 = **{hrs} h**\nVérification : {hrs} × 60 = {M} min.",
-          "en": "1 h = 60 min, so [[60 min // 1 h]] = [[{M} min // ? h]].\n? = {M} × 1 ÷ 60 = **{hrs} h**\nCheck: {hrs} × 60 = {M} min."
+          "fr": "1 h = 60 min, donc [[60 min // 1 h]] = [[{M} min // ? h]].\n? = {M} × 1 ÷ 60 = **{hrs} h**\nAutrement : {M} min = {wh} h et {rest} min, et {rest} min = {resth} h.\nVérification : {hrs} × 60 = {M} min.",
+          "en": "1 h = 60 min, so [[60 min // 1 h]] = [[{M} min // ? h]].\n? = {M} × 1 ÷ 60 = **{hrs} h**\nAnother way: {M} min = {wh} h and {rest} min, and {rest} min = {resth} h.\nCheck: {hrs} × 60 = {M} min."
         },
         "mistakes": [
           {
@@ -616,6 +562,12 @@
             "error_type": "r3_decimal_minutes",
             "fr": "Une heure n’a pas 100 minutes, elle en a 60 : divise {M} par 60.",
             "en": "An hour does not have 100 minutes, it has 60: divide {M} by 60."
+          },
+          {
+            "value": "wh + rest / 100",
+            "error_type": "r3_decimal_minutes",
+            "fr": "Les minutes ne s’écrivent pas après la virgule comme ça : {rest} min, c’est {rest} ÷ 60 = {resth} h.",
+            "en": "Minutes do not go after the decimal point like that: {rest} min is {rest} ÷ 60 = {resth} h."
           },
           {
             "value": "M * 60",
@@ -646,10 +598,10 @@
             "why_en": "{M} is minutes, not hours. Use {hrs} h so that both sides have the same unit."
           },
           {
-            "fr": "[[{H} h // {P:$}]] = [[ ? $ // {hrs} h]]",
-            "en": "[[{H} h // {P:$}]] = [[$? // {hrs} h]]",
-            "why_fr": "La première fraction est à l’envers : on cherche des dollars, donc les dollars vont en haut des deux côtés.",
-            "why_en": "The first fraction is upside down: we are looking for dollars, so dollars go on top on both sides."
+            "fr": "[[{P:$} // {hrs} h]] = [[ ? $ // {H} h]]",
+            "en": "[[{P:$} // {hrs} h]] = [[$? // {H} h]]",
+            "why_fr": "Les nombres ne vont pas ensemble : il gagne {P:$} pour {H} h, pas pour {hrs} h.",
+            "why_en": "The numbers do not go together: he earns {P:$} for {H} h, not for {hrs} h."
           }
         ],
         "shuffle": true,
@@ -681,16 +633,16 @@
           "en": "How much does he earn in 1 hour, and how many hours did he work on Saturday?"
         },
         "hint2": {
-          "fr": "Multiplie {r:$} par {hrs}. Ou bien : {P:$} × {hrs} ÷ {H}.",
-          "en": "Multiply {r:$} by {hrs}. Or: {P:$} × {hrs} ÷ {H}."
+          "fr": "Multiplie {r:$} par {hrs}. Tu peux séparer les heures complètes et le reste.",
+          "en": "Multiply {r:$} by {hrs}. You can split the whole hours and the rest."
         },
         "guide": [
           {
             "ask": {
-              "fr": "Combien gagne-t-il pour {wh} heures complètes ?",
-              "en": "How much does he earn for {wh} whole hours?"
+              "fr": "Combien gagne-t-il pour {wh} {wh|heure complète|heures complètes} ?",
+              "en": "How much does he earn for {wh} whole {wh|hour|hours}?"
             },
-            "value": "r * wh",
+            "value": "wpay",
             "answer_type": "money",
             "explain": {
               "fr": "{r:$} × {wh} = {wpay:$}",
@@ -699,20 +651,20 @@
           },
           {
             "ask": {
-              "fr": "Combien gagne-t-il pour les {rest} minutes qui restent ?",
-              "en": "How much does he earn for the {rest} minutes left?"
+              "fr": "Combien gagne-t-il pour les {resth} h qui restent ?",
+              "en": "How much does he earn for the remaining {resth} h?"
             },
-            "value": "r * rest / 60",
+            "value": "rpay",
             "answer_type": "money",
             "explain": {
-              "fr": "{rest} min = {resth} h, et {r:$} × {resth} = {rpay:$}.",
-              "en": "{rest} min = {resth} h, and {r:$} × {resth} = {rpay:$}."
+              "fr": "{r:$} × {resth} = {rpay:$}. Il reste à additionner les deux parties.",
+              "en": "{r:$} × {resth} = {rpay:$}. Now add the two parts."
             }
           }
         ],
         "explain": {
-          "fr": "[[{P:$} // {H} h]] = [[ ? $ // {hrs} h]]\n? = {P:$} × {hrs} ÷ {H} = {cross:$} ÷ {H} = **{earn:$}**\nVérification : 1 h rapporte {r:$}, et {r:$} × {hrs} = {earn:$}. Moins de {H} heures, donc moins que {P:$} : ça a du sens.",
-          "en": "[[{P:$} // {H} h]] = [[$? // {hrs} h]]\n? = {P:$} × {hrs} ÷ {H} = {cross:$} ÷ {H} = **{earn:$}**\nCheck: 1 h pays {r:$}, and {r:$} × {hrs} = {earn:$}. Fewer than {H} hours, so less than {P:$}: it makes sense."
+          "fr": "[[{P:$} // {H} h]] = [[ ? $ // {hrs} h]]\n? = {P:$} × {hrs} ÷ {H} = {cross:$} ÷ {H} = **{earn:$}**\nAvec le salaire d’une heure : {r:$} × {hrs} = {r:$} × {wh} + {r:$} × {resth} = {wpay:$} + {rpay:$} = {earn:$}.\nVérification : moins de {H} heures, donc moins que {P:$} : ça a du sens.",
+          "en": "[[{P:$} // {H} h]] = [[$? // {hrs} h]]\n? = {P:$} × {hrs} ÷ {H} = {cross:$} ÷ {H} = **{earn:$}**\nWith the hourly pay: {r:$} × {hrs} = {r:$} × {wh} + {r:$} × {resth} = {wpay:$} + {rpay:$} = {earn:$}.\nCheck: fewer than {H} hours, so less than {P:$}: it makes sense."
         },
         "mistakes": [
           {
@@ -730,8 +682,8 @@
           {
             "value": "P * H / hrs",
             "error_type": "r3_wrong_diagonal",
-            "fr": "Tu as multiplié les mauvais nombres. La diagonale est {P:$} et {hrs} : multiplie-les, puis divise par {H}.",
-            "en": "You multiplied the wrong numbers. The diagonal is {P:$} and {hrs}: multiply them, then divide by {H}."
+            "fr": "Tu as multiplié les mauvais nombres. Dans [[{P:$} // {H}]] = [[ ? // {hrs}]], la diagonale est {P:$} et {hrs} : multiplie-les, puis divise par {H}.",
+            "en": "You multiplied the wrong numbers. In [[{P:$} // {H}]] = [[? // {hrs}]], the diagonal is {P:$} and {hrs}: multiply them, then divide by {H}."
           },
           {
             "value": "r",
@@ -765,7 +717,7 @@
     "params": {
       "pal": {
         "int": [
-          4,
+          3,
           9
         ]
       },
@@ -804,13 +756,13 @@
       "books": "pal * ctn * bk",
       "mass": "pal * ctn * bk * m",
       "tenm": "m * 10",
-      "mass10": "pal * ctn * bk * m * 10",
-      "bk10": "bk * 10",
-      "boxes": "pal * ctn"
+      "g10": "pal * ctn * bk / 10"
     },
     "require": [
       "mass <= 2000",
-      "ctn != bk"
+      "ctn != bk",
+      "(pal * ctn * bk) % 10 == 0",
+      "pal * ctn != ctn * bk"
     ],
     "method": {
       "fr": "Une chaîne de règles de trois :\n1. Trouve l’unité de chaque lien : ce que tu cherches va en haut.\n2. Mets les mêmes unités des deux côtés ; convertis d’abord s’il le faut.\n3. Écris ce que tu sais = ce que tu cherches : [[nombre connu // son unité]] = [[ ? // nouveau nombre]].\n4. Le nombre manquant = les deux nombres en diagonale multipliés, divisés par le troisième.\n5. Ce résultat devient le point de départ du lien suivant.\nIci : les livres d’une palette, puis tous les livres, puis leur masse (livres × kg par livre = kg).",
@@ -862,40 +814,6 @@
           "fr": "Une palette porte {ctn} boîtes de {bk} livres : multiplie {ctn} par {bk}.",
           "en": "A pallet holds {ctn} boxes of {bk} books: multiply {ctn} by {bk}."
         },
-        "guide": [
-          {
-            "ask": {
-              "fr": "Combien de livres y a-t-il dans 10 boîtes ?",
-              "en": "How many books are in 10 boxes?"
-            },
-            "value": "bk * 10",
-            "answer_type": "integer",
-            "unit": {
-              "fr": "livres",
-              "en": "books"
-            },
-            "explain": {
-              "fr": "{bk} × 10 = {bk10} livres",
-              "en": "{bk} × 10 = {bk10} books"
-            }
-          },
-          {
-            "ask": {
-              "fr": "Combien de livres y a-t-il dans les {ctn} boîtes ?",
-              "en": "How many books are in the {ctn} boxes?"
-            },
-            "value": "per",
-            "answer_type": "integer",
-            "unit": {
-              "fr": "livres",
-              "en": "books"
-            },
-            "explain": {
-              "fr": "{bk} × {ctn} = {per} livres",
-              "en": "{bk} × {ctn} = {per} books"
-            }
-          }
-        ],
         "explain": {
           "fr": "Une palette = {ctn} boîtes × {bk} livres par boîte.\n{ctn} × {bk} = **{per} livres**\nboîtes × [[livres // boîte]] = livres : les boîtes s’annulent.",
           "en": "One pallet = {ctn} boxes × {bk} books per box.\n{ctn} × {bk} = **{per} books**\nboxes × [[books // box]] = books: the boxes cancel out."
@@ -937,43 +855,9 @@
           "fr": "Multiplie le nombre de livres d’une palette ({per}) par le nombre de palettes ({pal}).",
           "en": "Multiply the books on one pallet ({per}) by the number of pallets ({pal})."
         },
-        "guide": [
-          {
-            "ask": {
-              "fr": "Combien de boîtes y a-t-il dans le camion ?",
-              "en": "How many boxes are on the truck?"
-            },
-            "value": "pal * ctn",
-            "answer_type": "integer",
-            "unit": {
-              "fr": "boîtes",
-              "en": "boxes"
-            },
-            "explain": {
-              "fr": "{pal} × {ctn} = {boxes} boîtes",
-              "en": "{pal} × {ctn} = {boxes} boxes"
-            }
-          },
-          {
-            "ask": {
-              "fr": "Combien de livres y a-t-il dans ces {boxes} boîtes ?",
-              "en": "How many books are in those {boxes} boxes?"
-            },
-            "value": "books",
-            "answer_type": "integer",
-            "unit": {
-              "fr": "livres",
-              "en": "books"
-            },
-            "explain": {
-              "fr": "{boxes} × {bk} = {books} livres",
-              "en": "{boxes} × {bk} = {books} books"
-            }
-          }
-        ],
         "explain": {
-          "fr": "palettes × [[livres // palette]] = livres\n{pal} × {per} = **{books} livres**\nVérification autrement : {pal} × {ctn} = {boxes} boîtes, et {boxes} × {bk} = {books} livres.",
-          "en": "pallets × [[books // pallet]] = books\n{pal} × {per} = **{books} books**\nAnother check: {pal} × {ctn} = {boxes} boxes, and {boxes} × {bk} = {books} books."
+          "fr": "palettes × [[livres // palette]] = livres\n{pal} × {per} = **{books} livres**",
+          "en": "pallets × [[books // pallet]] = books\n{pal} × {per} = **{books} books**"
         },
         "mistakes": [
           {
@@ -995,24 +879,24 @@
         "type": "choice",
         "skill": "applications-g5",
         "ask": {
-          "fr": "On connaît le nombre de livres. Quel calcul donne leur masse ?",
-          "en": "We know the number of books. Which calculation gives their mass?"
+          "fr": "On connaît le nombre de livres. Quel calcul donne leur masse en kg ?",
+          "en": "We know the number of books. Which calculation gives their mass in kg?"
         },
         "options": [
           {
-            "fr": "livres × kg par livre : {books} × {m} kg",
-            "en": "books × kg per book: {books} × {m} kg",
+            "fr": "{books} × {m}",
+            "en": "{books} × {m}",
             "correct": true
           },
           {
-            "fr": "livres ÷ kg par livre : {books} ÷ {m}",
-            "en": "books ÷ kg per book: {books} ÷ {m}",
+            "fr": "{books} ÷ {m}",
+            "en": "{books} ÷ {m}",
             "why_fr": "Chaque livre ajoute {m} kg : plus de livres, plus lourd. On multiplie.",
             "why_en": "Each book adds {m} kg: more books, more weight. Multiply."
           },
           {
-            "fr": "palettes × kg par livre : {pal} × {m} kg",
-            "en": "pallets × kg per book: {pal} × {m} kg",
+            "fr": "{pal} × {m}",
+            "en": "{pal} × {m}",
             "why_fr": "{m} kg, c’est la masse d’un livre, pas d’une palette. Il faut le nombre de livres.",
             "why_en": "{m} kg is the mass of one book, not of one pallet. You need the number of books."
           }
@@ -1027,8 +911,8 @@
           "en": "[[{m} kg // 1 book]]: books are at the bottom. Multiply by a number of books."
         },
         "explain": {
-          "fr": "livres × [[kg // livre]] = kg : les livres s’annulent.\nOn calcule donc {books} × {m} kg.",
-          "en": "books × [[kg // book]] = kg: the books cancel out.\nSo we compute {books} × {m} kg."
+          "fr": "livres × [[kg // livre]] = kg : les livres s’annulent.\nOn calcule donc {books} × {m}.",
+          "en": "books × [[kg // book]] = kg: the books cancel out.\nSo we compute {books} × {m}."
         }
       },
       {
@@ -1050,8 +934,8 @@
           "en": "How much do {books} books weigh if one book weighs {m} kg?"
         },
         "hint2": {
-          "fr": "Écris [[{m} kg // 1 livre]] = [[ ? kg // {books} livres]], puis multiplie {books} par {m}.",
-          "en": "Write [[{m} kg // 1 book]] = [[? kg // {books} books]], then multiply {books} by {m}."
+          "fr": "Écris [[{m} kg // 1 livre]] = [[ ? kg // {books} livres]], puis multiplie {books} par {m}. Tu peux faire des paquets de 10 livres.",
+          "en": "Write [[{m} kg // 1 book]] = [[? kg // {books} books]], then multiply {books} by {m}. You can make bundles of 10 books."
         },
         "guide": [
           {
@@ -1072,24 +956,24 @@
           },
           {
             "ask": {
-              "fr": "Si chaque livre pesait {tenm} kg, combien pèseraient les {books} livres ?",
-              "en": "If each book weighed {tenm} kg, how much would the {books} books weigh?"
+              "fr": "Combien de paquets de 10 livres peut-on faire avec {books} livres ?",
+              "en": "How many bundles of 10 books can you make with {books} books?"
             },
-            "value": "mass10",
-            "answer_type": "decimal",
+            "value": "g10",
+            "answer_type": "integer",
             "unit": {
-              "fr": "kg",
-              "en": "kg"
+              "fr": "paquets",
+              "en": "bundles"
             },
             "explain": {
-              "fr": "{books} × {tenm} = {mass10} kg. C’est 10 fois trop : la vraie masse est {mass10} ÷ 10 = {mass} kg.",
-              "en": "{books} × {tenm} = {mass10} kg. That is 10 times too much: the real mass is {mass10} ÷ 10 = {mass} kg."
+              "fr": "{books} ÷ 10 = {g10} paquets. Chaque paquet pèse {tenm} kg.",
+              "en": "{books} ÷ 10 = {g10} bundles. Each bundle weighs {tenm} kg."
             }
           }
         ],
         "explain": {
-          "fr": "[[{m} kg // 1 livre]] = [[ ? kg // {books} livres]]\n? = {m} × {books} ÷ 1 = **{mass} kg**\nAstuce : {books} × {tenm} = {mass10}, puis ÷ 10 = {mass}.\nVérification : chaque livre pèse moins de 1 kg, donc {books} livres pèsent moins de {books} kg : ça a du sens.",
-          "en": "[[{m} kg // 1 book]] = [[? kg // {books} books]]\n? = {m} × {books} ÷ 1 = **{mass} kg**\nTip: {books} × {tenm} = {mass10}, then ÷ 10 = {mass}.\nCheck: each book weighs less than 1 kg, so {books} books weigh less than {books} kg: it makes sense."
+          "fr": "[[{m} kg // 1 livre]] = [[ ? kg // {books} livres]]\n? = {m} × {books} ÷ 1 = **{mass} kg**\nPar paquets de 10 : 10 livres pèsent {tenm} kg, et {g10} × {tenm} = {mass} kg.\nVérification : chaque livre pèse moins de 1 kg, donc {books} livres pèsent moins de {books} kg : ça a du sens.",
+          "en": "[[{m} kg // 1 book]] = [[? kg // {books} books]]\n? = {m} × {books} ÷ 1 = **{mass} kg**\nIn bundles of 10: 10 books weigh {tenm} kg, and {g10} × {tenm} = {mass} kg.\nCheck: each book weighs less than 1 kg, so {books} books weigh less than {books} kg: it makes sense."
         },
         "mistakes": [
           {
@@ -1105,10 +989,10 @@
             "en": "You divided. Each book weighs {m} kg: multiply {books} by {m}."
           },
           {
-            "value": "mass10",
+            "value": "mass * 10",
             "error_type": "decimal_point",
-            "fr": "Tu as oublié de diviser par 10 à la fin : vérifie la place de la virgule.",
-            "en": "You forgot to divide by 10 at the end: check where the decimal point goes."
+            "fr": "Vérifie la place de la virgule : {books} × {m} = {mass}.",
+            "en": "Check where the decimal point goes: {books} × {m} = {mass}."
           }
         ]
       }
@@ -1136,30 +1020,24 @@
     "params": {
       "mi": {
         "from": [
+          3,
+          4,
           5,
           6,
           7,
           8,
           9,
-          10,
-          12,
-          15
+          10
         ]
       },
       "T": {
         "from": [
+          20,
           24,
           30,
-          32,
-          36,
           40,
-          45,
           48,
-          50,
-          64,
-          72,
-          75,
-          80
+          50
         ]
       }
     },
@@ -1169,12 +1047,13 @@
       "cross": "mi * 1.6 * 60",
       "kmh": "mi * 1.6 * 60 / T",
       "mph": "mi * 60 / T",
+      "f": "60 / T",
       "mi6": "mi * 6"
     },
     "require": [
       "floor(kmh * 10) == kmh * 10",
-      "kmh >= 10",
-      "kmh <= 30",
+      "kmh >= 12",
+      "kmh <= 20",
       "floor(mph * 10) == mph * 10"
     ],
     "method": {
@@ -1265,14 +1144,14 @@
           "en": "How many km is one single mile?"
         },
         "hint2": {
-          "fr": "Multiplie {mi} par 1,6. Tu peux faire {mi} × 1 + {mi} × 0,6.",
-          "en": "Multiply {mi} by 1.6. You can do {mi} × 1 + {mi} × 0.6."
+          "fr": "Multiplie {mi} par 1,6. Comme 1,6 = 1 + 0,6, tu peux faire {mi} × 1 + {mi} × 0,6.",
+          "en": "Multiply {mi} by 1.6. Since 1.6 = 1 + 0.6, you can do {mi} × 1 + {mi} × 0.6."
         },
         "guide": [
           {
             "ask": {
-              "fr": "Combien font {mi} × 0,6 ?",
-              "en": "What is {mi} × 0.6?"
+              "fr": "Un mille, c’est 1 km plus 0,6 km. Combien de km font les 0,6 km de chacun des {mi} milles ?",
+              "en": "One mile is 1 km plus 0.6 km. How many km do the 0.6 km of each of the {mi} miles make?"
             },
             "value": "km6",
             "answer_type": "decimal",
@@ -1281,30 +1160,14 @@
               "en": "km"
             },
             "explain": {
-              "fr": "{mi} × 6 = {mi6}, donc {mi} × 0,6 = {km6}.",
-              "en": "{mi} × 6 = {mi6}, so {mi} × 0.6 = {km6}."
-            }
-          },
-          {
-            "ask": {
-              "fr": "Combien font {mi} + {km6} ?",
-              "en": "What is {mi} + {km6}?"
-            },
-            "value": "km",
-            "answer_type": "decimal",
-            "unit": {
-              "fr": "km",
-              "en": "km"
-            },
-            "explain": {
-              "fr": "{mi} × 1,6 = {mi} + {km6} = {km} km",
-              "en": "{mi} × 1.6 = {mi} + {km6} = {km} km"
+              "fr": "{mi} × 6 = {mi6}, donc {mi} × 0,6 = {km6} km. Il reste à ajouter les {mi} km (le « 1 km » de chaque mille).",
+              "en": "{mi} × 6 = {mi6}, so {mi} × 0.6 = {km6} km. Now add the {mi} km (the “1 km” of each mile)."
             }
           }
         ],
         "explain": {
-          "fr": "[[1,6 km // 1 mille]] = [[ ? km // {mi} milles]]\n? = 1,6 × {mi} ÷ 1 = **{km} km**\nVérification : un mille est plus long qu’un km, donc il y a plus de km que de milles : ça a du sens.",
-          "en": "[[1.6 km // 1 mile]] = [[? km // {mi} miles]]\n? = 1.6 × {mi} ÷ 1 = **{km} km**\nCheck: a mile is longer than a km, so there are more km than miles: it makes sense."
+          "fr": "[[1,6 km // 1 mille]] = [[ ? km // {mi} milles]]\n? = 1,6 × {mi} ÷ 1 = **{km} km**\nEn deux parties : 1,6 = 1 + 0,6, donc {mi} + {km6} = {km} km.\nVérification : un mille est plus long qu’un km, donc il y a plus de km que de milles : ça a du sens.",
+          "en": "[[1.6 km // 1 mile]] = [[? km // {mi} miles]]\n? = 1.6 × {mi} ÷ 1 = **{km} km**\nIn two parts: 1.6 = 1 + 0.6, so {mi} + {km6} = {km} km.\nCheck: a mile is longer than a km, so there are more km than miles: it makes sense."
         },
         "mistakes": [
           {
@@ -1387,46 +1250,30 @@
           "en": "Which two numbers are on a diagonal in [[{km} // {T}]] = [[? // 60]]?"
         },
         "hint2": {
-          "fr": "Multiplie {km} par 60, puis divise par {T}.",
-          "en": "Multiply {km} by 60, then divide by {T}."
+          "fr": "Multiplie {km} par 60, puis divise par {T}. Ou bien : combien de fois {T} min y a-t-il dans 60 min ?",
+          "en": "Multiply {km} by 60, then divide by {T}. Or: how many times {T} min are there in 60 min?"
         },
         "guide": [
           {
             "ask": {
-              "fr": "Combien font {km} × 60 ?",
-              "en": "What is {km} × 60?"
+              "fr": "Combien de fois {T} min y a-t-il dans 60 min ?",
+              "en": "How many times {T} min are there in 60 min?"
             },
-            "value": "cross",
+            "value": "f",
             "answer_type": "decimal",
             "unit": {
-              "fr": "km",
-              "en": "km"
+              "fr": "fois",
+              "en": "times"
             },
             "explain": {
-              "fr": "{km} × 60 = {cross}",
-              "en": "{km} × 60 = {cross}"
-            }
-          },
-          {
-            "ask": {
-              "fr": "Combien font {cross} ÷ {T} ?",
-              "en": "What is {cross} ÷ {T}?"
-            },
-            "value": "kmh",
-            "answer_type": "decimal",
-            "unit": {
-              "fr": "km/h",
-              "en": "km/h"
-            },
-            "explain": {
-              "fr": "{cross} ÷ {T} = {kmh}",
-              "en": "{cross} ÷ {T} = {kmh}"
+              "fr": "60 ÷ {T} = {f}. En 60 min, {p1} roule donc {f} fois la distance faite en {T} min.",
+              "en": "60 ÷ {T} = {f}. So in 60 min, {p1} rides {f} times the distance ridden in {T} min."
             }
           }
         ],
         "explain": {
-          "fr": "[[{km} km // {T} min]] = [[ ? km // 60 min]]\nOn multiplie les nombres en diagonale, puis on divise par le troisième :\n? = {km} × 60 ÷ {T} = {cross} ÷ {T} = **{kmh} km/h**\nVérification : en {T} min, {p1} fait {km} km ; en 60 min, à la même vitesse, {kmh} km. Une vitesse de vélo entre 10 et 30 km/h : ça a du sens.",
-          "en": "[[{km} km // {T} min]] = [[? km // 60 min]]\nMultiply the diagonal numbers, then divide by the third one:\n? = {km} × 60 ÷ {T} = {cross} ÷ {T} = **{kmh} km/h**\nCheck: in {T} min {p1} rides {km} km; in 60 min, at the same speed, {kmh} km. A bike speed between 10 and 30 km/h: it makes sense."
+          "fr": "[[{km} km // {T} min]] = [[ ? km // 60 min]]\nOn multiplie les nombres en diagonale, puis on divise par le troisième :\n? = {km} × 60 ÷ {T} = {cross} ÷ {T} = **{kmh} km/h**\nAutrement : 60 min = {f} × {T} min, et {km} × {f} = {kmh} km.\nVérification : une vitesse de vélo entre 12 et 20 km/h, ça a du sens.",
+          "en": "[[{km} km // {T} min]] = [[? km // 60 min]]\nMultiply the diagonal numbers, then divide by the third one:\n? = {km} × 60 ÷ {T} = {cross} ÷ {T} = **{kmh} km/h**\nAnother way: 60 min = {f} × {T} min, and {km} × {f} = {kmh} km.\nCheck: a bike speed between 12 and 20 km/h makes sense."
         },
         "mistakes": [
           {
@@ -1481,7 +1328,10 @@
       "liq": [
         {
           "fr": {
-            "s": "sirop d’érable"
+            "s": "sirop d’érable",
+            "de": "de sirop d’érable",
+            "ce": "ce sirop d’érable",
+            "duv": "du sirop d’érable versé"
           },
           "en": {
             "s": "maple syrup"
@@ -1492,7 +1342,10 @@
         },
         {
           "fr": {
-            "s": "miel"
+            "s": "miel",
+            "de": "de miel",
+            "ce": "ce miel",
+            "duv": "du miel versé"
           },
           "en": {
             "s": "honey"
@@ -1503,7 +1356,10 @@
         },
         {
           "fr": {
-            "s": "huile de canola"
+            "s": "huile de canola",
+            "de": "d’huile de canola",
+            "ce": "cette huile de canola",
+            "duv": "de l’huile de canola versée"
           },
           "en": {
             "s": "canola oil"
@@ -1540,31 +1396,34 @@
     "let": {
       "R10": "R * 10",
       "L": "R * t",
-      "L10": "R * t * 10",
-      "d10": "liq_kg * 10",
       "kg": "R * t * liq_kg",
-      "kg100": "R * t * liq_kg * 100",
-      "g": "R * t * liq_kg * 1000"
+      "g": "R * t * liq_kg * 1000",
+      "Lw": "floor(R * t)",
+      "Lr": "R * t - floor(R * t)",
+      "kw": "floor(R * t) * liq_kg",
+      "kr": "(R * t - floor(R * t)) * liq_kg",
+      "L10": "R * t * 10"
     },
     "require": [
-      "floor(L) != L"
+      "floor(L) != L",
+      "L > 1"
     ],
     "method": {
       "fr": "Une chaîne de règles de trois :\n1. Trouve l’unité de chaque lien : ce que tu cherches va en haut.\n2. Mets les mêmes unités des deux côtés ; convertis d’abord s’il le faut.\n3. Écris ce que tu sais = ce que tu cherches : [[nombre connu // son unité]] = [[ ? // nouveau nombre]].\n4. Le nombre manquant = les deux nombres en diagonale multipliés, divisés par le troisième.\n5. Ce résultat devient le point de départ du lien suivant.\nIci : des minutes → des litres → des kg → des g (L/min × min = L, L × kg/L = kg, kg × 1000 = g).",
       "en": "A chain of rules of three:\n1. Find the unit of each link: what you are looking for goes on top.\n2. Use the same units on both sides; convert first if needed.\n3. Write what you know = what you are looking for: [[known number // its unit]] = [[? // new number]].\n4. The missing number = the two diagonal numbers multiplied, divided by the third one.\n5. That result is the starting point of the next link.\nHere: minutes → litres → kg → g (L/min × min = L, L × kg/L = kg, kg × 1000 = g)."
     },
     "goal": {
-      "fr": "Trouve la masse, en grammes, du {liq.s} versé",
+      "fr": "Trouve la masse, en grammes, {liq.duv}",
       "en": "Find the mass, in grams, of the {liq.s} poured"
     },
     "story": {
-      "fr": "Dans une petite usine de la Beauce, la tante de {p1} remplit des pots de {liq.s}. Sa pompe verse {R} L par minute, et elle fonctionne pendant {t} minutes. Un litre de {liq.s} pèse {liq_kg} kg.",
+      "fr": "Dans une petite usine de la Beauce, la tante de {p1} remplit des pots {liq.de}. Sa pompe verse {R} L par minute, et elle fonctionne pendant {t} minutes. Un litre {liq.de} pèse {liq_kg} kg.",
       "en": "In a small factory in the Beauce region, {p1}’s aunt fills jars of {liq.s}. Her pump pours {R} L per minute, and it runs for {t} minutes. One litre of {liq.s} weighs {liq_kg} kg."
     },
     "looking_for": [
       {
-        "fr": "La masse en grammes de tout le {liq.s} versé",
-        "en": "The mass in grams of all the {liq.s} poured",
+        "fr": "La masse en grammes {liq.duv}",
+        "en": "The mass in grams of the {liq.s} poured",
         "correct": true
       },
       {
@@ -1572,7 +1431,7 @@
         "en": "The number of jars filled"
       },
       {
-        "fr": "La masse d’un litre de {liq.s}",
+        "fr": "La masse d’un litre {liq.de}",
         "en": "The mass of one litre of {liq.s}"
       }
     ],
@@ -1582,7 +1441,7 @@
         "type": "number",
         "skill": "g5-decimal-mult",
         "ask": {
-          "fr": "Combien de litres de {liq.s} la pompe verse-t-elle en {t} minutes ?",
+          "fr": "Combien de litres {liq.de} la pompe verse-t-elle en {t} minutes ?",
           "en": "How many litres of {liq.s} does the pump pour in {t} minutes?"
         },
         "value": "L",
@@ -1602,8 +1461,8 @@
         "guide": [
           {
             "ask": {
-              "fr": "Combien de décilitres (dL) la pompe verse-t-elle chaque minute (1 L = 10 dL) ?",
-              "en": "How many decilitres (dL) does the pump pour each minute (1 L = 10 dL)?"
+              "fr": "Combien de décilitres (dL) la pompe verse-t-elle chaque minute, si 1 L = 10 dL ?",
+              "en": "How many decilitres (dL) does the pump pour each minute, if 1 L = 10 dL?"
             },
             "value": "R10",
             "answer_type": "integer",
@@ -1612,24 +1471,8 @@
               "en": "dL"
             },
             "explain": {
-              "fr": "{R} L = {R10} dL",
-              "en": "{R} L = {R10} dL"
-            }
-          },
-          {
-            "ask": {
-              "fr": "Combien de dL verse-t-elle en {t} minutes ?",
-              "en": "How many dL does it pour in {t} minutes?"
-            },
-            "value": "L10",
-            "answer_type": "integer",
-            "unit": {
-              "fr": "dL",
-              "en": "dL"
-            },
-            "explain": {
-              "fr": "{R10} × {t} = {L10} dL, c’est-à-dire {L} L.",
-              "en": "{R10} × {t} = {L10} dL, that is {L} L."
+              "fr": "{R} L = {R10} dL. Multiplie par {t}, puis remets les dL en litres (÷ 10).",
+              "en": "{R} L = {R10} dL. Multiply by {t}, then change the dL back into litres (÷ 10)."
             }
           }
         ],
@@ -1645,10 +1488,10 @@
             "en": "You added. The pump pours {R} L in each of the {t} minutes: multiply."
           },
           {
-            "value": "L10",
+            "value": "R * t * 10",
             "error_type": "decimal_point",
-            "fr": "Attention à la virgule : {R} × {t} = {L}, pas {L10}.",
-            "en": "Watch the decimal point: {R} × {t} = {L}, not {L10}."
+            "fr": "Attention à la virgule : {R} × {t} = {L}.",
+            "en": "Watch the decimal point: {R} × {t} = {L}."
           },
           {
             "value": "t / R",
@@ -1663,7 +1506,7 @@
         "type": "number",
         "skill": "g5-decimal-mult",
         "ask": {
-          "fr": "Combien de kilogrammes pèse ce {liq.s} ?",
+          "fr": "Combien de kilogrammes pèse {liq.ce} ?",
           "en": "How many kilograms does this {liq.s} weigh?"
         },
         "value": "kg",
@@ -1673,50 +1516,50 @@
           "en": "kg"
         },
         "hint": {
-          "fr": "Combien pèse 1 L de {liq.s}, et combien de litres y a-t-il ?",
+          "fr": "Combien pèse 1 L {liq.de}, et combien de litres y a-t-il ?",
           "en": "How much does 1 L of {liq.s} weigh, and how many litres are there?"
         },
         "hint2": {
-          "fr": "Écris [[{liq_kg} kg // 1 L]] = [[ ? kg // {L} L]] : multiplie {L} par {liq_kg}.",
-          "en": "Write [[{liq_kg} kg // 1 L]] = [[? kg // {L} L]]: multiply {L} by {liq_kg}."
+          "fr": "Écris [[{liq_kg} kg // 1 L]] = [[ ? kg // {L} L]] : multiplie {L} par {liq_kg}. Tu peux séparer les litres entiers et le reste.",
+          "en": "Write [[{liq_kg} kg // 1 L]] = [[? kg // {L} L]]: multiply {L} by {liq_kg}. You can split the whole litres and the rest."
         },
         "guide": [
           {
             "ask": {
-              "fr": "Sans les virgules, combien font {L10} × {d10} ?",
-              "en": "Without the decimal points, what is {L10} × {d10}?"
+              "fr": "Combien pèsent {Lw} L ?",
+              "en": "How much do {Lw} L weigh?"
             },
-            "value": "kg100",
-            "answer_type": "integer",
-            "unit": {
-              "fr": "centièmes de kg",
-              "en": "hundredths of a kg"
-            },
-            "explain": {
-              "fr": "{L10} × {d10} = {kg100}",
-              "en": "{L10} × {d10} = {kg100}"
-            }
-          },
-          {
-            "ask": {
-              "fr": "{L} et {liq_kg} ont chacun 1 chiffre après la virgule. Combien font {L} × {liq_kg} ?",
-              "en": "{L} and {liq_kg} each have 1 digit after the decimal point. What is {L} × {liq_kg}?"
-            },
-            "value": "kg",
+            "value": "kw",
             "answer_type": "decimal",
             "unit": {
               "fr": "kg",
               "en": "kg"
             },
             "explain": {
-              "fr": "2 chiffres après la virgule en tout : {kg100} ÷ 100 = {kg}.",
-              "en": "2 digits after the decimal point in all: {kg100} ÷ 100 = {kg}."
+              "fr": "{Lw} × {liq_kg} = {kw} kg",
+              "en": "{Lw} × {liq_kg} = {kw} kg"
+            }
+          },
+          {
+            "ask": {
+              "fr": "Combien pèsent les {Lr} L qui restent ?",
+              "en": "How much do the remaining {Lr} L weigh?"
+            },
+            "value": "kr",
+            "answer_type": "decimal",
+            "unit": {
+              "fr": "kg",
+              "en": "kg"
+            },
+            "explain": {
+              "fr": "{Lr} × {liq_kg} = {kr} kg. Il reste à additionner les deux parties.",
+              "en": "{Lr} × {liq_kg} = {kr} kg. Now add the two parts."
             }
           }
         ],
         "explain": {
-          "fr": "[[{liq_kg} kg // 1 L]] = [[ ? kg // {L} L]]\n? = {liq_kg} × {L} ÷ 1 = **{kg} kg**\nL × [[kg // L]] = kg : les litres s’annulent.\nVérification : {L10} × {d10} = {kg100}, et 2 chiffres après la virgule donnent {kg}.",
-          "en": "[[{liq_kg} kg // 1 L]] = [[? kg // {L} L]]\n? = {liq_kg} × {L} ÷ 1 = **{kg} kg**\nL × [[kg // L]] = kg: the litres cancel out.\nCheck: {L10} × {d10} = {kg100}, and 2 digits after the decimal point give {kg}."
+          "fr": "[[{liq_kg} kg // 1 L]] = [[ ? kg // {L} L]]\n? = {liq_kg} × {L} ÷ 1 = **{kg} kg**\nEn deux parties : {kw} kg + {kr} kg = {kg} kg.\nL × [[kg // L]] = kg : les litres s’annulent.",
+          "en": "[[{liq_kg} kg // 1 L]] = [[? kg // {L} L]]\n? = {liq_kg} × {L} ÷ 1 = **{kg} kg**\nIn two parts: {kw} kg + {kr} kg = {kg} kg.\nL × [[kg // L]] = kg: the litres cancel out."
         },
         "mistakes": [
           {
@@ -1749,8 +1592,8 @@
         },
         "options": [
           {
-            "fr": "On multiplie par 1000, car 1 kg = 1000 g",
-            "en": "Multiply by 1000, because 1 kg = 1000 g",
+            "fr": "On multiplie par 1000",
+            "en": "Multiply by 1000",
             "correct": true
           },
           {
@@ -1785,7 +1628,7 @@
         "type": "number",
         "skill": "g5-times-power-of-ten",
         "ask": {
-          "fr": "Quelle est la masse du {liq.s} versé, en grammes ?",
+          "fr": "Quelle est la masse {liq.duv}, en grammes ?",
           "en": "What is the mass of the {liq.s} poured, in grams?"
         },
         "value": "g",
@@ -1795,47 +1638,13 @@
           "en": "g"
         },
         "hint": {
-          "fr": "Combien de grammes pèse 1 kg ?",
-          "en": "How many grams does 1 kg weigh?"
+          "fr": "Combien de grammes y a-t-il dans {kg} kg, si 1 kg = 1000 g ?",
+          "en": "How many grams are in {kg} kg, if 1 kg = 1000 g?"
         },
         "hint2": {
           "fr": "Multiplie {kg} par 1000 : la virgule se déplace de 3 rangs vers la droite.",
           "en": "Multiply {kg} by 1000: the decimal point moves 3 places to the right."
         },
-        "guide": [
-          {
-            "ask": {
-              "fr": "Combien de grammes y a-t-il dans 1 kg ?",
-              "en": "How many grams are in 1 kg?"
-            },
-            "value": "1000",
-            "answer_type": "integer",
-            "unit": {
-              "fr": "g",
-              "en": "g"
-            },
-            "explain": {
-              "fr": "1 kg = 1000 g",
-              "en": "1 kg = 1000 g"
-            }
-          },
-          {
-            "ask": {
-              "fr": "Combien font {kg} × 1000 ?",
-              "en": "What is {kg} × 1000?"
-            },
-            "value": "g",
-            "answer_type": "integer",
-            "unit": {
-              "fr": "g",
-              "en": "g"
-            },
-            "explain": {
-              "fr": "{kg} × 1000 = {g}",
-              "en": "{kg} × 1000 = {g}"
-            }
-          }
-        ],
         "explain": {
           "fr": "[[1000 g // 1 kg]] = [[ ? g // {kg} kg]]\n? = 1000 × {kg} ÷ 1 = **{g} g**\nLa chaîne complète : {R} L/min × {t} min = {L} L ; {L} L × {liq_kg} kg/L = {kg} kg ; {kg} kg × 1000 = {g} g.\nVérification : des grammes, c’est petit, donc le nombre est grand : ça a du sens.",
           "en": "[[1000 g // 1 kg]] = [[? g // {kg} kg]]\n? = 1000 × {kg} ÷ 1 = **{g} g**\nThe whole chain: {R} L/min × {t} min = {L} L; {L} L × {liq_kg} kg/L = {kg} kg; {kg} kg × 1000 = {g} g.\nCheck: grams are small, so the number is big: it makes sense."
@@ -1856,7 +1665,7 @@
           {
             "value": "L * 1000",
             "error_type": "r3_skipped_link",
-            "fr": "Tu as changé les litres en millilitres. Un litre de {liq.s} pèse {liq_kg} kg : passe d’abord par les kg.",
+            "fr": "Tu as changé les litres en millilitres. Un litre {liq.de} pèse {liq_kg} kg : passe d’abord par les kg.",
             "en": "You changed the litres into millilitres. One litre of {liq.s} weighs {liq_kg} kg: go through the kg first."
           }
         ]
@@ -1888,10 +1697,6 @@
     "params": {
       "v": {
         "from": [
-          60,
-          70,
-          75,
-          80,
           90,
           100
         ]
@@ -1903,7 +1708,6 @@
           24,
           30,
           36,
-          40,
           42,
           48,
           54
@@ -1923,13 +1727,18 @@
       "cross": "v * t",
       "dist": "v * t / 60",
       "fuel": "v * t / 60 * c",
-      "c100": "c * 100",
-      "fuel100": "v * t / 60 * c * 100",
+      "v10": "v / 10",
+      "t6": "t / 6",
+      "da": "floor(v * t / 600) * 10",
+      "db": "v * t / 60 - floor(v * t / 600) * 10",
+      "fa": "floor(v * t / 600) * 10 * c",
+      "fb": "(v * t / 60 - floor(v * t / 600) * 10) * c",
       "d10": "v * t / 600"
     },
     "require": [
       "(v * t) % 60 == 0",
-      "dist >= 20"
+      "dist >= 20",
+      "db > 0"
     ],
     "method": {
       "fr": "Une chaîne de règles de trois :\n1. Trouve l’unité de chaque lien : ce que tu cherches va en haut.\n2. Mets les mêmes unités des deux côtés ; convertis d’abord s’il le faut.\n3. Écris ce que tu sais = ce que tu cherches : [[nombre connu // son unité]] = [[ ? // nouveau nombre]].\n4. Le nombre manquant = les deux nombres en diagonale multipliés, divisés par le troisième.\n5. Ce résultat devient le point de départ du lien suivant.\nIci : des minutes → des km → des litres (km/h × h = km, puis km × L/km = L).",
@@ -1980,10 +1789,10 @@
             "why_en": "{v} km/h is {v} km in 1 hour, not in 1 minute. 1 h = 60 min."
           },
           {
-            "fr": "[[{v} km // 60 min]] = [[{t} min // ? km]]",
-            "en": "[[{v} km // 60 min]] = [[{t} min // ? km]]",
-            "why_fr": "La deuxième fraction est à l’envers : garde les km en haut et les minutes en bas des deux côtés.",
-            "why_en": "The second fraction is upside down: keep km on top and minutes at the bottom on both sides."
+            "fr": "[[{v} km // {t} min]] = [[ ? km // 60 min]]",
+            "en": "[[{v} km // {t} min]] = [[? km // 60 min]]",
+            "why_fr": "Les nombres ne vont pas ensemble : la voiture fait {v} km en 60 min, pas en {t} min.",
+            "why_en": "The numbers do not go together: the car drives {v} km in 60 min, not in {t} min."
           }
         ],
         "shuffle": true,
@@ -2019,46 +1828,46 @@
           "en": "Which two numbers are on a diagonal in [[{v} // 60]] = [[? // {t}]]?"
         },
         "hint2": {
-          "fr": "Multiplie {v} par {t}, puis divise par 60.",
-          "en": "Multiply {v} by {t}, then divide by 60."
+          "fr": "Multiplie {v} par {t}, puis divise par 60. Ou bien : 6 minutes, c’est le dixième d’une heure.",
+          "en": "Multiply {v} by {t}, then divide by 60. Or: 6 minutes is one tenth of an hour."
         },
         "guide": [
           {
             "ask": {
-              "fr": "Combien font {v} × {t} ?",
-              "en": "What is {v} × {t}?"
+              "fr": "Six minutes, c’est le dixième d’une heure. Combien de km la voiture parcourt-elle en 6 minutes ?",
+              "en": "Six minutes is one tenth of an hour. How many km does the car drive in 6 minutes?"
             },
-            "value": "cross",
-            "answer_type": "integer",
-            "unit": {
-              "fr": "km × min par h",
-              "en": "km × min per h"
-            },
-            "explain": {
-              "fr": "{v} × {t} = {cross}",
-              "en": "{v} × {t} = {cross}"
-            }
-          },
-          {
-            "ask": {
-              "fr": "Combien font {cross} ÷ 60 ?",
-              "en": "What is {cross} ÷ 60?"
-            },
-            "value": "dist",
+            "value": "v10",
             "answer_type": "integer",
             "unit": {
               "fr": "km",
               "en": "km"
             },
             "explain": {
-              "fr": "{cross} ÷ 60 = {dist} km",
-              "en": "{cross} ÷ 60 = {dist} km"
+              "fr": "{v} ÷ 10 = {v10} km en 6 min.",
+              "en": "{v} ÷ 10 = {v10} km in 6 min."
+            }
+          },
+          {
+            "ask": {
+              "fr": "Combien de fois 6 minutes y a-t-il dans {t} minutes ?",
+              "en": "How many times 6 minutes are there in {t} minutes?"
+            },
+            "value": "t6",
+            "answer_type": "integer",
+            "unit": {
+              "fr": "fois",
+              "en": "times"
+            },
+            "explain": {
+              "fr": "{t} ÷ 6 = {t6}. Il reste à multiplier {v10} km par {t6}.",
+              "en": "{t} ÷ 6 = {t6}. Now multiply {v10} km by {t6}."
             }
           }
         ],
         "explain": {
-          "fr": "[[{v} km // 60 min]] = [[ ? km // {t} min]]\n? = {v} × {t} ÷ 60 = {cross} ÷ 60 = **{dist} km**\nVérification : {t} min, c’est moins d’une heure, donc moins de {v} km : ça a du sens.",
-          "en": "[[{v} km // 60 min]] = [[? km // {t} min]]\n? = {v} × {t} ÷ 60 = {cross} ÷ 60 = **{dist} km**\nCheck: {t} min is less than an hour, so less than {v} km: it makes sense."
+          "fr": "[[{v} km // 60 min]] = [[ ? km // {t} min]]\n? = {v} × {t} ÷ 60 = {cross} ÷ 60 = **{dist} km**\nAutrement : en 6 min, {v10} km ; {t} min = {t6} × 6 min, donc {v10} × {t6} = {dist} km.\nVérification : {t} min, c’est moins d’une heure, donc moins de {v} km : ça a du sens.",
+          "en": "[[{v} km // 60 min]] = [[? km // {t} min]]\n? = {v} × {t} ÷ 60 = {cross} ÷ 60 = **{dist} km**\nAnother way: in 6 min, {v10} km; {t} min = {t6} × 6 min, so {v10} × {t6} = {dist} km.\nCheck: {t} min is less than an hour, so less than {v} km: it makes sense."
         },
         "mistakes": [
           {
@@ -2070,8 +1879,8 @@
           {
             "value": "v * 60 / t",
             "error_type": "r3_wrong_diagonal",
-            "fr": "La diagonale est {v} et {t} : multiplie-les, puis divise par 60.",
-            "en": "The diagonal is {v} and {t}: multiply them, then divide by 60."
+            "fr": "Dans [[{v} // 60]] = [[ ? // {t}]], la diagonale est {v} et {t} : multiplie-les, puis divise par 60.",
+            "en": "In [[{v} // 60]] = [[? // {t}]], the diagonal is {v} and {t}: multiply them, then divide by 60."
           },
           {
             "value": "v",
@@ -2091,19 +1900,19 @@
         },
         "options": [
           {
-            "fr": "km × L par km = L : on multiplie {dist} par {c}",
-            "en": "km × L per km = L: multiply {dist} by {c}",
+            "fr": "On multiplie {dist} par {c}",
+            "en": "Multiply {dist} by {c}",
             "correct": true
           },
           {
-            "fr": "km ÷ L par km : on divise {dist} par {c}",
-            "en": "km ÷ L per km: divide {dist} by {c}",
-            "why_fr": "Chaque km utilise {c} L : plus de km, plus d’essence, et pas des milliers de litres. On multiplie.",
-            "why_en": "Each km uses {c} L: more km, more gas, and not thousands of litres. Multiply."
+            "fr": "On divise {dist} par {c}",
+            "en": "Divide {dist} by {c}",
+            "why_fr": "Chaque km utilise {c} L : plus de km, plus d’essence. On multiplie.",
+            "why_en": "Each km uses {c} L: more km, more gas. Multiply."
           },
           {
-            "fr": "min × L par km : on multiplie {t} par {c}",
-            "en": "min × L per km: multiply {t} by {c}",
+            "fr": "On multiplie {t} par {c}",
+            "en": "Multiply {t} by {c}",
             "why_fr": "L’essence est donnée par kilomètre, pas par minute : les minutes ne s’annulent pas avec des km.",
             "why_en": "The gas is given per kilometre, not per minute: minutes do not cancel with km."
           }
@@ -2141,46 +1950,46 @@
           "en": "How much gas is needed for {dist} km if 1 km needs {c} L?"
         },
         "hint2": {
-          "fr": "Écris [[{c} L // 1 km]] = [[ ? L // {dist} km]], puis multiplie {dist} par {c}.",
-          "en": "Write [[{c} L // 1 km]] = [[? L // {dist} km]], then multiply {dist} by {c}."
+          "fr": "Écris [[{c} L // 1 km]] = [[ ? L // {dist} km]], puis multiplie {dist} par {c}. Tu peux séparer les km en deux parties.",
+          "en": "Write [[{c} L // 1 km]] = [[? L // {dist} km]], then multiply {dist} by {c}. You can split the km into two parts."
         },
         "guide": [
           {
             "ask": {
-              "fr": "Combien de litres la voiture utilise-t-elle pour 100 km ?",
-              "en": "How many litres does the car use for 100 km?"
+              "fr": "Combien de litres faut-il pour {da} km ?",
+              "en": "How many litres are needed for {da} km?"
             },
-            "value": "c100",
-            "answer_type": "integer",
+            "value": "fa",
+            "answer_type": "decimal",
             "unit": {
               "fr": "L",
               "en": "L"
             },
             "explain": {
-              "fr": "{c} × 100 = {c100} L aux 100 km",
-              "en": "{c} × 100 = {c100} L per 100 km"
+              "fr": "{da} × {c} = {fa} L",
+              "en": "{da} × {c} = {fa} L"
             }
           },
           {
             "ask": {
-              "fr": "Combien font {dist} × {c100} ?",
-              "en": "What is {dist} × {c100}?"
+              "fr": "Combien de litres faut-il pour les {db} km qui restent ?",
+              "en": "How many litres are needed for the remaining {db} km?"
             },
-            "value": "fuel100",
-            "answer_type": "integer",
+            "value": "fb",
+            "answer_type": "decimal",
             "unit": {
-              "fr": "centièmes de L",
-              "en": "hundredths of a litre"
+              "fr": "L",
+              "en": "L"
             },
             "explain": {
-              "fr": "{dist} × {c100} = {fuel100}. C’est 100 fois trop : on divisera par 100.",
-              "en": "{dist} × {c100} = {fuel100}. That is 100 times too much: we will divide by 100."
+              "fr": "{db} × {c} = {fb} L. Il reste à additionner les deux parties.",
+              "en": "{db} × {c} = {fb} L. Now add the two parts."
             }
           }
         ],
         "explain": {
-          "fr": "[[{c} L // 1 km]] = [[ ? L // {dist} km]]\n? = {c} × {dist} ÷ 1 = **{fuel} L**\nAutrement : {c100} L aux 100 km, et {dist} × {c100} ÷ 100 = {fuel} L.\nVérification : {c} L, c’est moins de 0,1 L par km, donc moins de {d10} L pour {dist} km : ça a du sens.",
-          "en": "[[{c} L // 1 km]] = [[? L // {dist} km]]\n? = {c} × {dist} ÷ 1 = **{fuel} L**\nAnother way: {c100} L per 100 km, and {dist} × {c100} ÷ 100 = {fuel} L.\nCheck: {c} L is less than 0.1 L per km, so less than {d10} L for {dist} km: it makes sense."
+          "fr": "[[{c} L // 1 km]] = [[ ? L // {dist} km]]\n? = {c} × {dist} ÷ 1 = **{fuel} L**\nEn deux parties : {fa} L + {fb} L = {fuel} L.\nVérification : {c} L, c’est moins de 0,1 L par km, donc moins de {d10} L pour {dist} km : ça a du sens.",
+          "en": "[[{c} L // 1 km]] = [[? L // {dist} km]]\n? = {c} × {dist} ÷ 1 = **{fuel} L**\nIn two parts: {fa} L + {fb} L = {fuel} L.\nCheck: {c} L is less than 0.1 L per km, so less than {d10} L for {dist} km: it makes sense."
         },
         "mistakes": [
           {
@@ -2202,10 +2011,10 @@
             "en": "That is the distance. One link is left: multiply the km by {c} L."
           },
           {
-            "value": "fuel100",
+            "value": "dist * c * 100",
             "error_type": "decimal_point",
-            "fr": "Tu as oublié de diviser par 100 : vérifie la place de la virgule.",
-            "en": "You forgot to divide by 100: check where the decimal point goes."
+            "fr": "Vérifie la place de la virgule : {dist} × {c} = {fuel}.",
+            "en": "Check where the decimal point goes: {dist} × {c} = {fuel}."
           }
         ]
       }
@@ -2244,10 +2053,8 @@
       "w": {
         "from": [
           1.5,
-          2,
           2.5,
-          3,
-          4
+          3.5
         ]
       },
       "s": {
@@ -2259,8 +2066,8 @@
       },
       "p": {
         "money": [
-          1.5,
-          4.5
+          5,
+          20
         ],
         "step": 0.25
       }
@@ -2269,17 +2076,20 @@
       "kg": "b * w",
       "g": "b * w * 1000",
       "n": "b * w * 1000 / s",
-      "ns": "kg * 1000 / s",
       "per": "1000 / s",
       "rev": "b * w * 1000 / s * p",
-      "pc": "p * 100",
-      "revc": "b * w * 1000 / s * p * 100",
-      "w2": "w * 2"
+      "na": "floor(b * w * 100 / s) * 10",
+      "nb": "b * w * 1000 / s - floor(b * w * 100 / s) * 10",
+      "ra": "floor(b * w * 100 / s) * 10 * p",
+      "rb": "(b * w * 1000 / s - floor(b * w * 100 / s) * 10) * p"
     },
     "require": [
       "floor(n) == n",
-      "floor(kg) != kg",
-      "n <= 150"
+      "n <= 150",
+      "na >= 10",
+      "nb > 0",
+      "p * 1000 / s >= 25",
+      "p * 1000 / s <= 40"
     ],
     "method": {
       "fr": "Une chaîne de règles de trois :\n1. Trouve l’unité de chaque lien : ce que tu cherches va en haut.\n2. Mets les mêmes unités des deux côtés ; convertis d’abord s’il le faut.\n3. Écris ce que tu sais = ce que tu cherches : [[nombre connu // son unité]] = [[ ? // nouveau nombre]].\n4. Le nombre manquant = les deux nombres en diagonale multipliés, divisés par le troisième.\n5. Ce résultat devient le point de départ du lien suivant.\nIci : la masse totale en kg → en g → le nombre de sachets → l’argent (sachets × $ par sachet = $).",
@@ -2290,8 +2100,8 @@
       "en": "Find how much money the small bags of sugar bring in"
     },
     "story": {
-      "fr": "La famille de {p1} tient un kiosque au marché public. Elle achète {b} sacs de {w} kg de sucre d’érable. Elle remplit avec tout ce sucre des sachets de {s} g, qu’elle vend {p:$} chacun. Elle vend tous les sachets.",
-      "en": "{p1}’s family runs a stand at the farmers’ market. It buys {b} bags of {w} kg of maple sugar. With all this sugar it fills small bags of {s} g, which it sells for {p:$} each. It sells all the small bags."
+      "fr": "La famille de {p1} tient un kiosque au marché public. Elle achète {b} sacs de {w} kg de sucre d’érable. Avec tout ce sucre, elle remplit des sachets de {s} g, qu’elle vend {p:$} chacun. Elle vend tous les sachets.",
+      "en": "{p1}’s family runs a stand at the farmers’ market. They buy {b} bags of {w} kg of maple sugar. With all this sugar, they fill small bags of {s} g, which they sell for {p:$} each. They sell all the small bags."
     },
     "looking_for": [
       {
@@ -2331,40 +2141,6 @@
           "fr": "Multiplie {b} par {w}.",
           "en": "Multiply {b} by {w}."
         },
-        "guide": [
-          {
-            "ask": {
-              "fr": "Combien pèsent 2 sacs ?",
-              "en": "How much do 2 bags weigh?"
-            },
-            "value": "w * 2",
-            "answer_type": "decimal",
-            "unit": {
-              "fr": "kg",
-              "en": "kg"
-            },
-            "explain": {
-              "fr": "{w} × 2 = {w2} kg",
-              "en": "{w} × 2 = {w2} kg"
-            }
-          },
-          {
-            "ask": {
-              "fr": "Combien pèsent les {b} sacs ?",
-              "en": "How much do the {b} bags weigh?"
-            },
-            "value": "kg",
-            "answer_type": "decimal",
-            "unit": {
-              "fr": "kg",
-              "en": "kg"
-            },
-            "explain": {
-              "fr": "{w} × {b} = {kg} kg",
-              "en": "{w} × {b} = {kg} kg"
-            }
-          }
-        ],
         "explain": {
           "fr": "sacs × [[kg // sac]] = kg\n{b} × {w} = **{kg} kg**",
           "en": "bags × [[kg // bag]] = kg\n{b} × {w} = **{kg} kg**"
@@ -2444,46 +2220,30 @@
           "en": "How many grams of sugar are there in all, and how much goes into one small bag?"
         },
         "hint2": {
-          "fr": "Change {kg} kg en g (× 1000), puis divise par {s}. Ou bien : combien de sachets fait 1 kg ?",
-          "en": "Change {kg} kg into g (× 1000), then divide by {s}. Or: how many small bags does 1 kg make?"
+          "fr": "Divise {g} g par {s} g. Ou bien : combien de sachets fait 1 kg ?",
+          "en": "Divide {g} g by {s} g. Or: how many small bags does 1 kg make?"
         },
         "guide": [
           {
             "ask": {
-              "fr": "Combien de grammes de sucre y a-t-il en tout ?",
-              "en": "How many grams of sugar are there in all?"
+              "fr": "Combien de sachets de {s} g peut-on remplir avec 1 kg de sucre ?",
+              "en": "How many {s} g bags can you fill with 1 kg of sugar?"
             },
-            "value": "g",
-            "answer_type": "integer",
-            "unit": {
-              "fr": "g",
-              "en": "g"
-            },
-            "explain": {
-              "fr": "{kg} × 1000 = {g} g",
-              "en": "{kg} × 1000 = {g} g"
-            }
-          },
-          {
-            "ask": {
-              "fr": "Combien de fois {s} g entre-t-il dans {g} g ?",
-              "en": "How many times does {s} g go into {g} g?"
-            },
-            "value": "n",
+            "value": "per",
             "answer_type": "integer",
             "unit": {
               "fr": "sachets",
               "en": "small bags"
             },
             "explain": {
-              "fr": "{g} ÷ {s} = {n}",
-              "en": "{g} ÷ {s} = {n}"
+              "fr": "1 kg = 1000 g, et 1000 ÷ {s} = {per} sachets. Il reste à multiplier par {kg} kg.",
+              "en": "1 kg = 1000 g, and 1000 ÷ {s} = {per} small bags. Now multiply by {kg} kg."
             }
           }
         ],
         "explain": {
-          "fr": "[[1 sachet // {s} g]] = [[ ? sachets // {g} g]]\n? = 1 × {g} ÷ {s} = **{n} sachets**\nVérification : 1 kg donne {per} sachets, et {kg} × {per} = {n}.",
-          "en": "[[1 bag // {s} g]] = [[? bags // {g} g]]\n? = 1 × {g} ÷ {s} = **{n} small bags**\nCheck: 1 kg makes {per} small bags, and {kg} × {per} = {n}."
+          "fr": "[[1 sachet // {s} g]] = [[ ? sachets // {g} g]]\n? = 1 × {g} ÷ {s} = **{n} sachets**\nAutrement : 1 kg donne {per} sachets, et {kg} × {per} = {n}.",
+          "en": "[[1 bag // {s} g]] = [[? bags // {g} g]]\n? = 1 × {g} ÷ {s} = **{n} small bags**\nAnother way: 1 kg makes {per} small bags, and {kg} × {per} = {n}."
         },
         "mistakes": [
           {
@@ -2521,46 +2281,38 @@
           "en": "How many small bags does the family sell, and at what price each?"
         },
         "hint2": {
-          "fr": "Écris [[{p:$} // 1 sachet]] = [[ ? $ // {n} sachets]] : multiplie {n} par {p:$}.",
-          "en": "Write [[{p:$} // 1 bag]] = [[$? // {n} bags]]: multiply {n} by {p:$}."
+          "fr": "Écris [[{p:$} // 1 sachet]] = [[ ? $ // {n} sachets]] : multiplie {n} par {p:$}. Tu peux séparer les sachets en deux groupes.",
+          "en": "Write [[{p:$} // 1 bag]] = [[$? // {n} bags]]: multiply {n} by {p:$}. You can split the bags into two groups."
         },
         "guide": [
           {
             "ask": {
-              "fr": "Combien de cents (¢) coûte 1 sachet ?",
-              "en": "How many cents (¢) does 1 small bag cost?"
+              "fr": "Combien rapportent {na} sachets ?",
+              "en": "How much do {na} small bags bring in?"
             },
-            "value": "pc",
-            "answer_type": "integer",
-            "unit": {
-              "fr": "¢",
-              "en": "¢"
-            },
+            "value": "ra",
+            "answer_type": "money",
             "explain": {
-              "fr": "{p:$} = {pc} ¢, car 1 $ = 100 ¢.",
-              "en": "{p:$} = {pc} ¢, because $1 = 100 ¢."
+              "fr": "{na} × {p:$} = {ra:$}",
+              "en": "{na} × {p:$} = {ra:$}"
             }
           },
           {
             "ask": {
-              "fr": "Combien de cents coûtent {n} sachets ?",
-              "en": "How many cents do {n} small bags cost?"
+              "fr": "Combien rapportent les {nb} {nb|sachet qui reste|sachets qui restent} ?",
+              "en": "How much do the {nb} remaining small {nb|bag|bags} bring in?"
             },
-            "value": "revc",
-            "answer_type": "integer",
-            "unit": {
-              "fr": "¢",
-              "en": "¢"
-            },
+            "value": "rb",
+            "answer_type": "money",
             "explain": {
-              "fr": "{pc} ¢ × {n} = {revc} ¢ pour tous les sachets.",
-              "en": "{pc} ¢ × {n} = {revc} ¢ for all the small bags."
+              "fr": "{nb} × {p:$} = {rb:$}. Il reste à additionner les deux groupes.",
+              "en": "{nb} × {p:$} = {rb:$}. Now add the two groups."
             }
           }
         ],
         "explain": {
-          "fr": "[[{p:$} // 1 sachet]] = [[ ? $ // {n} sachets]]\n? = {p:$} × {n} ÷ 1 = **{rev:$}**\nLa chaîne : {kg} kg → {g} g → {n} sachets → {rev:$}.\nVérification : en cents, {pc} ¢ × {n} = {revc} ¢ = {rev:$}.",
-          "en": "[[{p:$} // 1 bag]] = [[$? // {n} bags]]\n? = {p:$} × {n} ÷ 1 = **{rev:$}**\nThe chain: {kg} kg → {g} g → {n} small bags → {rev:$}.\nCheck: in cents, {pc} ¢ × {n} = {revc} ¢ = {rev:$}."
+          "fr": "[[{p:$} // 1 sachet]] = [[ ? $ // {n} sachets]]\n? = {p:$} × {n} ÷ 1 = **{rev:$}**\nEn deux groupes : {ra:$} + {rb:$} = {rev:$}.\nLa chaîne : {kg} kg → {g} g → {n} sachets → {rev:$}.",
+          "en": "[[{p:$} // 1 bag]] = [[$? // {n} bags]]\n? = {p:$} × {n} ÷ 1 = **{rev:$}**\nIn two groups: {ra:$} + {rb:$} = {rev:$}.\nThe chain: {kg} kg → {g} g → {n} small bags → {rev:$}."
         },
         "mistakes": [
           {
@@ -2606,16 +2358,15 @@
       "p1"
     ],
     "facts": [
-      "min_per_hour",
-      "cents_per_dollar"
+      "min_per_hour"
     ],
     "params": {
       "d": {
         "int": [
-          100,
-          400
+          160,
+          450
         ],
-        "step": 10
+        "step": 5
       },
       "h": {
         "from": [
@@ -2637,16 +2388,14 @@
       "sp": "d / h",
       "ph": "d / h * c",
       "pm": "d / h * c / 60",
-      "phc": "d / h * c * 100",
-      "pmc": "d / h * c * 100 / 60",
+      "p6": "d / h * c / 10",
       "tot": "d * c"
     },
     "require": [
       "floor(sp) == sp",
-      "sp >= 50",
-      "sp <= 100",
-      "floor(pmc) == pmc",
-      "pm >= 0.5"
+      "sp >= 80",
+      "sp <= 90",
+      "floor(pm * 100) == pm * 100"
     ],
     "method": {
       "fr": "Une chaîne de règles de trois :\n1. Trouve l’unité de chaque lien : ce que tu cherches va en haut.\n2. Mets les mêmes unités des deux côtés ; convertis d’abord s’il le faut.\n3. Écris ce que tu sais = ce que tu cherches : [[nombre connu // son unité]] = [[ ? // nouveau nombre]].\n4. Le nombre manquant = les deux nombres en diagonale multipliés, divisés par le troisième.\n5. Ce résultat devient le point de départ du lien suivant.\nIci : les km en 1 h, puis le coût d’une heure (km/h × $/km = $/h), puis le coût d’une minute ($/h ÷ 60).",
@@ -2657,8 +2406,8 @@
       "en": "Find how much each minute on the road costs"
     },
     "story": {
-      "fr": "Pour la sortie de fin d’année de la classe de {p1}, l’école loue un autobus. Il parcourt {d} km en {h} heures, toujours à la même vitesse. La compagnie demande {c:$} par kilomètre.",
-      "en": "For the end-of-year trip of {p1}’s class, the school rents a bus. It drives {d} km in {h} hours, always at the same speed. The company charges {c:$} per kilometre."
+      "fr": "Pour la sortie de fin d’année de la classe de {p1}, l’école loue un autocar. Sur l’autoroute, il parcourt {d} km en {h} heures, toujours à la même vitesse. La compagnie demande {c:$} par kilomètre.",
+      "en": "For the end-of-year trip, the school rents a coach for {p1}’s class. On the highway, it drives {d} km in {h} hours, always at the same speed. The company charges {c:$} per kilometre."
     },
     "looking_for": [
       {
@@ -2671,8 +2420,8 @@
         "en": "The cost of the whole trip"
       },
       {
-        "fr": "Le nombre d’élèves dans l’autobus",
-        "en": "The number of students on the bus"
+        "fr": "Le nombre d’élèves dans l’autocar",
+        "en": "The number of students on the coach"
       }
     ],
     "checkpoints": [
@@ -2693,12 +2442,12 @@
           {
             "fr": "(km par heure) ÷ ($ par km) = $ par heure",
             "en": "(km per hour) ÷ ($ per km) = $ per hour",
-            "why_fr": "Chaque km coûte {c:$} : plus l’autobus roule, plus c’est cher. On multiplie, et les km s’annulent.",
-            "why_en": "Each km costs {c:$}: the more the bus drives, the more it costs. Multiply, and the km cancel out."
+            "why_fr": "Chaque km coûte {c:$} : plus l’autocar roule, plus c’est cher. On multiplie, et les km s’annulent.",
+            "why_en": "Each km costs {c:$}: the more the coach drives, the more it costs. Multiply, and the km cancel out."
           },
           {
-            "fr": "(km de tout le voyage) × ($ par km)",
-            "en": "(km of the whole trip) × ($ per km)",
+            "fr": "(km de tout le voyage) × ($ par km) = $ par heure",
+            "en": "(km of the whole trip) × ($ per km) = $ per hour",
             "why_fr": "{d} km, c’est la distance de {h} heures, pas d’une heure. Ça donnerait le prix de tout le voyage.",
             "why_en": "{d} km is the distance for {h} hours, not one hour. That would give the price of the whole trip."
           }
@@ -2728,8 +2477,8 @@
         "value": "ph",
         "answer_type": "money",
         "hint": {
-          "fr": "Combien de km l’autobus parcourt-il en 1 heure ?",
-          "en": "How many km does the bus drive in 1 hour?"
+          "fr": "Combien de km l’autocar parcourt-il en 1 heure ?",
+          "en": "How many km does the coach drive in 1 hour?"
         },
         "hint2": {
           "fr": "Divise {d} par {h} pour avoir les km/h, puis multiplie par {c:$}.",
@@ -2738,8 +2487,8 @@
         "guide": [
           {
             "ask": {
-              "fr": "Combien de kilomètres l’autobus parcourt-il en 1 heure ?",
-              "en": "How many kilometres does the bus drive in 1 hour?"
+              "fr": "Combien de kilomètres l’autocar parcourt-il en 1 heure ?",
+              "en": "How many kilometres does the coach drive in 1 hour?"
             },
             "value": "sp",
             "answer_type": "integer",
@@ -2748,20 +2497,8 @@
               "en": "km"
             },
             "explain": {
-              "fr": "[[{d} km // {h} h]] = [[ ? km // 1 h]] : {d} ÷ {h} = {sp} km",
-              "en": "[[{d} km // {h} h]] = [[? km // 1 h]]: {d} ÷ {h} = {sp} km"
-            }
-          },
-          {
-            "ask": {
-              "fr": "Combien coûtent {sp} km à {c:$} le kilomètre ?",
-              "en": "How much do {sp} km cost at {c:$} per kilometre?"
-            },
-            "value": "ph",
-            "answer_type": "money",
-            "explain": {
-              "fr": "{sp} × {c:$} = {ph:$}",
-              "en": "{sp} × {c:$} = {ph:$}"
+              "fr": "[[{d} km // {h} h]] = [[ ? km // 1 h]] : {d} ÷ {h} = {sp} km. Il reste à multiplier par {c:$}.",
+              "en": "[[{d} km // {h} h]] = [[? km // 1 h]]: {d} ÷ {h} = {sp} km. Now multiply by {c:$}."
             }
           }
         ],
@@ -2800,8 +2537,8 @@
         },
         "options": [
           {
-            "fr": "On divise par 60, car 1 h = 60 min",
-            "en": "Divide by 60, because 1 h = 60 min",
+            "fr": "On divise par 60",
+            "en": "Divide by 60",
             "correct": true
           },
           {
@@ -2846,46 +2583,26 @@
           "en": "If one hour costs {ph:$}, how much does one minute cost?"
         },
         "hint2": {
-          "fr": "Divise {ph:$} par 60. En cents, c’est plus facile.",
-          "en": "Divide {ph:$} by 60. In cents it is easier."
+          "fr": "Divise {ph:$} par 60. Diviser par 60, c’est diviser par 10, puis par 6.",
+          "en": "Divide {ph:$} by 60. Dividing by 60 is dividing by 10, then by 6."
         },
         "guide": [
           {
             "ask": {
-              "fr": "Combien de cents (¢) coûte une heure ?",
-              "en": "How many cents (¢) does one hour cost?"
+              "fr": "Six minutes, c’est le dixième d’une heure. Combien coûtent 6 minutes de route ?",
+              "en": "Six minutes is one tenth of an hour. How much do 6 minutes on the road cost?"
             },
-            "value": "phc",
-            "answer_type": "integer",
-            "unit": {
-              "fr": "¢",
-              "en": "¢"
-            },
+            "value": "p6",
+            "answer_type": "money",
             "explain": {
-              "fr": "{ph:$} = {phc} ¢",
-              "en": "{ph:$} = {phc} ¢"
-            }
-          },
-          {
-            "ask": {
-              "fr": "Combien font {phc} ¢ ÷ 60 ?",
-              "en": "What is {phc} ¢ ÷ 60?"
-            },
-            "value": "pmc",
-            "answer_type": "integer",
-            "unit": {
-              "fr": "¢",
-              "en": "¢"
-            },
-            "explain": {
-              "fr": "{phc} ÷ 60 = {pmc} ¢",
-              "en": "{phc} ÷ 60 = {pmc} ¢"
+              "fr": "{ph:$} ÷ 10 = {p6:$} pour 6 min. Il reste à diviser par 6.",
+              "en": "{ph:$} ÷ 10 = {p6:$} for 6 min. Now divide by 6."
             }
           }
         ],
         "explain": {
-          "fr": "[[{ph:$} // 60 min]] = [[ ? $ // 1 min]]\n? = {ph:$} × 1 ÷ 60 = **{pm:$}** par minute\nEn cents : {phc} ¢ ÷ 60 = {pmc} ¢ = {pm:$}.\nVérification : {pm:$} × 60 = {ph:$}.",
-          "en": "[[{ph:$} // 60 min]] = [[$? // 1 min]]\n? = {ph:$} × 1 ÷ 60 = **{pm:$}** per minute\nIn cents: {phc} ¢ ÷ 60 = {pmc} ¢ = {pm:$}.\nCheck: {pm:$} × 60 = {ph:$}."
+          "fr": "[[{ph:$} // 60 min]] = [[ ? $ // 1 min]]\n? = {ph:$} × 1 ÷ 60 = **{pm:$}** par minute\nEn deux étapes : {ph:$} ÷ 10 = {p6:$} (6 min), puis {p6:$} ÷ 6 = {pm:$}.\nVérification : {pm:$} × 60 = {ph:$}.",
+          "en": "[[{ph:$} // 60 min]] = [[$? // 1 min]]\n? = {ph:$} × 1 ÷ 60 = **{pm:$}** per minute\nIn two steps: {ph:$} ÷ 10 = {p6:$} (6 min), then {p6:$} ÷ 6 = {pm:$}.\nCheck: {pm:$} × 60 = {ph:$}."
         },
         "mistakes": [
           {
@@ -2974,15 +2691,14 @@
             "p": "poudings chômeurs"
           },
           "en": {
-            "s": "pouding chômeur cake",
-            "p": "pouding chômeur cakes"
+            "s": "pudding chômeur",
+            "p": "puddings chômeurs"
           }
         }
       ]
     },
     "facts": [
-      "ml_per_l",
-      "cents_per_dollar"
+      "ml_per_l"
     ],
     "params": {
       "n": {
@@ -3022,20 +2738,24 @@
       "mlr": "ml * (n - 10)",
       "L": "tot / 1000",
       "cost": "L * pr",
-      "prc": "pr * 100",
-      "costc": "L * pr * 100"
+      "Lw": "floor(L)",
+      "Lr": "L - floor(L)",
+      "ca": "floor(L) * pr",
+      "cb": "(L - floor(L)) * pr"
     },
     "require": [
       "floor(cost * 100) == cost * 100",
-      "floor(L) != L"
+      "floor(L) != L",
+      "L > 1",
+      "floor(cb * 100) == cb * 100"
     ],
     "method": {
       "fr": "Une chaîne de règles de trois :\n1. Trouve l’unité de chaque lien : ce que tu cherches va en haut.\n2. Mets les mêmes unités des deux côtés ; convertis d’abord s’il le faut.\n3. Écris ce que tu sais = ce que tu cherches : [[nombre connu // son unité]] = [[ ? // nouveau nombre]].\n4. Le nombre manquant = les deux nombres en diagonale multipliés, divisés par le troisième.\n5. Ce résultat devient le point de départ du lien suivant.\nIci : des mL par gâteau → des mL en tout → des litres → des $ (L × $/L = $).",
       "en": "A chain of rules of three:\n1. Find the unit of each link: what you are looking for goes on top.\n2. Use the same units on both sides; convert first if needed.\n3. Write what you know = what you are looking for: [[known number // its unit]] = [[? // new number]].\n4. The missing number = the two diagonal numbers multiplied, divided by the third one.\n5. That result is the starting point of the next link.\nHere: mL per cake → mL in all → litres → $ (L × $/L = $)."
     },
     "goal": {
-      "fr": "Trouve combien coûte tout le lait des {cake.p}",
-      "en": "Find how much all the milk for the {cake.p} costs"
+      "fr": "Trouve combien coûte le lait utilisé dans les {cake.p}",
+      "en": "Find how much the milk used in the {cake.p} costs"
     },
     "story": {
       "fr": "Pour la vente de pâtisseries de l’école, {p1} et sa classe préparent {n} {cake.p}. Chaque {cake.s} demande {ml} mL de lait. Au dépanneur, le lait coûte {pr:$} le litre.",
@@ -3043,8 +2763,8 @@
     },
     "looking_for": [
       {
-        "fr": "Le prix de tout le lait nécessaire",
-        "en": "The price of all the milk needed",
+        "fr": "Le prix du lait utilisé",
+        "en": "The price of the milk used",
         "correct": true
       },
       {
@@ -3108,14 +2828,14 @@
               "en": "mL"
             },
             "explain": {
-              "fr": "{ml} × {rest} = {mlr} mL",
-              "en": "{ml} × {rest} = {mlr} mL"
+              "fr": "{ml} × {rest} = {mlr} mL. Il reste à additionner les deux parties.",
+              "en": "{ml} × {rest} = {mlr} mL. Now add the two parts."
             }
           }
         ],
         "explain": {
-          "fr": "[[{ml} mL // 1 {cake.s}]] = [[ ? mL // {n} {cake.p}]]\n? = {ml} × {n} ÷ 1 = **{tot} mL**\nAutrement : {ml10} mL + {mlr} mL = {tot} mL.",
-          "en": "[[{ml} mL // 1 {cake.s}]] = [[? mL // {n} {cake.p}]]\n? = {ml} × {n} ÷ 1 = **{tot} mL**\nAnother way: {ml10} mL + {mlr} mL = {tot} mL."
+          "fr": "[[{ml} mL // 1 {cake.s}]] = [[ ? mL // {n} {cake.p}]]\n? = {ml} × {n} ÷ 1 = **{tot} mL**\nEn deux parties : {ml10} mL + {mlr} mL = {tot} mL.",
+          "en": "[[{ml} mL // 1 {cake.s}]] = [[? mL // {n} {cake.p}]]\n? = {ml} × {n} ÷ 1 = **{tot} mL**\nIn two parts: {ml10} mL + {mlr} mL = {tot} mL."
         },
         "mistakes": [
           {
@@ -3154,40 +2874,6 @@
           "fr": "Divise {tot} par 1000 : la virgule se déplace de 3 rangs vers la gauche.",
           "en": "Divide {tot} by 1000: the decimal point moves 3 places to the left."
         },
-        "guide": [
-          {
-            "ask": {
-              "fr": "Combien de millilitres y a-t-il dans 1 L ?",
-              "en": "How many millilitres are in 1 L?"
-            },
-            "value": "1000",
-            "answer_type": "integer",
-            "unit": {
-              "fr": "mL",
-              "en": "mL"
-            },
-            "explain": {
-              "fr": "1 L = 1000 mL",
-              "en": "1 L = 1000 mL"
-            }
-          },
-          {
-            "ask": {
-              "fr": "Combien font {tot} ÷ 1000 ?",
-              "en": "What is {tot} ÷ 1000?"
-            },
-            "value": "L",
-            "answer_type": "decimal",
-            "unit": {
-              "fr": "L",
-              "en": "L"
-            },
-            "explain": {
-              "fr": "{tot} ÷ 1000 = {L}",
-              "en": "{tot} ÷ 1000 = {L}"
-            }
-          }
-        ],
         "explain": {
           "fr": "[[1000 mL // 1 L]] = [[{tot} mL // ? L]]\n? = 1 × {tot} ÷ 1000 = **{L} L**\nVérification : un litre est bien plus grand qu’un mL, donc il y a beaucoup moins de litres : ça a du sens.",
           "en": "[[1000 mL // 1 L]] = [[{tot} mL // ? L]]\n? = 1 × {tot} ÷ 1000 = **{L} L**\nCheck: a litre is much bigger than a mL, so there are far fewer litres: it makes sense."
@@ -3212,8 +2898,8 @@
         "type": "choice",
         "skill": "applications-g5",
         "ask": {
-          "fr": "Quelle égalité donne le prix du lait ?",
-          "en": "Which equality gives the price of the milk?"
+          "fr": "Quelle égalité donne le prix du lait utilisé ?",
+          "en": "Which equality gives the price of the milk used?"
         },
         "options": [
           {
@@ -3228,10 +2914,10 @@
             "why_en": "{tot} is mL, not litres. Use {L} L so both sides have the same unit."
           },
           {
-            "fr": "[[1 L // {pr:$}]] = [[ ? $ // {L} L]]",
-            "en": "[[1 L // {pr:$}]] = [[$? // {L} L]]",
-            "why_fr": "La première fraction est à l’envers : on cherche des dollars, donc les dollars vont en haut des deux côtés.",
-            "why_en": "The first fraction is upside down: we are looking for dollars, so dollars go on top on both sides."
+            "fr": "[[{pr:$} // {L} L]] = [[ ? $ // 1 L]]",
+            "en": "[[{pr:$} // {L} L]] = [[$? // 1 L]]",
+            "why_fr": "Les nombres ne vont pas ensemble : {pr:$}, c’est le prix de 1 L, pas de {L} L.",
+            "why_en": "The numbers do not go together: {pr:$} is the price of 1 L, not of {L} L."
           }
         ],
         "shuffle": true,
@@ -3253,8 +2939,8 @@
         "type": "number",
         "skill": "g5-decimal-mult",
         "ask": {
-          "fr": "Combien coûte tout le lait des {cake.p} ?",
-          "en": "How much does all the milk for the {cake.p} cost?"
+          "fr": "Combien coûte le lait utilisé dans les {cake.p} ?",
+          "en": "How much does the milk used in the {cake.p} cost?"
         },
         "value": "cost",
         "answer_type": "money",
@@ -3263,46 +2949,38 @@
           "en": "How much do {L} L cost if 1 L costs {pr:$}?"
         },
         "hint2": {
-          "fr": "Multiplie {L} par {pr:$}. En cents, c’est plus facile.",
-          "en": "Multiply {L} by {pr:$}. In cents it is easier."
+          "fr": "Multiplie {L} par {pr:$}. Tu peux séparer les litres entiers et le reste.",
+          "en": "Multiply {L} by {pr:$}. You can split the whole litres and the rest."
         },
         "guide": [
           {
             "ask": {
-              "fr": "Combien de cents (¢) coûte 1 L ?",
-              "en": "How many cents (¢) does 1 L cost?"
+              "fr": "Combien coûtent {Lw} L de lait ?",
+              "en": "How much do {Lw} L of milk cost?"
             },
-            "value": "prc",
-            "answer_type": "integer",
-            "unit": {
-              "fr": "¢",
-              "en": "¢"
-            },
+            "value": "ca",
+            "answer_type": "money",
             "explain": {
-              "fr": "{pr:$} = {prc} ¢, car 1 $ = 100 ¢.",
-              "en": "{pr:$} = {prc} ¢, because $1 = 100 ¢."
+              "fr": "{Lw} × {pr:$} = {ca:$}",
+              "en": "{Lw} × {pr:$} = {ca:$}"
             }
           },
           {
             "ask": {
-              "fr": "Combien de cents coûtent {L} L ?",
-              "en": "How many cents do {L} L cost?"
+              "fr": "Combien coûtent les {Lr} L qui restent ?",
+              "en": "How much do the remaining {Lr} L cost?"
             },
-            "value": "costc",
-            "answer_type": "integer",
-            "unit": {
-              "fr": "¢",
-              "en": "¢"
-            },
+            "value": "cb",
+            "answer_type": "money",
             "explain": {
-              "fr": "{prc} ¢ × {L} = {costc} ¢ pour tout le lait.",
-              "en": "{prc} ¢ × {L} = {costc} ¢ for all the milk."
+              "fr": "{Lr} × {pr:$} = {cb:$}. Il reste à additionner les deux parties.",
+              "en": "{Lr} × {pr:$} = {cb:$}. Now add the two parts."
             }
           }
         ],
         "explain": {
-          "fr": "[[{pr:$} // 1 L]] = [[ ? $ // {L} L]]\n? = {pr:$} × {L} ÷ 1 = **{cost:$}**\nEn cents : {prc} ¢ × {L} = {costc} ¢ = {cost:$}.\nLa chaîne : {n} × {ml} mL = {tot} mL = {L} L → {cost:$}.",
-          "en": "[[{pr:$} // 1 L]] = [[$? // {L} L]]\n? = {pr:$} × {L} ÷ 1 = **{cost:$}**\nIn cents: {prc} ¢ × {L} = {costc} ¢ = {cost:$}.\nThe chain: {n} × {ml} mL = {tot} mL = {L} L → {cost:$}."
+          "fr": "[[{pr:$} // 1 L]] = [[ ? $ // {L} L]]\n? = {pr:$} × {L} ÷ 1 = **{cost:$}**\nEn deux parties : {ca:$} + {cb:$} = {cost:$}.\nLa chaîne : {n} × {ml} mL = {tot} mL = {L} L → {cost:$}.",
+          "en": "[[{pr:$} // 1 L]] = [[$? // {L} L]]\n? = {pr:$} × {L} ÷ 1 = **{cost:$}**\nIn two parts: {ca:$} + {cb:$} = {cost:$}.\nThe chain: {n} × {ml} mL = {tot} mL = {L} L → {cost:$}."
         },
         "mistakes": [
           {
@@ -3367,7 +3045,6 @@
       "s": {
         "from": [
           8,
-          10,
           12,
           15,
           16,
@@ -3394,8 +3071,7 @@
       "ppm": "P / (H * 60)",
       "pages": "P * M / (H * 60)",
       "nb": "P * M / (H * 60) / s",
-      "nbH": "P / s",
-      "s10": "s * 10"
+      "nbH": "P / s"
     },
     "require": [
       "floor(ppm) == ppm",
@@ -3454,10 +3130,10 @@
             "why_en": "At the bottom there are hours on one side and minutes on the other. First change {H} h into minutes."
           },
           {
-            "fr": "[[{HM} min // {P} pages]] = [[ ? pages // {M} min]]",
-            "en": "[[{HM} min // {P} pages]] = [[? pages // {M} min]]",
-            "why_fr": "La première fraction est à l’envers : les pages vont en haut des deux côtés.",
-            "why_en": "The first fraction is upside down: pages go on top on both sides."
+            "fr": "[[{P} pages // {M} min]] = [[ ? pages // {HM} min]]",
+            "en": "[[{P} pages // {M} min]] = [[? pages // {HM} min]]",
+            "why_fr": "Les nombres ne vont pas ensemble : l’imprimante fait {P} pages en {HM} min, pas en {M} min.",
+            "why_en": "The numbers do not go together: the printer makes {P} pages in {HM} min, not in {M} min."
           }
         ],
         "shuffle": true,
@@ -3493,26 +3169,10 @@
           "en": "How many pages does the printer print in 1 minute?"
         },
         "hint2": {
-          "fr": "Change {H} h en minutes, trouve les pages d’une minute, puis multiplie par {M}.",
-          "en": "Change {H} h into minutes, find the pages for one minute, then multiply by {M}."
+          "fr": "Trouve les pages d’une minute ({P} ÷ {HM}), puis multiplie par {M}.",
+          "en": "Find the pages for one minute ({P} ÷ {HM}), then multiply by {M}."
         },
         "guide": [
-          {
-            "ask": {
-              "fr": "Combien de minutes durent {H} heures ?",
-              "en": "How many minutes are in {H} hours?"
-            },
-            "value": "HM",
-            "answer_type": "integer",
-            "unit": {
-              "fr": "min",
-              "en": "min"
-            },
-            "explain": {
-              "fr": "{H} × 60 = {HM} min",
-              "en": "{H} × 60 = {HM} min"
-            }
-          },
           {
             "ask": {
               "fr": "Combien de pages l’imprimante imprime-t-elle en 1 minute ?",
@@ -3525,8 +3185,8 @@
               "en": "pages"
             },
             "explain": {
-              "fr": "{P} ÷ {HM} = {ppm} pages",
-              "en": "{P} ÷ {HM} = {ppm} pages"
+              "fr": "{P} ÷ {HM} = {ppm} pages. Il reste à multiplier par {M}.",
+              "en": "{P} ÷ {HM} = {ppm} pages. Now multiply by {M}."
             }
           }
         ],
@@ -3615,43 +3275,9 @@
           "en": "How many times do {s} pages go into {pages} pages?"
         },
         "hint2": {
-          "fr": "Divise {pages} par {s}. Tu peux d’abord compter les pages de 10 albums.",
-          "en": "Divide {pages} by {s}. You can first count the pages of 10 yearbooks."
+          "fr": "Divise {pages} par {s}. Vérifie ensuite en multipliant ta réponse par {s}.",
+          "en": "Divide {pages} by {s}. Then check by multiplying your answer by {s}."
         },
-        "guide": [
-          {
-            "ask": {
-              "fr": "Combien de pages faut-il pour 10 albums ?",
-              "en": "How many pages do 10 yearbooks need?"
-            },
-            "value": "s10",
-            "answer_type": "integer",
-            "unit": {
-              "fr": "pages",
-              "en": "pages"
-            },
-            "explain": {
-              "fr": "{s} × 10 = {s10} pages",
-              "en": "{s} × 10 = {s10} pages"
-            }
-          },
-          {
-            "ask": {
-              "fr": "Combien font {pages} ÷ {s} ?",
-              "en": "What is {pages} ÷ {s}?"
-            },
-            "value": "nb",
-            "answer_type": "integer",
-            "unit": {
-              "fr": "albums",
-              "en": "yearbooks"
-            },
-            "explain": {
-              "fr": "{pages} ÷ {s} = {nb}",
-              "en": "{pages} ÷ {s} = {nb}"
-            }
-          }
-        ],
         "explain": {
           "fr": "[[1 album // {s} pages]] = [[ ? albums // {pages} pages]]\n? = 1 × {pages} ÷ {s} = **{nb} albums**\nVérification : {nb} × {s} = {pages} pages.",
           "en": "[[1 yearbook // {s} pages]] = [[? yearbooks // {pages} pages]]\n? = 1 × {pages} ÷ {s} = **{nb} yearbooks**\nCheck: {nb} × {s} = {pages} pages."
@@ -3746,12 +3372,12 @@
       "base": "a * w",
       "vol": "a * w * h",
       "L": "a * w * h / 1000",
-      "tot": "a * w * h / 1000 + E",
-      "v10": "a * w * h / 10"
+      "tot": "a * w * h / 1000 + E"
     },
     "require": [
       "L <= 150",
-      "floor(L * 10) == L * 10"
+      "floor(L * 10) == L * 10",
+      "a > w"
     ],
     "unused": [
       "fish"
@@ -3819,24 +3445,8 @@
               "en": "cm²"
             },
             "explain": {
-              "fr": "{a} × {w} = {base} cm²",
-              "en": "{a} × {w} = {base} cm²"
-            }
-          },
-          {
-            "ask": {
-              "fr": "Combien font {base} × {h} ?",
-              "en": "What is {base} × {h}?"
-            },
-            "value": "vol",
-            "answer_type": "integer",
-            "unit": {
-              "fr": "cm³",
-              "en": "cm³"
-            },
-            "explain": {
-              "fr": "{base} × {h} = {vol} cm³",
-              "en": "{base} × {h} = {vol} cm³"
+              "fr": "{a} × {w} = {base} cm². Il reste à multiplier par la hauteur.",
+              "en": "{a} × {w} = {base} cm². Now multiply by the height."
             }
           }
         ],
@@ -3869,8 +3479,8 @@
         },
         "options": [
           {
-            "fr": "On divise par 1000, car 1000 cm³ = 1 L",
-            "en": "Divide by 1000, because 1000 cm³ = 1 L",
+            "fr": "On divise par 1000",
+            "en": "Divide by 1000",
             "correct": true
           },
           {
@@ -3922,40 +3532,6 @@
           "fr": "Divise {vol} par 1000 : la virgule se déplace de 3 rangs vers la gauche.",
           "en": "Divide {vol} by 1000: the decimal point moves 3 places to the left."
         },
-        "guide": [
-          {
-            "ask": {
-              "fr": "Combien font {vol} ÷ 10 ?",
-              "en": "What is {vol} ÷ 10?"
-            },
-            "value": "v10",
-            "answer_type": "decimal",
-            "unit": {
-              "fr": "cm³",
-              "en": "cm³"
-            },
-            "explain": {
-              "fr": "{vol} ÷ 10 = {v10}",
-              "en": "{vol} ÷ 10 = {v10}"
-            }
-          },
-          {
-            "ask": {
-              "fr": "Combien font {v10} ÷ 100 ?",
-              "en": "What is {v10} ÷ 100?"
-            },
-            "value": "L",
-            "answer_type": "decimal",
-            "unit": {
-              "fr": "L",
-              "en": "L"
-            },
-            "explain": {
-              "fr": "{v10} ÷ 100 = {L}, donc {vol} ÷ 1000 = {L} L.",
-              "en": "{v10} ÷ 100 = {L}, so {vol} ÷ 1000 = {L} L."
-            }
-          }
-        ],
         "explain": {
           "fr": "[[1000 cm³ // 1 L]] = [[{vol} cm³ // ? L]]\n? = {vol} × 1 ÷ 1000 = **{L} L**\nVérification : {L} × 1000 = {vol} cm³.",
           "en": "[[1000 cm³ // 1 L]] = [[{vol} cm³ // ? L]]\n? = {vol} × 1 ÷ 1000 = **{L} L**\nCheck: {L} × 1000 = {vol} cm³."
@@ -3994,43 +3570,9 @@
           "en": "How much does the water weigh, and how much does the empty aquarium weigh?"
         },
         "hint2": {
-          "fr": "1 L d’eau pèse 1 kg, donc {L} L pèsent {L} kg. Ajoute la masse de l’aquarium vide.",
-          "en": "1 L of water weighs 1 kg, so {L} L weigh {L} kg. Add the mass of the empty aquarium."
+          "fr": "Un litre d’eau pèse 1 kg : [[1 kg // 1 L]] = [[ ? kg // {L} L]]. Ajoute ensuite la masse de l’aquarium vide.",
+          "en": "One litre of water weighs 1 kg: [[1 kg // 1 L]] = [[? kg // {L} L]]. Then add the mass of the empty aquarium."
         },
-        "guide": [
-          {
-            "ask": {
-              "fr": "Combien de kilogrammes pèse l’eau ?",
-              "en": "How many kilograms does the water weigh?"
-            },
-            "value": "L",
-            "answer_type": "decimal",
-            "unit": {
-              "fr": "kg",
-              "en": "kg"
-            },
-            "explain": {
-              "fr": "[[1 kg // 1 L]] = [[ ? kg // {L} L]] : {L} L pèsent {L} kg.",
-              "en": "[[1 kg // 1 L]] = [[? kg // {L} L]]: {L} L weigh {L} kg."
-            }
-          },
-          {
-            "ask": {
-              "fr": "Combien font {L} kg + {E} kg ?",
-              "en": "What is {L} kg + {E} kg?"
-            },
-            "value": "tot",
-            "answer_type": "decimal",
-            "unit": {
-              "fr": "kg",
-              "en": "kg"
-            },
-            "explain": {
-              "fr": "{L} + {E} = {tot} kg",
-              "en": "{L} + {E} = {tot} kg"
-            }
-          }
-        ],
         "explain": {
           "fr": "Eau : [[1 kg // 1 L]] = [[ ? kg // {L} L]], donc {L} kg.\nAquarium plein = eau + aquarium vide = {L} + {E} = **{tot} kg**\nLe nombre de poissons ne sert pas au calcul.",
           "en": "Water: [[1 kg // 1 L]] = [[? kg // {L} L]], so {L} kg.\nFull aquarium = water + empty aquarium = {L} + {E} = **{tot} kg**\nThe number of fish is not needed."
@@ -4124,32 +3666,37 @@
       "area": "n * W * h",
       "L": "n * W * h / k",
       "cost": "n * W * h / k * p",
-      "pc": "p * 100",
-      "costc": "n * W * h / k * p * 100",
-      "two": "2 * k"
+      "Lwall": "W * h / k",
+      "Lw": "floor(n * W * h / k)",
+      "Lr": "n * W * h / k - floor(n * W * h / k)",
+      "ca": "floor(n * W * h / k) * p",
+      "cb": "(n * W * h / k - floor(n * W * h / k)) * p"
     },
     "require": [
       "floor(area) == area",
       "floor(L * 10) == L * 10",
+      "floor(L) != L",
+      "L >= 1.5",
+      "floor(Lwall * 100) == Lwall * 100",
       "floor(cost * 100) == cost * 100",
-      "L >= 1.5"
+      "floor(cb * 100) == cb * 100"
     ],
     "method": {
       "fr": "Une chaîne de règles de trois :\n1. Trouve l’unité de chaque lien : ce que tu cherches va en haut.\n2. Mets les mêmes unités des deux côtés ; convertis d’abord s’il le faut.\n3. Écris ce que tu sais = ce que tu cherches : [[nombre connu // son unité]] = [[ ? // nouveau nombre]].\n4. Le nombre manquant = les deux nombres en diagonale multipliés, divisés par le troisième.\n5. Ce résultat devient le point de départ du lien suivant.\nIci : l’aire des murs → les litres de peinture (m² ÷ m² par L) → le prix (L × $/L = $).",
       "en": "A chain of rules of three:\n1. Find the unit of each link: what you are looking for goes on top.\n2. Use the same units on both sides; convert first if needed.\n3. Write what you know = what you are looking for: [[known number // its unit]] = [[? // new number]].\n4. The missing number = the two diagonal numbers multiplied, divided by the third one.\n5. That result is the starting point of the next link.\nHere: the area of the walls → the litres of paint (m² ÷ m² per L) → the price (L × $/L = $)."
     },
     "goal": {
-      "fr": "Trouve combien coûte la peinture pour les murs",
-      "en": "Find how much the paint for the walls costs"
+      "fr": "Trouve combien coûte la peinture utilisée pour les murs",
+      "en": "Find how much the paint used on the walls costs"
     },
     "story": {
-      "fr": "{p1} et ses parents repeignent sa chambre. Ils peignent {n} murs qui mesurent chacun {W} m de large et {h} m de haut. Un litre de peinture couvre {k} m², et la peinture coûte {p:$} le litre.",
-      "en": "{p1} and {p1.his} parents are repainting {p1.his} bedroom. They paint {n} walls that are each {W} m wide and {h} m high. One litre of paint covers {k} m², and the paint costs {p:$} per litre."
+      "fr": "{p1} et ses parents repeignent sa chambre. Ils peignent {n} murs sans porte ni fenêtre, qui mesurent chacun {W} m de large et {h} m de haut. Ils mettent une seule couche. Un litre de peinture couvre {k} m², et la peinture coûte {p:$} le litre.",
+      "en": "{p1} and {p1.his} parents are repainting {p1.his} bedroom. They paint {n} walls with no door or window, each {W} m wide and {h} m high. They put on a single coat. One litre of paint covers {k} m², and the paint costs {p:$} per litre."
     },
     "looking_for": [
       {
-        "fr": "Le prix de la peinture pour les {n} murs",
-        "en": "The price of the paint for the {n} walls",
+        "fr": "Le prix de la peinture utilisée pour les {n} murs",
+        "en": "The price of the paint used on the {n} walls",
         "correct": true
       },
       {
@@ -4197,24 +3744,8 @@
               "en": "m²"
             },
             "explain": {
-              "fr": "{W} × {h} = {wall} m²",
-              "en": "{W} × {h} = {wall} m²"
-            }
-          },
-          {
-            "ask": {
-              "fr": "Combien font {wall} × {n} ?",
-              "en": "What is {wall} × {n}?"
-            },
-            "value": "area",
-            "answer_type": "decimal",
-            "unit": {
-              "fr": "m²",
-              "en": "m²"
-            },
-            "explain": {
-              "fr": "{wall} × {n} = {area} m²",
-              "en": "{wall} × {n} = {area} m²"
+              "fr": "{W} × {h} = {wall} m². Il reste à multiplier par le nombre de murs.",
+              "en": "{W} × {h} = {wall} m². Now multiply by the number of walls."
             }
           }
         ],
@@ -4252,10 +3783,10 @@
             "correct": true
           },
           {
-            "fr": "[[{k} m² // 1 L]] = [[ ? L // {area} m²]]",
-            "en": "[[{k} m² // 1 L]] = [[? L // {area} m²]]",
-            "why_fr": "Les unités ne vont pas ensemble : des m² en haut à gauche, des litres en haut à droite. On cherche des litres, donc les litres vont en haut des deux côtés.",
-            "why_en": "The units do not match: m² on top on the left, litres on top on the right. We look for litres, so litres go on top on both sides."
+            "fr": "[[1 L // {area} m²]] = [[ ? L // {k} m²]]",
+            "en": "[[1 L // {area} m²]] = [[? L // {k} m²]]",
+            "why_fr": "Les nombres ne vont pas ensemble : 1 L couvre {k} m², pas {area} m².",
+            "why_en": "The numbers do not go together: 1 L covers {k} m², not {area} m²."
           },
           {
             "fr": "[[1 L // {k} m²]] = [[ ? L // {wall} m²]]",
@@ -4283,8 +3814,8 @@
         "type": "number",
         "skill": "g5-decimal-story",
         "ask": {
-          "fr": "Combien de litres de peinture faut-il ?",
-          "en": "How many litres of paint are needed?"
+          "fr": "Combien de litres de peinture seront utilisés ?",
+          "en": "How many litres of paint will be used?"
         },
         "value": "L",
         "answer_type": "decimal",
@@ -4297,46 +3828,30 @@
           "en": "Which two numbers are on a diagonal in [[1 // {k}]] = [[? // {area}]]?"
         },
         "hint2": {
-          "fr": "Multiplie 1 par {area}, puis divise par {k} : combien de fois {k} m² entrent dans {area} m² ?",
-          "en": "Multiply 1 by {area}, then divide by {k}: how many times do {k} m² go into {area} m²?"
+          "fr": "Multiplie 1 par {area}, puis divise par {k}. Ou bien : trouve d’abord les litres pour un seul mur.",
+          "en": "Multiply 1 by {area}, then divide by {k}. Or: first find the litres for a single wall."
         },
         "guide": [
           {
             "ask": {
-              "fr": "Si 1 L couvre {k} m², combien de m² couvrent 2 L ?",
-              "en": "If 1 L covers {k} m², how many m² do 2 L cover?"
+              "fr": "Combien de litres faut-il pour un seul mur de {wall} m² ?",
+              "en": "How many litres are needed for a single wall of {wall} m²?"
             },
-            "value": "two",
-            "answer_type": "integer",
-            "unit": {
-              "fr": "m²",
-              "en": "m²"
-            },
-            "explain": {
-              "fr": "2 × {k} = {two} m² : chaque litre couvre {k} m² de plus. Pour trouver les litres, on cherche donc combien de fois {k} entre dans l’aire.",
-              "en": "2 × {k} = {two} m²: each litre covers {k} more m². So to find the litres, we look for how many times {k} goes into the area."
-            }
-          },
-          {
-            "ask": {
-              "fr": "Combien de fois {k} m² entrent-ils dans {area} m² ?",
-              "en": "How many times does {k} m² go into {area} m²?"
-            },
-            "value": "L",
+            "value": "Lwall",
             "answer_type": "decimal",
             "unit": {
               "fr": "L",
               "en": "L"
             },
             "explain": {
-              "fr": "{area} ÷ {k} = {L}",
-              "en": "{area} ÷ {k} = {L}"
+              "fr": "{wall} ÷ {k} = {Lwall} L. Il reste à multiplier par {n} murs.",
+              "en": "{wall} ÷ {k} = {Lwall} L. Now multiply by {n} walls."
             }
           }
         ],
         "explain": {
-          "fr": "[[1 L // {k} m²]] = [[ ? L // {area} m²]]\n? = 1 × {area} ÷ {k} = **{L} L**\nVérification : {L} L × {k} m² par litre = {area} m².",
-          "en": "[[1 L // {k} m²]] = [[? L // {area} m²]]\n? = 1 × {area} ÷ {k} = **{L} L**\nCheck: {L} L × {k} m² per litre = {area} m²."
+          "fr": "[[1 L // {k} m²]] = [[ ? L // {area} m²]]\n? = 1 × {area} ÷ {k} = **{L} L**\nMur par mur : {Lwall} L × {n} = {L} L.\nVérification : {L} L × {k} m² par litre = {area} m².",
+          "en": "[[1 L // {k} m²]] = [[? L // {area} m²]]\n? = 1 × {area} ÷ {k} = **{L} L**\nWall by wall: {Lwall} L × {n} = {L} L.\nCheck: {L} L × {k} m² per litre = {area} m²."
         },
         "mistakes": [
           {
@@ -4365,7 +3880,7 @@
         "skill": "g5-decimal-mult",
         "ask": {
           "fr": "Combien coûte la peinture utilisée pour les {n} murs ?",
-          "en": "How much does the paint used for the {n} walls cost?"
+          "en": "How much does the paint used on the {n} walls cost?"
         },
         "value": "cost",
         "answer_type": "money",
@@ -4374,46 +3889,38 @@
           "en": "How much do {L} L cost if 1 L costs {p:$}?"
         },
         "hint2": {
-          "fr": "Écris [[{p:$} // 1 L]] = [[ ? $ // {L} L]] et multiplie {L} par {p:$}.",
-          "en": "Write [[{p:$} // 1 L]] = [[$? // {L} L]] and multiply {L} by {p:$}."
+          "fr": "Écris [[{p:$} // 1 L]] = [[ ? $ // {L} L]] et multiplie {L} par {p:$}. Tu peux séparer les litres entiers et le reste.",
+          "en": "Write [[{p:$} // 1 L]] = [[$? // {L} L]] and multiply {L} by {p:$}. You can split the whole litres and the rest."
         },
         "guide": [
           {
             "ask": {
-              "fr": "Combien de cents (¢) coûte 1 L ?",
-              "en": "How many cents (¢) does 1 L cost?"
+              "fr": "Combien coûtent {Lw} L de peinture ?",
+              "en": "How much do {Lw} L of paint cost?"
             },
-            "value": "pc",
-            "answer_type": "integer",
-            "unit": {
-              "fr": "¢",
-              "en": "¢"
-            },
+            "value": "ca",
+            "answer_type": "money",
             "explain": {
-              "fr": "{p:$} = {pc} ¢, car 1 $ = 100 ¢.",
-              "en": "{p:$} = {pc} ¢, because $1 = 100 ¢."
+              "fr": "{Lw} × {p:$} = {ca:$}",
+              "en": "{Lw} × {p:$} = {ca:$}"
             }
           },
           {
             "ask": {
-              "fr": "Combien de cents coûtent {L} L ?",
-              "en": "How many cents do {L} L cost?"
+              "fr": "Combien coûtent les {Lr} L qui restent ?",
+              "en": "How much do the remaining {Lr} L cost?"
             },
-            "value": "costc",
-            "answer_type": "integer",
-            "unit": {
-              "fr": "¢",
-              "en": "¢"
-            },
+            "value": "cb",
+            "answer_type": "money",
             "explain": {
-              "fr": "{pc} ¢ × {L} = {costc} ¢ pour toute la peinture.",
-              "en": "{pc} ¢ × {L} = {costc} ¢ for all the paint."
+              "fr": "{Lr} × {p:$} = {cb:$}. Il reste à additionner les deux parties.",
+              "en": "{Lr} × {p:$} = {cb:$}. Now add the two parts."
             }
           }
         ],
         "explain": {
-          "fr": "[[{p:$} // 1 L]] = [[ ? $ // {L} L]]\n? = {p:$} × {L} ÷ 1 = **{cost:$}**\nLa chaîne : {area} m² → {L} L → {cost:$}.\nVérification : en cents, {pc} ¢ × {L} = {costc} ¢.",
-          "en": "[[{p:$} // 1 L]] = [[$? // {L} L]]\n? = {p:$} × {L} ÷ 1 = **{cost:$}**\nThe chain: {area} m² → {L} L → {cost:$}.\nCheck: in cents, {pc} ¢ × {L} = {costc} ¢."
+          "fr": "[[{p:$} // 1 L]] = [[ ? $ // {L} L]]\n? = {p:$} × {L} ÷ 1 = **{cost:$}**\nEn deux parties : {ca:$} + {cb:$} = {cost:$}.\nLa chaîne : {area} m² → {L} L → {cost:$}.",
+          "en": "[[{p:$} // 1 L]] = [[$? // {L} L]]\n? = {p:$} × {L} ÷ 1 = **{cost:$}**\nIn two parts: {ca:$} + {cb:$} = {cost:$}.\nThe chain: {area} m² → {L} L → {cost:$}."
         },
         "mistakes": [
           {

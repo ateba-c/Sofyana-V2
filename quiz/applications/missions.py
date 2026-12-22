@@ -52,7 +52,7 @@ TRACKS = {
               'sub_fr': 'Trouve l’unité, écris ce que tu sais, puis ce que tu cherches.',
               'sub_en': 'Find the unit, write what you know, then what you are looking for.'},
 }
-FRAC = re.compile(r'\[\[(.+?)\s*//\s*(.+?)\]\]')
+FRAC = re.compile(r'\[\[\s*(.+?)\s*//\s*(.+?)\s*\]\]')
 
 
 def plain(text):

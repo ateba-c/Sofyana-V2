@@ -501,6 +501,9 @@ def mission_static_check(t):
                 for lang in ('fr', 'en'):
                     if not (g.get('unit') or {}).get(lang):
                         found.append(_f('error', 'unit', f'{gw}.{lang}: say what the answer counts ("unit")'))
+            for lang in ('fr', 'en'):
+                if ((g.get('ask') or {}).get(lang) or '').strip() == ((c.get('ask') or {}).get(lang) or '').strip():
+                    found.append(_f('error', 'guide', f'{gw}.{lang}: repeats its checkpoint word for word (a sub-step is a smaller question)'))
             g_fr = set(_numeric_slots(t, (g.get('ask') or {}).get('fr')))
             if g_fr != set(_numeric_slots(t, (g.get('ask') or {}).get('en'))):
                 found.append(_f('error', 'parity', f'{gw}: ask fr and en show different numbers'))

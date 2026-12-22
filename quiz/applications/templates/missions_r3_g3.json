@@ -393,10 +393,10 @@
             "correct": true
           },
           {
-            "fr": "des crêpes par cuillerée",
-            "en": "pancakes per spoonful",
-            "why_fr": "C’est à l’envers : on cherche des cuillerées, et on les compte pour chaque crêpe.",
-            "why_en": "It is upside down: we are looking for spoonfuls, and we count them for each pancake."
+            "fr": "des cuillerées par jour",
+            "en": "spoonfuls per day",
+            "why_fr": "L’histoire ne parle pas de jours. Elle relie le sirop et le nombre de crêpes.",
+            "why_en": "The story does not talk about days. It links the syrup and the number of pancakes."
           },
           {
             "fr": "des cuillerées par personne",
@@ -571,13 +571,13 @@
       "en": "Find how many pages {p1} will read"
     },
     "story": {
-      "fr": "{p1} a emprunté un roman à la bibliothèque de l’école. {p1.Il} lit le même nombre de pages chaque jour. En {n1} jours, {p1.il} a lu {P} pages. {p1.Il} veut savoir combien de pages {p1.il} lira en {n2} jours à ce rythme.",
-      "en": "{p1} borrowed a novel from the school library. {p1.He} reads the same number of pages every day. In {n1} days, {p1.he} read {P} pages. {p1.He} wants to know how many pages {p1.he} will read in {n2} days at the same pace."
+      "fr": "{p1} a emprunté un roman à la bibliothèque de l’école. {p1.Il} lit le même nombre de pages chaque jour. En {n1} jours, {p1.il} a lu {P} pages. {p1.Il} veut savoir combien de pages {p1.il} aura lues en tout, depuis le début, après {n2} jours de lecture à ce rythme.",
+      "en": "{p1} borrowed a novel from the school library. {p1.He} reads the same number of pages every day. In {n1} days, {p1.he} read {P} pages. {p1.He} wants to know how many pages {p1.he} will have read altogether, from the start, after {n2} days of reading at the same pace."
     },
     "looking_for": [
       {
-        "fr": "Le nombre de pages lues en {n2} jours",
-        "en": "The number of pages read in {n2} days",
+        "fr": "Le nombre de pages lues en tout après {n2} jours",
+        "en": "The number of pages read altogether after {n2} days",
         "correct": true
       },
       {
@@ -605,10 +605,10 @@
             "correct": true
           },
           {
-            "fr": "des jours par page",
-            "en": "days per page",
-            "why_fr": "C’est à l’envers : on cherche des pages, et {p1} en lit le même nombre chaque jour.",
-            "why_en": "It is upside down: we are looking for pages, and {p1} reads the same number every day."
+            "fr": "des pages par élève",
+            "en": "pages per student",
+            "why_fr": "L’histoire parle seulement de {p1}. Elle relie des pages et des jours.",
+            "why_en": "The story is only about {p1}. It links pages and days."
           },
           {
             "fr": "des pages par livre",
@@ -677,8 +677,8 @@
         "type": "number",
         "skill": "multiply-context",
         "ask": {
-          "fr": "Combien de pages {p1} lira-t-{p1.il} en {n2} jours ?",
-          "en": "How many pages will {p1} read in {n2} days?"
+          "fr": "Combien de pages {p1} aura-t-{p1.il} lues en tout après {n2} jours ?",
+          "en": "How many pages will {p1} have read altogether after {n2} days?"
         },
         "value": "total",
         "answer_type": "integer",
@@ -1016,8 +1016,7 @@
       "k": "floor(M / u)",
       "left": "M - k * u",
       "k1": "k + 1",
-      "cost": "k * u",
-      "two": "2 * u"
+      "cost": "k * u"
     },
     "require": [
       "floor(u) == u",
@@ -1153,42 +1152,12 @@
           "en": "How many times does {u:$} fit into {M:$} without going over?"
         },
         "hint2": {
-          "fr": "Compte par bonds de {u} : arrête-toi avant de dépasser {M}.",
-          "en": "Count by {u}s: stop before you go over {M}."
+          "fr": "Compte de {u:$} en {u:$}, un billet à la fois : arrête-toi avant de dépasser {M:$}.",
+          "en": "Count {u:$} at a time, one ticket at a time: stop before you go over {M:$}."
         },
-        "guide": [
-          {
-            "ask": {
-              "fr": "Combien coûtent 2 billets ?",
-              "en": "How much do 2 tickets cost?"
-            },
-            "value": "two",
-            "answer_type": "money",
-            "explain": {
-              "fr": "2 × {u:$} = {two:$}",
-              "en": "2 × {u:$} = {two:$}"
-            }
-          },
-          {
-            "ask": {
-              "fr": "Combien de groupes de {u} peut-on faire avec {M}, sans dépasser ?",
-              "en": "How many groups of {u} can you make with {M}, without going over?"
-            },
-            "value": "k",
-            "answer_type": "integer",
-            "unit": {
-              "fr": "billets",
-              "en": "tickets"
-            },
-            "explain": {
-              "fr": "{k} × {u} = {cost}, et {k1} × {u} dépasse {M}.",
-              "en": "{k} × {u} = {cost}, and {k1} × {u} is more than {M}."
-            }
-          }
-        ],
         "explain": {
-          "fr": "1 billet → {u:$}\n? billets → {M:$} au plus\nOn compte les groupes de {u} dans {M} : {k} × {u} = {cost}, et un billet de plus coûterait trop cher.\n{p1} peut acheter **{k}** billets.",
-          "en": "1 ticket → {u:$}\n? tickets → {M:$} at most\nCount the groups of {u} in {M}: {k} × {u} = {cost}, and one more ticket would cost too much.\n{p1} can buy **{k}** tickets."
+          "fr": "1 billet → {u:$}\n? billets → {M:$} au plus\nOn compte combien de fois {u:$} entre dans {M:$} : {k} × {u:$} = {cost:$}, et un billet de plus coûterait trop cher.\n{p1} peut acheter **{k}** billets.",
+          "en": "1 ticket → {u:$}\n? tickets → {M:$} at most\nCount how many times {u:$} fits into {M:$}: {k} × {u:$} = {cost:$}, and one more ticket would cost too much.\n{p1} can buy **{k}** tickets."
         },
         "mistakes": [
           {
@@ -1251,16 +1220,16 @@
     ]
   },
   {
-    "id": "m3-r3-piscine",
+    "id": "m3-r3-bracelets",
     "kind": "mission",
     "track": "rule3",
-    "title": "Rule of three G3: lengths swum in a whole number of hours (convert hours to minutes first)",
+    "title": "Rule of three G3: friendship bracelets made in a workshop of whole hours (convert hours to minutes first)",
     "schema": "rate",
     "grades": [
       3
     ],
     "level": "medium",
-    "theme": "sport",
+    "theme": "camp",
     "skills": [
       "time-convert",
       "choose-operation",
@@ -1276,16 +1245,14 @@
     "params": {
       "m1": {
         "int": [
-          4,
-          30
+          10,
+          45
         ]
       },
       "n1": {
         "from": [
           2,
-          3,
-          4,
-          5
+          3
         ]
       },
       "H": {
@@ -1302,36 +1269,35 @@
     },
     "require": [
       "floor(u) == u",
-      "u >= 2",
-      "u <= 6",
-      "floor(L) == L",
-      "L <= 60"
+      "u >= 5",
+      "u <= 15",
+      "floor(L) == L"
     ],
     "method": {
-      "fr": "La règle de trois, en 3 étapes :\n1. Trouve l’unité : ce qui est relié à quoi (ici, des minutes par longueur).\n2. Trouve la valeur pour 1 : on partage, donc on divise.\n3. Trouve la valeur pour le nombre demandé : on multiplie.\nÉcris-le dans un tableau avec des flèches : 4 gâteaux → 12 $, 1 gâteau → 3 $, 7 gâteaux → 21 $.\nAttention : avant de calculer, mets tout dans la même unité (les heures en minutes).",
-      "en": "The rule of three, in 3 steps:\n1. Find the unit: what is linked to what (here, minutes per length).\n2. Find the value for 1: you share, so you divide.\n3. Find the value for the number asked: you multiply.\nWrite it in a table with arrows: 4 cakes → $12, 1 cake → $3, 7 cakes → $21.\nCareful: before computing, put everything in the same unit (hours into minutes)."
+      "fr": "La règle de trois, en 3 étapes :\n1. Trouve l’unité : ce qui est relié à quoi (ici, des minutes par bracelet).\n2. Trouve la valeur pour 1 : on partage, donc on divise.\n3. Trouve la valeur pour le nombre demandé : on multiplie.\nÉcris-le dans un tableau avec des flèches : 4 gâteaux → 12 $, 1 gâteau → 3 $, 7 gâteaux → 21 $.\nAttention : avant de calculer, mets tout dans la même unité (les heures en minutes).",
+      "en": "The rule of three, in 3 steps:\n1. Find the unit: what is linked to what (here, minutes per bracelet).\n2. Find the value for 1: you share, so you divide.\n3. Find the value for the number asked: you multiply.\nWrite it in a table with arrows: 4 cakes → $12, 1 cake → $3, 7 cakes → $21.\nCareful: before computing, put everything in the same unit (hours into minutes)."
     },
     "goal": {
-      "fr": "Trouve combien de longueurs {p1} va nager",
-      "en": "Find how many lengths {p1} will swim"
+      "fr": "Trouve combien de bracelets {p1} va fabriquer",
+      "en": "Find how many bracelets {p1} will make"
     },
     "story": {
-      "fr": "À la piscine du quartier, {p1} nage des longueurs, toujours à la même vitesse. {p1.Il} nage {n1} longueurs en {m1} minutes. Samedi, {p1.il} va nager pendant {H} {H|heure|heures} sans s’arrêter.",
-      "en": "At the neighbourhood pool, {p1} swims lengths, always at the same speed. {p1.He} swims {n1} lengths in {m1} minutes. On Saturday, {p1.he} will swim for {H} {H|hour|hours} without stopping."
+      "fr": "Au camp de jour, {p1} fabrique des bracelets d’amitié. {p1.Il} prend toujours le même temps pour chaque bracelet : {p1.il} en fait {n1} en {m1} minutes. Demain, l’atelier de bracelets dure {H} {H|heure|heures}, et {p1} va en fabriquer pendant tout l’atelier.",
+      "en": "At day camp, {p1} makes friendship bracelets. {p1.He} always takes the same time for each bracelet: {p1.he} makes {n1} of them in {m1} minutes. Tomorrow the bracelet workshop lasts {H} {H|hour|hours}, and {p1} will make bracelets for the whole workshop."
     },
     "looking_for": [
       {
-        "fr": "Le nombre de longueurs nagées samedi",
-        "en": "The number of lengths swum on Saturday",
+        "fr": "Le nombre de bracelets fabriqués pendant l’atelier",
+        "en": "The number of bracelets made during the workshop",
         "correct": true
       },
       {
-        "fr": "La longueur de la piscine",
-        "en": "How long the pool is"
+        "fr": "Le nombre d’amis de {p1}",
+        "en": "The number of {p1}’s friends"
       },
       {
-        "fr": "L’heure où {p1} arrive à la piscine",
-        "en": "The time {p1} gets to the pool"
+        "fr": "L’heure où l’atelier commence",
+        "en": "The time the workshop starts"
       }
     ],
     "checkpoints": [
@@ -1358,8 +1324,8 @@
           "en": "One hour is 60 minutes. Count 60 minutes for each hour."
         },
         "explain": {
-          "fr": "1 h → 60 min\n{H} h → {H} × 60 = **{Hm}** min\nL’histoire donne le temps de nage en minutes : on met donc les heures en minutes aussi.",
-          "en": "1 h → 60 min\n{H} h → {H} × 60 = **{Hm}** min\nThe story gives the swimming time in minutes, so we put the hours into minutes too."
+          "fr": "1 h → 60 min\n{H} h → {H} × 60 = **{Hm}** min\nL’histoire donne le temps d’un bracelet en minutes : on met donc les heures en minutes aussi.",
+          "en": "1 h → 60 min\n{H} h → {H} × 60 = **{Hm}** min\nThe story gives the time for the bracelets in minutes, so we put the hours into minutes too."
         },
         "mistakes": [
           {
@@ -1381,26 +1347,26 @@
         "type": "choice",
         "skill": "choose-operation",
         "ask": {
-          "fr": "Que peut-on trouver pour une seule longueur ?",
-          "en": "What can we find for a single length?"
+          "fr": "Qu’est-ce qui est relié à quoi dans cette histoire ?",
+          "en": "What is linked to what in this story?"
         },
         "options": [
           {
-            "fr": "le nombre de minutes pour nager 1 longueur",
-            "en": "the number of minutes to swim 1 length",
+            "fr": "des minutes par bracelet",
+            "en": "minutes per bracelet",
             "correct": true
           },
           {
-            "fr": "le nombre de secondes pour nager 1 longueur",
-            "en": "the number of seconds to swim 1 length",
-            "why_fr": "Les secondes ne sont pas dans l’histoire : on travaille en minutes.",
-            "why_en": "Seconds are not in the story: we work in minutes."
+            "fr": "des bracelets par ami",
+            "en": "bracelets per friend",
+            "why_fr": "L’histoire ne dit pas à combien d’amis {p1} donne ses bracelets. Elle relie des bracelets et des minutes.",
+            "why_en": "The story does not say how many friends get bracelets. It links bracelets and minutes."
           },
           {
-            "fr": "le nombre de piscines pour 1 longueur",
-            "en": "the number of pools for 1 length",
-            "why_fr": "Il n’y a qu’une piscine. L’histoire relie des longueurs et des minutes.",
-            "why_en": "There is only one pool. The story links lengths and minutes."
+            "fr": "des $ par bracelet",
+            "en": "$ per bracelet",
+            "why_fr": "L’histoire ne parle pas d’argent : les bracelets ne sont pas vendus.",
+            "why_en": "The story does not talk about money: the bracelets are not sold."
           }
         ],
         "shuffle": true,
@@ -1409,12 +1375,12 @@
           "en": "Which two numbers in the story go together?"
         },
         "hint2": {
-          "fr": "{p1} nage {n1} longueurs en {m1} minutes : on relie des minutes et des longueurs.",
-          "en": "{p1} swims {n1} lengths in {m1} minutes: we link minutes and lengths."
+          "fr": "{p1} fait {n1} bracelets en {m1} minutes : on relie des minutes et des bracelets.",
+          "en": "{p1} makes {n1} bracelets in {m1} minutes: we link minutes and bracelets."
         },
         "explain": {
-          "fr": "L’histoire relie des minutes et des longueurs.\nL’unité est donc des **minutes par longueur** : le temps pour nager 1 longueur.",
-          "en": "The story links minutes and lengths.\nSo the unit is **minutes per length**: the time to swim 1 length."
+          "fr": "L’histoire relie des minutes et des bracelets.\nL’unité est donc des **minutes par bracelet** : le temps pour faire 1 bracelet.",
+          "en": "The story links minutes and bracelets.\nSo the unit is **minutes per bracelet**: the time to make 1 bracelet."
         }
       },
       {
@@ -1422,8 +1388,8 @@
         "type": "number",
         "skill": "division-sharing",
         "ask": {
-          "fr": "Combien de minutes faut-il à {p1} pour nager une seule longueur ?",
-          "en": "How many minutes does {p1} need to swim a single length?"
+          "fr": "Combien de minutes faut-il à {p1} pour faire un seul bracelet ?",
+          "en": "How many minutes does {p1} need to make a single bracelet?"
         },
         "value": "u",
         "answer_type": "integer",
@@ -1432,23 +1398,23 @@
           "en": "min"
         },
         "hint": {
-          "fr": "Comment partager {m1} minutes également entre {n1} longueurs ?",
-          "en": "How do you share {m1} minutes equally among {n1} lengths?"
+          "fr": "Comment partager {m1} minutes également entre {n1} bracelets ?",
+          "en": "How do you share {m1} minutes equally among {n1} bracelets?"
         },
         "hint2": {
           "fr": "Divise {m1} par {n1}.",
           "en": "Divide {m1} by {n1}."
         },
         "explain": {
-          "fr": "{n1} longueurs → {m1} min\n1 longueur → {m1} ÷ {n1} = **{u}** min\nVérification : {u} × {n1} = {m1}.",
-          "en": "{n1} lengths → {m1} min\n1 length → {m1} ÷ {n1} = **{u}** min\nCheck: {u} × {n1} = {m1}."
+          "fr": "{n1} bracelets → {m1} min\n1 bracelet → {m1} ÷ {n1} = **{u}** min\nVérification : {u} × {n1} = {m1}.",
+          "en": "{n1} bracelets → {m1} min\n1 bracelet → {m1} ÷ {n1} = **{u}** min\nCheck: {u} × {n1} = {m1}."
         },
         "mistakes": [
           {
             "value": "m1 * n1",
             "error_type": "r3_multiplied_not_divided",
-            "fr": "Tu as multiplié. Une seule longueur prend moins de temps que {n1} longueurs : divise {m1} par {n1}.",
-            "en": "You multiplied. One length takes less time than {n1} lengths: divide {m1} by {n1}."
+            "fr": "Tu as multiplié. Un seul bracelet prend moins de temps que {n1} bracelets : divise {m1} par {n1}.",
+            "en": "You multiplied. One bracelet takes less time than {n1} bracelets: divide {m1} by {n1}."
           },
           {
             "value": "m1 - n1",
@@ -1463,73 +1429,39 @@
         "type": "number",
         "skill": "division-sharing",
         "ask": {
-          "fr": "Combien de longueurs {p1} va-t-{p1.il} nager samedi ?",
-          "en": "How many lengths will {p1} swim on Saturday?"
+          "fr": "Combien de bracelets {p1} va-t-{p1.il} fabriquer pendant l’atelier ?",
+          "en": "How many bracelets will {p1} make during the workshop?"
         },
         "value": "L",
         "answer_type": "integer",
         "unit": {
-          "fr": "longueurs",
-          "en": "lengths"
+          "fr": "bracelets",
+          "en": "bracelets"
         },
         "hint": {
           "fr": "Combien de fois {u} minutes entrent-elles dans {Hm} minutes ?",
           "en": "How many times do {u} minutes fit into {Hm} minutes?"
         },
         "hint2": {
-          "fr": "Chaque longueur prend {u} min. Divise les {Hm} minutes de nage par {u}.",
-          "en": "Each length takes {u} min. Divide the {Hm} minutes of swimming by {u}."
+          "fr": "Chaque bracelet prend {u} min. Divise les {Hm} minutes de l’atelier par {u}.",
+          "en": "Each bracelet takes {u} min. Divide the {Hm} minutes of the workshop by {u}."
         },
-        "guide": [
-          {
-            "ask": {
-              "fr": "Combien de minutes {p1} va-t-{p1.il} nager samedi ?",
-              "en": "How many minutes will {p1} swim on Saturday?"
-            },
-            "value": "Hm",
-            "answer_type": "integer",
-            "unit": {
-              "fr": "min",
-              "en": "min"
-            },
-            "explain": {
-              "fr": "{H} h = {H} × 60 = {Hm} min",
-              "en": "{H} h = {H} × 60 = {Hm} min"
-            }
-          },
-          {
-            "ask": {
-              "fr": "Combien de groupes de {u} min y a-t-il dans {Hm} min ?",
-              "en": "How many groups of {u} min are there in {Hm} min?"
-            },
-            "value": "L",
-            "answer_type": "integer",
-            "unit": {
-              "fr": "longueurs",
-              "en": "lengths"
-            },
-            "explain": {
-              "fr": "{Hm} ÷ {u} = {L}",
-              "en": "{Hm} ÷ {u} = {L}"
-            }
-          }
-        ],
         "explain": {
-          "fr": "Le tableau de la règle de trois, tout en minutes :\n{n1} longueurs → {m1} min\n1 longueur → {m1} ÷ {n1} = {u} min\n? longueurs → {H} h = {Hm} min\n{Hm} ÷ {u} = **{L}** longueurs\nVérification : {L} × {u} = {Hm} min.",
-          "en": "The rule-of-three table, all in minutes:\n{n1} lengths → {m1} min\n1 length → {m1} ÷ {n1} = {u} min\n? lengths → {H} h = {Hm} min\n{Hm} ÷ {u} = **{L}** lengths\nCheck: {L} × {u} = {Hm} min."
+          "fr": "Le tableau de la règle de trois, tout en minutes :\n{n1} bracelets → {m1} min\n1 bracelet → {m1} ÷ {n1} = {u} min\n? bracelets → {H} h = {Hm} min\n{Hm} ÷ {u} = **{L}** bracelets\nVérification : {L} × {u} = {Hm} min.",
+          "en": "The rule-of-three table, all in minutes:\n{n1} bracelets → {m1} min\n1 bracelet → {m1} ÷ {n1} = {u} min\n? bracelets → {H} h = {Hm} min\n{Hm} ÷ {u} = **{L}** bracelets\nCheck: {L} × {u} = {Hm} min."
         },
         "mistakes": [
           {
             "value": "Hm / n1",
             "error_type": "r3_wrong_divisor",
-            "fr": "Tu as divisé par {n1}, le nombre de longueurs du début. Divise par le temps d’une longueur : {u} min.",
-            "en": "You divided by {n1}, the number of lengths at the start. Divide by the time for one length: {u} min."
+            "fr": "Tu as divisé par {n1}, le nombre de bracelets du début. Divise par le temps d’un bracelet : {u} min.",
+            "en": "You divided by {n1}, the number of bracelets at the start. Divide by the time for one bracelet: {u} min."
           },
           {
             "value": "H * n1",
             "error_type": "r3_forgot_convert",
-            "fr": "{p1} nage {n1} longueurs en {m1} minutes, pas en une heure. Mets les heures en minutes : {H} h = {Hm} min.",
-            "en": "{p1} swims {n1} lengths in {m1} minutes, not in one hour. Put the hours into minutes: {H} h = {Hm} min."
+            "fr": "{p1} fait {n1} bracelets en {m1} minutes, pas en une heure. Mets les heures en minutes : {H} h = {Hm} min.",
+            "en": "{p1} makes {n1} bracelets in {m1} minutes, not in one hour. Put the hours into minutes: {H} h = {Hm} min."
           },
           {
             "value": "Hm * u",
@@ -1576,22 +1508,22 @@
         },
         {
           "fr": {
-            "s": "chat",
-            "p": "chats"
+            "s": "berger allemand",
+            "p": "bergers allemands"
           },
           "en": {
-            "s": "cat",
-            "p": "cats"
+            "s": "German shepherd",
+            "p": "German shepherds"
           }
         },
         {
           "fr": {
-            "s": "lapin",
-            "p": "lapins"
+            "s": "labrador",
+            "p": "labradors"
           },
           "en": {
-            "s": "rabbit",
-            "p": "rabbits"
+            "s": "Labrador",
+            "p": "Labradors"
           }
         }
       ]
@@ -1643,8 +1575,8 @@
       "en": "Find how much food to prepare for the shelter’s {pet.s}"
     },
     "story": {
-      "fr": "Au refuge pour animaux, {p1} aide à nourrir un {pet.s}. Le {pet.s} mange la même quantité chaque jour : en {n1} jours, il mange {c} tasses de nourriture. {p1} doit préparer la nourriture du {pet.s} pour {W} {W|semaine|semaines}.",
-      "en": "At the animal shelter, {p1} helps feed a {pet.s}. The {pet.s} eats the same amount every day: in {n1} days, it eats {c} cups of food. {p1} must get the {pet.s}’s food ready for {W} {W|week|weeks}."
+      "fr": "Au refuge pour animaux, {p1} aide à nourrir un {pet.s}. Le {pet.s} mange la même quantité chaque jour : en {n1} jours, il mange {c} tasses de croquettes. {p1} doit préparer la nourriture du {pet.s} pour {W} {W|semaine|semaines}.",
+      "en": "At the animal shelter, {p1} helps feed a {pet.s}. The {pet.s} eats the same amount every day: in {n1} days, it eats {c} cups of dog food. {p1} must get the {pet.s}’s food ready for {W} {W|week|weeks}."
     },
     "looking_for": [
       {
@@ -1677,16 +1609,16 @@
             "correct": true
           },
           {
-            "fr": "des jours par tasse",
-            "en": "days per cup",
-            "why_fr": "C’est à l’envers : on cherche des tasses, et le {pet.s} en mange le même nombre chaque jour.",
-            "why_en": "It is upside down: we are looking for cups, and the {pet.s} eats the same number every day."
+            "fr": "des $ par tasse",
+            "en": "$ per cup",
+            "why_fr": "L’histoire ne parle pas d’argent. Elle relie des tasses et des jours.",
+            "why_en": "The story does not talk about money. It links cups and days."
           },
           {
-            "fr": "des tasses par animal",
-            "en": "cups per animal",
-            "why_fr": "Il n’y a qu’un seul {pet.s}. Ce qui change, c’est le nombre de jours.",
-            "why_en": "There is only one {pet.s}. What changes is the number of days."
+            "fr": "des animaux par refuge",
+            "en": "animals per shelter",
+            "why_fr": "L’histoire ne dit pas combien d’animaux il y a au refuge. Elle relie des tasses et des jours.",
+            "why_en": "The story does not say how many animals the shelter has. It links cups and days."
           }
         ],
         "shuffle": true,
@@ -1977,10 +1909,10 @@
             "correct": true
           },
           {
-            "fr": "des caisses par paquet",
-            "en": "crates per pack",
-            "why_fr": "C’est à l’envers : une caisse contient plusieurs paquets, pas le contraire.",
-            "why_en": "It is upside down: a crate holds several packs, not the other way around."
+            "fr": "des $ par caisse",
+            "en": "$ per crate",
+            "why_fr": "L’histoire ne parle pas d’argent. Elle relie des caisses et des paquets.",
+            "why_en": "The story does not talk about money. It links crates and packs."
           },
           {
             "fr": "des {item.p} par élève",
@@ -2254,18 +2186,6 @@
               "fr": "{k1} × {r:$} = {rides1:$}",
               "en": "{k1} × {r:$} = {rides1:$}"
             }
-          },
-          {
-            "ask": {
-              "fr": "Combien font ces tours plus l’entrée ?",
-              "en": "How much are these rides plus the entry?"
-            },
-            "value": "T1",
-            "answer_type": "money",
-            "explain": {
-              "fr": "{rides1:$} + {F:$} = {T1:$}",
-              "en": "{rides1:$} + {F:$} = {T1:$}"
-            }
           }
         ],
         "explain": {
@@ -2303,19 +2223,19 @@
         },
         "options": [
           {
-            "fr": "Non : l’entrée se paie une seule fois, donc ce n’est pas le double",
-            "en": "No: the entry is paid only once, so it is not twice as much",
+            "fr": "Non : l’entrée ne se paie qu’une fois",
+            "en": "No: the entry is paid only once",
             "correct": true
           },
           {
-            "fr": "Oui : deux fois plus de tours, donc deux fois plus cher",
-            "en": "Yes: twice the rides, so twice the price",
+            "fr": "Oui : deux fois plus de tours, deux fois plus cher",
+            "en": "Yes: twice the rides, twice the price",
             "why_fr": "Seuls les tours doublent. L’entrée de {F:$} se paie une seule fois : on ne peut pas utiliser la règle de trois sur le prix total.",
             "why_en": "Only the rides double. The {F:$} entry is paid only once: you cannot use the rule of three on the total price."
           },
           {
-            "fr": "Non : {p2} paiera la même chose que {p1}",
-            "en": "No: {p2} will pay the same as {p1}",
+            "fr": "Non : {p2.il} paiera autant que {p1}",
+            "en": "No: {p2.he} will pay the same as {p1}",
             "why_fr": "Chaque tour coûte {r:$} : plus de tours, plus cher.",
             "why_en": "Each ride costs {r:$}: more rides cost more."
           }
@@ -2470,8 +2390,7 @@
       "u": "S / n1",
       "m": "T / u",
       "adults": "m * a",
-      "wrongadults": "n1 * a",
-      "two": "2 * u"
+      "wrongadults": "n1 * a"
     },
     "require": [
       "floor(u) == u",
@@ -2492,8 +2411,8 @@
       "en": "Plan the buses for the sugar shack trip"
     },
     "story": {
-      "fr": "L’école de {p1} va à la cabane à sucre en autobus scolaires, tous pareils. L’an dernier, {n1} autobus pleins ont transporté {S} élèves. Cette année, {T} élèves y vont, et tous les autobus seront pleins. Dans chaque autobus, il faut aussi {a} adultes pour surveiller.",
-      "en": "{p1}’s school is going to the sugar shack in school buses that are all the same. Last year, {n1} full buses carried {S} students. This year, {T} students are going, and every bus will be full. Each bus also needs {a} adults to watch the students."
+      "fr": "L’école de {p1} va à la cabane à sucre dans des autobus scolaires, tous pareils. L’an dernier, {n1} autobus ont transporté {S} élèves, et toutes les places d’élèves étaient prises. Cette année, {T} élèves y vont, et toutes les places d’élèves seront encore prises. Dans chaque autobus, il faut aussi {a} adultes pour surveiller ; ils s’assoient à l’avant, sur leurs propres sièges.",
+      "en": "{p1}’s school is going to the sugar shack in school buses that are all the same. Last year, {n1} buses carried {S} students, and every student seat was taken. This year, {T} students are going, and every student seat will be taken again. Each bus also needs {a} adults to watch the students; they sit at the front, in their own seats."
     },
     "looking_for": [
       {
@@ -2526,16 +2445,16 @@
             "correct": true
           },
           {
-            "fr": "des autobus par élève",
-            "en": "buses per student",
-            "why_fr": "C’est à l’envers : un autobus transporte plusieurs élèves, pas le contraire.",
-            "why_en": "It is upside down: one bus carries several students, not the other way around."
+            "fr": "des $ par élève",
+            "en": "$ per student",
+            "why_fr": "L’histoire ne parle pas de prix. Elle relie des élèves et des autobus.",
+            "why_en": "The story does not talk about prices. It links students and buses."
           },
           {
             "fr": "des élèves par année",
             "en": "students per year",
-            "why_fr": "Le nombre d’élèves change d’une année à l’autre. Ce qui reste pareil, c’est le nombre d’élèves dans un autobus plein.",
-            "why_en": "The number of students changes from year to year. What stays the same is the number of students in a full bus."
+            "why_fr": "Le nombre d’élèves change d’une année à l’autre. Ce qui reste pareil, c’est le nombre de places d’élèves dans un autobus.",
+            "why_en": "The number of students changes from year to year. What stays the same is the number of student seats in a bus."
           }
         ],
         "shuffle": true,
@@ -2544,12 +2463,12 @@
           "en": "What stays the same from one year to the next?"
         },
         "hint2": {
-          "fr": "Les autobus sont pareils et pleins : chacun transporte le même nombre d’élèves.",
-          "en": "The buses are the same and full: each one carries the same number of students."
+          "fr": "Les autobus sont pareils et toutes les places d’élèves sont prises : chacun transporte le même nombre d’élèves.",
+          "en": "The buses are the same and every student seat is taken: each one carries the same number of students."
         },
         "explain": {
-          "fr": "Chaque autobus plein transporte le même nombre d’élèves.\nL’unité est donc des **élèves par autobus**.",
-          "en": "Each full bus carries the same number of students.\nSo the unit is **students per bus**."
+          "fr": "Chaque autobus transporte le même nombre d’élèves.\nL’unité est donc des **élèves par autobus**.",
+          "en": "Each bus carries the same number of students.\nSo the unit is **students per bus**."
         }
       },
       {
@@ -2557,8 +2476,8 @@
         "type": "number",
         "skill": "division-sharing",
         "ask": {
-          "fr": "Combien d’élèves y a-t-il dans un autobus plein ?",
-          "en": "How many students are in one full bus?"
+          "fr": "Combien d’élèves y a-t-il dans un seul autobus ?",
+          "en": "How many students ride in a single bus?"
         },
         "value": "u",
         "answer_type": "integer",
@@ -2615,40 +2534,6 @@
           "fr": "Compte par bonds de {u} jusqu’à {T}, ou divise {T} par {u}.",
           "en": "Count by {u}s up to {T}, or divide {T} by {u}."
         },
-        "guide": [
-          {
-            "ask": {
-              "fr": "Combien d’élèves y a-t-il dans 2 autobus pleins ?",
-              "en": "How many students are in 2 full buses?"
-            },
-            "value": "two",
-            "answer_type": "integer",
-            "unit": {
-              "fr": "élèves",
-              "en": "students"
-            },
-            "explain": {
-              "fr": "2 × {u} = {two}",
-              "en": "2 × {u} = {two}"
-            }
-          },
-          {
-            "ask": {
-              "fr": "Combien de fois {u} entre-t-il dans {T} ?",
-              "en": "How many times does {u} fit into {T}?"
-            },
-            "value": "m",
-            "answer_type": "integer",
-            "unit": {
-              "fr": "autobus",
-              "en": "buses"
-            },
-            "explain": {
-              "fr": "{T} ÷ {u} = {m}",
-              "en": "{T} ÷ {u} = {m}"
-            }
-          }
-        ],
         "explain": {
           "fr": "Le tableau de la règle de trois :\n{n1} autobus → {S} élèves\n1 autobus → {S} ÷ {n1} = {u} élèves\n? autobus → {T} élèves\n{T} ÷ {u} = **{m}** autobus\nVérification : {m} × {u} = {T}.",
           "en": "The rule-of-three table:\n{n1} buses → {S} students\n1 bus → {S} ÷ {n1} = {u} students\n? buses → {T} students\n{T} ÷ {u} = **{m}** buses\nCheck: {m} × {u} = {T}."

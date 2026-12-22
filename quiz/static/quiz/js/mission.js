@@ -38,7 +38,7 @@
   const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   // **bold**, line breaks, and stacked fractions [[12 $ // 4 cakes]] (the rule of three)
   const md = s => esc(s).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>')
-    .replace(/\[\[(.+?)\s*\/\/\s*(.+?)\]\]/g, '<span class="ms-frac"><span>$1</span><span>$2</span></span>')
+    .replace(/\[\[\s*(.+?)\s*\/\/\s*(.+?)\s*\]\]/g, '<span class="ms-frac"><span>$1</span><span>$2</span></span>')
     .replace(/\n/g, '<br>');
   const el = (tag, cls, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; };
 

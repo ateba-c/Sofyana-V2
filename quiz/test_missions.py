@@ -353,7 +353,7 @@ class RuleOfThreeEngineTests(SimpleTestCase):
         self.assertEqual(q['track'], 'rule3')
         self.assertIn('[[', q['method_fr'])
         last = q['checkpoints'][-1]
-        self.assertEqual(len(last['guide']), 2)
+        self.assertEqual(len(last['guide']), 1)
         g = last['guide'][0]
         self.assertEqual((g['type'], g['k']), ('number', 0))
         self.assertTrue(g['correct_answers'] and g['value_fr'] and g['explain_en'])
@@ -367,7 +367,7 @@ class RuleOfThreeEngineTests(SimpleTestCase):
         q = missions.build(_t(R3))
         pub = missions.public(q, 'en')
         cp = pub['checkpoints'][-1]
-        self.assertEqual(len(cp['guide']), 2)
+        self.assertEqual(len(cp['guide']), 1)
         self.assertNotIn('correct', json.dumps(pub))
         self.assertNotIn(q['checkpoints'][-1]['guide'][0]['correct_answers'][0], json.dumps(cp['guide']))
         self.assertTrue(pub['method'] and pub['track'] == 'rule3')
@@ -376,8 +376,8 @@ class RuleOfThreeEngineTests(SimpleTestCase):
         random.seed(5)
         q = missions.build(_t(R3))
         flat = missions.flat_steps(q)
-        self.assertEqual(len(flat), len(q['checkpoints']) + 2)
-        self.assertTrue(flat[-2].get('sub') and flat[-3].get('sub'))
+        self.assertEqual(len(flat), len(q['checkpoints']) + 1)
+        self.assertTrue(flat[-2].get('sub'))
         self.assertEqual(flat[-1]['id'], 'total')
 
     def test_blind_compare_covers_sub_steps(self):
@@ -388,13 +388,13 @@ class RuleOfThreeEngineTests(SimpleTestCase):
                str(next(i for i, o in enumerate(c['choices']) if o['correct']) + 1) for c in missions.flat_steps(q)]
         self.assertEqual(compare_mission(q, {'answers': key})['status'], 'match')
         bad = list(key)
-        bad[-3] = '999'
+        bad[-2] = '999'
         self.assertEqual(compare_mission(q, {'answers': bad})['status'], 'mismatch')
 
     def test_checks_refuse_bad_guide(self):
         data = json.loads(json.dumps(_t(R3).data))
         data['checkpoints'][-1]['guide'][0]['ask'] = {'fr': 'Le prix', 'en': 'The price'}
-        data['checkpoints'][-1]['guide'][1]['value'] = 'secret'
+        data['checkpoints'][-1]['guide'][0]['value'] = 'secret'
         data['track'] = 'nope'
         t = engine.Template(data)
         rules = {f['rule'] for f in checks.mission_static_check(t) if f['level'] == 'error'}
