@@ -10,7 +10,12 @@ session, two tries per checkpoint, then the right value is shown and the mission
     answer   POST /mission/answer/ one checkpoint
     guide    POST /mission/guide/  guided mode: "what are we looking for?", "which numbers do you need?",
                                    and the step-by-step sub-questions of a checkpoint ("sub")
-A key-skill track (``?track=rule3``, missions.TRACKS) serves only the missions of that track.
+A key-skill track serves only the missions of that track: its own skill ``rule3-g6`` (assignable by a parent),
+or ``?track=rule3`` on a grade's mixed missions.
+
+Two ways to solve (``mode``): ``steps`` (the checkpoints one by one) or ``expert`` (the child reads the situation and
+gives only the final answer; two misses and the mission continues step by step, without the perfect bonus).
+    mode     POST /mission/mode/   choose expert / steps before the first answer (or leave expert for steps)
 """
 import json
 import random
@@ -35,6 +40,8 @@ SESSION_KEY = 'mission'
 MAX_SECONDS = 1800
 STARS_PER_STEP = 1
 PERFECT_BONUS = 2           # every checkpoint right the first time, without the guide
+EXPERT_BONUS = 2            # the whole mission solved alone: only the final answer
+EXPERT_SUGGEST_AFTER = 3    # missions solved on this topic before expert mode is the suggested choice
 
 
 def _label(slug, lang):
@@ -64,7 +71,8 @@ def hub(request):
     for key, tr in missions.TRACKS.items():
         n = len(applications.live_missions(grade=grade, track=key))
         if n:
-            tracks.append({'key': key, 'count': n, 'label': tr[lang], 'sub': tr[f'sub_{lang}']})
+            tracks.append({'key': key, 'slug': f'{key}-g{grade}', 'count': n, 'label': tr[lang],
+                           'sub': tr[f'sub_{lang}']})
     cards = sorted(({'slug': s, 'label': _label(s, lang), 'count': n, 'grade': topic_meta().get(s, {}).get('grade')}
                     for s, n in concepts.items()), key=lambda c: c['label'].lower())
     grades = [g for g in applications.MISSION_GRADES if applications.live_missions(grade=g)]
@@ -80,7 +88,7 @@ def _new_state(topic, q, lang, level, track=''):
     return {'topic': topic, 'q': q, 'lang': lang, 'level': level, 'i': 0, 'started': time.time(),
             'tries': [0] * len(q['checkpoints']), 'results': [None] * len(q['checkpoints']),
             'answers': [[] for _ in q['checkpoints']], 'guided': False, 'done': False, 'track': track,
-            'sub': {}}
+            'sub': {}, 'mode': None, 'expert_tries': 0, 'expert_failed': False, 'expert_ok': False}
 
 
 def _progress(state, lang):
@@ -98,7 +106,7 @@ def page(request, topic):
     meta = topic_meta()
     if not (applications.is_mission_skill(topic) or topic in meta):
         raise Http404
-    track = request.GET.get('track') or ''
+    track = applications.track_of(topic) or request.GET.get('track') or ''
     if track not in missions.TRACKS:
         track = ''
     state = request.session.get(SESSION_KEY)
@@ -110,7 +118,8 @@ def page(request, topic):
             return render(request, 'quiz/missions.html', {'lang': lang, 'limit_reached': True, 'grade': student.grade or 4,
                                                           'grades': [], 'cards': [], 'any_live': False})
         if applications.is_mission_skill(topic):
-            skill, grade, level = None, applications.MISSION_SKILLS[topic], request.GET.get('level') or 'medium'
+            skill, grade = None, applications.MISSION_SKILLS[topic]
+            level = request.GET.get('level') or (_track_level(request.user, topic) if track else 'medium')
         else:
             skill, grade = topic, None
             level = request.GET.get('level') or recommend.level_for(request.user, topic)
@@ -138,13 +147,33 @@ def page(request, topic):
                   answer_url=reverse('quiz:mission_answer'), guide_url=reverse('quiz:mission_guide'),
                   again_url=f"{reverse('quiz:mission', args=[topic])}?lang={lang}&new=1"
                             + (f'&track={track}' if track else ''), back_url=back,
-                  hub_url=f"{reverse('quiz:missions')}?lang={lang}")
+                  hub_url=f"{reverse('quiz:missions')}?lang={lang}", mode=state.get('mode'),
+                  mode_url=reverse('quiz:mission_mode'),
+                  can_expert=_solo_ok(q) and not any(state['tries']) and not state.get('expert_failed'),
+                  suggest_expert=_solved_on(request.user, topic) >= EXPERT_SUGGEST_AFTER,
+                  expert_tries_left=missions.MAX_TRIES - state.get('expert_tries', 0))
     return render(request, 'quiz/mission.html', {
         'lang': lang, 'config': config, 'topic': topic, 'student': student,
         'topic_label': (_label(topic, lang) if not applications.is_mission_skill(topic)
                         else missions.TRACKS[track][lang] if track
                         else ('Mission mélangée' if lang == 'fr' else 'Mixed mission')),
         'level': q.get('level'), 'back_url': back})
+
+
+def _solo_ok(q):
+    """Solo mode needs a final question that stands on its own (a template marks "solo": false otherwise)."""
+    t = applications.templates().get(q.get('template'))
+    return len(q['checkpoints']) > 1 and (t is None or t.data.get('solo', True) is not False)
+
+
+def _solved_on(user, topic):
+    return ProblemInteraction.objects.filter(user=user, topic=topic, level='mission', is_correct=True).count()
+
+
+def _track_level(user, topic):
+    """A key-skill track climbs with the child: easy missions first, then medium, then hard."""
+    n = _solved_on(user, topic)
+    return 'easy' if n < 3 else 'medium' if n < 7 else 'hard'
 
 
 def _sub_progress(state, lang):
@@ -181,6 +210,8 @@ def answer(request):
         n = int(data.get('n', -1))
     except (TypeError, ValueError):
         n = -1
+    if state.get('mode') == 'expert':
+        return _answer_expert(request, state, n, data)
     if n != i:
         return JsonResponse({'error': 'stale', 'current': i}, status=409)
     cp = q['checkpoints'][i]
@@ -212,6 +243,68 @@ def answer(request):
         out['summary'] = _finish(request, state)
     request.session[SESSION_KEY] = state
     return JsonResponse(out)
+
+
+def _answer_expert(request, state, n, data):
+    """Expert mode: only the final checkpoint. Right → the whole mission is solved; two misses → step by step."""
+    q, lang = state['q'], state['lang']
+    last = len(q['checkpoints']) - 1
+    if n != last:
+        return JsonResponse({'error': 'stale', 'current': last}, status=409)
+    cp = q['checkpoints'][last]
+    given = str(data.get('answer', ''))[:60].strip()
+    if given == '':
+        return JsonResponse({'error': 'empty'}, status=400)
+    correct, diag = missions.grade(cp, given)
+    state['expert_tries'] = state.get('expert_tries', 0) + 1
+    shown_given = given
+    if cp['type'] != 'number':
+        try:
+            shown_given = cp['choices'][int(given)][f'label_{lang}']
+        except (ValueError, IndexError):
+            shown_given = given
+    state['answers'][last].append(shown_given)
+    max_tries = 1 if cp['type'] != 'number' and len(cp.get('choices') or []) <= 2 else missions.MAX_TRIES
+    out = {'correct': correct, 'n': last, 'expert': True}
+    if correct:
+        state['expert_ok'] = True
+        state['results'] = ['first'] * len(q['checkpoints'])
+        state['i'] = len(q['checkpoints'])
+        out.update(settled=True, result='first', value=missions.revealed(cp, lang), explain=cp[f'explain_{lang}'])
+        out['summary'] = _finish(request, state)
+    elif state['expert_tries'] >= max_tries:
+        # not this time: the mission goes on step by step (the answers are not shown, the child works them out)
+        state.update(mode='steps', expert_failed=True, i=0)
+        state['answers'][last] = []
+        out.update(settled=False, switched='steps', feedback=(diag or {}).get(f'feedback_{lang}', ''))
+    else:
+        out.update(settled=False, tries_left=max_tries - state['expert_tries'],
+                   feedback=(diag or {}).get(f'feedback_{lang}', ''))
+    request.session[SESSION_KEY] = state
+    return JsonResponse(out)
+
+
+@login_required
+@require_POST
+def mode(request):
+    """Choose how to solve: ``expert`` (only the final answer) before any answer, or ``steps`` at any time."""
+    state = request.session.get(SESSION_KEY)
+    if not state or state.get('done'):
+        return JsonResponse({'error': 'no-mission'}, status=409)
+    want = _payload(request).get('mode')
+    if want == 'expert':
+        if any(state['tries']) or state.get('expert_failed') or not _solo_ok(state['q']):
+            return JsonResponse({'error': 'too-late'}, status=409)
+        state['mode'] = 'expert'
+    elif want == 'steps':
+        if state.get('mode') == 'expert' and state.get('expert_tries'):
+            state['expert_failed'] = True
+            state['answers'][-1] = []
+        state['mode'] = 'steps'
+    else:
+        return JsonResponse({'error': 'mode'}, status=400)
+    request.session[SESSION_KEY] = state
+    return JsonResponse({'mode': state['mode']})
 
 
 @login_required
@@ -281,8 +374,10 @@ def _finish(request, state):
     q, lang, results = state['q'], state['lang'], state['results']
     state['done'] = True
     solved = all(r in ('first', 'second') for r in results)
-    perfect = all(r == 'first' for r in results) and not state['guided']
-    stars = STARS_PER_STEP * sum(1 for r in results if r in ('first', 'second')) + (PERFECT_BONUS if perfect else 0)
+    expert = bool(state.get('expert_ok'))
+    perfect = all(r == 'first' for r in results) and not state['guided'] and not state.get('expert_failed')
+    stars = STARS_PER_STEP * sum(1 for r in results if r in ('first', 'second')) + (PERFECT_BONUS if perfect else 0) \
+        + (EXPERT_BONUS if expert else 0)
     elapsed = int(min(MAX_SECONDS, max(0, time.time() - state['started'])))
     missed = next((i for i, r in enumerate(results) if r != 'first'), None)
     error_type = ''
@@ -295,14 +390,16 @@ def _finish(request, state):
                       'is_correct': results[i] in ('first', 'second')})
     n_ok = sum(1 for s in steps if s['is_correct'])
     summary_text = (f'{n_ok}/{len(steps)} étapes' if lang == 'fr' else f'{n_ok}/{len(steps)} steps') + \
-        (' · guidé' if state['guided'] and lang == 'fr' else ' · guided' if state['guided'] else '')
+        (' · guidé' if state['guided'] and lang == 'fr' else ' · guided' if state['guided'] else '') + \
+        ((' · en solo' if lang == 'fr' else ' · solo') if expert else '')
     review_q = {k: v for k, v in q.items() if k not in ('seed', 'story_parts_fr', 'story_parts_en')}
     spent = activity.seconds_since_last(request.user) or elapsed
     ProblemInteraction.objects.create(
         user=request.user, topic=state['topic'], level='mission', is_correct=solved, points_earned=stars,
         error_type=error_type, time_taken_seconds=elapsed, item=(q.get('template') or '')[:20],
         review={'q': review_q, 'lang': lang, 'answer': summary_text, 'answer_index': None, 'answer_data': steps,
-                'widget_shape': None, 'feedback': '', 'mission': {'results': results, 'guided': state['guided']}})
+                'widget_shape': None, 'feedback': '', 'mission': {'results': results, 'guided': state['guided'],
+                                                                  'expert': expert}})
     for pa in ParentAssignment.objects.filter(student=request.user, topic_slug=state['topic'], completed_at__isnull=True):
         pa.record_answer(solved, spent)
     student = _student_of(request.user)
@@ -321,6 +418,6 @@ def _finish(request, state):
         sr[sk] = e
     student.skill_ratings = sr
     student.save(update_fields=['skill_ratings'])
-    return {'solved': solved, 'perfect': perfect, 'guided': state['guided'], 'stars': stars,
+    return {'solved': solved, 'perfect': perfect, 'guided': state['guided'], 'stars': stars, 'expert': expert,
             'total_stars': student.total_stars, 'steps': steps, 'seconds': elapsed,
             'explanation': q.get(f'explanation_{lang}', '')}

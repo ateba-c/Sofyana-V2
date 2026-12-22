@@ -445,6 +445,7 @@ def index(request):
         'is_guest':           is_guest,
         'parent_assignments': parent_assignments,
         'open_assignments':   open_assignments,
+        'done_assignments':   len(parent_assignments) - open_assignments,
         'recent_topics':      recent_topics,
         'recent_cards':       recent_cards,
         'recommended':        recommended,
@@ -663,6 +664,8 @@ def practice_page(request, topic):
         from django.http import Http404
         raise Http404
     lang  = resolve_lang(request)
+    if applications.track_of(topic):              # a key-skill track (rule3-g6) opens its missions directly
+        return redirect(f"{reverse('quiz:mission', args=[topic])}?lang={lang}")
     if applications.is_mission_skill(topic):      # a grade's missions open in the Missions hub
         return redirect(f"{reverse('quiz:missions')}?lang={lang}&grade={applications.MISSION_SKILLS[topic]}")
     locked = _skill_locked(request, topic, lang)
@@ -1861,6 +1864,7 @@ def parent_dashboard_view(request):
         'competition':      competitions.current(),
         'children_data':    children_data,
         'child_assignments': child_assignments,
+        'default_goal':       ParentAssignment.DEFAULT_GOAL,
         'all_topics':       all_topics,
         'topic_groups':     topic_groups(),
         'available_grades': available_grades(),
@@ -1875,9 +1879,19 @@ def parent_dashboard_view(request):
     })
 
 
-def _assign_topics(parent, child, slugs):
+def _goal_from(raw, default=None):
+    """The parent's minimum (questions or missions to do), 1–100; ParentAssignment.DEFAULT_GOAL otherwise."""
+    try:
+        g = int(raw)
+    except (TypeError, ValueError):
+        return default or ParentAssignment.DEFAULT_GOAL
+    return max(1, min(100, g))
+
+
+def _assign_topics(parent, child, slugs, goal=None):
     """Assign each slug to the child. An open assignment is left as is; a completed
     one gets a fresh row so its history (dates, time spent) is preserved."""
+    goal = goal or ParentAssignment.DEFAULT_GOAL
     created = []
     valid = topic_meta()
     for slug in slugs:
@@ -1886,7 +1900,7 @@ def _assign_topics(parent, child, slugs):
         if ParentAssignment.objects.filter(parent=parent, student=child, topic_slug=slug,
                                            completed_at__isnull=True).exists():
             continue
-        created.append(ParentAssignment.objects.create(parent=parent, student=child, topic_slug=slug))
+        created.append(ParentAssignment.objects.create(parent=parent, student=child, topic_slug=slug, goal=goal))
     return created
 
 
@@ -1904,7 +1918,7 @@ def assign_topic_view(request):
         slugs.append(single)
     child_id = request.POST.get('child_id', '')
     child = parent.children.filter(pk=child_id).first() if child_id else None
-    created = _assign_topics(parent, child, slugs) if child and slugs else []
+    created = _assign_topics(parent, child, slugs, _goal_from(request.POST.get('goal'))) if child and slugs else []
     ok = child is not None and bool(slugs) and all(
         ParentAssignment.objects.filter(parent=parent, student=child, topic_slug=x, completed_at__isnull=True).exists()
         for x in slugs if x in topic_meta())
@@ -2066,13 +2080,38 @@ def parent_reset_child_password_view(request):
 
 @require_POST
 @login_required
+def assignment_goal_view(request):
+    """A parent changes the minimum of an open assignment; at or below what is already done, it is complete."""
+    from django.utils import timezone
+    lang = resolve_lang(request)
+    try:
+        parent = request.user.parent_profile
+    except Exception:
+        return redirect('quiz:index')
+    a = ParentAssignment.objects.filter(pk=request.POST.get('assignment_id') or 0, parent=parent,
+                                        completed_at__isnull=True).first()
+    if a:
+        a.goal = _goal_from(request.POST.get('goal'), a.goal)
+        fields = ['goal']
+        if a.questions_done >= a.goal:
+            a.completed_at = timezone.now()
+            fields.append('completed_at')
+        a.save(update_fields=fields)
+        messages.success(request, (f'Minimum mis à jour : {a.goal}.' if lang == 'fr' else f'Minimum updated: {a.goal}.'))
+    return redirect(f'/parent/?lang={lang}#child-{a.student_id if a else ""}')
+
+
+@require_POST
+@login_required
 def complete_assignment_view(request):
     from django.utils import timezone
     lang = resolve_lang(request)
     assignment_id = request.POST.get('assignment_id', '')
     if assignment_id:
+        # the parent's minimum counts: a child cannot close homework before reaching its goal
+        from django.db.models import F
         ParentAssignment.objects.filter(
-            pk=assignment_id, student=request.user, completed_at__isnull=True,
+            pk=assignment_id, student=request.user, completed_at__isnull=True, questions_done__gte=F('goal'),
         ).update(completed_at=timezone.now())
     return redirect(f'/?lang={lang}')
 

@@ -90,6 +90,14 @@
   .ms-sub:first-of-type { border-top: 0; padding-top: 0; }
   .ms-sub .ms-ask { font-size: 1rem; }
   .ms-sub.locked { color: #B45309; opacity: .6; font-weight: 800; }
+  /* how to solve: solo (final answer only) or step by step */
+  .ms-modes { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: .6rem; margin-top: .8rem; }
+  .ms-mode { text-align: left; border-radius: 1.1rem; border: 2px solid #E2E8F0; background: #fff; padding: .8rem 1rem; cursor: pointer; min-height: 76px; }
+  .ms-mode:hover { border-color: #14B8A6; box-shadow: 0 6px 16px rgba(13,148,136,.15); }
+  .ms-mode b { display: block; font-size: 1.1rem; font-weight: 900; color: #0F172A; }
+  .ms-mode small { display: block; font-weight: 700; color: #475569; margin-top: .15rem; }
+  .ms-mode em { display: inline-block; margin-top: .35rem; font-style: normal; font-size: .75rem; font-weight: 900; color: #B45309; background: #FEF3C7; border-radius: 999px; padding: .1rem .55rem; }
+  .ms-solotag { font-size: .72rem; font-weight: 900; letter-spacing: .08em; text-transform: uppercase; color: #4F46E5; margin-bottom: .45rem; }
 </style>
 
 <div class="ms-wrap" id="ms">

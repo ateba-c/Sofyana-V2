@@ -25,7 +25,11 @@ SKILLS = {f'applications-g{g}': g for g in GRADES}
 # Missions (2026-12, docs/problem-solver/UPGRADE.md): multi-step problems with 3–5 checkpoints. Their QA samples
 # live on these skills; children open them from each concept page or the Missions hub (quiz/mission_views.py).
 MISSION_GRADES = (3, 4, 5, 6)  # a grade joins when its first missions are written (and a migration adds its skill)
-MISSION_SKILLS = {f'missions-g{g}': g for g in MISSION_GRADES}
+# Key-skill tracks (missions.TRACKS) are assignable skills of their own: ``rule3-g6`` = the grade-6 rule-of-three
+# missions. A parent assigns them like any skill; the child's missions there count toward the assignment.
+TRACK_GRADES = {'rule3': (3, 4, 5, 6)}
+TRACK_SKILLS = {f'{tr}-g{g}': (g, tr) for tr, grades in TRACK_GRADES.items() for g in grades}
+MISSION_SKILLS = {**{f'missions-g{g}': g for g in MISSION_GRADES}, **{s: g for s, (g, _) in TRACK_SKILLS.items()}}
 ALL_SKILLS = {**SKILLS, **MISSION_SKILLS}
 
 
@@ -73,6 +77,11 @@ def is_mission_skill(slug):
 def is_template_skill(slug):
     """Any skill whose problems come from vetted templates (stories or missions)."""
     return slug in ALL_SKILLS
+
+
+def track_of(slug):
+    """'rule3' for a track skill such as ``rule3-g6``, else None."""
+    return TRACK_SKILLS.get(slug, (None, None))[1]
 
 
 def kind_of(slug):
@@ -165,6 +174,9 @@ def invalidate():
 
 
 def has_live(slug):
+    if slug in TRACK_SKILLS:
+        g, tr = TRACK_SKILLS[slug]
+        return bool(live_missions(grade=g, track=tr))
     if slug in MISSION_SKILLS:
         return bool(for_grade(MISSION_SKILLS[slug], ids=live_ids(), kind='mission'))
     return bool(for_grade(SKILLS[slug], ids=live_ids())) if slug in SKILLS else False

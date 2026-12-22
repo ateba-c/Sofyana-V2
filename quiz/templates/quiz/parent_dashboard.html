@@ -425,10 +425,16 @@
                 {% endfor %}
               </div>
 
-              <div class="mt-3 flex items-center justify-between gap-3">
+              <div class="mt-3 flex flex-wrap items-center justify-between gap-3">
                 <span class="text-xs font-bold text-[var(--text-soft)]">
                   <span x-text="selected.length"></span> {% if lang == 'fr' %}sélectionnée(s){% else %}selected{% endif %}
                 </span>
+                <label class="flex items-center gap-2 text-xs font-black text-ink">
+                  {% if lang == 'fr' %}Minimum à réussir par compétence{% else %}Minimum to complete per skill{% endif %}
+                  <input type="number" name="goal" value="{{ default_goal }}" min="1" max="100"
+                         class="w-16 rounded-lg border border-brand-light bg-white px-2 py-1.5 text-sm font-black text-ink focus:border-brand focus:outline-none">
+                  <span class="font-bold text-[var(--text-soft)]">{% if lang == 'fr' %}questions ou missions{% else %}questions or missions{% endif %}</span>
+                </label>
                 <button type="submit" :disabled="!selected.length"
                         class="rounded-xl bg-brand px-4 py-2.5 text-sm font-black text-white hover:bg-brand-dark transition disabled:opacity-40 disabled:cursor-not-allowed">
                   {% if lang == 'fr' %}Assigner à {{ child.username }} →{% else %}Assign to {{ child.username }} →{% endif %}
@@ -469,6 +475,16 @@
                       <input type="hidden" name="child_id" value="{{ child.user_id }}">
                       <input type="hidden" name="topic_slug" value="{{ a.topic_slug }}">
                       <button type="submit" class="rounded-lg bg-brand-light px-2.5 py-1.5 text-xs font-black text-brand hover:bg-brand hover:text-white transition" title="{% if lang == 'fr' %}Réassigner (nouveaux exercices){% else %}Assign again (new exercises){% endif %}">↻</button>
+                    </form>
+                    {% else %}
+                    <form method="post" action="{% url 'quiz:assignment_goal' %}?lang={{ lang }}" class="flex items-center gap-1"
+                          title="{% if lang == 'fr' %}Minimum à faire avant que le devoir soit terminé{% else %}Minimum to do before the homework is done{% endif %}">
+                      {% csrf_token %}
+                      <input type="hidden" name="assignment_id" value="{{ a.pk }}">
+                      <span class="text-[10px] font-black text-[var(--text-soft)]">min.</span>
+                      <input type="number" name="goal" value="{{ a.goal }}" min="1" max="100"
+                             class="w-14 rounded-lg border border-brand-light bg-white px-1.5 py-1 text-xs font-black text-ink focus:border-brand focus:outline-none">
+                      <button type="submit" class="rounded-lg bg-brand-light px-2 py-1.5 text-xs font-black text-brand hover:bg-brand hover:text-white transition">OK</button>
                     </form>
                     {% endif %}
                     <form method="post" action="{% url 'quiz:unassign_topic' %}?lang={{ lang }}">

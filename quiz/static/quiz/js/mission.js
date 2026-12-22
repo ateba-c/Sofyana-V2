@@ -17,7 +17,11 @@
     empty: 'Écris une réponse.', error: 'Oups, la connexion a échoué. Réessaie.',
     hint2: '💡 Un autre indice', ladder: '🪜 Guide-moi pas à pas', ladderTitle: '🪜 Pas à pas',
     ladderDone: 'Bravo ! Tu as tout ce qu’il faut : réponds maintenant à l’étape.', method: '📘 La méthode',
-    methodHide: '📘 Cacher la méthode', methodTitle: 'La méthode'
+    methodHide: '📘 Cacher la méthode', methodTitle: 'La méthode',
+    chooseTitle: 'Comment veux-tu résoudre cette mission ?', soloBtn: '🚀 En solo', soloSub: 'Je lis la situation et je donne seulement la réponse finale.',
+    stepsBtn: '🪜 Étape par étape', stepsSub: 'Je réponds à chaque étape, avec de l’aide si j’en ai besoin.', suggested: '⭐ Suggéré pour toi',
+    soloBadge: '🚀', toSteps: '🪜 Je préfère y aller étape par étape', switched: 'Pas tout à fait ! On reprend étape par étape : tu vas y arriver.',
+    soloWin: 'Résolu en solo ! 🚀', soloTag: 'Mission en solo : la réponse finale seulement'
   } : {
     step: 'Step', locked: 'Next step', send: 'Check', hint: '💡 A hint', tries: n => n > 1 ? `${n} tries left` : 'One more try',
     first: '✓ Right the first time', second: '✓ Right on the 2nd try', shown: 'Here is the right answer', yours: 'The answer',
@@ -31,7 +35,11 @@
     empty: 'Type an answer.', error: 'Oops, the connection failed. Try again.',
     hint2: '💡 Another hint', ladder: '🪜 Guide me step by step', ladderTitle: '🪜 Step by step',
     ladderDone: 'Well done! You have all you need: now answer the step.', method: '📘 The method',
-    methodHide: '📘 Hide the method', methodTitle: 'The method'
+    methodHide: '📘 Hide the method', methodTitle: 'The method',
+    chooseTitle: 'How do you want to solve this mission?', soloBtn: '🚀 Solo', soloSub: 'I read the situation and give only the final answer.',
+    stepsBtn: '🪜 Step by step', stepsSub: 'I answer each step, with help if I need it.', suggested: '⭐ Suggested for you',
+    soloBadge: '🚀', toSteps: '🪜 I would rather go step by step', switched: 'Not quite! Let’s go step by step: you can do it.',
+    soloWin: 'Solved solo! 🚀', soloTag: 'Solo mission: the final answer only'
   };
   const SEP = fr ? ' : ' : ': ';
   const $ = id => document.getElementById(id);
@@ -55,6 +63,7 @@
     C.subs.forEach(x => { subs[current][x.k] = x; });
   }
   const N = C.checkpoints.length;
+  let mode = C.mode || (C.can_expert && current === 0 && !Object.keys(settled).length ? null : 'steps');
 
   async function post(url, body) {
     const r = await fetch(url, { method: 'POST', credentials: 'same-origin',
@@ -88,7 +97,7 @@
   // ── guide ─────────────────────────────────────────────────────────────────
   function guideSlot() {
     const slot = $('ms-guide-slot'); slot.innerHTML = '';
-    const canGuide = current === 0 && !guideOpen && !guideUsed && (C.looking_for.length || C.has_extraction);
+    const canGuide = mode === 'steps' && current === 0 && !guideOpen && !guideUsed && (C.looking_for.length || C.has_extraction);
     if (canGuide) {
       const b = el('button', 'ms-guidebtn', esc(T.guideBtn)); b.type = 'button';
       b.addEventListener('click', () => { guideOpen = true; guideUsed = true; render(); startGuide(); });
@@ -192,7 +201,7 @@
     c.appendChild(d);
     return c;
   }
-  function activeCard(cp, i) {
+  function activeCard(cp, i, solo) {
     const c = el('div', 'ms-card active');
     c.appendChild(head(cp, i, String(i + 1)));
     const p = pending[i] || {};
@@ -223,6 +232,10 @@
       c.appendChild(list);
     }
     if (p.feedback) c.appendChild(el('div', 'ms-fb', '💡 ' + md(p.feedback)));
+    if (solo) {
+      if (p.triesLeft) c.appendChild(el('div', 'ms-hint', esc(T.tries(p.triesLeft))));
+      return c;
+    }
     // help, from light to strong: a hint, another hint, then the step-by-step guide
     const lvl = Math.max(p.help || 0, p.triesLeft ? 1 : 0);
     if (p.triesLeft) c.appendChild(el('div', 'ms-hint', esc(T.tries(p.triesLeft))));
@@ -307,6 +320,13 @@
       const r = await post(C.answer_url, { n: i, answer: value });
       if (r.error === 'stale') { location.reload(); return; }
       if (r.error) throw new Error(r.error);
+      if (r.switched === 'steps') {
+        mode = 'steps'; delete pending[i];
+        render();
+        const first = document.querySelector('.ms-card.active');
+        if (first) first.insertBefore(el('div', 'ms-fb', '💡 ' + md((r.feedback ? r.feedback + ' ' : '') + T.switched)), first.children[1] || null);
+        return;
+      }
       if (r.settled) {
         settled[i] = { n: i, result: r.result, value: r.value, explain: r.explain, feedback: r.feedback };
         current = i + 1; delete pending[i];
@@ -326,10 +346,52 @@
     } finally { busy = false; }
   }
 
+  async function setMode(m) {
+    if (busy) return; busy = true;
+    try {
+      const r = await post(C.mode_url, { mode: m });
+      if (r.error) throw new Error(r.error);
+      mode = r.mode;
+      if (m === 'steps' && pending[N - 1]) delete pending[N - 1];
+      render();
+    } catch (e) { location.reload(); } finally { busy = false; }
+  }
+  function chooser() {
+    const c = el('div', 'ms-card active ms-chooser');
+    c.appendChild(el('div', 'ms-ask', esc(T.chooseTitle)));
+    const row = el('div', 'ms-modes');
+    [['expert', T.soloBtn, T.soloSub], ['steps', T.stepsBtn, T.stepsSub]].forEach(([m, title, sub]) => {
+      const b = el('button', 'ms-mode', `<b>${esc(title)}</b><small>${esc(sub)}</small>` +
+        ((C.suggest_expert ? m === 'expert' : m === 'steps') ? `<em>${esc(T.suggested)}</em>` : ''));
+      b.type = 'button';
+      b.addEventListener('click', () => setMode(m));
+      row.appendChild(b);
+    });
+    c.appendChild(row);
+    return c;
+  }
+  function soloCard() {
+    // the final question only: no hints (they speak of the steps); the steps are one tap away
+    const i = N - 1, cp = C.checkpoints[i];
+    const c = activeCard(cp, i, true);
+    c.querySelector('.ms-badge').textContent = T.soloBadge;
+    c.insertBefore(el('div', 'ms-solotag', esc(T.soloTag)), c.firstChild);
+    const sb = el('button', 'ms-hintbtn', esc(T.toSteps)); sb.type = 'button';
+    sb.addEventListener('click', () => setMode('steps'));
+    c.appendChild(sb);
+    return c;
+  }
+
   function render() {
     bar();
     if (!guideOpen) guideSlot();
     const box = $('ms-cards'); box.innerHTML = '';
+    if (mode === null) { box.appendChild(chooser()); return; }
+    if (mode === 'expert') {
+      if (settled[N - 1]) box.appendChild(settledCard(C.checkpoints[N - 1], N - 1));
+      else box.appendChild(soloCard());
+      return;
+    }
     C.checkpoints.forEach((cp, i) => {
       if (settled[i]) box.appendChild(settledCard(cp, i));
       else if (i === current) box.appendChild(activeCard(cp, i));
@@ -345,7 +407,8 @@
     box.appendChild(el('div', '', `<div style="font-size:2.6rem">${s.solved ? '🏆' : '🧭'}</div>`));
     box.appendChild(el('h2', '', esc(s.solved ? T.winTitle : T.doneTitle)));
     if (s.stars) box.appendChild(el('p', '', `<b style="font-size:1.3rem;color:#B45309">${esc(T.stars(s.stars))}</b>`));
-    if (s.perfect) box.appendChild(el('p', '', esc(T.perfect)));
+    if (s.expert) box.appendChild(el('p', '', esc(T.soloWin)));
+    else if (s.perfect) box.appendChild(el('p', '', esc(T.perfect)));
     else if (s.guided) box.appendChild(el('p', '', esc(T.guided)));
     const ol = el('ol', '');
     s.steps.forEach((st, i) => {

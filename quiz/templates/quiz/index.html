@@ -132,9 +132,29 @@
 
     {% if parent_assignments %}
     <!-- From your parent tab -->
-    <div x-show="tab === 'parent'" class="divide-y divide-brand-light/40">
+    <div x-show="tab === 'parent'" x-data="{ hw: '{% if open_assignments %}todo{% else %}done{% endif %}' }">
+      <!-- New and in-progress homework by default; finished homework in its own tab -->
+      <div class="flex gap-2 px-5 pt-4">
+        <button type="button" @click="hw = 'todo'"
+                :class="hw === 'todo' ? 'bg-brand text-white' : 'bg-soft text-brand hover:bg-brand-light'"
+                class="rounded-full px-4 py-2 text-xs font-black transition">
+          {% if lang == 'fr' %}À faire{% else %}To do{% endif %} ({{ open_assignments }})
+        </button>
+        <button type="button" @click="hw = 'done'"
+                :class="hw === 'done' ? 'bg-lime-dark text-white' : 'bg-soft text-lime-dark hover:bg-lime-light'"
+                class="rounded-full px-4 py-2 text-xs font-black transition">
+          {% if lang == 'fr' %}Terminés{% else %}Done{% endif %} ({{ done_assignments }})
+        </button>
+      </div>
+      {% if not open_assignments %}
+      <p x-show="hw === 'todo'" class="px-5 py-6 text-sm font-bold text-[var(--text-soft)]">
+        {% if lang == 'fr' %}Bravo, tu as tout terminé ! 🎉{% else %}Well done, you finished everything! 🎉{% endif %}
+      </p>
+      {% endif %}
+      <div class="divide-y divide-brand-light/40">
       {% for a in parent_assignments %}
-      <div class="flex flex-wrap items-center gap-4 px-5 py-4 {% if a.completed_at %}opacity-60{% endif %}">
+      <div x-show="hw === '{% if a.completed_at %}done{% else %}todo{% endif %}'"
+           class="flex flex-wrap items-center gap-4 px-5 py-4">
         <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl text-lg font-black
           {% if a.completed_at %}bg-lime-light text-lime-dark{% else %}bg-brand-light text-brand{% endif %}">
           {% if a.completed_at %}✓{% else %}★{% endif %}
@@ -162,15 +182,8 @@
           {% if not a.completed_at %}
           <a href="{% url 'quiz:practice_page' a.topic_slug %}?lang={{ lang }}"
              class="rounded-xl bg-brand px-3 py-2 text-xs font-black text-white hover:bg-brand-dark transition">
-            {% if lang == 'fr' %}Pratiquer →{% else %}Practice →{% endif %}
+            {% if a.started_at %}{% if lang == 'fr' %}Continuer →{% else %}Continue →{% endif %}{% else %}{% if lang == 'fr' %}Commencer →{% else %}Start →{% endif %}{% endif %}
           </a>
-          <form method="post" action="{% url 'quiz:complete_assignment' %}?lang={{ lang }}" class="inline">
-            {% csrf_token %}
-            <input type="hidden" name="assignment_id" value="{{ a.pk }}">
-            <button type="submit" class="rounded-xl bg-lime-light px-3 py-2 text-xs font-black text-lime-dark hover:bg-lime/20 transition">
-              {% if lang == 'fr' %}Fait !{% else %}Done!{% endif %}
-            </button>
-          </form>
           {% else %}
           <a href="{% url 'quiz:practice_page' a.topic_slug %}?lang={{ lang }}"
              class="rounded-xl bg-soft px-3 py-2 text-xs font-black text-brand hover:bg-brand-light transition">
@@ -180,6 +193,7 @@
         </div>
       </div>
       {% endfor %}
+      </div>
     </div>
     {% endif %}
 

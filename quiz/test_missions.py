@@ -422,7 +422,7 @@ class RuleOfThreePageTests(TestCase):
     def test_track_card_and_track_mission(self):
         r = self.client.get('/missions/?lang=fr&grade=4')
         self.assertContains(r, 'la règle de trois')
-        self.assertContains(r, 'track=rule3')
+        self.assertContains(r, '/mission/rule3-g4/')
         r = self.client.get('/mission/missions-g4/?lang=fr&new=1&track=rule3')
         self.assertEqual(r.status_code, 200)
         state = self.client.session['mission']
@@ -454,3 +454,128 @@ class RuleOfThreePageTests(TestCase):
         s = out['summary']
         self.assertTrue(s['solved'] and s['guided'])
         self.assertFalse(s['perfect'])
+
+
+@mock.patch('quiz.applications.live_ids', _live_r3)
+class TrackSkillAndSoloTests(TestCase):
+    """rule3-g4 as an assignable skill, solo mode (final answer only), assignment goals (2026-12-22)."""
+
+    def setUp(self):
+        applications.reload()
+        from quiz import taxonomy
+        taxonomy.invalidate() if hasattr(taxonomy, 'invalidate') else None
+        self.user = User.objects.create_user('kid4', password='pw-123456')
+        Student.objects.create(user=self.user, grade=4)
+        self.client.login(username='kid4', password='pw-123456')
+
+    def _post(self, url, data):
+        return self.client.post(url, json.dumps(data), content_type='application/json')
+
+    def _key(self, cp):
+        return cp['correct_answers'][0] if cp['type'] == 'number' else next(
+            k for k, o in enumerate(cp['choices']) if o['correct'])
+
+    def test_track_skill_serves_track_and_feeds_assignment(self):
+        from .models import ParentAssignment, ParentProfile
+        pu = User.objects.create_user('mom', password='pw-123456')
+        parent = ParentProfile.objects.create(user=pu)
+        parent.children.add(self.user)
+        pa = ParentAssignment.objects.create(parent=parent, student=self.user, topic_slug='rule3-g4', goal=1)
+        r = self.client.get('/practice/rule3-g4/?lang=fr')
+        self.assertEqual(r.status_code, 302)
+        self.assertIn('/mission/rule3-g4/', r['Location'])
+        r = self.client.get('/mission/rule3-g4/?lang=fr&new=1')
+        self.assertEqual(r.status_code, 200)
+        state = self.client.session['mission']
+        self.assertEqual((state['q']['template'], state['track'], state['topic']), (R3, 'rule3', 'rule3-g4'))
+        self.assertIsNone(r.context['config']['mode'])
+        self.assertTrue(r.context['config']['can_expert'])
+        for i, cp in enumerate(state['q']['checkpoints']):
+            out = self._post('/mission/answer/', {'n': i, 'answer': self._key(cp)}).json()
+        self.assertTrue(out['summary']['solved'])
+        pa.refresh_from_db()
+        self.assertTrue(pa.is_done)
+
+    def test_solo_right_answer_solves_the_whole_mission(self):
+        self.client.get('/mission/rule3-g4/?lang=fr&new=1')
+        q = self.client.session['mission']['q']
+        last = len(q['checkpoints']) - 1
+        self.assertEqual(self._post('/mission/mode/', {'mode': 'expert'}).json()['mode'], 'expert')
+        self.assertEqual(self._post('/mission/answer/', {'n': 0, 'answer': '1'}).status_code, 409)
+        out = self._post('/mission/answer/', {'n': last, 'answer': self._key(q['checkpoints'][last])}).json()
+        s = out['summary']
+        self.assertTrue(s['solved'] and s['expert'] and s['perfect'])
+        self.assertEqual(s['stars'], len(q['checkpoints']) + 2 + 2)
+        pi = ProblemInteraction.objects.get(user=self.user)
+        self.assertTrue(pi.review['mission']['expert'])
+        self.assertIn('solo', pi.review['answer'])
+
+    def test_solo_two_misses_continue_step_by_step(self):
+        self.client.get('/mission/rule3-g4/?lang=fr&new=1')
+        q = self.client.session['mission']['q']
+        last = len(q['checkpoints']) - 1
+        self._post('/mission/mode/', {'mode': 'expert'})
+        r1 = self._post('/mission/answer/', {'n': last, 'answer': '0'}).json()
+        self.assertEqual(r1['tries_left'], 1)
+        r2 = self._post('/mission/answer/', {'n': last, 'answer': '0'}).json()
+        self.assertEqual(r2['switched'], 'steps')
+        st = self.client.session['mission']
+        self.assertEqual((st['mode'], st['i'], st['expert_failed']), ('steps', 0, True))
+        # no way back to solo; the steps then finish the mission without the perfect bonus
+        self.assertEqual(self._post('/mission/mode/', {'mode': 'expert'}).status_code, 409)
+        for i, cp in enumerate(q['checkpoints']):
+            out = self._post('/mission/answer/', {'n': i, 'answer': self._key(cp)}).json()
+        self.assertTrue(out['summary']['solved'])
+        self.assertFalse(out['summary']['perfect'] or out['summary']['expert'])
+
+    def test_solo_refused_after_a_step_and_for_flagged_templates(self):
+        self.client.get('/mission/rule3-g4/?lang=fr&new=1')
+        q = self.client.session['mission']['q']
+        self._post('/mission/answer/', {'n': 0, 'answer': self._key(q['checkpoints'][0])})
+        self.assertEqual(self._post('/mission/mode/', {'mode': 'expert'}).status_code, 409)
+        from .mission_views import _solo_ok
+        self.assertFalse(_solo_ok({'template': 'm4-allowance', 'checkpoints': [1, 2, 3]}))
+        self.assertTrue(_solo_ok({'template': R3, 'checkpoints': [1, 2, 3]}))
+
+
+class AssignmentGoalTests(TestCase):
+    def setUp(self):
+        from .models import ParentProfile
+        self.kid = User.objects.create_user('kid5', password='pw-123456')
+        Student.objects.create(user=self.kid, grade=4)
+        self.pu = User.objects.create_user('dad', password='pw-123456')
+        self.parent = ParentProfile.objects.create(user=self.pu)
+        self.parent.children.add(self.kid)
+
+    def test_parent_sets_and_changes_the_minimum(self):
+        from .models import ParentAssignment
+        self.client.login(username='dad', password='pw-123456')
+        self.client.post('/parent/assign/?lang=fr', {'child_id': self.kid.pk, 'topic_slugs': ['g4-times-tables'], 'goal': '5'})
+        a = ParentAssignment.objects.get(student=self.kid)
+        self.assertEqual(a.goal, 5)
+        self.client.post('/parent/assign/?lang=fr', {'child_id': self.kid.pk, 'topic_slugs': ['g4-arrays']})
+        self.assertEqual(ParentAssignment.objects.get(topic_slug='g4-arrays').goal, ParentAssignment.DEFAULT_GOAL)
+        a.questions_done = 3
+        a.save()
+        self.client.post('/parent/assignment-goal/?lang=fr', {'assignment_id': a.pk, 'goal': '15'})
+        a.refresh_from_db()
+        self.assertEqual((a.goal, a.is_done), (15, False))
+        self.client.post('/parent/assignment-goal/?lang=fr', {'assignment_id': a.pk, 'goal': '2'})
+        a.refresh_from_db()
+        self.assertTrue(a.is_done)
+
+    def test_child_cannot_close_homework_early_and_sees_todo_first(self):
+        from .models import ParentAssignment
+        open_a = ParentAssignment.objects.create(parent=self.parent, student=self.kid, topic_slug='g4-times-tables', goal=10)
+        from django.utils import timezone
+        ParentAssignment.objects.create(parent=self.parent, student=self.kid, topic_slug='g4-arrays', goal=10,
+                                        questions_done=10, completed_at=timezone.now())
+        self.client.login(username='kid5', password='pw-123456')
+        self.client.post('/assignments/complete/?lang=fr', {'assignment_id': open_a.pk})
+        open_a.refresh_from_db()
+        self.assertFalse(open_a.is_done)
+        r = self.client.get('/?lang=fr')
+        self.assertContains(r, 'À faire')
+        self.assertContains(r, 'Terminés')
+        self.assertEqual((r.context['open_assignments'], r.context['done_assignments']), (1, 1))
+        self.assertNotContains(r, 'Fait !')

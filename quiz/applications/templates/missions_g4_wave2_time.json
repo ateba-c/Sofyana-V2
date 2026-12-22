@@ -1072,7 +1072,8 @@
           }
         ]
       }
-    ]
+    ],
+    "solo": false
   },
   {
     "id": "m4-sugar-shack",
