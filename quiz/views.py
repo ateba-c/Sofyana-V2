@@ -14,7 +14,7 @@ from django.utils import timezone
 from django.db.models import Sum
 from django.db.models import Count, Q
 from .models import QuizSet, Question, StudentSession, Student, ProblemInteraction, ParentProfile, ParentAssignment, ParentLinkRequest, AVATAR_SLUGS, AVATAR_EMOJIS
-from . import applications
+from . import applications, scorecards
 from .generators import GENERATORS, LEVEL_NAMES, generator_for
 from .taxonomy import topic_groups, topic_meta, skill_map, answer_type_for, available_grades, subject_of, french_slugs, french_available
 from .answers import check_answer, infer_answer_type, input_spec
@@ -1282,6 +1282,7 @@ def dashboard(request):
     tabs = [
         ('session', 'My days', 'Mes journées'),
         ('skills', 'My skills', 'Mes compétences'),
+        ('play', 'Games & missions', 'Jeux et missions'),
         ('trends', 'Weekly', 'Semaine'),
         ('insights', 'Strengths', 'Forces'),
         ('misconceptions', 'Mistakes', 'Erreurs'),
@@ -1324,6 +1325,9 @@ def dashboard(request):
     if tab == 'skills':
         subj_arg = None if dash_subject == 'all' else dash_subject
         ctx['skills'] = progress.skill_summaries(request.user, lang, error_label=_error_label, subject=subj_arg)
+
+    elif tab == 'play':
+        ctx['play'] = scorecards.play_card(request.user, lang)
 
     elif tab == 'session':
         # the same view a parent gets for this child: this week, 7-day bars, then the journal
@@ -1806,6 +1810,7 @@ def parent_dashboard_view(request):
             'day_url_base':   f'/parent/child/{child_user.pk}/day/',
             'comparison':     comparison[:5],
             'skills':         progress.skill_summaries(child_user, lang, error_label=_error_label, limit=6, subject=skill_subj_arg),
+            'play':           scorecards.play_card(child_user, lang),
             'all_time_total': interactions.count(),
             'topic_acc':      topic_acc,
         })

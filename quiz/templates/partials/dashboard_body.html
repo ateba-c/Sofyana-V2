@@ -12,6 +12,8 @@
     <p class="mt-4 text-base font-black text-slate-700">{% if lang == 'fr' %}Aucune activité pour le moment.{% else %}No activity yet.{% endif %}</p>
   </div>
   {% endif %}
+{% elif tab == 'play' %}
+{% include 'partials/play_card.html' with play=play for_parent=False %}
 {% elif tab == 'trends' %}
   <div class="rounded-[1.75rem] bg-white p-5 shadow-card sm:p-6">
     <div class="mb-5 flex items-center justify-between gap-3">

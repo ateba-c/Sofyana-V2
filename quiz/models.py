@@ -141,6 +141,10 @@ class ProblemInteraction(models.Model):
     entry              = models.ForeignKey('CompetitionEntry', null=True, blank=True, on_delete=models.CASCADE,
                              related_name='answers', help_text='Set when answered in a competition')
     slot               = models.PositiveSmallIntegerField(null=True, blank=True, help_text='Question number in the competition paper')
+    source             = models.CharField(max_length=12, blank=True, default='', db_index=True,
+                             help_text="Where it was answered: 'game', 'mission', 'competition'; blank = practice/other")
+    game_run           = models.ForeignKey('GameRun', null=True, blank=True, on_delete=models.SET_NULL,
+                             related_name='answers', help_text='The game run this answer belongs to')
     created_at         = models.DateTimeField(auto_now_add=True, db_index=True)
 
     class Meta:
@@ -149,6 +153,33 @@ class ProblemInteraction(models.Model):
     def __str__(self):
         mark = '✓' if self.is_correct else '✗'
         return f'{self.user.username} {mark} {self.topic} ({self.level})'
+
+
+class GameRun(models.Model):
+    """One run of an arcade game (quiz/game_views.py): what was played, how far, how well. Its answers are
+    ProblemInteraction rows (source='game', game_run=this), so they also count in Progress like practice."""
+    MODES = (('challenge', 'Challenge'), ('explore', 'Explore'))
+    user        = models.ForeignKey(User, on_delete=models.CASCADE, related_name='game_runs')
+    game        = models.CharField(max_length=20, default='leap')
+    topic       = models.CharField(max_length=50, db_index=True)
+    mode        = models.CharField(max_length=10, choices=MODES, default='challenge')
+    level_start = models.CharField(max_length=10)
+    level_end   = models.CharField(max_length=10, help_text='Level reached (the game adapts during the run)')
+    answered    = models.PositiveSmallIntegerField(default=0)
+    correct     = models.PositiveSmallIntegerField(default=0)
+    stars       = models.PositiveSmallIntegerField(default=0, help_text='The run score: stars earned')
+    best_streak = models.PositiveSmallIntegerField(default=0)
+    seconds     = models.PositiveIntegerField(default=0, help_text='Time spent answering')
+    outcome     = models.CharField(max_length=10, blank=True, default='',
+                      help_text="crossed / hearts / limit; blank while running or when the child left")
+    started_at  = models.DateTimeField(auto_now_add=True, db_index=True)
+    ended_at    = models.DateTimeField(null=True, blank=True)
+
+    class Meta:
+        ordering = ['-started_at']
+
+    def __str__(self):
+        return f'{self.user.username} {self.game}/{self.topic} {self.correct}/{self.answered}'
 
 
 class ParentProfile(models.Model):

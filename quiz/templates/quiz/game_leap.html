@@ -37,6 +37,12 @@
   .leap-stats b { display: block; font-size: 1.4rem; color: #0F172A; }
   .leap-stats span { font-size: .7rem; font-weight: 900; text-transform: uppercase; letter-spacing: .08em; color: #64748B; }
   .leap-chip { display: inline-block; margin: .2rem; border-radius: .8rem; background: #FEF3C7; color: #92400E; padding: .3rem .6rem; font-weight: 900; }
+  .leap-modes { display: grid; grid-template-columns: 1fr 1fr; gap: .6rem; margin-top: 1.1rem; }
+  .leap-mode { border-radius: 1.2rem; padding: .9rem .6rem; border: 0; cursor: pointer; color: #fff; min-height: 76px;
+               background: linear-gradient(135deg, #F97316, #FB923C); box-shadow: 0 8px 20px rgba(249,115,22,.3); }
+  .leap-mode.explore { background: linear-gradient(135deg, #16A34A, #22C55E); box-shadow: 0 8px 20px rgba(34,197,94,.3); }
+  .leap-mode b { display: block; font-size: 1.1rem; font-weight: 900; }
+  .leap-mode span { display: block; font-size: .78rem; font-weight: 800; opacity: .95; margin-top: .15rem; }
   .leap-how { display: flex; justify-content: center; gap: 1rem; margin: 1rem 0; font-size: 2rem; }
   @media (min-width: 1024px) { .leap-stage { height: clamp(380px, calc(100vh - 130px), 680px); } }
   @media (max-width: 640px) { .leap-title { display: none; } }
@@ -47,6 +53,7 @@
     <a href="{% url 'quiz:games' %}?lang={{ lang }}" class="leap-btn-round" aria-label="{% if lang == 'fr' %}Retour{% else %}Back{% endif %}">←</a>
     <div class="leap-title"><small>{% if lang == 'fr' %}Saute-Îles{% else %}Island Hop{% endif %}</small>{{ skill_label }}</div>
     <div class="leap-hud">
+      <span class="leap-pill" id="leap-level" title="{% if lang == 'fr' %}Niveau{% else %}Level{% endif %}">{{ level_name }}</span>
       <span class="leap-pill" id="leap-hearts" aria-label="{% if lang == 'fr' %}Cœurs{% else %}Hearts{% endif %}">❤️❤️❤️</span>
       <span class="leap-pill" id="leap-streak" style="border:none;background:none;padding:0"></span>
       <span class="leap-pill">⭐ <span id="leap-stars">{{ student.total_stars }}</span></span>
@@ -64,9 +71,18 @@
         <div style="font-size:3.2rem">🏝️ {{ student.avatar_emoji }}</div>
         <h2>{% if lang == 'fr' %}Saute-Îles{% else %}Island Hop{% endif %}</h2>
         <p>{% if lang == 'fr' %}Touche l’île qui porte la <b>bonne réponse</b> pour sauter dessus. Ne traîne pas : ton île s’enfonce doucement !{% else %}Tap the island with the <b>right answer</b> to jump on it. Don’t wait too long: your island slowly sinks!{% endif %}</p>
-        <div class="leap-how"><span>👆</span><span>❤️❤️❤️</span><span>🏁</span></div>
-        <p style="font-size:.85rem">{% if lang == 'fr' %}20 sauts · 3 cœurs · clavier : 1, 2, 3{% else %}20 jumps · 3 hearts · keyboard: 1, 2, 3{% endif %}</p>
-        <div style="margin-top:1.1rem"><button type="button" class="leap-go" data-leap-start>{% if lang == 'fr' %}Jouer !{% else %}Play!{% endif %}</button></div>
+        <p style="font-size:.85rem">{% if lang == 'fr' %}20 sauts · clavier : 1, 2, 3 · réussis vite et bien, le niveau monte tout seul{% else %}20 jumps · keyboard: 1, 2, 3 · fast and right, and the level goes up by itself{% endif %}</p>
+        {% if config.best %}<p style="font-size:.85rem">🏆 {% if lang == 'fr' %}Ton record : {{ config.best }} ⭐{% else %}Your record: {{ config.best }} ⭐{% endif %}</p>{% endif %}
+        <div class="leap-modes">
+          <button type="button" class="leap-mode" data-leap-start="challenge">
+            <b>🏆 {% if lang == 'fr' %}Défi{% else %}Challenge{% endif %}</b>
+            <span>{% if lang == 'fr' %}3 cœurs, ton île s’enfonce{% else %}3 hearts, your island sinks{% endif %}</span>
+          </button>
+          <button type="button" class="leap-mode explore" data-leap-start="explore">
+            <b>🌿 {% if lang == 'fr' %}Exploration{% else %}Explore{% endif %}</b>
+            <span>{% if lang == 'fr' %}Pas de cœurs, pas de chrono{% else %}No hearts, no clock{% endif %}</span>
+          </button>
+        </div>
       </div>
     </div>
 
@@ -79,6 +95,7 @@
           <div><b data-stars></b><span>{% if lang == 'fr' %}Étoiles{% else %}Stars{% endif %}</span></div>
           <div><b data-streak></b><span>{% if lang == 'fr' %}Meilleure série{% else %}Best streak{% endif %}</span></div>
         </div>
+        <div data-next style="margin-top:1rem"></div>
         <div data-review-box style="margin-top:1rem">
           <p style="font-size:.9rem">{% if lang == 'fr' %}À revoir :{% else %}To review:{% endif %}</p>
           <div data-review></div>

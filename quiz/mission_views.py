@@ -399,7 +399,7 @@ def _finish(request, state):
     review_q = {k: v for k, v in q.items() if k not in ('seed', 'story_parts_fr', 'story_parts_en')}
     spent = activity.seconds_since_last(request.user) or elapsed
     ProblemInteraction.objects.create(
-        user=request.user, topic=state['topic'], level='mission', is_correct=solved, points_earned=stars,
+        user=request.user, topic=state['topic'], level='mission', source='mission', is_correct=solved, points_earned=stars,
         error_type=error_type, time_taken_seconds=elapsed, item=(q.get('template') or '')[:20],
         review={'q': review_q, 'lang': lang, 'answer': summary_text, 'answer_index': None, 'answer_data': steps,
                 'widget_shape': None, 'feedback': '', 'mission': {'results': results, 'guided': state['guided'],

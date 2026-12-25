@@ -1,0 +1,79 @@
+{# Games and missions scorecard (quiz/scorecards.py). Context: play (play_card), lang, for_parent, name #}
+{% with g=play.games m=play.missions %}
+<div class="space-y-4">
+  {% if play.empty %}
+  <p class="rounded-[1rem] bg-white border border-slate-200 px-4 py-3 text-sm font-bold text-[var(--text-soft)]">
+    {% if lang == 'fr' %}{% if for_parent %}Pas encore de partie ni de mission enregistrée.{% else %}Pas encore de partie ni de mission : va jouer à Saute-Îles ou résoudre une mission !{% endif %}{% else %}{% if for_parent %}No game runs or missions recorded yet.{% else %}No games or missions yet: go play Island Hop or solve a mission!{% endif %}{% endif %}
+  </p>
+  {% endif %}
+
+  {% if g.rows %}
+  <div>
+    <h4 class="text-sm font-black text-ink mb-1">🎮 {% if lang == 'fr' %}Jeux{% else %}Games{% endif %}
+      <span class="font-bold text-[var(--text-soft)]">· {{ g.runs }} {% if lang == 'fr' %}partie{{ g.runs|pluralize }}{% else %}run{{ g.runs|pluralize }}{% endif %} · {{ g.minutes }} min · {{ g.runs_week }} {% if lang == 'fr' %}cette semaine{% else %}this week{% endif %}</span></h4>
+    <div class="overflow-x-auto">
+      <table class="w-full text-xs font-bold">
+        <thead class="text-[var(--text-soft)] text-left">
+          <tr>
+            <th class="py-1 pr-2">{% if lang == 'fr' %}Compétence{% else %}Skill{% endif %}</th>
+            <th class="py-1 px-2">{% if lang == 'fr' %}Parties{% else %}Runs{% endif %}</th>
+            <th class="py-1 px-2">{% if lang == 'fr' %}Record{% else %}Record{% endif %}</th>
+            <th class="py-1 px-2">{% if lang == 'fr' %}Précision{% else %}Accuracy{% endif %}</th>
+            <th class="py-1 px-2">{% if lang == 'fr' %}Temps / rép.{% else %}Time / ans.{% endif %}</th>
+            <th class="py-1 px-2">{% if lang == 'fr' %}Niveau{% else %}Level{% endif %}</th>
+            <th class="py-1 pl-2">{% if lang == 'fr' %}Tendance{% else %}Trend{% endif %}</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for r in g.rows %}
+          <tr class="border-t border-slate-100">
+            <td class="py-1.5 pr-2 text-ink">{{ r.emoji }} {{ r.label }}<br><span class="text-[10px] text-[var(--text-soft)]">{{ r.last|date:"j M" }}{% if r.explore %} · 🌿 {{ r.explore }}{% endif %}{% if r.crossed %} · 🏁 {{ r.crossed }}{% endif %}</span></td>
+            <td class="py-1.5 px-2">{{ r.runs }}</td>
+            <td class="py-1.5 px-2">{{ r.best }} ⭐</td>
+            <td class="py-1.5 px-2">{% if r.accuracy is not None %}{{ r.accuracy }} %{% else %}—{% endif %}</td>
+            <td class="py-1.5 px-2">{% if r.sec_per_answer is not None %}{{ r.sec_per_answer }} s{% else %}—{% endif %}</td>
+            <td class="py-1.5 px-2">{{ r.level }}{% if r.level_now and r.level_now != r.level %}<br><span class="text-[10px] text-[var(--text-soft)]">{% if lang == 'fr' %}dernière : {% else %}last: {% endif %}{{ r.level_now }}</span>{% endif %}</td>
+            <td class="py-1.5 pl-2">{% if r.trend is None %}<span class="text-[var(--text-soft)]">—</span>{% elif r.trend > 0 %}<span class="text-lime-dark">▲ +{{ r.trend }}</span>{% elif r.trend < 0 %}<span class="text-pink">▼ {{ r.trend }}</span>{% else %}={% endif %}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    <p class="mt-1 text-[10px] font-bold text-[var(--text-soft)]">{% if lang == 'fr' %}Niveau = le plus haut atteint (le jeu monte d’un niveau après 8 bonnes réponses rapides de suite). Tendance = précision des 5 dernières parties comparée aux 5 précédentes, en points.{% else %}Level = the highest reached (the game moves up after 8 fast right answers in a row). Trend = accuracy of the last 5 runs against the 5 before, in points.{% endif %}</p>
+  </div>
+  {% endif %}
+
+  {% if m.rows %}
+  <div>
+    <h4 class="text-sm font-black text-ink mb-1">🎯 {% if lang == 'fr' %}Missions{% else %}Missions{% endif %}
+      <span class="font-bold text-[var(--text-soft)]">· {{ m.solved }}/{{ m.played }} {% if lang == 'fr' %}réussies{% else %}solved{% endif %}{% if m.solo %} · 🚀 {{ m.solo }} {% if lang == 'fr' %}en solo{% else %}solo{% endif %}{% endif %}</span></h4>
+    <div class="overflow-x-auto">
+      <table class="w-full text-xs font-bold">
+        <thead class="text-[var(--text-soft)] text-left">
+          <tr>
+            <th class="py-1 pr-2">{% if lang == 'fr' %}Sujet{% else %}Topic{% endif %}</th>
+            <th class="py-1 px-2">{% if lang == 'fr' %}Réussies{% else %}Solved{% endif %}</th>
+            <th class="py-1 px-2">🚀 {% if lang == 'fr' %}Solo{% else %}Solo{% endif %}</th>
+            <th class="py-1 px-2">🪜 {% if lang == 'fr' %}Guidées{% else %}Guided{% endif %}</th>
+            <th class="py-1 px-2">{% if lang == 'fr' %}Temps moyen{% else %}Avg time{% endif %}</th>
+            <th class="py-1 pl-2">{% if lang == 'fr' %}Niveau{% else %}Level{% endif %}</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for r in m.rows %}
+          <tr class="border-t border-slate-100">
+            <td class="py-1.5 pr-2 text-ink">{{ r.label }}<br><span class="text-[10px] text-[var(--text-soft)]">{{ r.last|date:"j M" }}</span></td>
+            <td class="py-1.5 px-2">{{ r.solved }}/{{ r.played }}</td>
+            <td class="py-1.5 px-2">{{ r.solo }}</td>
+            <td class="py-1.5 px-2">{{ r.guided }}</td>
+            <td class="py-1.5 px-2">{% if r.avg_minutes is not None %}{{ r.avg_minutes }} min{% else %}—{% endif %}</td>
+            <td class="py-1.5 pl-2">{{ r.track_level|default:"—" }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+  {% endif %}
+</div>
+{% endwith %}

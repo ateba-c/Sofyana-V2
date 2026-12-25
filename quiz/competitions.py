@@ -207,7 +207,7 @@ def record(entry, q, answer, correct, review):
         own = int(max(0, min(300, now.timestamp() - q.get('served_at', now.timestamp()))))
         ProblemInteraction.objects.create(
             user=e.user, topic=q['topic'], level=q['level'], is_correct=correct, points_earned=pts,
-            time_taken_seconds=own, item=(q.get('template') or '')[:20], review=review, entry=e, slot=q['slot'])
+            time_taken_seconds=own, item=(q.get('template') or '')[:20], review=review, entry=e, slot=q['slot'], source='competition')
         e.next_slot += 1
         e.score += pts
         e.correct += correct

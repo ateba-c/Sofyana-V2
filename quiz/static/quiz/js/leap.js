@@ -4,6 +4,8 @@
  * right one to jump. A wrong island crumbles, the child splashes into the sea, loses a heart and is shown the
  * full fact before swimming up onto the right island. The island under the child slowly sinks: waiting too long
  * counts as a miss. A run is 20 jumps or 3 hearts. Every pick is posted to the server, which checks and records it.
+ * Two modes: challenge (hearts + sinking clock) and explore (no hearts, no clock). The server opens a run at
+ * Play, adapts its level as the child answers (level_change in an answer) and closes it at the end.
  * No libraries, no external assets: canvas drawing, emoji and WebAudio blips.
  */
 (function () {
@@ -13,8 +15,10 @@
   const T = (fr, en) => (FR ? fr : en);
   const RUN_LENGTH = 20;
   const HEARTS = 3;
-  const SINK_SECONDS = { easy: 15, medium: 12, hard: 10 }[CFG.level] || 12;
-  const BEST_KEY = `leap-best:${CFG.topic}:${CFG.level}`;
+  let level = CFG.level;
+  let mode = 'challenge';
+  const sinkSeconds = () => CFG.sink[level] || 12;
+  const explore = () => mode === 'explore';
 
   const stage = document.getElementById('leap-stage');
   const canvas = document.getElementById('leap-canvas');
@@ -27,6 +31,8 @@
   const intro = document.getElementById('leap-intro');
   const endBox = document.getElementById('leap-end');
   const muteBtn = document.getElementById('leap-mute');
+  const levelEl = document.getElementById('leap-level');
+  let running = false;
 
   // ── Sound (synthesised, so nothing to download) ───────────────────────────
   let audio = null;
@@ -97,10 +103,11 @@
     if (S.fetching || S.limit) return;
     S.fetching = true;
     try {
-      const u = `${CFG.batch_url}?topic=${encodeURIComponent(CFG.topic)}&level=${CFG.level}&lang=${CFG.lang}`;
+      const asked = level;
+      const u = `${CFG.batch_url}?topic=${encodeURIComponent(CFG.topic)}&level=${level}&lang=${CFG.lang}`;
       const res = await fetch(u, { credentials: 'same-origin' });
       const data = await res.json();
-      S.queue.push(...data.questions);
+      if (asked === level) S.queue.push(...data.questions);   // a batch from before a level change is dropped
       if (data.limit_reached) S.limit = true;
     } catch (e) {
       console.warn('[leap] batch failed', e);
@@ -115,6 +122,33 @@
       method: 'POST', credentials: 'same-origin', body,
       headers: { 'X-CSRFToken': CFG.csrf, 'Content-Type': 'application/x-www-form-urlencoded' },
     }).then((r) => r.json());
+  }
+
+  function post(url, data) {
+    return fetch(url, {
+      method: 'POST', credentials: 'same-origin', body: new URLSearchParams(data),
+      headers: { 'X-CSRFToken': CFG.csrf, 'Content-Type': 'application/x-www-form-urlencoded' },
+    }).then((r) => r.json());
+  }
+
+  function showLevel() { if (levelEl) levelEl.textContent = CFG.levels[level] + (explore() ? ' · 🌿' : ''); }
+
+  // the server moved the level (8 fast right answers in a row, or misses in explore mode)
+  function adapt(r) {
+    if (r.mastered) {
+      S.mastered = true;
+      S.banner = { text: T('Niveau maîtrisé ! 🏆', 'Level mastered! 🏆'), life: 1.8 };
+      return;
+    }
+    if (!r.level_change || r.level === level) return;
+    level = r.level;
+    S.queue = [];                       // the questions fetched ahead were for the old level
+    fetchBatch();
+    showLevel();
+    S.banner = r.level_change === 'up'
+      ? { text: T(`Niveau ${CFG.levels[level]} ! ⬆️`, `${CFG.levels[level]} level! ⬆️`), life: 1.8 }
+      : { text: T(`On passe à ${CFG.levels[level]} 🌿`, `Switching to ${CFG.levels[level]} 🌿`), life: 1.8 };
+    if (r.level_change === 'up') sfx.combo();
   }
 
   // ── Flow ──────────────────────────────────────────────────────────────────
@@ -144,7 +178,7 @@
     if (!target) return;
     S.picked = i;
     const ms = Math.round(performance.now() - S.askedAt);
-    postAnswer(S.current, target.label, ms).then((r) => { S.result = r; }).catch(() => {
+    postAnswer(S.current, target.label, ms).then((r) => { S.result = r; adapt(r); }).catch(() => {
       S.result = { correct: false, answer: null, fact: '', error: true };
     });
     S.phase = 'jump';
@@ -155,7 +189,7 @@
 
   function timeOut() {
     S.picked = null;
-    postAnswer(S.current, null, SINK_SECONDS * 1000).then((r) => { S.result = r; }).catch(() => {
+    postAnswer(S.current, null, sinkSeconds() * 1000).then((r) => { S.result = r; adapt(r); }).catch(() => {
       S.result = { correct: false, answer: null, fact: '', error: true };
     });
     S.phase = 'fall';
@@ -196,7 +230,7 @@
 
   function startReveal() {
     const r = S.result || {};
-    S.hearts -= 1;
+    if (!explore()) S.hearts -= 1;
     if (S.picked === null) { S.done += 1; S.streak = 0; }
     updateHud();
     const right = S.targets.find((t) => String(t.label) === String(r.answer));
@@ -209,18 +243,18 @@
   }
 
   function updateHud() {
-    hudHearts.textContent = '❤️'.repeat(Math.max(0, S.hearts)) + '🤍'.repeat(Math.max(0, HEARTS - S.hearts));
+    hudHearts.textContent = explore() ? '🌿' : '❤️'.repeat(Math.max(0, S.hearts)) + '🤍'.repeat(Math.max(0, HEARTS - S.hearts));
     hudStreak.textContent = S.streak >= 2 ? `🔥 ${S.streak}` : '';
     hudProgress.style.width = `${(100 * S.done) / RUN_LENGTH}%`;
   }
 
   async function finish() {
+    if (S.phase === 'end') return;
     S.phase = 'end';
+    running = false;
     qEl.classList.add('is-hidden');
-    const best = Number(localStorage.getItem(BEST_KEY) || 0);
-    const newBest = S.correct > best;
-    if (newBest) localStorage.setItem(BEST_KEY, String(S.correct));
     const won = S.done >= RUN_LENGTH && S.hearts > 0;
+    const outcome = won ? 'crossed' : S.limit && S.hearts > 0 ? 'limit' : 'hearts';
     endBox.querySelector('[data-title]').textContent = won
       ? T('Traversée réussie ! 🏁', 'You made it across! 🏁')
       : S.limit && S.hearts > 0 ? T('C’est tout pour aujourd’hui', 'That’s all for today')
@@ -228,27 +262,39 @@
     endBox.querySelector('[data-correct]').textContent = `${S.correct} / ${S.done}`;
     endBox.querySelector('[data-stars]').textContent = `+${S.starsEarned}`;
     endBox.querySelector('[data-streak]').textContent = S.bestStreak;
-    endBox.querySelector('[data-best]').textContent = newBest
-      ? T('Nouveau record ! 🎉', 'New personal best! 🎉')
-      : T(`Ton record : ${best}`, `Your best: ${best}`);
+    endBox.querySelector('[data-best]').textContent = '';
     const list = endBox.querySelector('[data-review]');
     list.innerHTML = '';
+    const nextBox = endBox.querySelector('[data-next]');
+    if (nextBox) nextBox.innerHTML = '';
     try {
-      const res = await fetch(`${CFG.summary_url}?topic=${encodeURIComponent(CFG.topic)}&level=${CFG.level}`, { credentials: 'same-origin' });
-      const data = await res.json();
+      const data = await post(CFG.end_url, { outcome });
+      const lvl = T(`Niveau atteint : ${data.level_name}`, `Level reached: ${data.level_name}`);
+      endBox.querySelector('[data-best]').textContent = (data.new_best
+        ? T(`Nouveau record : ${data.score} ⭐ ! 🎉`, `New record: ${data.score} ⭐! 🎉`)
+        : T(`Ton record : ${Math.max(data.best_before, data.score)} ⭐`, `Your record: ${Math.max(data.best_before, data.score)} ⭐`)) + ' · ' + lvl;
       (data.review || []).forEach((f) => {
         const li = document.createElement('span');
         li.className = 'leap-chip';
         li.textContent = f;
         list.appendChild(li);
       });
+      if (data.level) { level = data.level; showLevel(); }   // play again starts where the run ended
+      if (data.next && nextBox) {
+        const a = document.createElement('a');
+        a.className = 'leap-go';
+        a.href = data.next.url;
+        a.textContent = T(`Prêt pour la suite : ${data.next.label} →`, `Ready for more: ${data.next.label} →`);
+        nextBox.appendChild(a);
+      }
     } catch (e) { /* the summary is a bonus */ }
     endBox.querySelector('[data-review-box]').style.display = list.children.length ? '' : 'none';
     endBox.classList.remove('is-hidden');
     if (won) burst(W / 2, H * 0.4, ['🎉', '⭐', '🌟', '🏝️'], 30);
   }
 
-  function start() {
+  async function start(chosen) {
+    if (chosen) mode = chosen;
     if (!audio) {
       try { audio = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { audio = null; }
     }
@@ -256,13 +302,32 @@
     endBox.classList.add('is-hidden');
     Object.assign(S, {
       cam: 0, hearts: HEARTS, done: 0, correct: 0, streak: 0, bestStreak: 0, starsEarned: 0,
-      particles: [], banner: null, limit: false,
+      particles: [], banner: null, limit: false, queue: [], mastered: false, phase: 'starting',
     });
     S.home = newIsland(homeX(), laneY(1), null);
     S.player = { x: S.home.x, y: S.home.y, vy: 0, squash: 0, swim: false };
+    showLevel();
     updateHud();
+    try {
+      const r = await post(CFG.start_url, { topic: CFG.topic, level, mode });
+      if (r.level) level = r.level;
+    } catch (e) { console.warn('[leap] start failed', e); }
+    running = true;
+    showLevel();
+    updateHud();
+    await fetchBatch();
     nextQuestion();
   }
+
+  // leaving in the middle of a run: close it as "quit" (a beacon survives the page closing)
+  window.addEventListener('pagehide', () => {
+    if (!running || !navigator.sendBeacon) return;
+    const fd = new FormData();
+    fd.append('outcome', 'quit');
+    fd.append('csrfmiddlewaretoken', CFG.csrf);
+    navigator.sendBeacon(CFG.end_url, fd);
+    running = false;
+  });
 
   // ── Particles ─────────────────────────────────────────────────────────────
   function burst(x, y, glyphs, n) {
@@ -294,8 +359,8 @@
     }
 
     if (S.phase === 'ask') {
-      // the home island slowly sinks: a gentle clock
-      const frac = (performance.now() - S.askedAt) / (SINK_SECONDS * 1000);
+      // the home island slowly sinks: a gentle clock (not in explore mode)
+      const frac = explore() ? 0 : (performance.now() - S.askedAt) / (sinkSeconds() * 1000);
       S.home.dy = Math.max(0, frac - 0.45) * 90;
       p.x = S.home.x; p.y = S.home.y + S.home.dy;
       if (frac >= 1) timeOut();
@@ -463,8 +528,8 @@
     }
     ctx.restore();
     // sink clock: a small ring that empties above the child
-    if (S.phase === 'ask') {
-      const frac = Math.min(1, (performance.now() - S.askedAt) / (SINK_SECONDS * 1000));
+    if (S.phase === 'ask' && !explore()) {
+      const frac = Math.min(1, (performance.now() - S.askedAt) / (sinkSeconds() * 1000));
       const cx = p.x - S.cam + size * 0.6, cy = p.y - size * 1.25, r = 11;
       ctx.lineWidth = 5; ctx.strokeStyle = 'rgba(255,255,255,0.7)';
       ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2); ctx.stroke();
@@ -549,9 +614,10 @@
   });
   window.addEventListener('keydown', (e) => {
     if (['1', '2', '3'].includes(e.key)) pick(Number(e.key) - 1);
-    if (e.key === 'Enter' && !intro.classList.contains('is-hidden')) start();
+    if (e.key === 'Enter' && !intro.classList.contains('is-hidden')) start('challenge');
   });
-  document.querySelectorAll('[data-leap-start]').forEach((b) => b.addEventListener('click', start));
+  // intro buttons carry the mode; "play again" keeps the last one
+  document.querySelectorAll('[data-leap-start]').forEach((b) => b.addEventListener('click', () => start(b.dataset.leapStart || null)));
   window.addEventListener('resize', () => {
     const oldH = H, oldHome = homeX();
     resize();
@@ -567,7 +633,7 @@
   hudStars.textContent = CFG.stars;
   S.home = newIsland(homeX(), laneY(1), null);
   S.player = { x: S.home.x, y: S.home.y, vy: 0, squash: 0, swim: false };
+  showLevel();
   updateHud();
-  fetchBatch();
   requestAnimationFrame(frame);
 })();

@@ -42,7 +42,9 @@ urlpatterns = [
     path('lecture/answer/',                            lv.answer,                    name='lecture_answer'),
     path('lecture/<slug:passage_id>/',                 lv.passage_page,              name='lecture_passage'),
     path('games/leap/',                                gv.leap,                      name='game_leap'),
+    path('games/leap/start/',                          gv.leap_start,                name='game_leap_start'),
     path('games/leap/batch/',                          gv.leap_batch,                name='game_leap_batch'),
+    path('games/leap/end/',                            gv.leap_end,                  name='game_leap_end'),
     path('games/leap/answer/',                         gv.leap_answer,               name='game_leap_answer'),
     path('games/leap/summary/',                        gv.leap_summary,              name='game_leap_summary'),
     # Installable app (PWA) and the Android wrapper (docs/android/README.md)

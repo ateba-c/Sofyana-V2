@@ -295,6 +295,11 @@
         {% endif %}
 
 
+        <div>
+          <h3 class="text-xs font-extrabold uppercase tracking-[0.2em] text-[var(--text-soft)] mb-2">{% if lang == 'fr' %}Jeux et missions{% else %}Games and missions{% endif %}</h3>
+          {% include 'partials/play_card.html' with play=child.play for_parent=True %}
+        </div>
+
         {% include 'partials/week_days.html' with w=child day_url_base=child.day_url_base %}
 
         <!-- Global comparison -->
