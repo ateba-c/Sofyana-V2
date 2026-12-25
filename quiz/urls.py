@@ -1,5 +1,6 @@
 from django.urls import path
 from . import competition_views as cv, game_views as gv, lecture_views as lv, mission_views as mv, pwa, views
+from . import tower_views as tv
 
 app_name = 'quiz'
 
@@ -47,6 +48,11 @@ urlpatterns = [
     path('games/leap/end/',                            gv.leap_end,                  name='game_leap_end'),
     path('games/leap/answer/',                         gv.leap_answer,               name='game_leap_answer'),
     path('games/leap/summary/',                        gv.leap_summary,              name='game_leap_summary'),
+    path('games/tower/',                               tv.page,                      name='game_tower'),
+    path('games/tower/start/',                         tv.start,                     name='game_tower_start'),
+    path('games/tower/floor/',                         tv.floor,                     name='game_tower_floor'),
+    path('games/tower/check/',                         tv.check,                     name='game_tower_check'),
+    path('games/tower/end/',                           tv.end,                       name='game_tower_end'),
     # Installable app (PWA) and the Android wrapper (docs/android/README.md)
     path('manifest.webmanifest',                       pwa.manifest,                 name='manifest'),
     path('sw.js',                                      pwa.service_worker,           name='service_worker'),

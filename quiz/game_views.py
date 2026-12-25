@@ -43,7 +43,8 @@ GAMES = [
      'Saute sur l’île qui porte la bonne réponse. Trois cœurs, vingt sauts : jusqu’où iras-tu ?',
      'Jump onto the island with the right answer. Three hearts, twenty jumps: how far can you go?', True),
     ('tower', '🏰', 'La Tour des Nombres', 'Number Tower',
-     'Empile des blocs de calcul pour bâtir la plus haute tour.', 'Stack sum blocks to build the tallest tower.', False),
+     'Construis le nombre demandé avec tes blocs : chaque bonne construction ajoute un étage à ta tour.',
+     'Build the number with your blocks: every right build adds a floor to your tower.', True),
     ('garden', '🌱', 'Le Jardin des Fractions', 'Fraction Garden',
      'Coupe, partage et fais pousser ton jardin avec des fractions.', 'Cut, share and grow a garden with fractions.', False),
     ('market', '🛒', 'Le Marché', 'Market Day',
@@ -51,27 +52,38 @@ GAMES = [
 ]
 
 
-def _skill_cards(lang, user=None, grade=None):
-    """The skills a game can be played on, for this child's grade, with their record and where to resume."""
-    allowed = set(games.levels_for_grade(grade))
+def _records(user, game):
+    """topic → {'best': record score, 'resume': the level the last run ended on}."""
     records = {}
-    if user is not None:
-        for r in (GameRun.objects.filter(user=user, game='leap').values('topic')
-                  .annotate(best=Max('stars'), last=Max('started_at'))):
-            records[r['topic']] = r
-        for t, rec in records.items():
-            last = GameRun.objects.filter(user=user, game='leap', topic=t).order_by('-started_at').first()
-            rec['resume'] = last.level_end if last else 'easy'
+    if user is None:
+        return records
+    for r in GameRun.objects.filter(user=user, game=game).values('topic').annotate(best=Max('stars')):
+        records[r['topic']] = {'best': r['best']}
+    for t, rec in records.items():
+        last = GameRun.objects.filter(user=user, game=game, topic=t).order_by('-started_at').first()
+        rec['resume'] = last.level_end if last else 'easy'
+    return records
+
+
+def skill_cards(skills, game, url, lang, user=None, grade=None):
+    """The skills a game can be played on (tuples: slug, emoji, fr, en, grade, ...) for this child's grade,
+    with their record and where to resume."""
+    records = _records(user, game)
     cards = []
-    for s, e, fr, en, g in games.GAME_SKILLS:
-        if s not in allowed:
+    for sk in skills:
+        s, e, fr, en, g = sk[:5]
+        if grade and g > grade:
             continue
         rec = records.get(s) or {}
         cards.append({'slug': s, 'emoji': e, 'label': fr if lang == 'fr' else en, 'grade': g,
-                      'for_you': bool(grade) and grade - 2 <= g <= grade,
+                      'for_you': bool(grade) and grade - 2 <= g <= grade, 'url': url,
                       'best': rec.get('best'), 'resume': rec.get('resume')})
     cards.sort(key=lambda c: (not c['for_you'], c['grade']))
     return cards
+
+
+def _skill_cards(lang, user=None, grade=None):
+    return skill_cards(games.GAME_SKILLS, 'leap', reverse('quiz:game_leap'), lang, user, grade)
 
 
 def _label_of(topic, lang):
@@ -92,11 +104,14 @@ def _topic_level(request, source):
 def hub(request):
     lang = resolve_lang(request)
     student = _student_of(request.user)
+    from . import tower
+    skills = {'leap': _skill_cards(lang, request.user, student.grade),
+              'tower': skill_cards(tower.TOWER_SKILLS, 'tower', reverse('quiz:game_tower'), lang, request.user,
+                                   student.grade)}
     cards = [{'slug': s, 'emoji': e, 'name': fr if lang == 'fr' else en, 'blurb': bfr if lang == 'fr' else ben,
-              'live': live} for s, e, fr, en, bfr, ben, live in GAMES]
+              'live': live, 'skills': skills.get(s, [])} for s, e, fr, en, bfr, ben, live in GAMES]
     return render(request, 'quiz/games.html', {
-        'lang': lang, 'games': cards, 'skills': _skill_cards(lang, request.user, student.grade), 'student': student,
-        'level_names': LEVEL_NAMES[lang]})
+        'lang': lang, 'games': cards, 'student': student, 'level_names': LEVEL_NAMES[lang]})
 
 
 LEVEL_NAMES = {'fr': {'easy': 'Facile', 'medium': 'Moyen', 'hard': 'Difficile'},
@@ -124,13 +139,40 @@ def leap(request):
         'level_name': LEVEL_NAMES[lang][level], 'config': config})
 
 
-def _new_run(request, topic, level, mode):
-    run = GameRun.objects.create(user=request.user, game='leap', topic=topic, mode=mode,
+def new_run(request, topic, level, mode, game='leap', key=RUN_KEY, store_key=SESSION_KEY):
+    run = GameRun.objects.create(user=request.user, game=game, topic=topic, mode=mode,
                                  level_start=level, level_end=level)
-    request.session[RUN_KEY] = {'id': run.pk, 'topic': topic, 'level': level, 'mode': mode,
-                                'fast': 0, 'streak': 0, 'best_streak': 0, 'recent': [], 'mastered': False}
-    request.session[SESSION_KEY] = {}
-    return request.session[RUN_KEY]
+    request.session[key] = {'id': run.pk, 'topic': topic, 'level': level, 'mode': mode,
+                            'fast': 0, 'streak': 0, 'best_streak': 0, 'recent': [], 'mastered': False}
+    request.session[store_key] = {}
+    return request.session[key]
+
+
+def _new_run(request, topic, level, mode):
+    return new_run(request, topic, level, mode)
+
+
+def record_game_answer(request, run_id, topic, level, correct, stars, seconds, error_type, item, review):
+    """One game answer, recorded like a practice answer: interaction (tagged with its run), parent homework,
+    stars, skill rating. Returns the student."""
+    spent = activity.seconds_since_last(request.user) or seconds
+    ProblemInteraction.objects.create(
+        user=request.user, topic=topic, level=level, is_correct=correct, points_earned=stars,
+        error_type=error_type[:60], time_taken_seconds=seconds, item=item[:20], source='game', game_run_id=run_id,
+        review=review)
+    for pa in ParentAssignment.objects.filter(student=request.user, topic_slug=topic, completed_at__isnull=True):
+        pa.record_answer(correct, spent)
+    student = _student_of(request.user)
+    if stars:
+        Student.objects.filter(pk=student.pk).update(total_stars=F('total_stars') + stars)
+        student.refresh_from_db(fields=['total_stars'])
+    sr = student.skill_ratings
+    entry = sr.get(topic, {'correct': 0, 'total': 0})
+    entry['total'] += 1
+    entry['correct'] += 1 if correct else 0
+    sr[topic] = entry
+    student.save(update_fields=['skill_ratings'])
+    return student
 
 
 def _run_state(request, topic, level):
@@ -194,7 +236,6 @@ def leap_answer(request):
     except ValueError:
         seconds, ms = 0, 0
     stars = LEVEL_STARS[level] if correct else 0
-    spent = activity.seconds_since_last(request.user) or seconds
     st = _run_state(request, topic, level)
     if correct:
         error_type = ''
@@ -202,25 +243,8 @@ def leap_answer(request):
         error_type = 'timeout'
     else:
         error_type = (q['choices'][answer_index].get('error_type') or '')[:60]
-    ProblemInteraction.objects.create(
-        user=request.user, topic=topic, level=level, is_correct=correct, points_earned=stars,
-        error_type=error_type, time_taken_seconds=seconds, item=q.get('fact') or '',
-        source='game', game_run_id=st['id'],
-        review=_review_snapshot(q, lang, picked, answer_index, None, None, ''),
-    )
-    for pa in ParentAssignment.objects.filter(student=request.user, topic_slug=topic, completed_at__isnull=True):
-        pa.record_answer(correct, spent)
-    student = _student_of(request.user)
-    if correct:
-        Student.objects.filter(pk=student.pk).update(total_stars=F('total_stars') + stars)
-        student.refresh_from_db(fields=['total_stars'])
-    sr = student.skill_ratings
-    entry = sr.get(topic, {'correct': 0, 'total': 0})
-    entry['total'] += 1
-    entry['correct'] += 1 if correct else 0
-    sr[topic] = entry
-    student.save(update_fields=['skill_ratings'])
-
+    student = record_game_answer(request, st['id'], topic, level, correct, stars, seconds, error_type,
+                                 q.get('fact') or '', _review_snapshot(q, lang, picked, answer_index, None, None, ''))
     out = {'correct': correct, 'answer': right, 'fact': answer_text or right,
            'stars': stars, 'total_stars': student.total_stars}
     out.update(_adapt(st, topic, level, correct, ms))

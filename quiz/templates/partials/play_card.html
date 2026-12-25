@@ -27,7 +27,7 @@
         <tbody>
           {% for r in g.rows %}
           <tr class="border-t border-slate-100">
-            <td class="py-1.5 pr-2 text-ink">{{ r.emoji }} {{ r.label }}<br><span class="text-[10px] text-[var(--text-soft)]">{{ r.last|date:"j M" }}{% if r.explore %} · 🌿 {{ r.explore }}{% endif %}{% if r.crossed %} · 🏁 {{ r.crossed }}{% endif %}</span></td>
+            <td class="py-1.5 pr-2 text-ink">{{ r.emoji }} {{ r.label }}<br><span class="text-[10px] text-[var(--text-soft)]">{{ r.game_emoji }} {{ r.game }} · {{ r.last|date:"j M" }}{% if r.explore %} · 🌿 {{ r.explore }}{% endif %}{% if r.crossed %} · 🏁 {{ r.crossed }}{% endif %}</span></td>
             <td class="py-1.5 px-2">{{ r.runs }}</td>
             <td class="py-1.5 px-2">{{ r.best }} ⭐</td>
             <td class="py-1.5 px-2">{% if r.accuracy is not None %}{{ r.accuracy }} %{% else %}—{% endif %}</td>

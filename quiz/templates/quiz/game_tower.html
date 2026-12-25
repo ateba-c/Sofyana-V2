@@ -1,0 +1,183 @@
+{% extends 'quiz/base.html' %}
+{% load static %}
+{% block title %}{% if lang == 'fr' %}La Tour des Nombres{% else %}Number Tower{% endif %} · {{ skill_label }}{% endblock %}
+
+{% block content %}
+<style>
+  .tw-wrap { max-width: 1100px; margin: 0 auto; padding-bottom: 5.5rem; }
+  @media (min-width: 1024px) { .tw-wrap { padding-bottom: 0; } }
+  .tw-top { display: flex; align-items: center; gap: .6rem; margin-bottom: .6rem; }
+  .tw-round { display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; border-radius: 14px;
+              background: #fff; border: 1.5px solid var(--stroke); font-size: 1.2rem; font-weight: 900; color: #6D28D9; }
+  .tw-title { font-weight: 900; color: #0F172A; line-height: 1.1; }
+  .tw-title small { display: block; font-size: .72rem; letter-spacing: .14em; text-transform: uppercase; color: #7C3AED; }
+  .tw-hud { margin-left: auto; display: flex; align-items: center; gap: .5rem; font-weight: 900; }
+  .tw-pill { border-radius: 999px; background: #fff; border: 1.5px solid var(--stroke); padding: .35rem .75rem; white-space: nowrap; }
+  .tw-bar { height: 8px; border-radius: 999px; background: #E2E8F0; overflow: hidden; margin-bottom: .6rem; }
+  .tw-bar > div { height: 100%; width: 0; background: linear-gradient(90deg, #7C3AED, #F97316); transition: width .4s ease; }
+
+  .tw-stage { position: relative; display: grid; grid-template-columns: minmax(0, 1fr); gap: .8rem; }
+  @media (min-width: 900px) { .tw-stage { grid-template-columns: 340px minmax(0, 1fr); } }
+
+  /* the castle */
+  .tw-sky { position: relative; height: 190px; border-radius: 1.75rem; overflow: hidden;
+            background: linear-gradient(#C4B5FD 0%, #E0E7FF 55%, #FEF3C7 100%); box-shadow: 0 10px 30px rgba(109,40,217,.18); }
+  @media (min-width: 900px) { .tw-sky { height: 560px; } }
+  .tw-sun { position: absolute; right: 22px; top: 18px; width: 44px; height: 44px; border-radius: 50%; background: #FDE047; box-shadow: 0 0 30px #FDE047; }
+  .tw-ground { position: absolute; left: 0; right: 0; bottom: 0; height: 26px; background: linear-gradient(#4ADE80, #16A34A); }
+  .tw-castle { position: absolute; left: 50%; bottom: 26px; transform-origin: bottom center; display: flex; flex-direction: column-reverse; align-items: center; }
+  .tw-floor { width: 150px; height: 38px; margin-top: -1px; border-radius: 4px; position: relative; display: flex; align-items: center; justify-content: center;
+              background: repeating-linear-gradient(90deg, #A8A29E 0 36px, #9C958F 36px 38px); border: 2px solid #78716C;
+              font-size: .68rem; font-weight: 900; color: #fff; text-shadow: 0 1px 2px rgba(0,0,0,.5); animation: tw-drop .45s cubic-bezier(.3,1.4,.6,1); }
+  .tw-floor:nth-child(even) { background: repeating-linear-gradient(90deg, #B8B2AC 0 36px, #A8A29E 36px 38px); }
+  .tw-floor::before, .tw-floor::after { content: ''; position: absolute; top: 9px; width: 12px; height: 16px; border-radius: 6px 6px 0 0; background: #FDE68A; border: 2px solid #78716C; }
+  .tw-floor::before { left: 14px; } .tw-floor::after { right: 14px; }
+  .tw-floor.cracked { background: repeating-linear-gradient(90deg, #64748B 0 36px, #475569 36px 38px); opacity: .85; }
+  .tw-floor.cracked::before, .tw-floor.cracked::after { background: #334155; }
+  .tw-base { width: 170px; height: 18px; background: #57534E; border-radius: 4px 4px 0 0; }
+  .tw-roof { position: relative; display: flex; flex-direction: column; align-items: center; margin-bottom: -1px; }
+  .tw-battlement { width: 150px; height: 14px; background: repeating-linear-gradient(90deg, #78716C 0 18px, transparent 18px 30px); }
+  .tw-avatar { font-size: 2.4rem; line-height: 1; margin-bottom: -2px; animation: tw-bob 2s ease-in-out infinite; }
+  .tw-flag { position: absolute; left: 112px; bottom: 14px; font-size: 1.6rem; display: none; }
+  .tw-crown { position: absolute; top: -34px; font-size: 1.6rem; display: none; }
+  .tw-turret { position: absolute; bottom: 0; width: 26px; height: 66px; background: #A8A29E; border: 2px solid #78716C; display: none; }
+  .tw-turret::before { content: ''; position: absolute; top: -22px; left: -6px; border-left: 17px solid transparent; border-right: 17px solid transparent; border-bottom: 22px solid #7C3AED; }
+  .tw-turret.l { left: -40px; } .tw-turret.r { right: -40px; }
+  .tw-castle.f3 .tw-flag, .tw-castle.f9 .tw-crown, .tw-castle.f6 .tw-turret { display: block; }
+  @keyframes tw-drop { from { transform: translateY(-60px); opacity: 0; } to { transform: none; opacity: 1; } }
+  @keyframes tw-bob { 50% { transform: translateY(-4px); } }
+
+  /* the puzzle */
+  .tw-panel { border-radius: 1.75rem; background: #fff; border: 1.5px solid var(--stroke); padding: 1.1rem; box-shadow: 0 2px 16px rgba(15,23,42,.06); }
+  .tw-prompt { font-weight: 900; color: #334155; font-size: 1rem; }
+  .tw-target { display: flex; align-items: baseline; gap: .6rem; margin-top: .2rem; flex-wrap: wrap; }
+  .tw-target b { font-size: clamp(2.4rem, 9vw, 3.4rem); font-weight: 900; color: #6D28D9; line-height: 1; }
+  .tw-target span { font-weight: 900; color: #64748B; }
+  .tw-build { margin-top: .6rem; min-height: 60px; border-radius: 1.2rem; border: 2px dashed #C4B5FD; background: #F5F3FF;
+              display: flex; flex-wrap: wrap; align-items: center; gap: .35rem; padding: .5rem .6rem; }
+  .tw-build .ph { color: #8B5CF6; font-weight: 800; font-size: .9rem; }
+  .tw-chip { border: 0; border-radius: .8rem; padding: .45rem .7rem; font-weight: 900; font-size: 1.2rem; background: #7C3AED; color: #fff; cursor: pointer; }
+  .tw-op { font-weight: 900; color: #7C3AED; font-size: 1.2rem; }
+  .tw-value { margin-left: auto; font-weight: 900; font-size: 1.2rem; color: #0F172A; white-space: nowrap; }
+  .tw-tray { margin-top: .7rem; display: grid; grid-template-columns: repeat(auto-fill, minmax(78px, 1fr)); gap: .5rem; }
+  .tw-block { min-height: 58px; border-radius: 1rem; border: 0; cursor: pointer; font-weight: 900; font-size: 1.35rem; color: #0F172A;
+              background: linear-gradient(#FFEDD5, #FED7AA); box-shadow: 0 4px 0 #FDBA74; transition: transform .1s ease; }
+  .tw-block:active { transform: translateY(3px); box-shadow: 0 1px 0 #FDBA74; }
+  .tw-block[disabled] { opacity: .3; cursor: default; }
+  .tw-actions { margin-top: .9rem; display: flex; gap: .6rem; flex-wrap: wrap; }
+  .tw-go { flex: 1; min-height: 52px; border-radius: 1.1rem; border: 0; cursor: pointer; font-weight: 900; font-size: 1.1rem; color: #fff;
+           background: linear-gradient(135deg, #7C3AED, #A855F7); box-shadow: 0 8px 20px rgba(124,58,237,.3); }
+  .tw-go[disabled] { opacity: .45; cursor: default; box-shadow: none; }
+  .tw-ghost { min-height: 52px; padding: 0 1rem; border-radius: 1.1rem; border: 0; cursor: pointer; font-weight: 900; background: #F1F5F9; color: #334155; }
+  .tw-feedback { margin-top: .5rem; min-height: 1.4rem; font-weight: 800; line-height: 1.3; }
+  .tw-feedback:empty { min-height: 0; margin-top: 0; }
+  .tw-feedback.good { color: #15803D; } .tw-feedback.bad { color: #BE123C; } .tw-feedback.info { color: #6D28D9; }
+  .tw-banner { position: absolute; left: 50%; top: 16px; transform: translateX(-50%); z-index: 5; pointer-events: none; padding: .5rem 1.2rem; border-radius: 1.2rem;
+               background: #F97316; color: #fff; font-weight: 900; font-size: 1.2rem; box-shadow: 0 8px 20px rgba(249,115,22,.35); transition: opacity .3s ease; white-space: nowrap; }
+
+  .is-hidden { opacity: 0; pointer-events: none !important; }
+  .tw-overlay { position: fixed; inset: 0; z-index: 60; display: flex; align-items: center; justify-content: center; padding: 1rem;
+                background: rgba(15, 23, 42, .45); transition: opacity .25s ease; }
+  .tw-card { width: 100%; max-width: 440px; border-radius: 1.75rem; background: #fff; padding: 1.5rem; text-align: center;
+             box-shadow: 0 20px 50px rgba(15,23,42,.3); max-height: 100%; overflow-y: auto; }
+  .tw-card h2 { font-size: 1.7rem; font-weight: 900; color: #0F172A; }
+  .tw-card p { font-weight: 700; color: #475569; margin-top: .4rem; }
+  .tw-modes { display: grid; grid-template-columns: 1fr 1fr; gap: .6rem; margin-top: 1.1rem; }
+  .tw-mode { border-radius: 1.2rem; padding: .9rem .6rem; border: 0; cursor: pointer; color: #fff; min-height: 76px;
+             background: linear-gradient(135deg, #7C3AED, #A855F7); box-shadow: 0 8px 20px rgba(124,58,237,.3); }
+  .tw-mode.explore { background: linear-gradient(135deg, #16A34A, #22C55E); box-shadow: 0 8px 20px rgba(34,197,94,.3); }
+  .tw-mode b { display: block; font-size: 1.1rem; font-weight: 900; }
+  .tw-mode span { display: block; font-size: .78rem; font-weight: 800; opacity: .95; margin-top: .15rem; }
+  .tw-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: .5rem; margin-top: 1rem; }
+  .tw-stats div { border-radius: 1rem; background: #F8FAFC; padding: .6rem .3rem; }
+  .tw-stats b { display: block; font-size: 1.4rem; color: #0F172A; }
+  .tw-stats span { font-size: .7rem; font-weight: 900; text-transform: uppercase; letter-spacing: .08em; color: #64748B; }
+  .tw-link { display: inline-flex; align-items: center; justify-content: center; min-height: 48px; padding: 0 1.1rem; border-radius: 1rem; background: #F5F3FF; color: #6D28D9; font-weight: 900; }
+  @media (max-width: 640px) { .tw-title { display: none; } }
+</style>
+
+<div class="tw-wrap">
+  <div class="tw-top">
+    <a href="{% url 'quiz:games' %}?lang={{ lang }}" class="tw-round" aria-label="{% if lang == 'fr' %}Retour{% else %}Back{% endif %}">←</a>
+    <div class="tw-title"><small>{% if lang == 'fr' %}La Tour des Nombres{% else %}Number Tower{% endif %}</small>{{ skill_label }}</div>
+    <div class="tw-hud">
+      <span class="tw-pill" id="tw-level">{{ level_name }}</span>
+      <span class="tw-pill" id="tw-hearts">❤️❤️❤️</span>
+      <span class="tw-pill">⭐ <span id="tw-stars">{{ student.total_stars }}</span></span>
+      <button type="button" class="tw-round" id="tw-mute" aria-label="Son">🔊</button>
+    </div>
+  </div>
+  <div class="tw-bar"><div id="tw-progress"></div></div>
+
+  <div class="tw-stage">
+    <div class="tw-sky" id="tw-sky">
+      <div class="tw-sun"></div>
+      <div class="tw-banner is-hidden" id="tw-banner"></div>
+      <div class="tw-castle" id="tw-castle">
+        <div class="tw-base"></div>
+        <div id="tw-floors" style="display:flex;flex-direction:column-reverse;align-items:center"></div>
+        <div class="tw-roof">
+          <div class="tw-turret l"></div><div class="tw-turret r"></div>
+          <span class="tw-crown">👑</span>
+          <span class="tw-avatar">{{ student.avatar_emoji }}</span>
+          <span class="tw-flag">🚩</span>
+          <div class="tw-battlement"></div>
+        </div>
+      </div>
+      <div class="tw-ground"></div>
+    </div>
+
+    <div class="tw-panel" id="tw-panel" aria-live="polite">
+      <div class="tw-prompt" id="tw-prompt">{% if lang == 'fr' %}Choisis un mode pour commencer.{% else %}Pick a mode to start.{% endif %}</div>
+      <div class="tw-target"><b id="tw-target">?</b><span id="tw-start"></span></div>
+      <div class="tw-build" id="tw-build"><span class="ph">{% if lang == 'fr' %}Touche des blocs pour construire{% else %}Tap blocks to build{% endif %}</span></div>
+      <div class="tw-feedback" id="tw-feedback"></div>
+      <div class="tw-tray" id="tw-tray"></div>
+      <div class="tw-actions">
+        <button type="button" class="tw-ghost" id="tw-clear">{% if lang == 'fr' %}Effacer{% else %}Clear{% endif %}</button>
+        <button type="button" class="tw-go" id="tw-check" disabled>{% if lang == 'fr' %}Construire l’étage ✓{% else %}Build the floor ✓{% endif %}</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="tw-overlay" id="tw-intro">
+  <div class="tw-card">
+    <div style="font-size:3.2rem">🏰 {{ student.avatar_emoji }}</div>
+    <h2>{% if lang == 'fr' %}La Tour des Nombres{% else %}Number Tower{% endif %}</h2>
+    <p>{% if lang == 'fr' %}Construis le nombre demandé avec tes blocs. Il y a souvent <b>plusieurs bonnes façons</b> : toutes comptent ! Chaque bonne construction ajoute un étage.{% else %}Build the number with your blocks. There are often <b>several right ways</b>: they all count! Every right build adds a floor.{% endif %}</p>
+    <p style="font-size:.85rem">{% if lang == 'fr' %}10 étages · 2 essais par étage · 🚩 3 étages, 🏯 6, 👑 9{% else %}10 floors · 2 tries per floor · 🚩 3 floors, 🏯 6, 👑 9{% endif %}</p>
+    {% if config.best %}<p style="font-size:.85rem">🏆 {% if lang == 'fr' %}Ton record : {{ config.best }} ⭐{% else %}Your record: {{ config.best }} ⭐{% endif %}</p>{% endif %}
+    <div class="tw-modes">
+      <button type="button" class="tw-mode" data-tw-start="challenge">
+        <b>🏆 {% if lang == 'fr' %}Défi{% else %}Challenge{% endif %}</b>
+        <span>{% if lang == 'fr' %}3 cœurs, tu calcules le total toi-même{% else %}3 hearts, you work out the total{% endif %}</span>
+      </button>
+      <button type="button" class="tw-mode explore" data-tw-start="explore">
+        <b>🌿 {% if lang == 'fr' %}Exploration{% else %}Explore{% endif %}</b>
+        <span>{% if lang == 'fr' %}Pas de cœurs, le total s’affiche{% else %}No hearts, the total is shown{% endif %}</span>
+      </button>
+    </div>
+  </div>
+</div>
+
+<div class="tw-overlay is-hidden" id="tw-end">
+  <div class="tw-card">
+    <h2 data-title></h2>
+    <p data-best></p>
+    <div class="tw-stats">
+      <div><b data-floors></b><span>{% if lang == 'fr' %}Étages{% else %}Floors{% endif %}</span></div>
+      <div><b data-stars></b><span>{% if lang == 'fr' %}Étoiles{% else %}Stars{% endif %}</span></div>
+      <div><b data-first></b><span>{% if lang == 'fr' %}Du 1er coup{% else %}First try{% endif %}</span></div>
+    </div>
+    <div data-next style="margin-top:1rem"></div>
+    <div style="margin-top:1.2rem; display:flex; flex-wrap:wrap; gap:.6rem; justify-content:center">
+      <button type="button" class="tw-go" style="flex:0 1 auto;padding:0 1.4rem" data-tw-start="">{% if lang == 'fr' %}Rejouer{% else %}Play again{% endif %}</button>
+      <a class="tw-link" href="{% url 'quiz:games' %}?lang={{ lang }}">{% if lang == 'fr' %}Autres jeux{% else %}More games{% endif %}</a>
+    </div>
+  </div>
+</div>
+
+{{ config|json_script:"tw-config" }}
+<script src="{% static 'quiz/js/tower.js' %}" defer></script>
+{% endblock %}

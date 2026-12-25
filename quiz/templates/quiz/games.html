@@ -5,6 +5,7 @@
 <style>
   .game-card { border-radius: 2rem; padding: 1.5rem; background: #fff; border: 1.5px solid var(--stroke); box-shadow: 0 2px 16px rgba(15,23,42,.06); }
   .game-card.live { background: linear-gradient(135deg, #0EA5E9 0%, #22C55E 100%); color: #fff; border: none; }
+  .game-card.live.g-tower { background: linear-gradient(135deg, #7C3AED 0%, #F97316 100%); }
   .game-emoji { font-size: 3rem; line-height: 1; }
   .skill-pick { display: flex; align-items: center; gap: .6rem; border-radius: 1.2rem; padding: .9rem 1rem; font-weight: 900;
                 background: rgba(255,255,255,.95); color: #0F172A; min-height: 56px; transition: transform .12s ease; }
@@ -30,7 +31,7 @@
   </section>
 
   {% for g in games %}
-  <section class="game-card {% if g.live %}live{% endif %}">
+  <section class="game-card g-{{ g.slug }} {% if g.live %}live{% endif %}">
     <div class="flex items-start gap-4">
       <div class="game-emoji">{{ g.emoji }}</div>
       <div class="flex-1">
@@ -40,7 +41,7 @@
     </div>
     {% if g.live %}
     <div class="mt-5 grid gap-3 sm:grid-cols-1">
-      {% for s in skills %}
+      {% for s in g.skills %}
       <div class="skill-pick">
         <span class="text-2xl">{{ s.emoji }}</span>
         <span>{{ s.label }}
@@ -49,7 +50,7 @@
         </span>
         <span class="lvl">
           {% for lv, name in level_names.items %}
-          <a href="{% url 'quiz:game_leap' %}?topic={{ s.slug }}&level={{ lv }}&lang={{ lang }}" {% if s.resume == lv %}class="resume" title="{% if lang == 'fr' %}Là où tu t’es arrêté{% else %}Where you left off{% endif %}"{% endif %}>{% if s.resume == lv %}▶ {% endif %}{{ name }}</a>
+          <a href="{{ s.url }}?topic={{ s.slug }}&level={{ lv }}&lang={{ lang }}" {% if s.resume == lv %}class="resume" title="{% if lang == 'fr' %}Là où tu t’es arrêté{% else %}Where you left off{% endif %}"{% endif %}>{% if s.resume == lv %}▶ {% endif %}{{ name }}</a>
           {% endfor %}
         </span>
       </div>
